@@ -152,5 +152,5 @@ publicar" bajo el título de Productos.
 ## Cambio de nombre (29-nov, aprobado por la dueña): D'ORATA → **Mariafer Joyería** · "Joyería | Oro laminado 18K"
 - Hecho: logo provisional (MARIAFER + JOYERÍA · ORO LAMINADO 18K), títulos, textos, banner de lanzamiento, garantía, cookies, WhatsApp, Google/JSON-LD, panel; base real + seed + migración 13 (valores por defecto).
 - Se mantienen a propósito los identificadores técnicos internos `dorata_*` (carrito, consentimiento, vista previa) para no borrar datos de navegadores.
-- Pendiente de la dueña: usuario nuevo de Instagram/TikTok (en la base siguen @dorata18k), dominio (fallback del código: mariaferjoyeria.com, NO comprado), logo oficial, confirmar fecha de lanzamiento 2-dic.
+- Instagram actualizado a @mariafer_joyeria (29-nov). Pendiente de la dueña: TikTok (en la base sigue @dorata18k), dominio (fallback del código: mariaferjoyeria.com, NO comprado), logo oficial, confirmar fecha de lanzamiento 2-dic.
 
