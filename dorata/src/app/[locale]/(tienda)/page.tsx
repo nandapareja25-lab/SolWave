@@ -36,10 +36,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* ───────── 1 · HERO (marfil con dorado: el negro queda para encabezado, garantía y pie) ───────── */}
       <section aria-labelledby="hero-title" className="ivory-glow overflow-hidden border-b border-line">
         <div className="mx-auto grid max-w-6xl md:grid-cols-2 md:items-center md:gap-12 md:px-8 md:py-16">
-          {hero && (
+          {hero ? (
             <Link href={`/${hero.categorySlug}/${hero.slug}`} className="rise block" aria-label={hero.name}>
               <ProductImage image={hero.image} priority className="filete-doble h-[180px] md:h-[520px] md:rounded-[4px]" />
             </Link>
+          ) : (
+            <ProductImage image={{ url: null, illustration: "chain", alt: "Cadena en oro laminado 18K" }} surface="velvet" priority className="rise filete-doble h-[180px] md:h-[440px] md:rounded-[4px]" />
           )}
           <div className="px-4 pb-8 pt-4 md:px-0 md:py-0">
             <p className="rise rise-1 text-[12px] font-semibold uppercase tracking-[.2em] text-gold-deep">{t("heroEyebrow")}</p>
@@ -54,14 +56,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </div>
           </div>
         </div>
-        <p className="border-t border-line px-4 py-3 text-center text-[12px] font-medium uppercase tracking-[.12em] text-gold-deep">{trust.join(" · ")}</p>
+        {trust.length >= 2 && <p className="border-t border-line px-4 py-3 text-center text-[12px] font-medium uppercase tracking-[.12em] text-gold-deep">{trust.join(" · ")}</p>}
         <div className="hairline-gold" />
       </section>
 
       {/* ───────── 2 · CATEGORÍAS circulares (de la opción A) ───────── */}
       <section aria-labelledby="cats-title" className="pt-8">
         <h2 id="cats-title" className="sr-only">{t("categoriesTitle")}</h2>
-        <ul className="rail mx-auto max-w-6xl gap-4 pb-2">
+        <ul className="rail mx-auto max-w-6xl gap-4 pb-2 md:justify-center">
           {stories.map((c) => (
             <li key={c.slug} className="w-[76px]">
               <Link href={`/${c.slug}`} className="group flex flex-col items-center gap-2 text-center">
@@ -97,7 +99,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               {[shortW, longW].map((w) => (
                 <div key={w.code} className="rounded-[4px] bg-velvet-2 p-4">
                   <p className="font-display text-[32px] leading-none text-gold">{years(w.months)}</p>
-                  <p className="mt-2 text-[13px] leading-[1.4] text-on-dark-2">{w.categoryNames.length ? `${joinEs(w.categoryNames).replace(/^./, (c) => c.toUpperCase())}` : w.name}</p>
+                  <p className="mt-2 text-[13px] leading-[1.4] text-on-dark-2">{w.categoryNames.length ? `${joinEs(w.categoryNames).replace(/^./, (c) => c.toUpperCase())}` : (w.summary || w.name)}</p>
                 </div>
               ))}
             </div>
@@ -144,7 +146,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {/* ───────── 7 · QUÉ ES EL ORO LAMINADO 18K (crema) ───────── */}
-      <section data-reveal aria-labelledby="explain-title" className="mt-16 bg-cream px-6 py-12 text-center">
+      <section data-reveal aria-labelledby="explain-title" className={`${home.setProduct || home.newArrivals.length > 0 ? "mt-16" : ""} bg-cream px-6 py-12 text-center`}>
         <div className="mx-auto max-w-xl">
           <p className="text-[12px] font-semibold uppercase tracking-[.2em] text-gold-deep">{t("explainKicker")}</p>
           <h2 id="explain-title" className="mt-3 font-display text-[28px] leading-[1.1]">{t("explainTitle")}</h2>
@@ -181,17 +183,18 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* ───────── 9 · REDES (claro, con filete dorado) ───────── */}
       {(settings.social.instagram || settings.social.tiktok) && (
         <section aria-labelledby="social-title" className="mt-16 border-y border-line bg-surface px-4 py-12">
-          <div className="mx-auto max-w-6xl">
-            <SectionHeading id="social-title" kicker={t("socialKicker")} title={settings.socialHandle ?? "Mariafer"} />
-            <p className="-mt-2 text-[14px] text-ink-2">{t("socialBody")}</p>
-            <div className="mt-6 grid grid-cols-2 gap-2">
+          <div className="mx-auto max-w-xl text-center">
+            <p className="text-[12px] font-semibold uppercase tracking-[.16em] text-gold-deep">{t("socialKicker")}</p>
+            <h2 id="social-title" className="mt-2 font-display text-[28px] leading-[1.1]">{settings.socialHandle ?? "Mariafer"}</h2>
+            <p className="mt-2 text-[14px] text-ink-2">{t("socialBody")}</p>
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
               {settings.social.instagram && (
-                <a href={settings.social.instagram} target="_blank" rel="noopener noreferrer" className="press flex h-12 items-center justify-center gap-2 rounded-full border border-ink text-[14px] font-semibold text-ink hover:bg-ink hover:text-on-dark">
+                <a href={settings.social.instagram} target="_blank" rel="noopener noreferrer" className="press flex h-12 items-center justify-center gap-2 rounded-full border border-ink px-6 text-[14px] font-semibold text-ink hover:bg-ink hover:text-on-dark">
                   <Instagram aria-hidden="true" size={18} strokeWidth={1.5} /> Instagram
                 </a>
               )}
               {settings.social.tiktok && (
-                <a href={settings.social.tiktok} target="_blank" rel="noopener noreferrer" className="press flex h-12 items-center justify-center gap-2 rounded-full border border-ink text-[14px] font-semibold text-ink hover:bg-ink hover:text-on-dark">
+                <a href={settings.social.tiktok} target="_blank" rel="noopener noreferrer" className="press flex h-12 items-center justify-center gap-2 rounded-full border border-ink px-6 text-[14px] font-semibold text-ink hover:bg-ink hover:text-on-dark">
                   <Music2 aria-hidden="true" size={18} strokeWidth={1.5} /> TikTok
                 </a>
               )}

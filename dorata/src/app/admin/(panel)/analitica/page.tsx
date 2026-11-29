@@ -40,7 +40,8 @@ const short = (n: number) => (n >= 1000 ? `${(n / 1000).toLocaleString("en-US", 
 /** Comparación con el período anterior: "↑ 12% vs 13 nov – 19 nov". */
 function Delta({ cur, prev, vs, compact }: { cur: number; prev: number | null; vs: string; compact?: boolean }) {
   if (prev === null) return <p className="mt-2 text-[13px] text-ink-2">Comparación no disponible; recarga en un momento</p>;
-  if (prev === 0) return <p className="mt-2 text-[13px] text-ink-2">Sin datos previos</p>;
+  if (prev === 0 && cur === 0) return null;
+  if (prev === 0) return <p className="mt-2 text-[13px] text-ink-2">Primer período con datos (antes: 0)</p>;
   // Con una base muy chica el porcentaje engaña ("+656%"): se muestra el número anterior y se avisa.
   if (prev < 30 || cur / prev > 3) return <p className="mt-2 text-[13px] text-ink-2"><span className="tabular">Antes {prev.toLocaleString("es-US")}</span> · poca base para comparar</p>;
   const change = Math.round(((cur - prev) / prev) * 100);
@@ -119,17 +120,51 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   const tops = days.filter((x) => x.visitors === maxDay && maxDay > 0);
   const doneDays = days.filter((x) => !(range.isCurrent && x.dayObj.y === today.y && x.dayObj.m === today.m && x.dayObj.d >= today.d)); // días ya terminados
   const avgPerDay = doneDays.length ? Math.round(doneDays.reduce((n, x) => n + x.visitors, 0) / doneDays.length) : 0;
+  const MODE_LABEL: Record<string, string> = { coming_soon: "Próximamente", catalog: "Catálogo", live: "Venta activa", maintenance: "Mantenimiento" };
+  const { data: modeRow } = await sb.from("store_settings").select("store_mode").eq("id", 1).maybeSingle();
+  const storeMode = MODE_LABEL[(modeRow?.store_mode as string) ?? ""] ?? "—";
+  const isEmpty = d.visitors === 0 && d.page_views === 0 && d.carts.created === 0 && d.carts.active_now === 0 && d.sales.orders === 0 && (p?.visitors ?? 0) === 0;
   const hasSales = d.sales.orders > 0 || (p?.sales.orders ?? 0) > 0;
   const updated = new Intl.DateTimeFormat("es-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }).format(new Date());
 
   return (
     <>
       {header}
-      {nav(
+      {nav(isEmpty ? (
+        <section className="rise filete-doble rounded-[4px] border border-line bg-surface p-6 md:p-8">
+          <div className="max-w-xl">
+            <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Visitas</p>
+            <h2 className="mt-2 font-display text-[28px] leading-[1.15]">Todavía no hay visitas que mostrar</h2>
+            <p className="mt-3 text-[15px] leading-[1.55] text-ink-2">
+              Las visitas se cuentan cuando la tienda está en <strong className="text-ink">Catálogo</strong> o <strong className="text-ink">Venta activa</strong> y alguien entra aceptando la medición.
+              Hoy la tienda está en <strong className="text-ink">{storeMode}</strong>.
+            </p>
+            <Link href="/admin/configuracion" className="press mt-5 inline-flex h-11 items-center rounded-full bg-ink px-5 text-[14px] font-semibold text-on-dark">Ver estado de la tienda</Link>
+          </div>
+          <div className="mt-8 border-t border-line pt-6">
+            <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Cuando lleguen visitas verás aquí</p>
+            <ul className="mt-3 grid gap-3 text-[15px] sm:grid-cols-2">
+              {[
+                ["Visitas por día", "con la comparación contra el período anterior"],
+                ["De dónde llegan", "Instagram, TikTok, Google, WhatsApp o directo"],
+                ["Camino a la compra", "quién ve una pieza, la agrega y compra"],
+                ["Carritos abandonados", `y su valor (abandonado tras ${d.settings.abandon_minutes} min sin actividad)`],
+                ["Piezas más vistas", "y las más agregadas al carrito"],
+                ["Celular o computadora", "y país/estado aproximado, sin datos personales"],
+              ].map(([t, sub]) => (
+                <li key={t} className="flex gap-3">
+                  <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-gold-deep" />
+                  <span><strong className="font-semibold">{t}</strong> <span className="text-ink-2">{sub}</span></span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 lg:items-start">
           {/* Héroe: visitas del período + tendencia diaria */}
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:col-span-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <section className="rise filete-doble rounded-[4px] border border-line bg-surface p-6">
+          <section className="rise filete-doble rounded-[4px] border border-line bg-surface p-6 lg:self-start">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <h2 className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Visitas</h2>
@@ -272,8 +307,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
             </div>
           </Card>
           </div>
-        </div>,
-      )}
+        </div>
+      ))}
 
       <p className="mt-6 flex gap-2 text-[13px] text-ink-2">
         <Lock size={14} aria-hidden="true" className="mt-0.5 shrink-0" />

@@ -30,7 +30,7 @@ export default async function ComingSoonPage({ params }: { params: Promise<{ loc
       <section className="velvet px-4 pb-8 pt-8">
         <div className="mx-auto flex max-w-lg flex-col items-center">
           <Logo logoUrl={settings.logoUrl} tone="dark" size="md" className="rise" />
-          <ProductImage image={{ url: null, illustration: "chain", alt: "Cadena en oro laminado 18K" }} surface="velvet" priority className="rise rise-1 filete-doble mt-4 h-[140px] w-full rounded-[4px]" />
+          <ProductImage image={{ url: null, illustration: "chain", alt: "Cadena en oro laminado 18K" }} surface="velvet" priority className="rise rise-1 filete-doble mt-4 h-[160px] w-full rounded-[4px] md:h-[260px]" />
         </div>
       </section>
       <div className="ivory-glow flex-1 px-4 pb-12 pt-8">
@@ -49,7 +49,8 @@ export default async function ComingSoonPage({ params }: { params: Promise<{ loc
             </div>
           )}
           {(settings.social.instagram || settings.social.tiktok) && (
-            <div className="mt-8 flex gap-2">
+            <div className="mt-8 flex items-center gap-3">
+              {settings.socialHandle && <span className="text-[14px] text-ink-2">Síguenos <strong className="font-semibold text-ink">{settings.socialHandle}</strong></span>}
               {settings.social.instagram && <a href={settings.social.instagram} target="_blank" rel="noopener noreferrer" aria-label={`Instagram ${settings.socialHandle ?? ""}`} className="press grid size-11 place-items-center rounded-full border border-gold-deep/60 text-gold-deep"><Instagram aria-hidden="true" size={20} strokeWidth={1.5} /></a>}
               {settings.social.tiktok && <a href={settings.social.tiktok} target="_blank" rel="noopener noreferrer" aria-label={`TikTok ${settings.socialHandle ?? ""}`} className="press grid size-11 place-items-center rounded-full border border-gold-deep/60 text-gold-deep"><Music2 aria-hidden="true" size={20} strokeWidth={1.5} /></a>}
             </div>

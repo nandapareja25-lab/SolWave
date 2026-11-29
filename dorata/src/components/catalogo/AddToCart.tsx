@@ -21,6 +21,7 @@ export function AddToCart({ product, labels, canSell }: {
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const many = variants.length > 1;
+  const isAvail = (x: { available: boolean }) => !canSell || x.available;
 
   function onAdd() {
     if (!v.available) return;
@@ -36,11 +37,11 @@ export function AddToCart({ product, labels, canSell }: {
           <legend className="text-[13px] font-semibold uppercase tracking-[.12em] text-ink-2">{labels.variant}: <span className="normal-case tracking-normal text-ink">{v.title}</span></legend>
           <div className="mt-3 flex flex-wrap gap-2">
             {variants.map((x) => (
-              <label key={x.id} className={`press relative flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-[14px] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-deep ${x.id === selected ? "border-ink bg-surface font-semibold" : "border-line bg-surface"} ${!x.available ? "cursor-not-allowed text-ink-3 opacity-70" : ""}`}>
-                <input type="radio" name="variant" value={x.id} checked={x.id === selected} disabled={!x.available} onChange={() => { select(x.id); setQty(1); }} className="sr-only" />
+              <label key={x.id} className={`press relative flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-[14px] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-deep ${x.id === selected ? "border-ink bg-surface font-semibold" : "border-line bg-surface"} ${!isAvail(x) ? "cursor-not-allowed text-ink-3 opacity-70" : ""}`}>
+                <input type="radio" name="variant" value={x.id} checked={x.id === selected} disabled={!isAvail(x)} onChange={() => { select(x.id); setQty(1); }} className="sr-only" />
                 {x.swatch && <span aria-hidden="true" className="size-4 rounded-full ring-1 ring-line" style={{ backgroundColor: x.swatch }} />}
                 {x.title}
-                {!x.available && <span className="text-[12px] font-semibold uppercase tracking-[.08em] text-ink-3 no-underline [text-decoration:none]">· {labels.soldOutShort}</span>}
+                {!isAvail(x) && <span className="text-[12px] font-semibold uppercase tracking-[.08em] text-ink-3 no-underline [text-decoration:none]">· {labels.soldOutShort}</span>}
               </label>
             ))}
           </div>
@@ -51,7 +52,7 @@ export function AddToCart({ product, labels, canSell }: {
         {formatUSD(v.priceCents)}
         {v.compareAtCents && <s className="ml-2 text-[15px] font-normal text-ink-3">{formatUSD(v.compareAtCents)}</s>}
       </p>
-      {v.available && v.lowStock && <p className="mt-1 text-[13px] font-semibold text-warning">{labels.lowStock}</p>}
+      {canSell && v.available && v.lowStock && <p className="mt-1 text-[13px] font-semibold text-warning">{labels.lowStock}</p>}
 
       {!canSell ? (
         <p className="mt-4 rounded-[4px] border border-gold/50 bg-gold/10 p-3 text-[14px] text-ink">{labels.notForSale}</p>

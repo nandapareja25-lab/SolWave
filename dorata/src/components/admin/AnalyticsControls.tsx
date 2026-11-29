@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, useTransition } from "react";
 import Link, { useLinkStatus } from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
@@ -41,7 +41,7 @@ export function PeriodNav({ options, active, offset, label, isCurrent, children 
           <div className="min-w-0 text-center">
             <p className="truncate text-[14px] font-semibold tabular" aria-live="polite">{label}</p>
             {!isCurrent && (
-              <Link href={href(active, 0)} scroll={false} className="inline-flex min-h-6 items-center text-[13px] text-ink-2 underline underline-offset-2 hover:text-ink">
+              <Link href={href(active, 0)} scroll={false} className="inline-flex min-h-11 items-center px-2 text-[13px] text-ink-2 underline underline-offset-2 hover:text-ink">
                 <Pending>Volver a hoy</Pending>
               </Link>
             )}
@@ -71,5 +71,12 @@ export function AutoRefresh({ seconds = 60 }: { seconds?: number }) {
 /** Reintento suave cuando los números no cargaron. */
 export function RetryButton() {
   const router = useRouter();
-  return <button type="button" onClick={() => router.refresh()} className="press mt-4 inline-flex h-11 items-center rounded-full border border-ink px-5 text-[14px] font-semibold">Volver a intentar</button>;
+  const [pending, start] = useTransition();
+  return (
+    <button type="button" disabled={pending} onClick={() => start(() => router.refresh())}
+      className="press mt-4 inline-flex h-11 items-center gap-2 rounded-full border border-ink px-5 text-[14px] font-semibold disabled:opacity-60">
+      {pending && <Loader2 size={16} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />}
+      {pending ? "Intentando…" : "Volver a intentar"}
+    </button>
+  );
 }

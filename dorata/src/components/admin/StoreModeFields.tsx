@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, Lock, X } from "lucide-react";
+import { Check, Clock, Lock, X } from "lucide-react";
 import { DateTimeField } from "./DateTimeField";
 import { helpCls, inputCls, labelCls } from "./ui";
 
@@ -17,7 +17,7 @@ const MODES = [
 
 /** Dónde se resuelve cada requisito (los que aún no existen lo dicen claramente). */
 const FIX: Record<string, { href?: string; note?: string }> = {
-  payments: { note: "Se conecta en la fase de pago (Stripe)." },
+  payments: { note: "Pagos con tarjeta (Stripe): se conecta en la fase de pago." },
   email: { note: "Se conecta en la fase de pago (correos)." },
   products: { href: "/admin/productos" },
   pricing: { href: "/admin/productos" },
@@ -56,29 +56,37 @@ export function StoreModeFields({ mode, liveAt, maintenance, timezone, readiness
         })}
       </fieldset>
 
-      {readiness && (
-        <div className="rounded-[4px] border border-line bg-ivory p-3">
-          <p className="text-[13px] font-semibold">Requisitos para abrir la venta</p>
-          <p className="mt-1 text-[13px] text-ink-2">La tienda nunca se abre sola. “Venta activa” se habilita cuando todo esté listo, y la base de datos lo vuelve a comprobar al guardar.</p>
-          <ul className="mt-3 grid gap-2">
-            {readiness.checks.map((c) => {
-              const fix = FIX[c.key];
-              return (
-                <li key={c.key} className="flex items-start gap-2 text-[14px]">
-                  <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full ${c.ok ? "bg-success/15 text-success" : "bg-danger/10 text-danger"}`} aria-hidden="true">
-                    {c.ok ? <Check size={12} strokeWidth={2.5} /> : <X size={12} strokeWidth={2.5} />}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="sr-only">{c.ok ? "Listo: " : "Pendiente: "}</span>{c.label}
-                    {!c.ok && fix?.href && <> · <Link href={fix.href} className="font-semibold underline underline-offset-2">Resolver</Link></>}
-                    {!c.ok && fix?.note && <span className="block text-[13px] text-ink-2">{fix.note}</span>}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
+      {readiness && (() => {
+        const later = readiness.checks.filter((c) => FIX[c.key]?.note);
+        const now = readiness.checks.filter((c) => !FIX[c.key]?.note);
+        const done = readiness.checks.filter((c) => c.ok).length;
+        const row = (c: ReadinessCheck, future: boolean) => (
+          <li key={c.key} className="flex items-start gap-2 text-[14px]">
+            <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full ${c.ok ? "bg-success/15 text-success" : future ? "bg-line text-ink-2" : "bg-danger/10 text-danger"}`} aria-hidden="true">
+              {c.ok ? <Check size={12} strokeWidth={2.5} /> : future ? <Clock size={12} strokeWidth={2.5} /> : <X size={12} strokeWidth={2.5} />}
+            </span>
+            <span className="min-w-0">
+              <span className="sr-only">{c.ok ? "Listo: " : "Pendiente: "}</span>{c.label}
+              {!c.ok && FIX[c.key]?.href && <> · <Link href={FIX[c.key]!.href!} className="inline-flex min-h-6 items-center font-semibold underline underline-offset-2">Resolver</Link></>}
+              {!c.ok && FIX[c.key]?.note && <span className="block text-[13px] text-ink-2">{FIX[c.key]!.note}</span>}
+            </span>
+          </li>
+        );
+        return (
+          <div className="rounded-[4px] border border-line bg-ivory p-3">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="text-[14px] font-semibold">Requisitos para abrir la venta</p>
+              <p className="shrink-0 text-[13px] text-ink-2 tabular"><strong className="text-ink">{done}</strong> de {readiness.checks.length} listos</p>
+            </div>
+            <div className="mt-2 h-1.5 rounded-full bg-line" aria-hidden="true"><div className="grow-x h-1.5 rounded-full bg-gold-deep" style={{ width: `${(done / readiness.checks.length) * 100}%` }} /></div>
+            <p className="mt-2 text-[13px] text-ink-2">La tienda nunca se abre sola. “Venta activa” se habilita cuando todo esté listo, y lo volvemos a verificar al guardar.</p>
+            <p className="mt-3 text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Puedes resolverlo ya</p>
+            <ul className="mt-2 grid gap-2">{now.map((c) => row(c, false))}</ul>
+            <p className="mt-4 text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Llega en la fase de pago</p>
+            <ul className="mt-2 grid gap-2">{later.map((c) => row(c, true))}</ul>
+          </div>
+        );
+      })()}
 
       {(m === "coming_soon" || m === "catalog") && (
         <div className="fade-in grid gap-1">

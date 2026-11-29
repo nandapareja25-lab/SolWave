@@ -8,6 +8,8 @@ import { Link } from "@/i18n/navigation";
 import { ProductCard } from "@/components/tienda/ProductCard";
 import { SectionHeading } from "@/components/tienda/SectionHeading";
 import { AddToCart } from "@/components/catalogo/AddToCart";
+import { NewsletterForm } from "@/components/tienda/NewsletterForm";
+import { newsletterLabels } from "@/components/tienda/labels";
 import { TrackProductView } from "@/components/tienda/AnalyticsTracker";
 import { ProductGallery } from "@/components/catalogo/ProductGallery";
 import { VariantProvider } from "@/components/catalogo/VariantContext";
@@ -93,6 +95,13 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
               canSell={mode.canSell}
             />
           </div>
+
+          {!mode.canSell && (
+            <div className="mt-4 rounded-[4px] border border-line bg-surface p-4">
+              <p className="mb-3 text-[15px] font-semibold">{t("notifyTitle")}</p>
+              <NewsletterForm labels={await newsletterLabels(true)} source="waitlist" />
+            </div>
+          )}
 
           {ask && (
             <a href={ask} target="_blank" rel="noopener noreferrer" className="press mt-3 flex h-12 items-center justify-center gap-2 rounded-full border border-ink text-[15px] font-semibold">
