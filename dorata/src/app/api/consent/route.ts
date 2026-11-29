@@ -1,11 +1,12 @@
 import { consentRecordSchema } from "@/lib/consent";
-import { clientKey, json, rateLimit, sameOrigin } from "@/server/security/request-guard";
+import {json, sameOrigin } from "@/server/security/request-guard";
+import { allowRequest } from "@/server/security/rate-limit";
 import { callPublicRpc, insertWithSecret, supabasePublicConfig } from "@/server/supabase/rpc";
 
 /** Registro mínimo del consentimiento de cookies (sin IP, sin email, sin navegador). */
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return json(403, { error: "forbidden" });
-  if (!rateLimit(await clientKey(req, "consent"), 20, 10 * 60_000)) return json(429, { error: "too_many" });
+  if (!(await allowRequest("consent", req))) return json(429, { error: "too_many" });
 
   let parsed;
   try { parsed = consentRecordSchema.safeParse(await req.json()); } catch { return json(400, { error: "invalid" }); }

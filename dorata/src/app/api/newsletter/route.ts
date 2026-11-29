@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { clientKey, json, rateLimit, sameOrigin, verifyTurnstile } from "@/server/security/request-guard";
+import {json, sameOrigin, verifyTurnstile } from "@/server/security/request-guard";
+import { allowRequest } from "@/server/security/rate-limit";
 
 const bodySchema = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
@@ -11,7 +12,7 @@ const bodySchema = z.object({
 /** Alta a novedades / lista de espera. Consentimiento explícito, registrado con su origen. */
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return json(403, { error: "forbidden" });
-  if (!rateLimit(await clientKey(req, "newsletter"), 5, 10 * 60_000)) return json(429, { error: "too_many" });
+  if (!(await allowRequest("newsletter", req))) return json(429, { error: "too_many" });
 
   let parsed;
   try { parsed = bodySchema.safeParse(await req.json()); } catch { return json(400, { error: "invalid" }); }

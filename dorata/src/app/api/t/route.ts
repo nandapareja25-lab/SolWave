@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { classifySource, isBot, parseDevice } from "@/lib/attribution";
-import { clientKey, json, rateLimit, sameOrigin } from "@/server/security/request-guard";
+import {json, sameOrigin } from "@/server/security/request-guard";
+import { allowRequest } from "@/server/security/rate-limit";
 import { callPublicRpc, supabasePublicConfig } from "@/server/supabase/rpc";
 
 /**
@@ -47,7 +48,7 @@ export async function POST(req: Request) {
   if (req.headers.get("sec-gpc") === "1" || req.headers.get("dnt") === "1") return json(200, { sid: null });
   const ua = req.headers.get("user-agent");
   if (isBot(ua)) return json(200, { sid: null });
-  if (!rateLimit(await clientKey(req, "track"), 240, 10 * 60_000)) return json(429, { error: "too_many" });
+  if (!(await allowRequest("track", req))) return json(429, { error: "too_many" });
 
   let parsed;
   try { parsed = body.safeParse(await req.json()); } catch { return json(400, { error: "invalid" }); }

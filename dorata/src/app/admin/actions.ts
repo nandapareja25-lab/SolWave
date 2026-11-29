@@ -4,7 +4,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { supabaseServer } from "@/server/supabase/ssr";
-import { rateLimit } from "@/server/security/request-guard";
+import { checkRate, clientIp } from "@/server/security/rate-limit";
+import { verifyTurnstile } from "@/server/security/request-guard";
 
 const loginSchema = z.object({ email: z.string().trim().toLowerCase().email().max(254), password: z.string().min(8).max(200) });
 
@@ -13,8 +14,13 @@ export type LoginState = { error: string | null };
 /** Entrada al panel. Mensaje genérico (no revela si el correo existe) y límite de intentos por IP. */
 export async function signIn(_prev: LoginState, form: FormData): Promise<LoginState> {
   const h = await headers();
-  const ip = h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-  if (!rateLimit(`login:${ip}`, 8, 15 * 60_000)) return { error: "Demasiados intentos. Espera unos minutos e inténtalo de nuevo." };
+  const ip = clientIp(h);
+  if (!(await checkRate("login", ip)).allowed) return { error: "Demasiados intentos. Espera unos minutos e inténtalo de nuevo." };
+  // Verificación anti-robots (Cloudflare Turnstile) cuando está configurada.
+  const token = form.get("cf-turnstile-response");
+  if (!(await verifyTurnstile(typeof token === "string" ? token : undefined, ip === "unknown" ? null : ip))) {
+    return { error: "No pudimos verificar que no eres un robot. Recarga la página e inténtalo de nuevo." };
+  }
   const parsed = loginSchema.safeParse({ email: form.get("email"), password: form.get("password") });
   if (!parsed.success) return { error: "Correo o contraseña incorrectos." };
   const sb = await supabaseServer();

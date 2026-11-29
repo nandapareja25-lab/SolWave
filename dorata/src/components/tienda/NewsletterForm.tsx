@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Turnstile } from "@/components/security/Turnstile";
 import { Check, Loader2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 
@@ -13,6 +14,7 @@ export function NewsletterForm({ labels, source, tone = "light" }: { labels: New
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
   const dark = tone === "dark";
 
@@ -26,7 +28,7 @@ export function NewsletterForm({ labels, source, tone = "light" }: { labels: New
     try {
       const res = await fetch("/api/newsletter", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), source, website: hp }),
+        body: JSON.stringify({ email: email.trim(), source, website: hp, ...(turnstileToken ? { turnstileToken } : {}) }),
       });
       if (res.ok) { setStatus("success"); return; }
       setError(res.status === 400 ? labels.invalid : labels.unavailable);
@@ -63,6 +65,7 @@ export function NewsletterForm({ labels, source, tone = "light" }: { labels: New
           {status === "submitting" ? labels.submitting : labels.submit}
         </button>
       </div>
+      {email.length > 3 && <div className="mt-2"><Turnstile theme={dark ? "dark" : "light"} onToken={setTurnstileToken} /></div>}
       <p id={`nl-${source}-msg`} role={status === "error" ? "alert" : undefined}
         className={`mt-2 text-[13px] leading-[1.45] ${status === "error" ? (dark ? "text-danger-on-dark" : "text-danger") : dark ? "text-on-dark-2" : "text-ink-3"}`}>
         {status === "error" && error ? error : <>{labels.legal.replace(" Ver Privacidad.", "")} <Link href="/privacidad" className="underline underline-offset-2">Privacidad</Link>.</>}

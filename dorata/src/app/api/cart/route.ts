@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { clientKey, json, rateLimit, sameOrigin } from "@/server/security/request-guard";
+import {json, sameOrigin } from "@/server/security/request-guard";
+import { allowRequest } from "@/server/security/rate-limit";
 import { callPublicRpc, supabasePublicConfig } from "@/server/supabase/rpc";
 
 /**
@@ -15,7 +16,7 @@ const body = z.object({
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return json(403, { error: "forbidden" });
-  if (!rateLimit(await clientKey(req, "cart"), 120, 10 * 60_000)) return json(429, { error: "too_many" });
+  if (!(await allowRequest("cart", req))) return json(429, { error: "too_many" });
   let parsed;
   try { parsed = body.safeParse(await req.json()); } catch { return json(400, { error: "invalid" }); }
   if (!parsed.success) return json(400, { error: "invalid" });

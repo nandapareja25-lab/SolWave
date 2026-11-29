@@ -2,7 +2,32 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
+/**
+ * Política de seguridad de contenido (CSP): el navegador solo carga código, estilos, imágenes y conexiones
+ * de orígenes conocidos. Los de analítica/publicidad solo se usan si la clienta los acepta (ver CookieConsent).
+ * Stripe se agrega aquí en la fase de pago. 'unsafe-inline' en scripts/estilos lo exige Next.js sin nonces.
+ */
+const supabase = (() => { try { return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").origin; } catch { return "https://*.supabase.co"; } })();
+const tracking = ["https://www.googletagmanager.com", "https://www.google-analytics.com", "https://*.google-analytics.com",
+  "https://connect.facebook.net", "https://www.facebook.com", "https://analytics.tiktok.com", "https://*.tiktok.com"];
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com ${tracking.slice(0, 2).join(" ")} https://connect.facebook.net https://analytics.tiktok.com`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: ${supabase} ${tracking.join(" ")}`,
+  "font-src 'self' data:",
+  `connect-src 'self' ${supabase} ${supabase.replace("https://", "wss://")} https://challenges.cloudflare.com ${tracking.join(" ")}`,
+  "frame-src https://challenges.cloudflare.com",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
 const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "DENY" },

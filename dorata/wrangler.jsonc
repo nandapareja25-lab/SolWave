@@ -6,6 +6,13 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
+  // Protección contra abuso (limitador nativo de Workers, compartido entre copias del servidor).
+  // Debe coincidir con POLICIES en src/server/security/rate-limit.ts. El periodo solo puede ser 10 o 60 s.
+  "ratelimits": [
+    { "name": "RL_AUTH", "namespace_id": "2601", "simple": { "limit": 5, "period": 60 } },
+    { "name": "RL_FORM", "namespace_id": "2602", "simple": { "limit": 6, "period": 60 } },
+    { "name": "RL_API", "namespace_id": "2603", "simple": { "limit": 60, "period": 60 } }
+  ],
   // SIN base de datos D1 ni bindings "DB": todos los datos viven en Supabase. No agregar d1_databases.
   // Variables públicas (no secretas). Los secretos se cargan con: npx wrangler secret put NOMBRE
   "vars": {
