@@ -62,6 +62,21 @@ export async function saveGeneral(_p: ActionResult, form: FormData): Promise<Act
   return done();
 }
 
+// ---------- Analítica y carritos ----------
+const analyticsSchema = z.object({
+  cart_abandon_minutes: z.coerce.number().int().min(15, "El carrito abandonado debe ser de al menos 15 minutos.").max(10080, "Máximo 7 días (10.080 minutos)."),
+  session_timeout_minutes: z.coerce.number().int().min(5, "La visita debe durar al menos 5 minutos sin actividad.").max(240, "Máximo 4 horas (240 minutos)."),
+});
+
+export async function saveAnalyticsSettings(_p: ActionResult, form: FormData): Promise<ActionResult> {
+  const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
+  const d = analyticsSchema.safeParse(Object.fromEntries(form)); if (!d.success) return fail(d.error.issues[0]?.message ?? "Revisa los minutos.");
+  const { error } = await auth.sb.from("business_settings").update(d.data).eq("id", 1);
+  if (error) return fail("No se pudo guardar.");
+  revalidatePath("/admin/configuracion"); revalidatePath("/admin/analitica");
+  return done(`Guardado: carrito abandonado a los ${d.data.cart_abandon_minutes} min y visita cerrada a los ${d.data.session_timeout_minutes} min sin actividad.`);
+}
+
 // ---------- Tasa COP/USD ----------
 const rateSchema = z.object({ cop_per_usd: z.coerce.number().positive().max(100000), note: z.string().trim().max(200).optional().default("") });
 

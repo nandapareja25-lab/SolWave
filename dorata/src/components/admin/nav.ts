@@ -14,6 +14,6 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/garantias", label: "Garantías", icon: "ShieldCheck", min: "staff", phase: "5" },
   { href: "/admin/descuentos", label: "Descuentos", icon: "Percent", min: "admin" },
   { href: "/admin/finanzas", label: "Finanzas", icon: "Wallet", min: "admin", phase: "6" },
-  { href: "/admin/analitica", label: "Analítica", icon: "LineChart", min: "admin", phase: "6" },
+  { href: "/admin/analitica", label: "Analítica", icon: "LineChart", min: "admin" },
   { href: "/admin/configuracion", label: "Configuración", icon: "Settings", min: "admin" },
 ];

@@ -13,11 +13,14 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: st
   );
 }
 
-export function Card({ title, children, className = "", step = 0, aside, collapsible, summary, defaultOpen = false, id }: {
+export function Card({ title, children, className = "", step = 0, aside, collapsible, summary, defaultOpen = false, id, heading = "label" }: {
   title?: string; children: React.ReactNode; className?: string; step?: number; aside?: React.ReactNode;
   /** Sección secundaria plegable: muestra `summary` (una línea) mientras está cerrada. */
   collapsible?: boolean; summary?: React.ReactNode; defaultOpen?: boolean; id?: string;
+  /** "title": título de sección 20px (escala "title" de la ficha) (pantallas de datos con etiquetas propias dentro); "label": etiqueta 12px en mayúsculas. */
+  heading?: "label" | "title";
 }) {
+  const headCls = heading === "title" ? "text-[20px] font-semibold leading-tight text-ink" : "text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2";
   const cls = `rise rounded-[4px] border border-line bg-surface shadow-[0_1px_0_rgb(22_19_15/.03)] ${className}`;
   const style = step ? { animationDelay: `${Math.min(step, 6) * 60}ms` } : undefined;
   if (collapsible) {
@@ -25,7 +28,7 @@ export function Card({ title, children, className = "", step = 0, aside, collaps
       <details id={id} open={defaultOpen} className={`group ${cls}`} style={style}>
         <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 p-4 md:px-6 [&::-webkit-details-marker]:hidden">
           <span className="min-w-0 flex-1">
-            <span className="block text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">{title}</span>
+            <span className={`block ${headCls}`}>{title}</span>
             {summary && <span className="mt-1 block truncate text-[14px] text-ink group-open:hidden">{summary}</span>}
           </span>
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="shrink-0 text-ink-3 transition-transform group-open:rotate-180 motion-reduce:transition-none"><path d="m6 9 6 6 6-6" /></svg>
@@ -38,7 +41,7 @@ export function Card({ title, children, className = "", step = 0, aside, collaps
     <section id={id} className={`${cls} p-4 md:p-6`} style={style}>
       {(title || aside) && (
         <div className="mb-4 flex items-center justify-between gap-3">
-          {title && <h2 className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">{title}</h2>}
+          {title && <h2 className={headCls}>{title}</h2>}
           {aside}
         </div>
       )}

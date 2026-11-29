@@ -3,7 +3,7 @@ import { Card, areaCls, helpCls, inputCls, labelCls } from "@/components/admin/u
 import { ActionForm } from "@/components/admin/forms";
 import { BUSINESS_TIMEZONES, formatInZone, tzLabel, utcToWallTime } from "@/lib/tz";
 import { StoreModeFields } from "@/components/admin/StoreModeFields";
-import { saveGeneral, saveRate, saveStoreMode } from "./actions";
+import { saveAnalyticsSettings, saveGeneral, saveRate, saveStoreMode } from "./actions";
 
 export const metadata = { title: "Configuración" };
 
@@ -12,7 +12,7 @@ export default async function StoreConfigPage() {
   const { sb, role } = await requireAdmin("admin");
   const [{ data: s }, { data: b }, { data: rates }] = await Promise.all([
     sb.from("store_settings").select("store_mode,live_at,maintenance_message,timezone,contact_email,whatsapp_e164,social_links,packaging_note,newsletter_enabled").eq("id", 1).single(),
-    sb.from("business_settings").select("cop_per_usd,cop_rate_updated_at").eq("id", 1).single(),
+    sb.from("business_settings").select("cop_per_usd,cop_rate_updated_at,cart_abandon_minutes,session_timeout_minutes,analytics_retention_days").eq("id", 1).single(),
     sb.from("exchange_rates").select("cop_per_usd,note,effective_at").order("effective_at", { ascending: false }).limit(5),
   ]);
   if (!s) return <p>No se pudo cargar la configuración.</p>;
@@ -62,8 +62,27 @@ export default async function StoreConfigPage() {
         </ActionForm>
       </Card>
 
+      {role !== "staff" && b && (
+        <Card id="analitica" title="Analítica y carritos" step={3}>
+          <p className="mb-4 text-[14px] text-ink-2">Definen cómo se cuentan las visitas y cuándo un carrito pasa a “abandonado” en Analíticas.</p>
+          <ActionForm action={saveAnalyticsSettings} submitLabel="Guardar analítica">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className={labelCls}>Carrito abandonado tras (minutos sin actividad)
+                <input name="cart_abandon_minutes" type="number" inputMode="numeric" min={15} max={10080} required defaultValue={b.cart_abandon_minutes} className={`${inputCls} tabular`} />
+                <span className={helpCls}>Con productos y sin pedido. De 15 minutos a 7 días.</span>
+              </label>
+              <label className={labelCls}>Visita termina tras (minutos sin actividad)
+                <input name="session_timeout_minutes" type="number" inputMode="numeric" min={5} max={240} required defaultValue={b.session_timeout_minutes} className={`${inputCls} tabular`} />
+                <span className={helpCls}>Si vuelve después, cuenta como otra visita. De 5 a 240 minutos.</span>
+              </label>
+            </div>
+            <p className={helpCls}>El detalle de visitas se borra solo a los {b.analytics_retention_days} días; los totales por día se conservan.</p>
+          </ActionForm>
+        </Card>
+      )}
+
       {role !== "staff" && (
-        <Card title="Tasa de cambio COP / USD" step={3}>
+        <Card title="Tasa de cambio COP / USD" step={4}>
           <p className="mb-4 text-[14px] text-ink-2">
             Se usa para convertir el costo de tus piezas compradas en pesos colombianos. No cambia sola: tú la defines.
             {b?.cop_per_usd ? <> Vigente: <strong className="tabular">{Number(b.cop_per_usd).toLocaleString("es-US")} COP</strong> por 1 USD{b.cop_rate_updated_at ? ` (desde ${formatInZone(b.cop_rate_updated_at, tz)})` : ""}.</> : <> Aún no hay tasa definida.</>}

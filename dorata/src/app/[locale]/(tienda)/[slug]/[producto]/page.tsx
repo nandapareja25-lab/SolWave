@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { ProductCard } from "@/components/tienda/ProductCard";
 import { SectionHeading } from "@/components/tienda/SectionHeading";
 import { AddToCart } from "@/components/catalogo/AddToCart";
+import { TrackProductView } from "@/components/tienda/AnalyticsTracker";
 import { ProductGallery } from "@/components/catalogo/ProductGallery";
 import { VariantProvider } from "@/components/catalogo/VariantContext";
 import { getProduct, getRelated, getStoreSettings } from "@/server/catalog";
@@ -63,6 +64,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <TrackProductView productId={p.id} />
       <VariantProvider variants={p.variants}>
       <div className="mx-auto max-w-6xl md:grid md:grid-cols-2 md:gap-12 md:px-8 md:pt-8">
         {/* Galería: deslizar en móvil */}

@@ -1,3 +1,4 @@
+import { parsePeriod, resolveRange } from "@/lib/periods";
 import { describe, expect, it } from "vitest";
 import { slugify, isValidSlug } from "@/lib/slug";
 import fixture from "./fixture-announcement.json";
@@ -226,5 +227,47 @@ describe("monogram", () => {
     expect(monogram("Pulseras")).toBe("PU");
     expect(monogram("Día de la Madre")).toBe("DM");
     expect(monogram("")).toBe("?");
+  });
+});
+
+describe("origen del tráfico y dispositivo", () => {
+  it("clasifica fuentes por utm y por sitio de origen", async () => {
+    const { classifySource } = await import("@/lib/attribution");
+    expect(classifySource({ referrer: "https://www.tiktok.com/@dorata18k" }).source).toBe("tiktok");
+    expect(classifySource({ referrer: "https://l.instagram.com/?u=x" })).toMatchObject({ source: "instagram", medium: "social" });
+    expect(classifySource({ referrer: "https://www.google.com/" })).toMatchObject({ source: "google", medium: "organico" });
+    expect(classifySource({ utmSource: "IG", utmMedium: "paid" })).toMatchObject({ source: "instagram", medium: "pago" });
+    expect(classifySource({ referrer: "https://dorata18k.com/aretes", ownHost: "dorata18k.com" }).source).toBe("directo");
+    expect(classifySource({})).toMatchObject({ source: "directo", medium: "directo" });
+    expect(classifySource({ referrer: "https://blog-de-joyas.com/x" })).toMatchObject({ source: "otro", medium: "referido", referrerDomain: "blog-de-joyas.com" });
+  });
+  it("detecta el tipo de dispositivo sin guardar el texto del navegador", async () => {
+    const { parseDevice, isBot } = await import("@/lib/attribution");
+    expect(parseDevice("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605 Version/17.0 Mobile/15E148 Safari/604.1")).toEqual({ device: "mobile", browser: "Safari" });
+    expect(parseDevice("Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) Safari/604.1").device).toBe("tablet");
+    expect(parseDevice("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0 Safari/537.36")).toEqual({ device: "desktop", browser: "Chrome" });
+    expect(parseDevice("Mozilla/5.0 (iPhone) Instagram 300.0").browser).toBe("Instagram");
+    expect(isBot("Googlebot/2.1")).toBe(true);
+  });
+});
+
+describe("periods", () => {
+  const now = new Date("2026-11-26T15:00:00Z"); // 10:00 en Nueva York
+  it("7 días termina hoy en la zona de la tienda", () => {
+    const r = resolveRange("7d", 0, "America/New_York", now);
+    expect(r.label).toBe("20 nov – 26 nov 2026");
+    expect(r.fromIso).toBe("2026-11-20T05:00:00.000Z");
+    expect(r.toIso).toBe("2026-11-27T05:00:00.000Z");
+  });
+  it("hoy / ayer y mes anterior", () => {
+    expect(resolveRange("hoy", 0, "America/New_York", now).label).toBe("Hoy · 26 nov 2026");
+    expect(resolveRange("hoy", 1, "America/New_York", now).label).toBe("Ayer · 25 nov 2026");
+    const m = resolveRange("mes", 11, "America/New_York", now);
+    expect(m.label).toBe("Dic 2025");
+    expect(m.last).toEqual({ y: 2025, m: 12, d: 31 });
+  });
+  it("parsePeriod rechaza valores inválidos", () => {
+    expect(parsePeriod("x", "-3")).toEqual({ key: "7d", offset: 0 });
+    expect(parsePeriod("mes", "2")).toEqual({ key: "mes", offset: 2 });
   });
 });

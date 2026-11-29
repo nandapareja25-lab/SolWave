@@ -162,3 +162,21 @@ dialog.sheet-right[open] { transform: none; }
 @keyframes dorata-slide { from { transform: translate3d(0,16px,0); } to { transform: none; } }
 .slide-up { animation: dorata-slide 480ms var(--ease-out) both; }
 @media (prefers-reduced-motion: reduce) { .slide-up { animation: none; } }
+
+/* Gráficos del panel: las barras crecen al entrar (escalonadas por --i) */
+@keyframes dorata-grow-y { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes dorata-grow-x { from { transform: scaleX(0); } to { transform: none; } }
+.grow-y { transform-origin: bottom; animation: dorata-grow-y 520ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
+.grow-x { transform-origin: left; animation: dorata-grow-x 520ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
+@media (prefers-reduced-motion: reduce) { .grow-y, .grow-x { animation: none; } }
+
+/* Secciones plegables del panel: se abren con animación de altura donde el navegador lo permite */
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+  details.group::details-content { height: 0; overflow: clip; transition: height 220ms var(--ease-out), content-visibility 220ms allow-discrete; }
+  details.group[open]::details-content { height: auto; }
+  @media (prefers-reduced-motion: reduce) { details.group::details-content { transition: none; } }
+}
+
+/* Cifras en Bodoni: proporcionales (sin el hueco del "1" de ancho fijo) */
+.font-display { font-variant-numeric: proportional-nums lining-nums; }

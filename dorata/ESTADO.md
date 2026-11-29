@@ -140,3 +140,11 @@ publicar" bajo el título de Productos.
 ## Problemas conocidos
 - Mantenimiento responde 200 + noindex (no 503); aceptable, revisar en fase 7.
 - CSP con nonce pendiente (fase 7). Rate limit en memoria por instancia; en producción se suma regla WAF.
+
+## Analítica propia (fase 6 adelantada, aprobada 26-nov) — HECHA (29-nov)
+- Migración 12 (sesiones/eventos/carritos/resumen diario, RLS, RPC anon validadas, cron 5 min abandono + purga diaria), `/api/t`, `/api/cart`, tracker cliente, tarjeta en Configuración, pantalla `/admin/analitica`.
+- Decisiones: carrito = esencial (siempre, id aleatorio, precios del servidor); visitas SOLO con consentimiento y sin GPC/DNT; bots descartados; sin IP ni user-agent crudo; país/estado de Cloudflare; abandono 60 min y sesión 30 min (configurables); 90 días de detalle → resumen; recuperación por email solo preparada.
+- Pantalla: período en URL (?p,&o), comparación contra el mismo tramo del período anterior, aviso de "poca base", barras = % del total, secciones plegables.
+- Verificado e2e (26–29 nov): aceptar → visita+eventos+carrito con sesión; rechazar → solo carrito; GPC → nada; origen ajeno 403; abandono a los 61 min; cron activo. Datos de prueba BORRADOS de la base real (29-nov) y "Cadena Singapur" QA devuelta a borrador.
+- Revisión visual: 12 rondas, mejor 32/40 · 15/20 (última 31/40 · 15/20). NO alcanzó el gate (36/16); los defectos restantes son de pulido y los revisores alternan criterios. Pendiente decisión de la dueña.
+- Hallazgo: `loading.tsx` en páginas que filtran por parámetros de URL bloquea la navegación en producción (Next 15.5). Quitado en analítica, productos e inventario; no volver a ponerlo ahí.

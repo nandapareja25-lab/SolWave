@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { CONSENT_CHANGED_EVENT } from "./analytics";
 import { Link } from "@/i18n/navigation";
 import {
   applyGpc, categoriesFor, CONSENT_COOKIE, CONSENT_MAX_AGE_SECONDS, needsPrompt, parseConsent, serializeConsent,
@@ -83,6 +84,7 @@ export function CookieConsent({ labels, policyVersion, integrations }: { labels:
     }).catch(() => { /* el registro es best-effort; la preferencia ya quedó guardada en el navegador */ });
     setPrefs(cats);
     loadIntegrations(integrations, cats);
+    window.dispatchEvent(new Event(CONSENT_CHANGED_EVENT)); // la analítica propia empieza o se detiene al instante
     // Si retiró un permiso, los scripts ya cargados solo se van recargando la página.
     if (prev && ((prev.a && !cats.analytics) || (prev.m && !cats.marketing))) setTimeout(() => location.reload(), 900);
     setSaved(true);

@@ -5,6 +5,7 @@ import { Footer } from "@/components/tienda/Footer";
 import { CartProvider } from "@/components/tienda/CartProvider";
 import { CartDrawer } from "@/components/tienda/CartDrawer";
 import { CookieConsent } from "@/components/tienda/CookieConsent";
+import { AnalyticsTracker } from "@/components/tienda/AnalyticsTracker";
 import { WhatsAppFab } from "@/components/tienda/WhatsAppFab";
 import { OfflineNotice } from "@/components/tienda/OfflineNotice";
 import { getAnnouncement, getCookiePolicyVersion, getStoreSettings, getTrackingConfig } from "@/server/catalog";
@@ -20,6 +21,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-surface focus:px-4 focus:py-2">Saltar al contenido</a>
       <AnnouncementBar announcement={announcement} serverNow={Date.now()} labels={{ region: tAnn("region"), pause: tAnn("pause"), play: tAnn("play") }} />
       <Header />
+      <AnalyticsTracker />
       <main id="contenido" className="min-h-[60dvh]">{children}</main>
       <Footer />
       <CartDrawer labels={await cartLabels()} checkoutEnabled={false} packagingNote={settings.packagingNote} />

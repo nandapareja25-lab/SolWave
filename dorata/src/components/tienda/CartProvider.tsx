@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ImageRef } from "@/server/types";
+import { syncCart, track } from "./analytics";
 
 /**
  * Carrito local (localStorage "dorata_cart", declarado en la política de cookies como esencial).
@@ -67,6 +68,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!hydrated) return;
     try { window.localStorage.setItem(KEY, JSON.stringify(lines)); } catch { /* almacenamiento lleno o bloqueado: el carrito sigue en memoria */ }
+    // Carrito en Supabase (esencial): piezas y cantidades; los precios los pone la base.
+    syncCart(lines.map((l) => ({ variantId: l.variantId, quantity: l.qty })));
   }, [lines, hydrated]);
 
   const add = useCallback((line: Omit<CartLine, "qty">, qty = 1) => {
@@ -76,6 +79,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       return [...prev, { ...line, qty: Math.min(MAX_QTY, qty) }];
     });
     setLastAddedAt(Date.now());
+    track([{ type: "add_to_cart", path: location.pathname, variantId: line.variantId, quantity: qty }]);
   }, []);
   const setQty = useCallback((variantId: string, qty: number) => {
     setLines((prev) => prev.map((l) => (l.variantId === variantId ? { ...l, qty: Math.max(1, Math.min(MAX_QTY, qty)) } : l)));
@@ -83,7 +87,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const remove = useCallback((variantId: string) => {
     setLines((prev) => {
       const index = prev.findIndex((l) => l.variantId === variantId);
-      if (index >= 0) setLastRemoved({ line: prev[index]!, index });
+      if (index >= 0) {
+        setLastRemoved({ line: prev[index]!, index });
+        track([{ type: "remove_from_cart", path: location.pathname, variantId, quantity: prev[index]!.qty }]);
+      }
       return prev.filter((l) => l.variantId !== variantId);
     });
   }, []);
