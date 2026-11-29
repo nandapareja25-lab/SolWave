@@ -40,7 +40,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   const pct = discountPercent(p.priceCents, p.compareAtCents);
   const firstSku = p.variants[0]?.sku ?? "";
   const ask = whatsappLink(settings.whatsappE164, t("whatsappMessage", { name: p.name, sku: firstSku }));
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://dorata18k.com";
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://mariaferjoyeria.com";
 
   // Datos estructurados (schema.org/Product) para Google.
   const jsonLd = {
@@ -49,7 +49,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
     name: p.name,
     description: p.shortDescription,
     sku: firstSku,
-    brand: { "@type": "Brand", name: "D'ORATA" },
+    brand: { "@type": "Brand", name: "Mariafer Joyería" },
     material: p.material,
     offers: p.variants.map((v) => ({
       "@type": "Offer",

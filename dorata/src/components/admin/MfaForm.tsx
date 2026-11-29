@@ -26,7 +26,7 @@ export function MfaForm({ hasFactor }: { hasFactor: boolean }) {
       if (verified) { setFactorId(verified.id); return; }
       // Limpia intentos de registro sin terminar y crea uno nuevo
       for (const f of (data?.all ?? []) as { id: string; status: string }[]) if (f.status !== "verified") await sb.auth.mfa.unenroll({ factorId: f.id });
-      const { data: enrolled, error: e } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Panel D'ORATA" });
+      const { data: enrolled, error: e } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Panel Mariafer" });
       if (e || !enrolled) { setError("No pudimos preparar la verificación. Recarga la página."); return; }
       setFactorId(enrolled.id); setQr(enrolled.totp.qr_code); setSecret(enrolled.totp.secret);
     })();

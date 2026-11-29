@@ -285,9 +285,9 @@ export function ProductEditor({ initial, data }: { initial: ProductInput; data: 
             </div>
           )}
         </Card>
-        <Card title="Dirección y Google (opcional)" step={8} collapsible summary={`dorata18k.com/${d.category_slug || "categoria"}/${d.slug || "…"}`}>
+        <Card title="Dirección y Google (opcional)" step={8} collapsible summary={`mariaferjoyeria.com/${d.category_slug || "categoria"}/${d.slug || "…"}`}>
           <div className="grid gap-4">
-            <GooglePreview title={d.seo_title || `${d.name || "Producto"} | D'ORATA`} url={`dorata18k.com › ${d.category_slug || "categoria"} › ${d.slug || "…"}`} description={d.seo_description || d.short_description} />
+            <GooglePreview title={d.seo_title || `${d.name || "Producto"} | Mariafer`} url={`mariaferjoyeria.com › ${d.category_slug || "categoria"} › ${d.slug || "…"}`} description={d.seo_description || d.short_description} />
             <label className={labelCls}>Dirección en la tienda
               <span className="flex h-11 items-center overflow-hidden rounded-[4px] border border-line bg-ivory focus-within:border-gold-deep">
                 <span className="max-w-[45%] shrink-0 truncate border-r border-line bg-cream px-3 text-[14px] leading-[44px] text-ink-3">/{d.category_slug || "categoria"}/</span>

@@ -210,7 +210,7 @@ export function CampaignEditor({ initial, pages }: { initial: CampaignInput; pag
                 {d.countdown_end_behavior === "swap_message" && (
                   <div className="fade-in grid gap-2 rounded-[4px] border border-line p-3">
                     <label className={labelCls}>Mensaje al llegar a cero
-                      <textarea rows={2} aria-label="Mensaje al llegar a cero" maxLength={140} value={d.after_text} onChange={(e) => set("after_text", e.target.value.replace(/\n/g, " "))} placeholder="Ej: ✦ D'ORATA YA ESTÁ DISPONIBLE · COMPRA AHORA ✦" className={`resize-none ${areaCls}`} />
+                      <textarea rows={2} aria-label="Mensaje al llegar a cero" maxLength={140} value={d.after_text} onChange={(e) => set("after_text", e.target.value.replace(/\n/g, " "))} placeholder="Ej: ✦ MARIAFER YA ESTÁ DISPONIBLE · COMPRA AHORA ✦" className={`resize-none ${areaCls}`} />
                     </label>
                     <LinkFields idPrefix="Al llegar a cero" pages={pages} url={d.after_link_url} label={d.after_link_label} onUrl={(v) => set("after_link_url", v)} onLabel={(v) => set("after_link_label", v)} labelPlaceholder="Ej: Comprar" />
                   </div>

@@ -1,10 +1,10 @@
 -- =============================================================================
--- D'ORATA — Datos iniciales. SOLO lo que la dueña definió; todo editable en el panel.
+-- Mariafer Joyería — Datos iniciales. SOLO lo que la dueña definió; todo editable en el panel.
 -- Nada de precios, tarifas de envío ni tasas inventadas: quedan vacíos o inactivos
 -- hasta que se configuren.
 -- =============================================================================
 
--- Garantías (texto entregado por D'ORATA, nov-2026)
+-- Garantías (texto entregado por Mariafer, nov-2026)
 with p as (
   insert into public.warranty_policies (code, duration_months, sort_order) values
     ('finished_pieces_1y', 12, 1),
@@ -41,7 +41,7 @@ with p as (
 insert into public.warranty_policy_translations (warranty_policy_id, locale, name, summary, coverage_md, exclusions_md)
 select p.id, 'es', 'Hilo, neopreno y armado',
   'No incluidos en la garantía de 5 años de la balinería. Condiciones por definir.',
-  '[Pendiente de definir por D''ORATA]', '[Pendiente de definir por D''ORATA]'
+  '[Pendiente de definir por Mariafer]', '[Pendiente de definir por Mariafer]'
 from p;
 
 -- Categorías iniciales (ejemplos de la dueña). "Nuevos" y "Ofertas" son automáticas.
@@ -97,7 +97,7 @@ with p (kind, slug, title, sort_order, skeleton) as (values
   ('shipping',   'envios',                  'Política de Envíos',                  5, E'[Métodos, costos y tiempos se muestran desde Configuración › Envíos]\n\n> [REQUIERE REVISIÓN]'),
   ('returns',    'cambios-y-devoluciones',  'Política de Cambios y Devoluciones',  6, E'> [REQUIERE REVISIÓN LEGAL]'),
   ('refunds',    'reembolsos',              'Política de Reembolsos',              7, E'> [REQUIERE REVISIÓN LEGAL]'),
-  ('warranty',   'garantia',                'Garantía D''ORATA',                   8, E'[Se compone desde Configuración › Garantías: coberturas 1 año / 5 años y exclusiones]'),
+  ('warranty',   'garantia',                'Garantía Mariafer',                   8, E'[Se compone desde Configuración › Garantías: coberturas 1 año / 5 años y exclusiones]'),
   ('contact',    'contacto',                'Información de contacto comercial',   9, E'[Razón social · correo · WhatsApp · dirección comercial cuando corresponda]')
 ), ins as (
   insert into public.pages (kind, is_published, sort_order)
@@ -114,28 +114,28 @@ with c as (
   insert into public.announcement_campaigns
     (internal_name, is_active, priority, starts_at, ends_at, timezone, style, motion, marquee_speed,
      countdown_enabled, countdown_target_at, countdown_end_behavior, after_link_url)
-  values ('Lanzamiento D''ORATA', true, 10,
+  values ('Lanzamiento Mariafer', true, 10,
           timestamp '2026-11-25 00:00:00' at time zone 'America/New_York', null,
           'America/New_York', 'black', 'marquee', 36,
           true, timestamp '2026-12-02 00:00:00' at time zone 'America/New_York', 'swap_message', '/')
   returning id
 ), t as (
   insert into public.announcement_campaign_translations (campaign_id, locale, countdown_text, after_text, after_link_label)
-  select c.id, 'es', 'Faltan {countdown}', '✦ D''ORATA YA ESTÁ DISPONIBLE · COMPRA AHORA ✦', 'Comprar' from c
+  select c.id, 'es', 'Faltan {countdown}', '✦ MARIAFER YA ESTÁ DISPONIBLE · COMPRA AHORA ✦', 'Comprar' from c
   returning campaign_id
 ), m as (
   insert into public.announcement_messages (campaign_id, position) select c.id, 1 from c returning id
 )
 insert into public.announcement_message_translations (message_id, locale, text)
-select m.id, 'es', '✦ LANZAMIENTO D''ORATA · 2 DE DICIEMBRE · MUY PRONTO ✦' from m;
+select m.id, 'es', '✦ LANZAMIENTO MARIAFER · 2 DE DICIEMBRE · MUY PRONTO ✦' from m;
 
 -- Inventario de almacenamiento PROPIO conocido (los de terceros se agregan al activar cada integración).
 insert into public.cookie_declarations (name, provider, category, storage, purpose, duration) values
-  ('dorata_consent', 'D''ORATA', 'essential', 'cookie',
+  ('dorata_consent', 'Mariafer Joyería', 'essential', 'cookie',
    '{"es":"Guarda tus preferencias de cookies y el identificador técnico del consentimiento."}', '12 meses'),
-  ('dorata_cart', 'D''ORATA', 'essential', 'local_storage',
+  ('dorata_cart', 'Mariafer Joyería', 'essential', 'local_storage',
    '{"es":"Recuerda los productos de tu carrito en este dispositivo."}', 'Hasta vaciar el carrito'),
-  ('sb-auth-token', 'D''ORATA (Supabase)', 'essential', 'cookie',
+  ('sb-auth-token', 'Mariafer Joyería (Supabase)', 'essential', 'cookie',
    '{"es":"Mantiene tu sesión iniciada si creas una cuenta."}', 'Sesión / hasta cerrar sesión');
 
 -- Integraciones de analítica/publicidad: creadas APAGADAS y sin ID.
@@ -146,5 +146,5 @@ insert into public.tracking_integrations (provider, display_name, consent_catego
 
 -- Empaque (confirmado por la dueña, sin prometer modelo/color/presentación específica).
 update public.store_settings
-   set packaging_note = '{"es":"Tu pieza llega cuidadosamente presentada en estuche D''ORATA."}'::jsonb
+   set packaging_note = '{"es":"Tu pieza llega cuidadosamente presentada en estuche Mariafer."}'::jsonb
  where id = 1;

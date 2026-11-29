@@ -9,20 +9,20 @@ import type { Announcement } from "@/lib/announcement";
  */
 
 export const DEMO_SETTINGS: StoreSettings = {
-  storeName: "D'ORATA",
+  storeName: "Mariafer Joyería",
   descriptor: "Oro laminado 18K",
   logoUrl: null,
   whatsappE164: null, // ⚠ pendiente: número de WhatsApp de la dueña (sin número no se muestra el botón)
   contactEmail: null,
-  social: { instagram: "https://www.instagram.com/dorata18k", tiktok: "https://www.tiktok.com/@dorata18k" },
-  socialHandle: "@dorata18k",
+  social: { instagram: "https://www.instagram.com/mariaferjoyeria", tiktok: "https://www.tiktok.com/@mariaferjoyeria" },
+  socialHandle: "@mariaferjoyeria",
   testimonialsEnabled: false, // sin testimonios reales → la sección no se muestra
-  packagingNote: "Tu pieza llega cuidadosamente presentada en estuche D'ORATA.", // confirmado por la dueña
+  packagingNote: "Tu pieza llega cuidadosamente presentada en estuche Mariafer.", // confirmado por la dueña
   newsletterEnabled: true,
   isDemo: true,
 };
 
-/** Garantías: texto entregado por D'ORATA (igual al seed SQL). */
+/** Garantías: texto entregado por Mariafer (igual al seed SQL). */
 const COVERAGE = `Cubre la pérdida o el cambio de color y las condiciones propias del proceso de laminado, incluso con exposición a piscina, mar, sudor, cremas y lociones.
 
 Según corresponda, también puede cubrir:
@@ -46,7 +46,7 @@ export const DEMO_WARRANTIES: WarrantyPolicy[] = [
 const W1 = DEMO_WARRANTIES[0]!;
 const W5 = DEMO_WARRANTIES[1]!;
 /** Hilo/neopreno y armado: sin duración hasta que la dueña la defina. */
-export const WEAR: WarrantyPolicy = { code: "wear_components", months: null, name: "Hilo, neopreno y armado", summary: "No incluidos en la garantía de 5 años de la balinería. Condiciones por definir.", coverageMd: "[Pendiente de definir por D'ORATA]", exclusionsMd: "[Pendiente de definir por D'ORATA]", categoryNames: [] };
+export const WEAR: WarrantyPolicy = { code: "wear_components", months: null, name: "Hilo, neopreno y armado", summary: "No incluidos en la garantía de 5 años de la balinería. Condiciones por definir.", coverageMd: "[Pendiente de definir por Mariafer]", exclusionsMd: "[Pendiente de definir por Mariafer]", categoryNames: [] };
 
 const cat = (id: string, slug: string, name: string, illustration: Category["image"]["illustration"], autoRule: Category["autoRule"] = null, tint?: string): Category => ({
   id, slug, name, description: null, autoRule, showInNav: true,
@@ -117,7 +117,7 @@ export const DEMO_PRODUCTS: ProductDetail[] = seeds.map((s) => {
     defaultVariantId: variants[0]!.id, variantCount: variants.length,
     available: variants.some((v) => v.available),
     publishedAt: new Date(NOW - s.days * 86_400_000).toISOString(),
-    shortDescription: s.short, descriptionMd: `${s.short}\n\nCada pieza D'ORATA llega con su certificado de autenticidad.`,
+    shortDescription: s.short, descriptionMd: `${s.short}\n\nCada pieza Mariafer llega con su certificado de autenticidad.`,
     material: s.material ?? null, measurements: s.measurements ?? null, color: s.color ?? "Dorado",
     shippingNotes: null,
     variants, warranty: s.warranty, warrantyComponents: s.components ?? [],
@@ -128,20 +128,20 @@ export const DEMO_PRODUCTS: ProductDetail[] = seeds.map((s) => {
 const legal = (kind: string, slug: string, title: string, bodyMd: string): LegalPage => ({ kind, slug, title, bodyMd, versionLabel: null, effectiveAt: null, inReview: true });
 export const DEMO_LEGAL: LegalPage[] = [
   legal("privacy", "privacidad", "Política de Privacidad", "## Quiénes somos\n[Razón social, nombre comercial, contacto de privacidad]\n\n## Qué datos recogemos y para qué\n[Pedidos, entrega, soporte, garantías, obligaciones fiscales, prevención de fraude, comunicaciones autorizadas]\n\n## Con quién los compartimos\n[Stripe (pagos), transportistas, proveedores de email y hosting]\n\n## No vendemos tu información personal\n\n## Tus derechos y cómo ejercerlos\n[Formulario de privacidad · plazos · derechos por estado]\n\n## Menores de edad\n[La tienda no está dirigida a niños; no recogemos intencionalmente datos de menores]\n\n## Cambios a esta política\n\n> [REQUIERE REVISIÓN LEGAL]"),
-  legal("cookies", "cookies", "Política de Cookies", "## Qué son las cookies\n\n## Categorías\nEsenciales · Analíticas · Marketing · Personalización\n\n## Lista de cookies\n- **dorata_consent** (D'ORATA, esencial, 12 meses): guarda tus preferencias de cookies.\n- **dorata_cart** (D'ORATA, esencial, almacenamiento local): recuerda tu carrito en este dispositivo.\n\n## Cómo cambiar tus preferencias\nUsa el enlace \"Preferencias de privacidad\" al final de cada página.\n\n> [REQUIERE REVISIÓN LEGAL]"),
+  legal("cookies", "cookies", "Política de Cookies", "## Qué son las cookies\n\n## Categorías\nEsenciales · Analíticas · Marketing · Personalización\n\n## Lista de cookies\n- **dorata_consent** (Mariafer, esencial, 12 meses): guarda tus preferencias de cookies.\n- **dorata_cart** (Mariafer, esencial, almacenamiento local): recuerda tu carrito en este dispositivo.\n\n## Cómo cambiar tus preferencias\nUsa el enlace \"Preferencias de privacidad\" al final de cada página.\n\n> [REQUIERE REVISIÓN LEGAL]"),
   legal("terms", "terminos-y-condiciones", "Términos y Condiciones", "> [REQUIERE REVISIÓN LEGAL]"),
   legal("site_terms", "terminos-de-uso", "Términos de uso del sitio", "> [REQUIERE REVISIÓN LEGAL]"),
   legal("shipping", "envios", "Política de Envíos", "[Métodos, costos y tiempos se muestran desde Configuración › Envíos]\n\n> [REQUIERE REVISIÓN]"),
   legal("returns", "cambios-y-devoluciones", "Política de Cambios y Devoluciones", "> [REQUIERE REVISIÓN LEGAL]"),
   legal("refunds", "reembolsos", "Política de Reembolsos", "> [REQUIERE REVISIÓN LEGAL]"),
-  legal("warranty", "garantia", "Garantía D'ORATA", ""),
+  legal("warranty", "garantia", "Garantía Mariafer", ""),
   legal("contact", "contacto", "Información de contacto comercial", "[Razón social · correo · WhatsApp · dirección comercial cuando corresponda]"),
 ];
 
 /** Banner de lanzamiento: idéntico a lo que devuelve current_announcement() con el seed aprobado. */
 export function demoAnnouncement(nowMs: number): Announcement | null {
   const target = "2026-12-02T05:00:00.000Z"; // 2-dic-2026 00:00 America/New_York
-  const after = { text: "✦ D'ORATA YA ESTÁ DISPONIBLE · COMPRA AHORA ✦", link_url: "/", link_label: "Comprar" };
+  const after = { text: "✦ MARIAFER YA ESTÁ DISPONIBLE · COMPRA AHORA ✦", link_url: "/", link_label: "Comprar" };
   const base = {
     campaign_id: "demo-launch", style: "black" as const, bg_color: null, text_color: null,
     motion: "marquee" as const, marquee_speed: 36, rotate_interval_seconds: 5, repeat: true,
@@ -153,6 +153,6 @@ export function demoAnnouncement(nowMs: number): Announcement | null {
   return {
     ...base, mode: "countdown", countdown_target_at: target, next_change_at: target, after,
     items: [{ text: "Faltan {countdown}", countdown: true, link_url: null, link_label: null },
-            { text: "✦ LANZAMIENTO D'ORATA · 2 DE DICIEMBRE · MUY PRONTO ✦", link_url: null, link_label: null }],
+            { text: "✦ LANZAMIENTO MARIAFER · 2 DE DICIEMBRE · MUY PRONTO ✦", link_url: null, link_label: null }],
   };
 }

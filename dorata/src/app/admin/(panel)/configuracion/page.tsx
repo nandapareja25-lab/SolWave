@@ -30,7 +30,7 @@ export default async function StoreConfigPage() {
       <Card title="Contacto, redes y presentación" step={2}>
         <ActionForm action={saveGeneral} submitLabel="Guardar contacto y presentación">
           <label className={labelCls}>Correo de contacto
-            <input name="contact_email" type="email" defaultValue={s.contact_email ?? ""} placeholder="Ej: hola@dorata18k.com" className={inputCls} />
+            <input name="contact_email" type="email" defaultValue={s.contact_email ?? ""} placeholder="Ej: hola@mariaferjoyeria.com" className={inputCls} />
             {!s.contact_email && <span className="text-[12px] font-normal text-gold-deep">Sin correo, tus clientas no tienen cómo escribirte desde la tienda.</span>}
           </label>
           <label className={labelCls}>

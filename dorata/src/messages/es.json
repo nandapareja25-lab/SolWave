@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "D'ORATA · Oro laminado 18K",
+    "title": "Mariafer Joyería · Oro laminado 18K",
     "description": "Joyas en oro laminado 18K con garantía de color por escrito. Cadenas, aretes, dijes, pulseras y sets. Envíos en Estados Unidos."
   },
   "nav": {
@@ -29,12 +29,12 @@
     "heroCta": "Elegir mi pieza",
     "heroSecondary": "Ver sets",
     "categoriesTitle": "Encuentra tu pieza",
-    "featuredKicker": "Selección D'ORATA",
+    "featuredKicker": "Selección Mariafer",
     "featuredTitle": "Destacados",
     "newKicker": "Recién llegados",
     "newTitle": "Nuevos ingresos",
     "seeAll": "Ver todo",
-    "warrantyKicker": "Garantía D'ORATA",
+    "warrantyKicker": "Garantía Mariafer",
     "warrantyTitle": "Tu color, protegido por escrito",
     "warrantyCovers": "Incluso con piscina, mar, sudor, cremas y lociones.",
     "warrantyLink": "Ver garantía completa",
@@ -46,7 +46,7 @@
     "explainLayerGold": "Capa de oro 18K",
     "explainLayerBase": "Base metálica",
     "explainBody": "Una capa de oro de 18 quilates sobre una base metálica resistente: el brillo del oro, pensado para usarse todos los días.",
-    "benefitsTitle": "Por qué D'ORATA",
+    "benefitsTitle": "Por qué Mariafer",
     "benefitCertTitle": "Certificado de autenticidad",
     "benefitCertBody": "Cada compra incluye su tarjeta física con tu número de orden.",
     "benefitWarrantyTitle": "Garantía de color",
@@ -140,7 +140,7 @@
     "help": "Ayuda",
     "legal": "Legal",
     "privacyPrefs": "Preferencias de privacidad",
-    "rights": "© {year} D'ORATA. Todos los derechos reservados.",
+    "rights": "© {year} Mariafer Joyería. Todos los derechos reservados.",
     "demo": "Vista de demostración: catálogo y precios de ejemplo."
   },
   "cookies": {
@@ -169,10 +169,10 @@
     "submitting": "Enviando…",
     "waitlistSubmit": "Quiero acceso al lanzamiento",
     "success": "Listo. Te escribiremos con las novedades.",
-    "waitlistSuccess": "Listo. Recibirás el acceso al lanzamiento y las novedades de D'ORATA.",
+    "waitlistSuccess": "Listo. Recibirás el acceso al lanzamiento y las novedades de Mariafer.",
     "invalid": "Revisa el correo: parece incompleto.",
     "unavailable": "No pudimos guardar tu correo en este momento. Inténtalo en unos minutos o escríbenos por Instagram.",
-    "legal": "Recibirás novedades de D'ORATA. Puedes darte de baja en cualquier correo. Ver Privacidad.",
+    "legal": "Recibirás novedades de Mariafer. Puedes darte de baja en cualquier correo. Ver Privacidad.",
     "offline": "Sin conexión. Revisa tu internet e inténtalo de nuevo."
   },
   "comingSoon": {
@@ -185,7 +185,7 @@
     "minutes": "minutos",
     "seconds": "segundos",
     "arrived": "Estamos abriendo las puertas.",
-    "benefit": "Sé de las primeras en descubrir D'ORATA"
+    "benefit": "Sé de las primeras en descubrir Mariafer"
   },
   "maintenance": {
     "title": "Volvemos en un momento",
@@ -199,7 +199,7 @@
     "covers": "Qué cubre",
     "excludes": "Qué no cubre",
     "componentsTitle": "Piezas con componentes distintos",
-    "componentsBody": "En las pulseras artesanales D'ORATA, la balinería de oro laminado conserva su garantía de color de {long}. El hilo, el neopreno y el armado no tienen esa misma garantía: sus condiciones se publicarán aquí cuando estén definidas.",
+    "componentsBody": "En las pulseras artesanales Mariafer, la balinería de oro laminado conserva su garantía de color de {long}. El hilo, el neopreno y el armado no tienen esa misma garantía: sus condiciones se publicarán aquí cuando estén definidas.",
     "setsNote": "Los sets compuestos por piezas terminadas llevan {short} de garantía, salvo que un componente tenga expresamente otra.",
     "returnsSeparate": "La garantía cubre el color y el proceso de laminado. Los cambios y devoluciones se rigen por su propia política."
   },

@@ -4,7 +4,7 @@ import { getCategories, getCollections, getLegalPages, listProducts } from "@/se
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://dorata18k.com";
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://mariaferjoyeria.com";
   const base: MetadataRoute.Sitemap = [
     { url: site, changeFrequency: "daily", priority: 1 },
     { url: `${site}/tienda`, changeFrequency: "daily", priority: 0.9 },

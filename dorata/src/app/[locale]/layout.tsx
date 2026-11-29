@@ -17,12 +17,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "meta" });
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://dorata18k.com";
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://mariaferjoyeria.com";
   return {
     metadataBase: new URL(site),
-    title: { default: t("title"), template: "%s · D'ORATA" },
+    title: { default: t("title"), template: "%s · Mariafer Joyería" },
     description: t("description"),
-    openGraph: { siteName: "D'ORATA", locale: "es_US", type: "website", title: t("title"), description: t("description") },
+    openGraph: { siteName: "Mariafer Joyería", locale: "es_US", type: "website", title: t("title"), description: t("description") },
     alternates: { canonical: "/" },
     robots: { index: true, follow: true },
   };

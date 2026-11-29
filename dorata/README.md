@@ -1,4 +1,4 @@
-# D'ORATA · Oro Laminado 18K — Tienda online
+# Mariafer Joyería · Oro Laminado 18K — Tienda online
 
 Plataforma de ecommerce propia para **dorata18k.com**: tienda pública mobile-first + panel administrativo privado.
 

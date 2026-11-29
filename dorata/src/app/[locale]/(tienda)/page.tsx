@@ -179,7 +179,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {(settings.social.instagram || settings.social.tiktok) && (
         <section aria-labelledby="social-title" className="velvet mt-16 px-4 py-12">
           <div className="mx-auto max-w-6xl">
-            <SectionHeading id="social-title" kicker={t("socialKicker")} title={settings.socialHandle ?? "D'ORATA"} tone="dark" />
+            <SectionHeading id="social-title" kicker={t("socialKicker")} title={settings.socialHandle ?? "Mariafer"} tone="dark" />
             <p className="-mt-2 text-[14px] text-on-dark-2">{t("socialBody")}</p>
             <div className="mt-6 grid grid-cols-2 gap-2">
               {settings.social.instagram && (

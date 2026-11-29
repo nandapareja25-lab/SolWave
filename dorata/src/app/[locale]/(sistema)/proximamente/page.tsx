@@ -10,7 +10,7 @@ import { definedByDuration, formatWarranty } from "@/lib/warranty";
 import { getAnnouncement, getStoreModeInfo, getStoreSettings, getWarrantyPolicies } from "@/server/catalog";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Muy pronto", description: "D'ORATA · Oro laminado 18K. Lanzamiento el 2 de diciembre de 2026." };
+export const metadata: Metadata = { title: "Muy pronto", description: "Mariafer Joyería · Oro laminado 18K. Lanzamiento el 2 de diciembre de 2026." };
 
 export default async function ComingSoonPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

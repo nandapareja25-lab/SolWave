@@ -11,7 +11,7 @@ export async function Footer() {
   const byKind = (k: string) => legal.find((p) => p.kind === k && p.inFooter !== false);
   const help = ["contact", "shipping", "returns", "refunds", "warranty"].map(byKind).filter(Boolean) as { slug: string; title: string }[];
   const legalLinks = ["privacy", "cookies", "terms", "site_terms"].map(byKind).filter(Boolean) as { slug: string; title: string }[];
-  const short = (title: string) => title.replace(/^Política de (Cambios y )?/, "").replace("Información de contacto comercial", "Contacto").replace("Garantía D'ORATA", "Garantía");
+  const short = (title: string) => title.replace(/^Política de (Cambios y )?/, "").replace("Información de contacto comercial", "Contacto").replace("Garantía Mariafer", "Garantía");
   const social = [
     { href: settings.social.instagram, label: "Instagram", Icon: Instagram },
     { href: settings.social.tiktok, label: "TikTok", Icon: Music2 },

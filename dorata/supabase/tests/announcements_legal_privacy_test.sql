@@ -19,11 +19,11 @@ begin
   r := public.current_announcement('es', timestamp '2026-11-30 18:00:00' at time zone 'America/New_York');
   assert r ->> 'mode' = 'countdown', r::text;
   assert r -> 'items' -> 0 ->> 'text' = 'Faltan {countdown}';
-  assert r -> 'items' -> 1 ->> 'text' = '✦ LANZAMIENTO D''ORATA · 2 DE DICIEMBRE · MUY PRONTO ✦';
+  assert r -> 'items' -> 1 ->> 'text' = '✦ LANZAMIENTO MARIAFER · 2 DE DICIEMBRE · MUY PRONTO ✦';
   assert (r ->> 'countdown_target_at')::timestamptz = timestamp '2026-12-02 00:00:00' at time zone 'America/New_York';
-  assert r -> 'after' ->> 'text' = '✦ D''ORATA YA ESTÁ DISPONIBLE · COMPRA AHORA ✦', 'el navegador recibe el mensaje siguiente para cambiar sin recargar';
+  assert r -> 'after' ->> 'text' = '✦ MARIAFER YA ESTÁ DISPONIBLE · COMPRA AHORA ✦', 'el navegador recibe el mensaje siguiente para cambiar sin recargar';
   r := public.current_announcement('es', timestamp '2026-12-02 00:00:00' at time zone 'America/New_York');
-  assert r ->> 'mode' = 'after' and r -> 'items' -> 0 ->> 'text' = '✦ D''ORATA YA ESTÁ DISPONIBLE · COMPRA AHORA ✦', r::text;
+  assert r ->> 'mode' = 'after' and r -> 'items' -> 0 ->> 'text' = '✦ MARIAFER YA ESTÁ DISPONIBLE · COMPRA AHORA ✦', r::text;
   r := public.current_announcement('es', timestamp '2027-03-01 00:00:00' at time zone 'America/New_York');
   assert r ->> 'mode' = 'after', 'sin fecha de fin: sigue hasta que la dueña lo reemplace';
   raise notice 'OK A0 — lanzamiento real: cuenta regresiva hasta el 2 de diciembre y luego "ya disponible"';
@@ -46,20 +46,20 @@ end $$;
 delete from public.announcement_campaigns;
 with c as (
   insert into public.announcement_campaigns (internal_name, is_active, priority, starts_at, ends_at, style, motion)
-  values ('Lanzamiento D''ORATA', true, 10,
+  values ('Lanzamiento Mariafer', true, 10,
           timestamp '2026-11-25 00:00:00' at time zone 'America/New_York',
           timestamp '2026-12-02 23:59:59' at time zone 'America/New_York', 'black', 'marquee')
   returning id
 ), m as (insert into public.announcement_messages (campaign_id, position) select id, 1 from c returning id)
 insert into public.announcement_message_translations (message_id, locale, text)
-select id, 'es', '✨ LANZAMIENTO D''ORATA — 2 DE DICIEMBRE ✨' from m;
+select id, 'es', '✨ LANZAMIENTO MARIAFER — 2 DE DICIEMBRE ✨' from m;
 do $$
 declare r jsonb;
 begin
   r := public.current_announcement('es', timestamp '2026-11-24 23:59:00' at time zone 'America/New_York');
   assert r is null, 'antes del inicio no debe mostrarse';
   r := public.current_announcement('es', timestamp '2026-11-26 12:00:00' at time zone 'America/New_York');
-  assert r ->> 'mode' = 'messages' and r -> 'items' -> 0 ->> 'text' = '✨ LANZAMIENTO D''ORATA — 2 DE DICIEMBRE ✨', r::text;
+  assert r ->> 'mode' = 'messages' and r -> 'items' -> 0 ->> 'text' = '✨ LANZAMIENTO MARIAFER — 2 DE DICIEMBRE ✨', r::text;
   assert r ->> 'motion' = 'marquee';
   r := public.current_announcement('es', timestamp '2026-12-02 23:59:30' at time zone 'America/New_York');
   assert r is not null, 'el 2-dic a las 11:59 p. m. sigue visible';
@@ -103,7 +103,7 @@ with c as (
   returning id
 )
 insert into public.announcement_campaign_translations (campaign_id, locale, countdown_text, after_text, after_link_label)
-select id, 'es', 'D''ORATA llega en {countdown}', '✨ D''ORATA YA ESTÁ DISPONIBLE — COMPRA AHORA ✨', 'Comprar' from c;
+select id, 'es', 'MARIAFER llega en {countdown}', '✨ MARIAFER YA ESTÁ DISPONIBLE — COMPRA AHORA ✨', 'Comprar' from c;
 do $$
 declare r jsonb;
 begin

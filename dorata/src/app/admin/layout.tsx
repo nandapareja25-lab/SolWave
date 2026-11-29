@@ -7,7 +7,7 @@ const display = Bodoni_Moda({ subsets: ["latin"], variable: "--font-bodoni", dis
 const sans = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Panel · D'ORATA", template: "%s · Panel D'ORATA" },
+  title: { default: "Panel · Mariafer", template: "%s · Panel Mariafer" },
   robots: { index: false, follow: false },
 };
 export const viewport: Viewport = { themeColor: "#16130F", width: "device-width", initialScale: 1 };
