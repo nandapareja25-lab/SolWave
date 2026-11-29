@@ -10,14 +10,14 @@ import { definedByDuration, formatWarranty } from "@/lib/warranty";
 import { getAnnouncement, getStoreModeInfo, getStoreSettings, getWarrantyPolicies } from "@/server/catalog";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Muy pronto", description: "Mariafer Joyería · Oro laminado 18K. Lanzamiento el 2 de diciembre de 2026." };
+export const metadata: Metadata = { title: "Muy pronto", description: "Mariafer Joyería · Oro laminado 18K. Muy pronto." };
 
 export default async function ComingSoonPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const [t, settings, announcement, mode, warranties] = await Promise.all([getTranslations("comingSoon"), getStoreSettings(), getAnnouncement(locale), getStoreModeInfo(), getWarrantyPolicies()]);
   const defined = definedByDuration(warranties);
-  // Objetivo del contador: la cuenta regresiva del banner o, si no hay, la apertura programada.
+  // Contador solo si la dueña anunció una fecha (en el banner o como fecha anunciada). La tienda no abre sola.
   const target = announcement?.countdown_target_at ?? mode.liveAt;
 
   const launchDate = target
@@ -25,28 +25,37 @@ export default async function ComingSoonPage({ params }: { params: Promise<{ loc
     : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center px-4 pb-12 pt-8 text-center">
-      <Logo logoUrl={settings.logoUrl} tone="dark" size="md" className="rise" />
-      <ProductImage image={{ url: null, illustration: "chain", alt: "Cadena en oro laminado 18K" }} surface="velvet" priority className="rise rise-1 filete-doble mt-4 h-[140px] w-full rounded-[4px]" />
-      <p className="rise rise-2 mt-6 text-[12px] font-semibold uppercase tracking-[.2em] text-gold">{t("eyebrow")}</p>
-      <h1 className="rise rise-2 mt-2 font-display text-[32px] leading-[1.1]">{t("title")}</h1>
-      <p className="rise rise-3 mt-3 text-[15px] leading-[1.55] text-on-dark-2">{t("body", { short: formatWarranty(defined[0]?.months), long: formatWarranty(defined.at(-1)?.months) })}</p>
-      <div className="rise rise-3 mt-6 w-full">
-        <p className="mb-3 text-[15px] text-on-dark">{t("benefit")}</p>
-        <NewsletterForm labels={await newsletterLabels(true)} source="waitlist" tone="dark" />
+    <div className="flex flex-1 flex-col">
+      {/* Banda oscura con el logo (el negro como acento, no como fondo de toda la página) */}
+      <section className="velvet px-4 pb-8 pt-8">
+        <div className="mx-auto flex max-w-lg flex-col items-center">
+          <Logo logoUrl={settings.logoUrl} tone="dark" size="md" className="rise" />
+          <ProductImage image={{ url: null, illustration: "chain", alt: "Cadena en oro laminado 18K" }} surface="velvet" priority className="rise rise-1 filete-doble mt-4 h-[140px] w-full rounded-[4px]" />
+        </div>
+      </section>
+      <div className="ivory-glow flex-1 px-4 pb-12 pt-8">
+        <div className="mx-auto flex max-w-lg flex-col items-center text-center">
+          <p className="rise rise-2 text-[12px] font-semibold uppercase tracking-[.2em] text-gold-deep">{t("eyebrow")}</p>
+          <h1 className="rise rise-2 mt-2 font-display text-[32px] leading-[1.1]">{t("title")}</h1>
+          <p className="rise rise-3 mt-3 text-[15px] leading-[1.55] text-ink-2">{t("body", { short: formatWarranty(defined[0]?.months), long: formatWarranty(defined.at(-1)?.months) })}</p>
+          <div className="rise rise-3 mt-6 w-full">
+            <p className="mb-3 text-[15px]">{t("benefit")}</p>
+            <NewsletterForm labels={await newsletterLabels(true)} source="waitlist" />
+          </div>
+          {target && (
+            <div className="rise rise-4 mt-8 w-full">
+              <BigCountdown tone="light" target={target} serverNow={Date.now()} labels={{ days: t("days"), hours: t("hours"), minutes: t("minutes"), seconds: t("seconds"), arrived: t("arrived") }} />
+              {launchDate && <p className="mt-3 text-[13px] text-ink-2">{t("launch", { date: launchDate })}</p>}
+            </div>
+          )}
+          {(settings.social.instagram || settings.social.tiktok) && (
+            <div className="mt-8 flex gap-2">
+              {settings.social.instagram && <a href={settings.social.instagram} target="_blank" rel="noopener noreferrer" aria-label={`Instagram ${settings.socialHandle ?? ""}`} className="press grid size-11 place-items-center rounded-full border border-gold-deep/60 text-gold-deep"><Instagram aria-hidden="true" size={20} strokeWidth={1.5} /></a>}
+              {settings.social.tiktok && <a href={settings.social.tiktok} target="_blank" rel="noopener noreferrer" aria-label={`TikTok ${settings.socialHandle ?? ""}`} className="press grid size-11 place-items-center rounded-full border border-gold-deep/60 text-gold-deep"><Music2 aria-hidden="true" size={20} strokeWidth={1.5} /></a>}
+            </div>
+          )}
+        </div>
       </div>
-      {target && (
-        <div className="rise rise-4 mt-8 w-full">
-          <BigCountdown target={target} serverNow={Date.now()} labels={{ days: t("days"), hours: t("hours"), minutes: t("minutes"), seconds: t("seconds"), arrived: t("arrived") }} />
-          {launchDate && <p className="mt-3 text-[13px] text-on-dark-2">{t("launch", { date: launchDate })}</p>}
-        </div>
-      )}
-      {(settings.social.instagram || settings.social.tiktok) && (
-        <div className="mt-8 flex gap-2">
-          {settings.social.instagram && <a href={settings.social.instagram} target="_blank" rel="noopener noreferrer" aria-label={`Instagram ${settings.socialHandle ?? ""}`} className="press grid size-11 place-items-center rounded-full border border-gold/70 text-gold"><Instagram aria-hidden="true" size={20} strokeWidth={1.5} /></a>}
-          {settings.social.tiktok && <a href={settings.social.tiktok} target="_blank" rel="noopener noreferrer" aria-label={`TikTok ${settings.socialHandle ?? ""}`} className="press grid size-11 place-items-center rounded-full border border-gold/70 text-gold"><Music2 aria-hidden="true" size={20} strokeWidth={1.5} /></a>}
-        </div>
-      )}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { configuredSiteUrl } from "@/lib/site";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Bodoni_Moda, Manrope } from "next/font/google";
@@ -17,13 +18,13 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "meta" });
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://mariaferjoyeria.com";
+  const site = configuredSiteUrl(); // sin dominio definitivo no se inventa uno
   return {
-    metadataBase: new URL(site),
+    ...(site ? { metadataBase: new URL(site) } : {}),
     title: { default: t("title"), template: "%s · Mariafer Joyería" },
     description: t("description"),
     openGraph: { siteName: "Mariafer Joyería", locale: "es_US", type: "website", title: t("title"), description: t("description") },
-    alternates: { canonical: "/" },
+    ...(site ? { alternates: { canonical: "/" } } : {}),
     robots: { index: true, follow: true },
   };
 }

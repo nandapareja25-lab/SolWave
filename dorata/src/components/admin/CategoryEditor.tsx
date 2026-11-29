@@ -1,5 +1,6 @@
 "use client";
 
+import { displayHost } from "@/lib/site";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ImagePlus, Loader2, Trash2 } from "lucide-react";
@@ -84,7 +85,7 @@ export function CategoryEditor({ initial, parents, warranties, storageBase, canD
             </label>
             <label className={labelCls}>Dirección en la tienda
               <span className="flex h-11 items-center overflow-hidden rounded-[4px] border border-line bg-ivory focus-within:border-gold-deep">
-                <span className="shrink-0 border-r border-line bg-cream px-3 text-[14px] leading-[44px] text-ink-3">mariaferjoyeria.com/</span>
+                <span className="shrink-0 border-r border-line bg-cream px-3 text-[14px] leading-[44px] text-ink-3">{displayHost()}/</span>
                 <input required maxLength={80} value={d.slug} onChange={(e) => { setSlugTouched(true); set("slug", slugify(e.target.value) || e.target.value.toLowerCase()); }}
                   className="h-full min-w-0 flex-1 bg-transparent px-3 text-[15px] text-ink outline-none" />
               </span>
@@ -120,10 +121,10 @@ export function CategoryEditor({ initial, parents, warranties, storageBase, canD
         </Card>
         <Card title="Cómo se ve en Google (opcional)" step={2}>
           <div className="grid gap-4">
-            <GooglePreview title={d.seo_title || `${d.name || "Categoría"} | Mariafer`} url={`mariaferjoyeria.com › ${d.slug || "categoria"}`} description={d.seo_description || d.description} />
+            <GooglePreview title={d.seo_title || `${d.name || "Categoría"} | Mariafer`} url={`${displayHost()} › ${d.slug || "categoria"}`} description={d.seo_description || d.description} />
             <label className={labelCls}>Título en Google
               <input maxLength={70} value={d.seo_title} onChange={(e) => set("seo_title", e.target.value)} className={inputCls} />
-              <span className={`${helpCls} flex justify-between gap-2`}><span>Vacío: “{d.name || "Categoría"} | D&apos;ORATA”.</span><span className="tabular">{d.seo_title.length}/70</span></span>
+              <span className={`${helpCls} flex justify-between gap-2`}><span>Vacío: “{d.name || "Categoría"} | Mariafer”.</span><span className="tabular">{d.seo_title.length}/70</span></span>
             </label>
             <label className={labelCls}>Descripción en Google
               <textarea maxLength={160} value={d.seo_description} onChange={(e) => set("seo_description", e.target.value)} className={`min-h-20 ${areaCls}`} />

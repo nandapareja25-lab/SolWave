@@ -12,34 +12,69 @@ insert into public.user_roles (user_id, role) values
   ('00000000-0000-0000-0000-0000000000b2', 'staff');
 
 -- ---------- A1: tu ejemplo — lanzamiento 25-nov → 2-dic 11:59 p. m. ----------
--- ---------- A0: la campaña REAL de lanzamiento (seed aprobado por la dueña) ----------
+-- ---------- A0: la campaña REAL de lanzamiento (sin fecha obligatoria, sin cambio automático) ----------
 do $$
 declare r jsonb;
 begin
   r := public.current_announcement('es', timestamp '2026-11-30 18:00:00' at time zone 'America/New_York');
-  assert r ->> 'mode' = 'countdown', r::text;
-  assert r -> 'items' -> 0 ->> 'text' = 'Faltan {countdown}';
-  assert r -> 'items' -> 1 ->> 'text' = '✦ LANZAMIENTO MARIAFER · 2 DE DICIEMBRE · MUY PRONTO ✦';
-  assert (r ->> 'countdown_target_at')::timestamptz = timestamp '2026-12-02 00:00:00' at time zone 'America/New_York';
-  assert r -> 'after' ->> 'text' = '✦ MARIAFER YA ESTÁ DISPONIBLE · COMPRA AHORA ✦', 'el navegador recibe el mensaje siguiente para cambiar sin recargar';
-  r := public.current_announcement('es', timestamp '2026-12-02 00:00:00' at time zone 'America/New_York');
-  assert r ->> 'mode' = 'after' and r -> 'items' -> 0 ->> 'text' = '✦ MARIAFER YA ESTÁ DISPONIBLE · COMPRA AHORA ✦', r::text;
-  r := public.current_announcement('es', timestamp '2027-03-01 00:00:00' at time zone 'America/New_York');
-  assert r ->> 'mode' = 'after', 'sin fecha de fin: sigue hasta que la dueña lo reemplace';
-  raise notice 'OK A0 — lanzamiento real: cuenta regresiva hasta el 2 de diciembre y luego "ya disponible"';
+  assert r ->> 'mode' = 'messages', r::text;
+  assert r -> 'items' -> 0 ->> 'text' = '✦ Lanzamiento de Mariafer · muy pronto ✦';
+  assert r -> 'after' is null or r -> 'after' = 'null'::jsonb, 'no hay mensaje automático de "compra ahora"';
+  r := public.current_announcement('es', timestamp '2026-12-02 00:00:01' at time zone 'America/New_York');
+  assert r ->> 'mode' = 'messages' and r -> 'items' -> 0 ->> 'text' = '✦ Lanzamiento de Mariafer · muy pronto ✦', 'el 2 de diciembre no cambia solo';
+  raise notice 'OK A0 — banner de lanzamiento sin fecha fija ni cambio automático a "compra ahora"';
 end $$;
 
--- ---------- S1: modo de la tienda ----------
+-- ---------- S1: modos de la tienda y apertura manual con requisitos ----------
 do $$
+declare r jsonb; v_cat uuid; v_prod uuid; v_var uuid; ok boolean;
 begin
   assert public.effective_store_mode() ->> 'mode' = 'coming_soon', 'arranca en Próximamente';
+  -- La fecha anunciada ya no abre la tienda sola
   update public.store_settings set live_at = timestamp '2026-12-02 00:00:00' at time zone 'America/New_York';
-  assert public.effective_store_mode(timestamp '2026-12-01 23:59:00' at time zone 'America/New_York') ->> 'mode' = 'coming_soon';
-  assert public.effective_store_mode(timestamp '2026-12-02 00:00:00' at time zone 'America/New_York') ->> 'mode' = 'live', 'abre sola si la dueña programó la hora';
+  assert public.effective_store_mode(timestamp '2026-12-10 00:00:00' at time zone 'America/New_York') ->> 'mode' = 'coming_soon', 'no se abre sola por fecha';
+  -- Catálogo y mantenimiento no exigen requisitos; ninguno permite comprar
+  update public.store_settings set store_mode = 'catalog';
+  assert public.effective_store_mode() ->> 'mode' = 'catalog';
+  assert not (public.effective_store_mode() ->> 'can_sell')::boolean, 'en catálogo no se puede comprar';
   update public.store_settings set store_mode = 'maintenance';
-  assert public.effective_store_mode(timestamp '2026-12-03 00:00:00' at time zone 'America/New_York') ->> 'mode' = 'maintenance', 'mantenimiento manda';
-  update public.store_settings set store_mode = 'coming_soon', live_at = null;
-  raise notice 'OK S1 — Próximamente / Tienda activa / Mantenimiento, con apertura programable';
+  assert public.effective_store_mode() ->> 'mode' = 'maintenance';
+  -- Venta activa sin requisitos: la base lo impide
+  begin
+    update public.store_settings set store_mode = 'live';
+    ok := false;
+  exception when others then
+    ok := sqlerrm = 'STORE_NOT_READY';
+  end;
+  assert ok, 'abrir la venta sin requisitos debe fallar con STORE_NOT_READY';
+  assert public.effective_store_mode() ->> 'mode' = 'maintenance', 'el modo no cambió';
+  r := public._store_readiness();
+  assert not (r ->> 'ready')::boolean and jsonb_array_length(r -> 'checks') = 8;
+  -- Se cumplen TODOS los requisitos → ahora sí se puede abrir
+  update public.business_settings set payments_ready = true, email_ready = true, tax_mode = 'manual_rates', cop_per_usd = 4000;
+  update public.store_settings set legal_name = 'Mariafer Studio LLC', contact_email = 'hola@test.local', privacy_email = 'privacidad@test.local';
+  update public.shipping_methods set is_active = true, price_cents = 599, eta_min_days = 3, eta_max_days = 5 where code = 'standard';
+  insert into public.page_versions (page_id, locale, version_label, title, body_md, effective_at, published_at)
+    select p.id, 'es', '1.0', t.title, 'Texto de prueba', now() - interval '1 minute', now() - interval '2 minutes'
+      from public.pages p join public.page_translations t on t.page_id = p.id and t.locale = 'es' where p.region_code is null;
+  update public.pages set is_published = true;
+  select id into v_cat from public.categories limit 1;
+  insert into public.products (status, primary_category_id) values ('draft', v_cat) returning id into v_prod;
+  insert into public.product_translations (product_id, locale, name, slug) values (v_prod, 'es', 'Pieza de prueba', 'pieza-prueba-s1');
+  insert into public.product_variants (product_id, sku, title, price_cents, is_default) values (v_prod, 'S1-TEST-1', 'Única', 4900, true) returning id into v_var;
+  insert into public.variant_costs (variant_id, original_currency, original_amount, fx_cop_per_usd) values (v_var, 'COP', 40000, 4000);
+  update public.products set status = 'active' where id = v_prod;
+  r := public._store_readiness();
+  assert (r ->> 'ready')::boolean, r::text;
+  update public.store_settings set store_mode = 'live';
+  assert public.effective_store_mode() ->> 'mode' = 'live' and (public.effective_store_mode() ->> 'can_sell')::boolean, 'venta activa con pago verificado';
+  -- Una pieza por debajo del costo vuelve a marcar el requisito
+  update public.product_variants set price_cents = 500 where id = v_var;
+  assert not (public._store_readiness() ->> 'ready')::boolean, 'pieza bajo costo detectada';
+  raise exception 'ROLLBACK_S1';
+exception when others then
+  if sqlerrm <> 'ROLLBACK_S1' then raise; end if;
+  raise notice 'OK S1 — 4 modos, sin apertura automática; venta activa solo con los 8 requisitos (bloqueado en la base)';
 end $$;
 
 -- Para A1–A4: campañas de prueba independientes del seed.
@@ -52,14 +87,14 @@ with c as (
   returning id
 ), m as (insert into public.announcement_messages (campaign_id, position) select id, 1 from c returning id)
 insert into public.announcement_message_translations (message_id, locale, text)
-select id, 'es', '✨ LANZAMIENTO MARIAFER — 2 DE DICIEMBRE ✨' from m;
+select id, 'es', '✨ Lanzamiento de Mariafer — 2 DE DICIEMBRE ✨' from m;
 do $$
 declare r jsonb;
 begin
   r := public.current_announcement('es', timestamp '2026-11-24 23:59:00' at time zone 'America/New_York');
   assert r is null, 'antes del inicio no debe mostrarse';
   r := public.current_announcement('es', timestamp '2026-11-26 12:00:00' at time zone 'America/New_York');
-  assert r ->> 'mode' = 'messages' and r -> 'items' -> 0 ->> 'text' = '✨ LANZAMIENTO MARIAFER — 2 DE DICIEMBRE ✨', r::text;
+  assert r ->> 'mode' = 'messages' and r -> 'items' -> 0 ->> 'text' = '✨ Lanzamiento de Mariafer — 2 DE DICIEMBRE ✨', r::text;
   assert r ->> 'motion' = 'marquee';
   r := public.current_announcement('es', timestamp '2026-12-02 23:59:30' at time zone 'America/New_York');
   assert r is not null, 'el 2-dic a las 11:59 p. m. sigue visible';
@@ -103,7 +138,7 @@ with c as (
   returning id
 )
 insert into public.announcement_campaign_translations (campaign_id, locale, countdown_text, after_text, after_link_label)
-select id, 'es', 'MARIAFER llega en {countdown}', '✨ MARIAFER YA ESTÁ DISPONIBLE — COMPRA AHORA ✨', 'Comprar' from c;
+select id, 'es', 'Mariafer llega en {countdown}', '✨ Mariafer ya está disponible — compra ahora ✨', 'Comprar' from c;
 do $$
 declare r jsonb;
 begin
@@ -111,7 +146,7 @@ begin
   assert r ->> 'mode' = 'countdown' and (r -> 'items' -> 0 ->> 'countdown')::boolean, r::text;
   assert (r ->> 'countdown_target_at')::timestamptz = '2026-12-02 09:00-05';
   r := public.current_announcement('es', '2026-12-02 09:00-05');
-  assert r ->> 'mode' = 'after' and r -> 'items' -> 0 ->> 'text' like '%YA ESTÁ DISPONIBLE%', 'al llegar a cero cambia el mensaje';
+  assert r ->> 'mode' = 'after' and r -> 'items' -> 0 ->> 'text' like '%ya está disponible%', 'al llegar a cero cambia el mensaje';
   update public.announcement_campaigns set countdown_end_behavior = 'hide' where internal_name = 'Cuenta regresiva';
   r := public.current_announcement('es', '2026-12-02 10:00-05');
   assert r ->> 'style' = 'black', 'con "ocultar", al llegar a cero vuelve la campaña siguiente en prioridad';

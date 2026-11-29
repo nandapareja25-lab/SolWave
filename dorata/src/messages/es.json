@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Mariafer Joyería · Oro laminado 18K",
-    "description": "Joyas en oro laminado 18K con garantía de color por escrito. Cadenas, aretes, dijes, pulseras y sets. Envíos en Estados Unidos."
+    "description": "Joyas en oro laminado 18K con garantía de color. Cadenas, aretes y pulseras."
   },
   "nav": {
     "menu": "Abrir menú",
@@ -25,17 +25,17 @@
     "heroTitleA": "Hecha para lucirse.",
     "heroTitleB": "Garantizada",
     "heroTitleC": "para durar.",
-    "heroSub": "¿Cansada de joyas doradas que se ponen negras en semanas? Las nuestras tienen garantía de color por escrito, incluso en el mar, la piscina y con el sudor.",
+    "heroSub": "¿Cansada de joyas doradas que se ponen negras en semanas? Las nuestras tienen garantía de color, incluso en el mar, la piscina y con el sudor.",
     "heroCta": "Elegir mi pieza",
     "heroSecondary": "Ver sets",
     "categoriesTitle": "Encuentra tu pieza",
-    "featuredKicker": "Selección Mariafer",
+    "featuredKicker": "Nuestra selección",
     "featuredTitle": "Destacados",
     "newKicker": "Recién llegados",
     "newTitle": "Nuevos ingresos",
     "seeAll": "Ver todo",
-    "warrantyKicker": "Garantía Mariafer",
-    "warrantyTitle": "Tu color, protegido por escrito",
+    "warrantyKicker": "Nuestra garantía",
+    "warrantyTitle": "Tu color, protegido",
     "warrantyCovers": "Incluso con piscina, mar, sudor, cremas y lociones.",
     "warrantyLink": "Ver garantía completa",
     "setsTitle": "Sets",
@@ -60,7 +60,9 @@
     "newsletterTitle": "Novedades primero",
     "newsletterBody": "Nuevos ingresos y sets antes que nadie.",
     "warrantyCertificate": "Certificado de autenticidad con tu número de orden",
-    "heroTrust": "Garantía por escrito · Certificado de autenticidad · Envíos en EE. UU.",
+    "trustColor": "Garantía de color",
+    "trustCertificate": "Certificado de autenticidad",
+    "trustShipping": "Envíos en EE. UU.",
     "benefitShipTitle": "Envíos en Estados Unidos",
     "benefitShipBody": "Ves el costo y el tiempo de entrega antes de pagar.",
     "benefitPackTitle": "Presentación cuidada"
@@ -69,6 +71,7 @@
     "new": "Nuevo",
     "sale": "Oferta",
     "addToCart": "Agregar al carrito",
+    "notForSale": "Muy pronto podrás comprar esta pieza en línea. Por ahora la tienda está en modo catálogo.",
     "added": "Agregado",
     "quickAdd": "Agregar {name} al carrito",
     "chooseOption": "Elegir opción",
@@ -133,7 +136,7 @@
     "removed": "Quitaste {name}",
     "undo": "Deshacer",
     "trustCert": "Certificado de autenticidad incluido",
-    "trustWarranty": "Garantía de color por escrito"
+    "trustWarranty": "Garantía de color"
   },
   "footer": {
     "shop": "Tienda",
@@ -177,14 +180,14 @@
   },
   "comingSoon": {
     "eyebrow": "Muy pronto",
-    "title": "Oro laminado 18K con garantía de color por escrito",
-    "body": "¿Piezas doradas que se ponen negras en semanas? Las nuestras tienen garantía de color por escrito: {short} en piezas terminadas y {long} en balinería.",
+    "title": "Oro laminado 18K con garantía de color",
+    "body": "¿Piezas doradas que se ponen negras en semanas? Las nuestras tienen garantía de color: {short} en piezas terminadas y {long} en balinería.",
     "launch": "Abrimos el {date}",
     "days": "días",
     "hours": "horas",
     "minutes": "minutos",
     "seconds": "segundos",
-    "arrived": "Estamos abriendo las puertas.",
+    "arrived": "Muy pronto abrimos las puertas.",
     "benefit": "Sé de las primeras en descubrir Mariafer"
   },
   "maintenance": {

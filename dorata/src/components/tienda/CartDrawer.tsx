@@ -15,7 +15,7 @@ export type CartLabels = {
   removed: string; undo: string; trustCert: string; trustWarranty: string;
 };
 
-export function CartDrawer({ labels, checkoutEnabled, packagingNote }: { labels: CartLabels; checkoutEnabled: boolean; packagingNote: string | null }) {
+export function CartDrawer({ labels, checkoutEnabled, certificatesReady, packagingNote }: { labels: CartLabels; checkoutEnabled: boolean; certificatesReady: boolean; packagingNote: string | null }) {
   const { lines, open, setOpen, setQty, remove, subtotalCents, lastRemoved, undoRemove, clearRemoved } = useCart();
   const close = () => setOpen(false);
   // "Deshacer" visible 5 s tras quitar una pieza
@@ -83,7 +83,7 @@ export function CartDrawer({ labels, checkoutEnabled, packagingNote }: { labels:
             </li>
           ))}
           <li className="grid gap-2 py-4 text-[13px] leading-[1.45] text-ink-2">
-            <span className="flex items-start gap-2"><BadgeCheck aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-gold-deep" strokeWidth={1.5} />{labels.trustCert}</span>
+            {certificatesReady && <span className="flex items-start gap-2"><BadgeCheck aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-gold-deep" strokeWidth={1.5} />{labels.trustCert}</span>}
             {packagingNote && <span className="flex items-start gap-2"><Gift aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-gold-deep" strokeWidth={1.5} />{packagingNote}</span>}
             {lines.every((l) => l.hasWarranty) && <span className="flex items-start gap-2"><ShieldCheck aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-gold-deep" strokeWidth={1.5} />{labels.trustWarranty}</span>}
           </li>

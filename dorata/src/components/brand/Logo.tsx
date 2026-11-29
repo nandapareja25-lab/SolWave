@@ -1,5 +1,5 @@
 /**
- * Logo PROVISIONAL (corona + MARIAFER + JOYERÍA · ORO LAMINADO 18K). Cuando la dueña sube su archivo
+ * Logo PROVISIONAL (corona + «Mariafer» + JOYERÍA · ORO LAMINADO 18K). La marca se escribe Mariafer: solo la M en mayúscula. Cuando la dueña sube su archivo
  * oficial en Configuración, `logoUrl` lo reemplaza sin tocar código.
  */
 type Props = { logoUrl?: string | null; tone?: "dark" | "light"; size?: "sm" | "md" | "lg"; className?: string };
@@ -22,8 +22,8 @@ export function Logo({ logoUrl, tone = "light", size = "md", className }: Props)
         <circle cx="60" cy="5" r="5" fill="url(#dg-ball)" />
         <circle cx="112" cy="12" r="4.5" fill="url(#dg-ball)" />
       </g>
-      <text x="75" y="39" textAnchor="middle" fill="url(#dg-gold)" style={{ fontFamily: "var(--font-display)", fontSize: 21, fontWeight: 500, letterSpacing: 2.4 }}>
-        MARIAFER
+      <text x="75" y="39" textAnchor="middle" fill="url(#dg-gold)" style={{ fontFamily: "var(--font-display)", fontSize: 25, fontWeight: 500, letterSpacing: 0.5 }}>
+        Mariafer
       </text>
       <text x="75" y="52" textAnchor="middle" fill={descriptorFill} style={{ fontFamily: "var(--font-sans)", fontSize: 5.6, fontWeight: 600, letterSpacing: 1.4 }}>
         JOYERÍA · ORO LAMINADO 18K

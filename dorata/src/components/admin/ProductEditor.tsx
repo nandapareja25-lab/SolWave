@@ -1,5 +1,6 @@
 "use client";
 
+import { displayHost } from "@/lib/site";
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -285,9 +286,9 @@ export function ProductEditor({ initial, data }: { initial: ProductInput; data: 
             </div>
           )}
         </Card>
-        <Card title="Dirección y Google (opcional)" step={8} collapsible summary={`mariaferjoyeria.com/${d.category_slug || "categoria"}/${d.slug || "…"}`}>
+        <Card title="Dirección y Google (opcional)" step={8} collapsible summary={`${displayHost()}/${d.category_slug || "categoria"}/${d.slug || "…"}`}>
           <div className="grid gap-4">
-            <GooglePreview title={d.seo_title || `${d.name || "Producto"} | Mariafer`} url={`mariaferjoyeria.com › ${d.category_slug || "categoria"} › ${d.slug || "…"}`} description={d.seo_description || d.short_description} />
+            <GooglePreview title={d.seo_title || `${d.name || "Producto"} | Mariafer`} url={`${displayHost()} › ${d.category_slug || "categoria"} › ${d.slug || "…"}`} description={d.seo_description || d.short_description} />
             <label className={labelCls}>Dirección en la tienda
               <span className="flex h-11 items-center overflow-hidden rounded-[4px] border border-line bg-ivory focus-within:border-gold-deep">
                 <span className="max-w-[45%] shrink-0 truncate border-r border-line bg-cream px-3 text-[14px] leading-[44px] text-ink-3">/{d.category_slug || "categoria"}/</span>
@@ -297,7 +298,7 @@ export function ProductEditor({ initial, data }: { initial: ProductInput; data: 
             </label>
 
             <label className={labelCls}>Título en Google<input maxLength={70} value={d.seo_title} onChange={(e) => set("seo_title", e.target.value)} className={inputCls} />
-              <span className={`${helpCls} flex justify-between gap-2`}><span>Vacío: “{d.name || "Producto"} | D&apos;ORATA”.</span><span className="tabular">{d.seo_title.length}/70</span></span>
+              <span className={`${helpCls} flex justify-between gap-2`}><span>Vacío: “{d.name || "Producto"} | Mariafer”.</span><span className="tabular">{d.seo_title.length}/70</span></span>
             </label>
             <label className={labelCls}>Descripción en Google<textarea maxLength={160} value={d.seo_description} onChange={(e) => set("seo_description", e.target.value)} className={`min-h-20 ${areaCls}`} />
               <span className={`${helpCls} flex justify-between gap-2`}><span>Vacío: se usa la frase corta.</span><span className="tabular">{d.seo_description.length}/160</span></span>

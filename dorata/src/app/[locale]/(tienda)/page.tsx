@@ -7,7 +7,7 @@ import { ProductCard } from "@/components/tienda/ProductCard";
 import { SectionHeading } from "@/components/tienda/SectionHeading";
 import { NewsletterForm } from "@/components/tienda/NewsletterForm";
 import { newsletterLabels } from "@/components/tienda/labels";
-import { getCategories, getHome, getStoreSettings, getWarrantyPolicies } from "@/server/catalog";
+import { getCategories, getHome, getStoreModeInfo, getStoreSettings, getWarrantyPolicies } from "@/server/catalog";
 import { formatUSD } from "@/lib/money";
 import { definedByDuration, formatWarranty as years } from "@/lib/warranty";
 import { Reveal } from "@/components/tienda/Reveal";
@@ -19,9 +19,11 @@ const joinEs = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, home, categories, warranties, settings] = await Promise.all([
-    getTranslations("home"), getHome(), getCategories(), getWarrantyPolicies(), getStoreSettings(),
+  const [t, home, categories, warranties, settings, mode] = await Promise.all([
+    getTranslations("home"), getHome(), getCategories(), getWarrantyPolicies(), getStoreSettings(), getStoreModeInfo(),
   ]);
+  // Solo se promete lo que ya funciona (pago, envíos, certificados).
+  const trust = [t("trustColor"), mode.certificatesReady && t("trustCertificate"), mode.shippingReady && t("trustShipping")].filter(Boolean) as string[];
   const hero = home.featured[0];
   const stories = categories.filter((c) => !c.autoRule);
   const sorted = definedByDuration(warranties);
@@ -31,28 +33,28 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <Reveal />
-      {/* ───────── 1 · HERO (oscuro, de la opción B) ───────── */}
-      <section aria-labelledby="hero-title" className="velvet overflow-hidden">
+      {/* ───────── 1 · HERO (marfil con dorado: el negro queda para encabezado, garantía y pie) ───────── */}
+      <section aria-labelledby="hero-title" className="ivory-glow overflow-hidden border-b border-line">
         <div className="mx-auto grid max-w-6xl md:grid-cols-2 md:items-center md:gap-12 md:px-8 md:py-16">
           {hero && (
             <Link href={`/${hero.categorySlug}/${hero.slug}`} className="rise block" aria-label={hero.name}>
-              <ProductImage image={hero.image} surface="velvet" priority className="filete-doble h-[180px] md:h-[520px] md:rounded-[4px]" />
+              <ProductImage image={hero.image} priority className="filete-doble h-[180px] md:h-[520px] md:rounded-[4px]" />
             </Link>
           )}
           <div className="px-4 pb-8 pt-4 md:px-0 md:py-0">
-            <p className="rise rise-1 text-[12px] font-semibold uppercase tracking-[.2em] text-gold">{t("heroEyebrow")}</p>
+            <p className="rise rise-1 text-[12px] font-semibold uppercase tracking-[.2em] text-gold-deep">{t("heroEyebrow")}</p>
             <h1 id="hero-title" className="rise rise-2 mt-2 font-display text-[36px] leading-[1.08] tracking-[-0.01em] md:text-[56px]">
-              {t("heroTitleA")} <em className="text-gold">{t("heroTitleB")}</em> {t("heroTitleC")}
+              {t("heroTitleA")} <em className="text-gold-deep">{t("heroTitleB")}</em> {t("heroTitleC")}
             </h1>
-            <p className="rise rise-3 mt-4 max-w-md text-[15px] leading-[1.55] text-on-dark-2">{t("heroSub")}</p>
+            <p className="rise rise-3 mt-4 max-w-md text-[15px] leading-[1.55] text-ink-2">{t("heroSub")}</p>
             <div className="rise rise-4 mt-6 flex flex-col gap-2 sm:flex-row">
-              <Link href="/tienda" className="press flex h-[52px] items-center justify-center gap-2 rounded-full bg-gold px-8 text-[15px] font-semibold text-ink hover:bg-gold-soft">
+              <Link href="/tienda" className="press flex h-[52px] items-center justify-center gap-2 rounded-full bg-ink px-8 text-[15px] font-semibold text-on-dark hover:bg-ink/90">
                 {t("heroCta")} <ArrowRight aria-hidden="true" size={18} />
               </Link>
             </div>
           </div>
         </div>
-        <p className="border-t border-velvet-line px-4 py-3 text-center text-[12px] font-medium uppercase tracking-[.12em] text-gold">{t("heroTrust")}</p>
+        <p className="border-t border-line px-4 py-3 text-center text-[12px] font-medium uppercase tracking-[.12em] text-gold-deep">{trust.join(" · ")}</p>
         <div className="hairline-gold" />
       </section>
 
@@ -100,7 +102,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               ))}
             </div>
             <ul className="mt-6 grid gap-2 text-[14px] text-on-dark">
-              {[t("warrantyCovers"), t("warrantyCertificate")].map((line) => (
+              {[t("warrantyCovers"), ...(mode.certificatesReady ? [t("warrantyCertificate")] : [])].map((line) => (
                 <li key={line} className="flex items-center gap-2">
                   <span className="grid size-5 shrink-0 place-items-center rounded-full bg-gold/20 text-gold"><Check aria-hidden="true" size={12} strokeWidth={2.5} /></span>
                   {line}
@@ -124,20 +126,22 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </section>
       )}
 
-      {/* ───────── 6 · SETS (tarjeta oscura) ───────── */}
+      {/* ───────── 6 · SETS (tarjeta oscura): solo si hay un set publicado; lleva a ese set ───────── */}
+      {home.setProduct && (
       <section data-reveal aria-labelledby="sets-title" className="mx-auto max-w-6xl px-4 pt-16">
-        <Link href="/sets" className="group velvet block overflow-hidden rounded-[4px] md:grid md:grid-cols-2 md:items-center">
-          <ProductImage image={home.setProduct?.image ?? { url: null, illustration: "set", alt: t("setsTitle") }} surface="velvet" className="h-[240px] md:h-[360px]" />
+        <Link href={`/${home.setProduct.categorySlug}/${home.setProduct.slug}`} className="group velvet block overflow-hidden rounded-[4px] md:grid md:grid-cols-2 md:items-center">
+          <ProductImage image={home.setProduct.image} surface="velvet" className="h-[240px] md:h-[360px]" />
           <div className="p-6 pt-2 text-on-dark md:p-12">
             <h2 id="sets-title" className="font-display text-[28px] leading-none">{t("setsTitle")}</h2>
             <p className="mt-2 max-w-xs text-[14px] text-on-dark-2">{t("setsSub")}</p>
             <p className="mt-4 flex items-center gap-2 text-[14px] font-semibold text-gold">
-              {home.setProduct && <span className="tabular">{formatUSD(home.setProduct.priceCents)} ·</span>}
+              <span className="tabular">{formatUSD(home.setProduct.priceCents)} ·</span>
               {t("setsCta")} <ArrowRight aria-hidden="true" size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
             </p>
           </div>
         </Link>
       </section>
+      )}
 
       {/* ───────── 7 · QUÉ ES EL ORO LAMINADO 18K (crema) ───────── */}
       <section data-reveal aria-labelledby="explain-title" className="mt-16 bg-cream px-6 py-12 text-center">
@@ -157,14 +161,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <SectionHeading id="benefits-title" title={t("benefitsTitle")} />
         <ul className="grid gap-2 md:grid-cols-2">
           {[
-            { Icon: BadgeCheck, title: t("benefitCertTitle"), body: t("benefitCertBody") },
+            ...(mode.certificatesReady ? [{ Icon: BadgeCheck, title: t("benefitCertTitle"), body: t("benefitCertBody") }] : []),
             { Icon: ShieldCheck, title: t("benefitWarrantyTitle"), body: shortW && longW ? t("benefitWarrantyBody", { short: years(shortW.months), long: years(longW.months) }) : "" },
-            settings.whatsappE164
-              ? { Icon: MessageCircle, title: t("benefitWhatsTitle"), body: t("benefitWhatsBody") }
-              : { Icon: Truck, title: t("benefitShipTitle"), body: t("benefitShipBody") },
+            ...(settings.whatsappE164 ? [{ Icon: MessageCircle, title: t("benefitWhatsTitle"), body: t("benefitWhatsBody") }] : []),
+            ...(mode.shippingReady ? [{ Icon: Truck, title: t("benefitShipTitle"), body: t("benefitShipBody") }] : []),
             ...(settings.packagingNote ? [{ Icon: Gift, title: t("benefitPackTitle"), body: settings.packagingNote }] : []),
-            { Icon: Lock, title: t("benefitPayTitle"), body: t("benefitPayBody") },
-          ].map(({ Icon, title, body }) => (
+            ...(mode.canSell ? [{ Icon: Lock, title: t("benefitPayTitle"), body: t("benefitPayBody") }] : []),
+          ].filter((b) => b.body).map(({ Icon, title, body }) => (
             <li key={title} className="flex items-center gap-4 rounded-[4px] border border-line bg-surface p-4">
               <span className="grid size-11 shrink-0 place-items-center rounded-full bg-gold/15 text-gold-deep"><Icon aria-hidden="true" size={20} strokeWidth={1.5} /></span>
               <div><p className="text-[15px] font-semibold">{title}</p><p className="text-[14px] text-ink-2">{body}</p></div>
@@ -175,20 +178,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* Testimonios: solo con reseñas reales publicadas (settings.testimonialsEnabled) — hoy no hay. */}
 
-      {/* ───────── 9 · REDES (oscuro) ───────── */}
+      {/* ───────── 9 · REDES (claro, con filete dorado) ───────── */}
       {(settings.social.instagram || settings.social.tiktok) && (
-        <section aria-labelledby="social-title" className="velvet mt-16 px-4 py-12">
+        <section aria-labelledby="social-title" className="mt-16 border-y border-line bg-surface px-4 py-12">
           <div className="mx-auto max-w-6xl">
-            <SectionHeading id="social-title" kicker={t("socialKicker")} title={settings.socialHandle ?? "Mariafer"} tone="dark" />
-            <p className="-mt-2 text-[14px] text-on-dark-2">{t("socialBody")}</p>
+            <SectionHeading id="social-title" kicker={t("socialKicker")} title={settings.socialHandle ?? "Mariafer"} />
+            <p className="-mt-2 text-[14px] text-ink-2">{t("socialBody")}</p>
             <div className="mt-6 grid grid-cols-2 gap-2">
               {settings.social.instagram && (
-                <a href={settings.social.instagram} target="_blank" rel="noopener noreferrer" className="press flex h-12 items-center justify-center gap-2 rounded-full border border-gold text-[14px] font-semibold text-gold hover:bg-gold hover:text-ink">
+                <a href={settings.social.instagram} target="_blank" rel="noopener noreferrer" className="press flex h-12 items-center justify-center gap-2 rounded-full border border-ink text-[14px] font-semibold text-ink hover:bg-ink hover:text-on-dark">
                   <Instagram aria-hidden="true" size={18} strokeWidth={1.5} /> Instagram
                 </a>
               )}
               {settings.social.tiktok && (
-                <a href={settings.social.tiktok} target="_blank" rel="noopener noreferrer" className="press flex h-12 items-center justify-center gap-2 rounded-full border border-gold text-[14px] font-semibold text-gold hover:bg-gold hover:text-ink">
+                <a href={settings.social.tiktok} target="_blank" rel="noopener noreferrer" className="press flex h-12 items-center justify-center gap-2 rounded-full border border-ink text-[14px] font-semibold text-ink hover:bg-ink hover:text-on-dark">
                   <Music2 aria-hidden="true" size={18} strokeWidth={1.5} /> TikTok
                 </a>
               )}

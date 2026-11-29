@@ -14,7 +14,7 @@ const optionalUrl = z.string().trim().max(300).refine((v) => v === "" || /^https
 
 // ---------- Estado de la tienda ----------
 const modeSchema = z.object({
-  store_mode: z.enum(["coming_soon", "live", "maintenance"]),
+  store_mode: z.enum(["coming_soon", "catalog", "live", "maintenance"]),
   live_at: z.string().max(20).optional().default(""),
   maintenance_message: z.string().trim().max(240).optional().default(""),
 });
@@ -25,19 +25,28 @@ export async function saveStoreMode(_p: ActionResult, form: FormData): Promise<A
   const { data: s } = await auth.sb.from("store_settings").select("timezone").eq("id", 1).single();
   const tz = s?.timezone ?? "America/New_York";
   const liveAt = d.data.live_at ? wallTimeToUtc(d.data.live_at, tz) : null;
-  if (d.data.live_at && !liveAt) return fail("La fecha de apertura no es válida.");
+  if (d.data.live_at && !liveAt) return fail("La fecha anunciada no es válida.");
   const { error } = await auth.sb.from("store_settings").update({
-    store_mode: d.data.store_mode, live_at: d.data.store_mode === "coming_soon" ? liveAt : null,
+    // live_at = fecha anunciada (solo informativa). La tienda no se abre sola.
+    store_mode: d.data.store_mode, live_at: d.data.store_mode === "coming_soon" || d.data.store_mode === "catalog" ? liveAt : null,
     maintenance_message: d.data.maintenance_message ? { es: d.data.maintenance_message } : {},
   }).eq("id", 1);
-  if (error) return fail("No se pudo guardar. Inténtalo de nuevo.");
+  if (error) {
+    if (error.message.includes("STORE_NOT_READY")) {
+      const n = String(error.details ?? "").split(",").filter(Boolean).length;
+      return fail(`Todavía no se puede abrir la venta: ${n === 1 ? "falta 1 requisito" : `faltan ${n} requisitos`}. Revisa la lista de requisitos.`);
+    }
+    return fail("No se pudo guardar. Inténtalo de nuevo.");
+  }
   refreshStore();
-  return done("Guardado. La tienda aplica el cambio en menos de un minuto.");
+  return done(d.data.store_mode === "live" ? "Listo: la venta está activa. La tienda aplica el cambio en menos de un minuto." : "Guardado. La tienda aplica el cambio en menos de un minuto.");
 }
 
 // ---------- Datos generales ----------
 const generalSchema = z.object({
   contact_email: z.string().trim().max(254).refine((v) => v === "" || z.string().email().safeParse(v).success, "Correo no válido"),
+  privacy_email: z.string().trim().max(254).refine((v) => v === "" || z.string().email().safeParse(v).success, "Correo de privacidad no válido"),
+  legal_name: z.string().trim().max(160),
   whatsapp_e164: z.string().trim().max(20).refine((v) => v === "" || /^\+[1-9][0-9]{6,14}$/.test(v), "Escribe el número con + y código de país. Ej: +1 305 555 0100"),
   instagram: optionalUrl, tiktok: optionalUrl, facebook: optionalUrl,
   packaging_note: z.string().trim().max(160),
@@ -53,7 +62,8 @@ export async function saveGeneral(_p: ActionResult, form: FormData): Promise<Act
   if (!d.success) return fail(d.error.issues[0]?.message ?? "Revisa los datos.");
   const social = Object.fromEntries((["instagram", "tiktok", "facebook"] as const).filter((k) => d.data[k]).map((k) => [k, d.data[k]]));
   const { error } = await auth.sb.from("store_settings").update({
-    contact_email: d.data.contact_email || null, whatsapp_e164: d.data.whatsapp_e164 || null, social_links: social,
+    contact_email: d.data.contact_email || null, privacy_email: d.data.privacy_email || null, legal_name: d.data.legal_name || null,
+    whatsapp_e164: d.data.whatsapp_e164 || null, social_links: social,
     packaging_note: d.data.packaging_note ? { es: d.data.packaging_note } : {},
     timezone: d.data.timezone, newsletter_enabled: d.data.newsletter_enabled === "on",
   }).eq("id", 1);

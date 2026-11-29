@@ -7,23 +7,26 @@ let memo: { at: number; value: StoreModeInfo } | null = null;
 const TTL_MS = 30_000;
 
 /**
- * Modo efectivo de la tienda (Próximamente / Tienda activa / Mantenimiento) desde
+ * Modo de la tienda (Próximamente / Catálogo / Venta activa / Mantenimiento) y sus capacidades desde
  * effective_store_mode(), con caché en memoria de 30 s. Sin Supabase: variable DORATA_STORE_MODE (demo).
  */
 export async function fetchStoreMode(): Promise<StoreModeInfo> {
   if (!supabasePublicConfig()) {
-    return { mode: parseStoreMode(process.env.DORATA_STORE_MODE) ?? "live", liveAt: null, timezone: "America/New_York" };
+    return { mode: parseStoreMode(process.env.DORATA_STORE_MODE) ?? "catalog", liveAt: null, timezone: "America/New_York", canSell: false, shippingReady: false, certificatesReady: false };
   }
   if (memo && Date.now() - memo.at < TTL_MS) return memo.value;
   try {
-    const raw = await callPublicRpc<{ mode: string; live_at: string | null; timezone: string }>("effective_store_mode", {});
-    const value: StoreModeInfo = { mode: parseStoreMode(raw.mode) ?? "coming_soon", liveAt: raw.live_at, timezone: raw.timezone };
+    const raw = await callPublicRpc<{ mode: string; live_at: string | null; timezone: string; can_sell?: boolean; shipping_ready?: boolean; certificates_ready?: boolean }>("effective_store_mode", {});
+    const value: StoreModeInfo = {
+      mode: parseStoreMode(raw.mode) ?? "coming_soon", liveAt: raw.live_at, timezone: raw.timezone,
+      canSell: raw.can_sell === true, shippingReady: raw.shipping_ready === true, certificatesReady: raw.certificates_ready === true,
+    };
     memo = { at: Date.now(), value };
     return value;
   } catch (e) {
     console.error("store_mode_unavailable", e instanceof Error ? e.message : "unknown");
     // Sin base no se puede vender: último valor conocido o, si no hay, mantenimiento.
-    return memo?.value ?? { mode: "maintenance", liveAt: null, timezone: "America/New_York" };
+    return memo?.value ?? { mode: "maintenance", liveAt: null, timezone: "America/New_York", canSell: false, shippingReady: false, certificatesReady: false };
   }
 }
 

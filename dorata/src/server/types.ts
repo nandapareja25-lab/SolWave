@@ -107,7 +107,11 @@ export type LegalPage = LegalPageSummary & {
   inReview: boolean;
 };
 
-export type StoreModeInfo = { mode: StoreMode; liveAt: string | null; timezone: string };
+export type StoreModeInfo = {
+  mode: StoreMode; liveAt: string | null; timezone: string;
+  /** Capacidades reales (la tienda no promete lo que todavía no funciona). */
+  canSell: boolean; shippingReady: boolean; certificatesReady: boolean;
+};
 
 export type ProductQuery = {
   categorySlug?: string;

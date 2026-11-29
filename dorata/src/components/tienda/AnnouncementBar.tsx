@@ -118,7 +118,7 @@ export function AnnouncementBar({ announcement, labels, serverNow }: { announcem
     >
       <div className="min-h-0 overflow-hidden">
         <div
-          className={`relative text-[12px] font-medium uppercase tracking-[.12em] ${STYLE_CLASS[announcement.style]}`}
+          className={`relative text-[13px] font-medium tracking-[.04em] ${STYLE_CLASS[announcement.style]}`}
           style={custom}
           onMouseEnter={() => setHover(true)}
           onMouseLeave={() => setHover(false)}

@@ -4,7 +4,7 @@ import { Logo } from "@/components/brand/Logo";
 import { CartButton, MenuButton } from "./HeaderActions";
 import { getLegalPages, getNavCategories, getStoreSettings } from "@/server/catalog";
 
-export async function Header() {
+export async function Header({ canSell }: { canSell: boolean }) {
   const [t, categories, settings, legal] = await Promise.all([getTranslations("nav"), getNavCategories(), getStoreSettings(), getLegalPages()]);
   const help = legal.filter((p) => ["warranty", "shipping", "returns", "contact"].includes(p.kind));
   const labels = {
@@ -18,7 +18,7 @@ export async function Header() {
         <Link href="/" aria-label={t("home")} className="justify-self-center">
           <Logo logoUrl={settings.logoUrl} tone="dark" size="sm" />
         </Link>
-        <div className="justify-self-end"><CartButton labels={labels} /></div>
+        <div className="justify-self-end">{canSell && <CartButton labels={labels} />}</div>
       </div>
     </header>
   );

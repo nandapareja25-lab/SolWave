@@ -1,3 +1,4 @@
+import { displayHost } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -46,7 +47,7 @@ export default async function LegalEditPage({ params }: { params: Promise<{ id: 
                 Texto (formato simple: ## para subtítulos, - para listas, **negrita**)
                 <textarea name="body_md" defaultValue={t?.body_md ?? ""} className="min-h-[420px] w-full rounded-[4px] border border-line bg-ivory p-3 font-mono text-[14px] leading-relaxed outline-none focus:border-gold-deep" />
               </label>
-              <p className="text-[13px] text-ink-3">Dirección en la tienda: mariaferjoyeria.com/{t?.slug}</p>
+              <p className="text-[13px] text-ink-3">Dirección en la tienda: {displayHost()}/{t?.slug}</p>
             </ActionForm>
           </Card>
           {t?.body_md && (

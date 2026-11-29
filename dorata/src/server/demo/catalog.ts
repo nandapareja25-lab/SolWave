@@ -14,8 +14,8 @@ export const DEMO_SETTINGS: StoreSettings = {
   logoUrl: null,
   whatsappE164: null, // ⚠ pendiente: número de WhatsApp de la dueña (sin número no se muestra el botón)
   contactEmail: null,
-  social: { instagram: "https://www.instagram.com/mariaferjoyeria", tiktok: "https://www.tiktok.com/@mariaferjoyeria" },
-  socialHandle: "@mariaferjoyeria",
+  social: { instagram: "https://www.instagram.com/mariafer_joyeria" },
+  socialHandle: "@mariafer_joyeria",
   testimonialsEnabled: false, // sin testimonios reales → la sección no se muestra
   packagingNote: "Tu pieza llega cuidadosamente presentada en estuche Mariafer.", // confirmado por la dueña
   newsletterEnabled: true,

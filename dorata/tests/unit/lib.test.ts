@@ -49,7 +49,7 @@ describe("banner de anuncios", () => {
     expect(v.kind).toBe("visible");
     if (v.kind === "visible") {
       expect(v.countdownTarget).toBe(a.countdown_target_at);
-      expect(v.items.map((i) => i.text)).toEqual(["Faltan {countdown}", "✦ LANZAMIENTO MARIAFER · 2 DE DICIEMBRE · MUY PRONTO ✦"]);
+      expect(v.items.map((i) => i.text)).toEqual(["Faltan {countdown}", "✦ Lanzamiento de Mariafer · 2 DE DICIEMBRE · MUY PRONTO ✦"]);
     }
   });
   it("al llegar a cero cambia solo a 'ya disponible'", () => {
@@ -91,6 +91,10 @@ describe("modo de la tienda", () => {
   it("Mantenimiento", () => {
     expect(decideRoute("maintenance", "/", false, legal)).toEqual({ action: "rewrite", to: "/mantenimiento" });
     expect(decideRoute("maintenance", "/proximamente", false, legal)).toEqual({ action: "rewrite", to: "/mantenimiento" });
+  });
+  it("Catálogo: la tienda se ve completa (sin compra) y las páginas de sistema vuelven al inicio", () => {
+    expect(decideRoute("catalog", "/cadenas", false, legal)).toEqual({ action: "next" });
+    expect(decideRoute("catalog", "/proximamente", false, legal)).toEqual({ action: "redirect", to: "/" });
   });
   it("con vista previa la dueña ve la tienda real", () => {
     expect(decideRoute("coming_soon", "/", true, legal)).toEqual({ action: "next" });

@@ -8,23 +8,23 @@ import { CookieConsent } from "@/components/tienda/CookieConsent";
 import { AnalyticsTracker } from "@/components/tienda/AnalyticsTracker";
 import { WhatsAppFab } from "@/components/tienda/WhatsAppFab";
 import { OfflineNotice } from "@/components/tienda/OfflineNotice";
-import { getAnnouncement, getCookiePolicyVersion, getStoreSettings, getTrackingConfig } from "@/server/catalog";
+import { getAnnouncement, getCookiePolicyVersion, getStoreModeInfo, getStoreSettings, getTrackingConfig } from "@/server/catalog";
 import { cookieLabels, cartLabels } from "@/components/tienda/labels";
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
-  const [announcement, settings, tAnn, tSys, policyVersion, integrations] = await Promise.all([
+  const [announcement, settings, tAnn, tSys, policyVersion, integrations, mode] = await Promise.all([
     getAnnouncement("es"), getStoreSettings(), getTranslations("announcement"), getTranslations("system"),
-    getCookiePolicyVersion(), getTrackingConfig(),
+    getCookiePolicyVersion(), getTrackingConfig(), getStoreModeInfo(),
   ]);
   return (
     <CartProvider>
       <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-surface focus:px-4 focus:py-2">Saltar al contenido</a>
       <AnnouncementBar announcement={announcement} serverNow={Date.now()} labels={{ region: tAnn("region"), pause: tAnn("pause"), play: tAnn("play") }} />
-      <Header />
+      <Header canSell={mode.canSell} />
       <AnalyticsTracker />
       <main id="contenido" className="min-h-[60dvh]">{children}</main>
       <Footer />
-      <CartDrawer labels={await cartLabels()} checkoutEnabled={false} packagingNote={settings.packagingNote} />
+      {mode.canSell && <CartDrawer labels={await cartLabels()} checkoutEnabled={mode.canSell} certificatesReady={mode.certificatesReady} packagingNote={settings.packagingNote} />}
       <CookieConsent labels={await cookieLabels()} policyVersion={policyVersion} integrations={integrations} />
       <WhatsAppFab e164={settings.whatsappE164} message="Hola Mariafer, tengo una pregunta." />
       <OfflineNotice label={tSys("offline")} />

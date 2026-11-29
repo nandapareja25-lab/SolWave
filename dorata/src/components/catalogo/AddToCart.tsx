@@ -7,11 +7,13 @@ import { formatUSD } from "@/lib/money";
 import { MAX_QTY, useCart } from "@/components/tienda/CartProvider";
 import type { ImageRef } from "@/server/types";
 
-type Labels = Record<"variant" | "soldOutShort" | "quantity" | "decrease" | "increase" | "addToCart" | "added" | "soldOut" | "lowStock", string>;
+type Labels = Record<"variant" | "soldOutShort" | "quantity" | "decrease" | "increase" | "addToCart" | "added" | "soldOut" | "lowStock" | "notForSale", string>;
 
-export function AddToCart({ product, labels }: {
+export function AddToCart({ product, labels, canSell }: {
   product: { slug: string; categorySlug: string; name: string; image: ImageRef; hasWarranty: boolean };
   labels: Labels;
+  /** Solo en "venta activa" con el pago verificado. En catálogo se ve la pieza, pero no se compra. */
+  canSell: boolean;
 }) {
   const { add, setOpen } = useCart();
   const { variants, selected: v, select } = useVariant();
@@ -51,6 +53,9 @@ export function AddToCart({ product, labels }: {
       </p>
       {v.available && v.lowStock && <p className="mt-1 text-[13px] font-semibold text-warning">{labels.lowStock}</p>}
 
+      {!canSell ? (
+        <p className="mt-4 rounded-[4px] border border-gold/50 bg-gold/10 p-3 text-[14px] text-ink">{labels.notForSale}</p>
+      ) : (
       <div className="mt-4 flex gap-2">
         <div className="flex items-center rounded-full border border-line bg-surface" role="group" aria-label={labels.quantity}>
           <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1 || !v.available} aria-label={labels.decrease} className="press grid size-12 place-items-center disabled:opacity-40"><Minus aria-hidden="true" size={16} /></button>
@@ -63,6 +68,7 @@ export function AddToCart({ product, labels }: {
           {!v.available ? labels.soldOut : added ? labels.added : labels.addToCart}
         </button>
       </div>
+      )}
     </div>
   );
 }

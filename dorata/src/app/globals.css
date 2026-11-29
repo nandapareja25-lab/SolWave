@@ -180,3 +180,6 @@ dialog.sheet-right[open] { transform: none; }
 
 /* Cifras en Bodoni: proporcionales (sin el hueco del "1" de ancho fijo) */
 .font-display { font-variant-numeric: proportional-nums lining-nums; }
+
+/* Portada clara: marfil con un brillo dorado muy suave (profundidad sin oscurecer) */
+.ivory-glow { background: radial-gradient(90% 70% at 85% 10%, color-mix(in oklab, var(--gold) 14%, transparent) 0%, transparent 60%), linear-gradient(180deg, var(--surface) 0%, var(--ivory) 100%); color: var(--ink); }

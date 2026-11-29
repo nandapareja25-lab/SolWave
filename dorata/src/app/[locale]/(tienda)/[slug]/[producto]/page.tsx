@@ -1,3 +1,4 @@
+import { configuredSiteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -10,7 +11,7 @@ import { AddToCart } from "@/components/catalogo/AddToCart";
 import { TrackProductView } from "@/components/tienda/AnalyticsTracker";
 import { ProductGallery } from "@/components/catalogo/ProductGallery";
 import { VariantProvider } from "@/components/catalogo/VariantContext";
-import { getProduct, getRelated, getStoreSettings } from "@/server/catalog";
+import { getProduct, getRelated, getStoreModeInfo, getStoreSettings } from "@/server/catalog";
 import { discountPercent } from "@/lib/money";
 import { whatsappLink } from "@/lib/whatsapp";
 
@@ -36,11 +37,11 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   if (!p) notFound();
   if (p.categorySlug !== slug) permanentRedirect(`/${p.categorySlug}/${p.slug}`); // URL canónica única
 
-  const [t, related, settings] = await Promise.all([getTranslations("product"), getRelated(p), getStoreSettings()]);
+  const [t, related, settings, mode] = await Promise.all([getTranslations("product"), getRelated(p), getStoreSettings(), getStoreModeInfo()]);
   const pct = discountPercent(p.priceCents, p.compareAtCents);
   const firstSku = p.variants[0]?.sku ?? "";
   const ask = whatsappLink(settings.whatsappE164, t("whatsappMessage", { name: p.name, sku: firstSku }));
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://mariaferjoyeria.com";
+  const site = configuredSiteUrl() ?? "";
 
   // Datos estructurados (schema.org/Product) para Google.
   const jsonLd = {
@@ -88,7 +89,8 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           <div className="rise rise-3 mt-6">
             <AddToCart
               product={{ slug: p.slug, categorySlug: p.categorySlug, name: p.name, image: p.image, hasWarranty: p.hasWarranty }}
-              labels={{ variant: p.variants.some((x) => x.swatch) ? t("optionLabel") : t("variant"), soldOutShort: t("soldOut"), quantity: t("quantity"), decrease: t("decrease"), increase: t("increase"), addToCart: t("addToCart"), added: t("added"), soldOut: t("soldOut"), lowStock: t("lowStock") }}
+              labels={{ variant: p.variants.some((x) => x.swatch) ? t("optionLabel") : t("variant"), soldOutShort: t("soldOut"), quantity: t("quantity"), decrease: t("decrease"), increase: t("increase"), addToCart: t("addToCart"), added: t("added"), soldOut: t("soldOut"), lowStock: t("lowStock"), notForSale: t("notForSale") }}
+              canSell={mode.canSell}
             />
           </div>
 
@@ -125,7 +127,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           ) : null}
 
           <ul className="mt-6 grid gap-3 text-[15px] text-ink-2">
-            <li className="flex gap-3"><BadgeCheck aria-hidden="true" size={18} className="shrink-0 text-gold-deep" strokeWidth={1.5} />{t("certificate")}</li>
+            {mode.certificatesReady && <li className="flex gap-3"><BadgeCheck aria-hidden="true" size={18} className="shrink-0 text-gold-deep" strokeWidth={1.5} />{t("certificate")}</li>}
             {!p.warranty && p.warrantyComponents.length === 0 && (
               <li className="flex gap-3"><ShieldCheck aria-hidden="true" size={18} className="shrink-0 text-gold-deep" strokeWidth={1.5} />
                 <span>{t("noWarranty")}{" "}<Link href="/contacto" className="font-semibold text-ink underline decoration-gold underline-offset-4">{t("noWarrantyContact")}</Link></span>

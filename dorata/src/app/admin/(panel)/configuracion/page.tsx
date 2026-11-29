@@ -2,7 +2,7 @@ import { requireAdmin } from "@/server/admin/auth";
 import { Card, areaCls, helpCls, inputCls, labelCls } from "@/components/admin/ui";
 import { ActionForm } from "@/components/admin/forms";
 import { BUSINESS_TIMEZONES, formatInZone, tzLabel, utcToWallTime } from "@/lib/tz";
-import { StoreModeFields } from "@/components/admin/StoreModeFields";
+import { StoreModeFields, type ReadinessCheck } from "@/components/admin/StoreModeFields";
 import { saveAnalyticsSettings, saveGeneral, saveRate, saveStoreMode } from "./actions";
 
 export const metadata = { title: "Configuración" };
@@ -10,10 +10,11 @@ export const metadata = { title: "Configuración" };
 
 export default async function StoreConfigPage() {
   const { sb, role } = await requireAdmin("admin");
-  const [{ data: s }, { data: b }, { data: rates }] = await Promise.all([
-    sb.from("store_settings").select("store_mode,live_at,maintenance_message,timezone,contact_email,whatsapp_e164,social_links,packaging_note,newsletter_enabled").eq("id", 1).single(),
+  const [{ data: s }, { data: b }, { data: rates }, { data: readiness }] = await Promise.all([
+    sb.from("store_settings").select("store_mode,live_at,maintenance_message,timezone,contact_email,privacy_email,legal_name,whatsapp_e164,social_links,packaging_note,newsletter_enabled").eq("id", 1).single(),
     sb.from("business_settings").select("cop_per_usd,cop_rate_updated_at,cart_abandon_minutes,session_timeout_minutes,analytics_retention_days").eq("id", 1).single(),
     sb.from("exchange_rates").select("cop_per_usd,note,effective_at").order("effective_at", { ascending: false }).limit(5),
+    sb.rpc("admin_store_readiness"),
   ]);
   if (!s) return <p>No se pudo cargar la configuración.</p>;
   const tz = s.timezone as string;
@@ -23,16 +24,27 @@ export default async function StoreConfigPage() {
     <div className="grid gap-6 lg:grid-cols-2">
       <Card title="Estado de la tienda" step={1}>
         <ActionForm action={saveStoreMode} submitLabel="Guardar estado de la tienda">
-          <StoreModeFields mode={s.store_mode} liveAt={utcToWallTime(s.live_at, tz)} maintenance={(s.maintenance_message as Record<string, string>)?.es ?? ""} timezone={tz} />
+          <StoreModeFields mode={s.store_mode} liveAt={utcToWallTime(s.live_at, tz)} maintenance={(s.maintenance_message as Record<string, string>)?.es ?? ""} timezone={tz}
+            readiness={readiness as { ready: boolean; checks: ReadinessCheck[] } | null} />
         </ActionForm>
       </Card>
 
-      <Card title="Contacto, redes y presentación" step={2}>
+      <Card id="contacto" title="Contacto, datos legales, redes y presentación" step={2}>
         <ActionForm action={saveGeneral} submitLabel="Guardar contacto y presentación">
           <label className={labelCls}>Correo de contacto
-            <input name="contact_email" type="email" defaultValue={s.contact_email ?? ""} placeholder="Ej: hola@mariaferjoyeria.com" className={inputCls} />
+            <input name="contact_email" type="email" defaultValue={s.contact_email ?? ""} placeholder="Ej: hola@tu-dominio.com" className={inputCls} />
             {!s.contact_email && <span className="text-[12px] font-normal text-gold-deep">Sin correo, tus clientas no tienen cómo escribirte desde la tienda.</span>}
           </label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className={labelCls}>Nombre legal de la empresa
+              <input name="legal_name" maxLength={160} defaultValue={s.legal_name ?? ""} placeholder="Como aparece en tus documentos" className={inputCls} />
+              <span className={helpCls}>Aparece en políticas, recibos y certificados. Requisito para abrir la venta.</span>
+            </label>
+            <label className={labelCls}>Correo para temas de privacidad
+              <input name="privacy_email" type="email" defaultValue={s.privacy_email ?? ""} placeholder="Ej: privacidad@tu-dominio.com" className={inputCls} />
+              <span className={helpCls}>Donde llegan las solicitudes de datos personales. Puede ser el mismo de contacto.</span>
+            </label>
+          </div>
           <label className={labelCls}>
             WhatsApp
             <input name="whatsapp_e164" inputMode="tel" placeholder="Ej: +1 305 555 0100" defaultValue={s.whatsapp_e164 ?? ""} className={inputCls} />

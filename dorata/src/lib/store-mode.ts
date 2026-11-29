@@ -1,4 +1,7 @@
-export type StoreMode = "coming_soon" | "live" | "maintenance";
+export type StoreMode = "coming_soon" | "catalog" | "live" | "maintenance";
+
+/** Modos en los que el público ve la tienda (catálogo: se ve todo, pero no se puede comprar). */
+export const isBrowsable = (mode: StoreMode) => mode === "live" || mode === "catalog";
 
 export type RouteDecision =
   | { action: "next" }
@@ -10,7 +13,7 @@ export type AlwaysPublic = (pathname: string) => boolean;
 
 /**
  * Decide qué ve el visitante según el modo de la tienda.
- * - live: todo normal; /proximamente y /mantenimiento redirigen al inicio.
+ * - live / catalog: tienda visible; /proximamente y /mantenimiento redirigen al inicio.
  * - coming_soon: todo lo de la tienda muestra Próximamente (las legales siguen visibles).
  * - maintenance: todo muestra Mantenimiento (las legales siguen visibles).
  * Quien tiene la cookie de vista previa ve la tienda real en cualquier modo.
@@ -19,8 +22,8 @@ export function decideRoute(mode: StoreMode, pathname: string, hasPreview: boole
   const path = pathname.replace(/\/+$/, "") || "/";
   const isSystemPage = path === "/proximamente" || path === "/mantenimiento";
 
-  if (mode === "live" || hasPreview) {
-    return isSystemPage && mode === "live" ? { action: "redirect", to: "/" } : { action: "next" };
+  if (isBrowsable(mode) || hasPreview) {
+    return isSystemPage && isBrowsable(mode) ? { action: "redirect", to: "/" } : { action: "next" };
   }
   if (isAlwaysPublic(path)) return { action: "next" };
   const target = mode === "coming_soon" ? "/proximamente" : "/mantenimiento";
@@ -29,5 +32,5 @@ export function decideRoute(mode: StoreMode, pathname: string, hasPreview: boole
 }
 
 export function parseStoreMode(value: unknown): StoreMode | null {
-  return value === "coming_soon" || value === "live" || value === "maintenance" ? value : null;
+  return value === "coming_soon" || value === "catalog" || value === "live" || value === "maintenance" ? value : null;
 }

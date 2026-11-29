@@ -1,33 +1,89 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { Check, Lock, X } from "lucide-react";
 import { DateTimeField } from "./DateTimeField";
 import { helpCls, inputCls, labelCls } from "./ui";
 
+export type ReadinessCheck = { key: string; label: string; ok: boolean };
+
 const MODES = [
-  { value: "coming_soon", label: "Próximamente", help: "Toda la tienda muestra la página de lanzamiento con cuenta regresiva y lista de espera. Las políticas siguen visibles." },
-  { value: "live", label: "Tienda activa", help: "La tienda completa queda abierta al público." },
+  { value: "coming_soon", label: "Próximamente", help: "Toda la tienda muestra la página de lanzamiento con la lista de espera. Las políticas siguen visibles." },
+  { value: "catalog", label: "Catálogo", help: "Se ven todas las piezas y precios, pero todavía no se puede comprar." },
+  { value: "live", label: "Venta activa", help: "La tienda completa queda abierta y se puede comprar." },
   { value: "maintenance", label: "Mantenimiento", help: "Toda la tienda muestra un aviso de “volvemos en un momento”. Úsalo si necesitas cerrar temporalmente." },
 ] as const;
 
-/** Modo de la tienda: cada campo extra aparece solo cuando aplica a la opción elegida. */
-export function StoreModeFields({ mode, liveAt, maintenance, timezone }: { mode: string; liveAt: string; maintenance: string; timezone: string }) {
+/** Dónde se resuelve cada requisito (los que aún no existen lo dicen claramente). */
+const FIX: Record<string, { href?: string; note?: string }> = {
+  payments: { note: "Se conecta en la fase de pago (Stripe)." },
+  email: { note: "Se conecta en la fase de pago (correos)." },
+  products: { href: "/admin/productos" },
+  pricing: { href: "/admin/productos" },
+  shipping: { href: "/admin/configuracion/envios" },
+  tax: { note: "Se define en la fase de pago." },
+  legal: { href: "/admin/configuracion/legal" },
+  business: { href: "#contacto" },
+};
+
+/** Modo de la tienda: la apertura es siempre manual y la venta activa exige los requisitos indispensables. */
+export function StoreModeFields({ mode, liveAt, maintenance, timezone, readiness }: {
+  mode: string; liveAt: string; maintenance: string; timezone: string;
+  readiness: { ready: boolean; checks: ReadinessCheck[] } | null;
+}) {
   const [m, setM] = useState(mode);
+  const ready = readiness?.ready === true;
+  const pending = readiness?.checks.filter((c) => !c.ok).length ?? 0;
   return (
     <>
       <fieldset className="grid gap-2">
         <legend className="sr-only">Estado</legend>
-        {MODES.map((x) => (
-          <label key={x.value} className="flex cursor-pointer gap-3 rounded-[4px] border border-line p-3 transition-colors has-[:checked]:border-ink has-[:checked]:bg-ivory">
-            <input type="radio" name="store_mode" value={x.value} checked={m === x.value} onChange={() => setM(x.value)} className="mt-1 accent-[var(--ink)]" />
-            <span><span className="block text-[15px] font-semibold">{x.label}</span><span className="block text-[13px] text-ink-2">{x.help}</span></span>
-          </label>
-        ))}
+        {MODES.map((x) => {
+          const locked = x.value === "live" && !ready && mode !== "live";
+          return (
+            <label key={x.value} className={`flex gap-3 rounded-[4px] border border-line p-3 transition-colors has-[:checked]:border-ink has-[:checked]:bg-ivory ${locked ? "cursor-not-allowed opacity-80" : "cursor-pointer"}`}>
+              <input type="radio" name="store_mode" value={x.value} checked={m === x.value} disabled={locked} onChange={() => setM(x.value)} className="mt-1 accent-[var(--ink)]" />
+              <span className="min-w-0">
+                <span className="flex items-center gap-2 text-[15px] font-semibold">
+                  {x.label}
+                  {locked && <span className="inline-flex items-center gap-1 rounded-full bg-cream px-2 text-[12px] font-medium text-ink-2"><Lock size={12} aria-hidden="true" />Faltan {pending} {pending === 1 ? "requisito" : "requisitos"}</span>}
+                </span>
+                <span className="block text-[13px] text-ink-2">{x.help}</span>
+              </span>
+            </label>
+          );
+        })}
       </fieldset>
-      {m === "coming_soon" && (
+
+      {readiness && (
+        <div className="rounded-[4px] border border-line bg-ivory p-3">
+          <p className="text-[13px] font-semibold">Requisitos para abrir la venta</p>
+          <p className="mt-1 text-[13px] text-ink-2">La tienda nunca se abre sola. “Venta activa” se habilita cuando todo esté listo, y la base de datos lo vuelve a comprobar al guardar.</p>
+          <ul className="mt-3 grid gap-2">
+            {readiness.checks.map((c) => {
+              const fix = FIX[c.key];
+              return (
+                <li key={c.key} className="flex items-start gap-2 text-[14px]">
+                  <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full ${c.ok ? "bg-success/15 text-success" : "bg-danger/10 text-danger"}`} aria-hidden="true">
+                    {c.ok ? <Check size={12} strokeWidth={2.5} /> : <X size={12} strokeWidth={2.5} />}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="sr-only">{c.ok ? "Listo: " : "Pendiente: "}</span>{c.label}
+                    {!c.ok && fix?.href && <> · <Link href={fix.href} className="font-semibold underline underline-offset-2">Resolver</Link></>}
+                    {!c.ok && fix?.note && <span className="block text-[13px] text-ink-2">{fix.note}</span>}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      {(m === "coming_soon" || m === "catalog") && (
         <div className="fade-in grid gap-1">
-          <DateTimeField label="Abrir la tienda automáticamente (opcional)" name="live_at" defaultValue={liveAt} timezone={timezone}
-            emptyText="Vacío: la tienda sigue en Próximamente hasta que la abras tú." />
+          <DateTimeField label="Fecha anunciada del lanzamiento (opcional)" name="live_at" defaultValue={liveAt} timezone={timezone}
+            emptyText="Vacío: no se muestra ninguna fecha. La tienda no se abre sola en ningún caso." />
         </div>
       )}
       {m === "maintenance" && (
@@ -38,8 +94,8 @@ export function StoreModeFields({ mode, liveAt, maintenance, timezone }: { mode:
         </label>
       )}
       {m !== "maintenance" && <input type="hidden" name="maintenance_message" value={maintenance} />}
-      <p className="text-[13px] text-ink-3">
-        Mientras la tienda está cerrada, tú puedes verla completa con tu enlace privado. Queda listo el día que publiquemos la tienda.
+      <p className="text-[13px] text-ink-2">
+        Mientras la tienda está cerrada, tú puedes verla completa con tu enlace privado.
       </p>
     </>
   );

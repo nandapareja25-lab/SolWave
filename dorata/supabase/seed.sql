@@ -117,17 +117,17 @@ with c as (
   values ('Lanzamiento Mariafer', true, 10,
           timestamp '2026-11-25 00:00:00' at time zone 'America/New_York', null,
           'America/New_York', 'black', 'marquee', 36,
-          true, timestamp '2026-12-02 00:00:00' at time zone 'America/New_York', 'swap_message', '/')
+          false, null, 'hide', null)  -- sin fecha obligatoria: la dueña abre la tienda a mano desde el panel
   returning id
 ), t as (
   insert into public.announcement_campaign_translations (campaign_id, locale, countdown_text, after_text, after_link_label)
-  select c.id, 'es', 'Faltan {countdown}', '✦ MARIAFER YA ESTÁ DISPONIBLE · COMPRA AHORA ✦', 'Comprar' from c
+  select c.id, 'es', null, null, null from c
   returning campaign_id
 ), m as (
   insert into public.announcement_messages (campaign_id, position) select c.id, 1 from c returning id
 )
 insert into public.announcement_message_translations (message_id, locale, text)
-select m.id, 'es', '✦ LANZAMIENTO MARIAFER · 2 DE DICIEMBRE · MUY PRONTO ✦' from m;
+select m.id, 'es', '✦ Lanzamiento de Mariafer · muy pronto ✦' from m;
 
 -- Inventario de almacenamiento PROPIO conocido (los de terceros se agregan al activar cada integración).
 insert into public.cookie_declarations (name, provider, category, storage, purpose, duration) values
