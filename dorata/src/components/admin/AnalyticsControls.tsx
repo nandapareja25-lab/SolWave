@@ -38,18 +38,20 @@ export function PeriodNav({ options, active, offset, label, isCurrent, children 
           <Link href={href(active, offset + 1)} scroll={false} aria-label="Período anterior" className="press grid size-11 place-items-center rounded-full text-ink hover:bg-ivory">
             <Pending><ChevronLeft size={20} aria-hidden="true" /></Pending>
           </Link>
-          <p className="min-w-0 truncate text-center text-[14px] font-semibold tabular" aria-live="polite">{label}</p>
+          <div className="min-w-0 text-center">
+            <p className="truncate text-[14px] font-semibold tabular" aria-live="polite">{label}</p>
+            {!isCurrent && (
+              <Link href={href(active, 0)} scroll={false} className="inline-flex min-h-6 items-center text-[13px] text-ink-2 underline underline-offset-2 hover:text-ink">
+                <Pending>Volver a hoy</Pending>
+              </Link>
+            )}
+          </div>
           {isCurrent
             ? <span aria-hidden="true" className="grid size-11 place-items-center text-ink-3/25"><ChevronRight size={20} /></span>
             : <Link href={href(active, offset - 1)} scroll={false} aria-label="Período siguiente" className="press grid size-11 place-items-center rounded-full text-ink hover:bg-ivory">
                 <Pending><ChevronRight size={20} aria-hidden="true" /></Pending>
               </Link>}
         </div>
-        {!isCurrent && (
-          <Link href={href(active, 0)} scroll={false} className="press -mt-1 inline-flex min-h-11 w-fit items-center gap-1 justify-self-end px-1 text-[14px] font-semibold text-ink underline-offset-4 hover:underline">
-            <Pending>Volver a hoy</Pending>
-          </Link>
-        )}
       </nav>
       <div key={label} aria-busy={pending} className={`fade-in transition-opacity duration-200 ${pending ? "opacity-60" : ""}`}>{children}</div>
     </PendingCtx.Provider>

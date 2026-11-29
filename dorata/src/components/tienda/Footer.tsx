@@ -19,12 +19,12 @@ export async function Footer() {
   ].filter((s): s is { href: string; label: string; Icon: typeof Instagram } => !!s.href);
 
   return (
-    <footer className="velvet border-t border-velvet-line px-4 pb-[max(32px,env(safe-area-inset-bottom))] pt-12">
+    <footer className="velvet border-t border-velvet-line px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-8">
       <div className="mx-auto max-w-6xl">
-        <div className="flex flex-col items-center text-center">
-          <Logo logoUrl={settings.logoUrl} tone="dark" size="md" />
+        <div className="flex items-center justify-between gap-4">
+          <Logo logoUrl={settings.logoUrl} tone="dark" size="sm" />
           {social.length > 0 && (
-            <ul className="mt-6 flex gap-2" aria-label="Redes sociales">
+            <ul className="flex gap-2" aria-label="Redes sociales">
               {social.map(({ href, label, Icon }) => (
                 <li key={label}>
                   <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label} ${settings.socialHandle ?? ""}`} className="press grid size-11 place-items-center rounded-full border border-gold/70 text-gold hover:bg-gold hover:text-ink">
@@ -35,7 +35,7 @@ export async function Footer() {
             </ul>
           )}
         </div>
-        <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3">
+        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3">
           <nav aria-label={t("shop")}>
             <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-gold">{t("shop")}</p>
             <ul className="mt-3">
@@ -62,8 +62,8 @@ export async function Footer() {
             </ul>
           </nav>
         </div>
-        <div className="hairline-gold mt-10" />
-        <p className="mt-6 text-center text-[12px] text-on-dark-2">{t("rights", { year })}</p>
+        <div className="hairline-gold mt-8" />
+        <p className="mt-4 text-center text-[12px] text-on-dark-2">{t("rights", { year })}</p>
         {settings.isDemo && <p className="mt-2 text-center text-[12px] text-on-dark-2/70">{t("demo")}</p>}
       </div>
     </footer>

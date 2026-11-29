@@ -234,7 +234,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
               ].map((c) => (
                 <div key={c.t} className="rounded-[4px] bg-ivory p-3">
                   <dt className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">{c.t}</dt>
-                  <dd className="mt-2 font-display text-[28px] leading-none"><CountUp value={c.v} /></dd>
+                  <dd className="mt-2 text-[20px] font-semibold leading-none tabular"><CountUp value={c.v} /></dd>
                   <dd className="mt-1 text-[13px] text-ink-2 tabular">{c.s}</dd>
                 </div>
               ))}

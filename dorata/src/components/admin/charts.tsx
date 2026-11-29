@@ -30,7 +30,7 @@ export function BarSeries({ points, empty, ariaLabel, todayIndex }: { points: Po
         (e.currentTarget.querySelectorAll("button")[next] as HTMLButtonElement | undefined)?.focus();
       }
     }}>
-      <p className="mb-3 text-[13px] text-ink-2" aria-live="polite">{cur.label} · <strong className="font-semibold text-ink tabular">{cur.display}</strong>{!touched && <span className="text-ink-2"> · toca una barra para ver otro día</span>}</p>
+      <p className="mb-3 text-[13px] text-ink-2" aria-live="polite">{cur.label} · <strong className="font-semibold text-ink tabular">{cur.display}</strong></p>
       <div className={`flex h-28 items-end gap-0.5 border-b border-line lg:h-48 ${labels ? "pt-4" : ""}`}>
         {points.map((p, i) => (
           <button key={i} type="button" aria-label={`${p.label}: ${p.display}`} aria-pressed={i === sel}
@@ -46,6 +46,7 @@ export function BarSeries({ points, empty, ariaLabel, todayIndex }: { points: Po
       <div className="mt-1 flex gap-0.5 text-[12px] text-ink-3" aria-hidden="true">
         {points.map((p, i) => <span key={i} className={`min-w-0 flex-1 truncate text-center tabular ${i === sel ? "font-semibold text-ink" : ""}`}>{i === todayIndex ? "hoy" : i % step === 0 || i === sel ? p.short : ""}</span>)}
       </div>
+      {!touched && <p className="mt-2 text-[12px] text-ink-2">Toca una barra para ver ese día.</p>}
     </figure>
   );
 }
