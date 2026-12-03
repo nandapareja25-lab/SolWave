@@ -126,40 +126,6 @@ export async function assignPendant(setId: string, pendantId: string): Promise<P
   return { ok: true, message: pendantId ? "Dije asignado. Revisa nombre, fotos y precio antes de publicar el set." : "Dije quitado: vuelve a estar disponible." };
 }
 
-// ---------- Costos (solo admin: la vendedora no ve costos ni márgenes) ----------
-const costSchema = z.object({
-  variant_id: uuid, currency: z.enum(["COP", "USD"]), amount: z.string().trim().max(14),
-  intl_shipping: z.string().trim().max(10), packaging: z.string().trim().max(10), other: z.string().trim().max(10),
-  supplier_id: z.string().uuid().or(z.literal("")), notes: z.string().trim().max(300),
-});
-export type CostInput = z.infer<typeof costSchema>;
-
-export async function saveVariantCost(input: CostInput): Promise<ProductResult> {
-  const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
-  const p = costSchema.safeParse(input); if (!p.success) return fail("Revisa los datos del costo.");
-  const d = p.data;
-  // COP: "85.000" = 85000 (el punto separa miles). USD: "12.50".
-  const raw = d.currency === "COP" ? d.amount.replace(/[.\s]/g, "").replace(",", ".") : d.amount.replace(/\s/g, "").replace(",", ".");
-  const amount = /^\d+(\.\d{1,2})?$/.test(raw) ? Number(raw) : NaN;
-  if (!d.amount || Number.isNaN(amount) || amount < 0) return fail(d.currency === "COP" ? "Escribe el costo en pesos, por ejemplo 85000" : "Escribe el costo en dólares, por ejemplo 12.50");
-  const extras = [toCents(d.intl_shipping), toCents(d.packaging), toCents(d.other)];
-  if (extras.some((x) => Number.isNaN(x))) return fail("Los costos extra van en dólares, por ejemplo 1.50");
-  let fx: number | null = null;
-  if (d.currency === "COP") {
-    const { data: b } = await auth.sb.from("business_settings").select("cop_per_usd").eq("id", 1).single();
-    fx = b?.cop_per_usd ? Number(b.cop_per_usd) : null;
-    if (!fx) return fail("Primero define la tasa COP/USD en Configuración › Tienda.");
-  }
-  const { error } = await auth.sb.from("variant_costs").insert({
-    variant_id: d.variant_id, original_currency: d.currency, original_amount: amount, fx_cop_per_usd: fx,
-    intl_shipping_cents: extras[0] ?? 0, packaging_cents: extras[1] ?? 0, other_cents: extras[2] ?? 0,
-    supplier_id: d.supplier_id || null, notes: d.notes || null, is_current: true, created_by: auth.user.id,
-  });
-  if (error) return fail("No se pudo guardar el costo.");
-  revalidatePath("/admin/productos");
-  return { ok: true, message: "Costo guardado. El anterior queda en el historial." };
-}
-
 // ---------- Fotos ----------
 const mediaSchema = z.object({
   product_id: uuid, variant_id: z.string().uuid().or(z.literal("")), storage_path: z.string().max(300),

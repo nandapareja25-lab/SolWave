@@ -36,8 +36,15 @@ export function MfaForm({ hasFactor }: { hasFactor: boolean }) {
     e.preventDefault();
     if (!factorId || !/^\d{6}$/.test(code)) { setError("Escribe los 6 dígitos de tu app."); return; }
     setBusy(true); setError(null);
-    const { error: err } = await supabaseBrowser().auth.mfa.challengeAndVerify({ factorId, code });
+    // Si la conexión cambia de IP entre pedir y verificar el código (wifi ↔ datos), Supabase lo rechaza por seguridad:
+    // se reintenta con el mismo código, que sigue vigente, antes de mostrar un error.
+    let err = null;
+    for (let i = 0; i < 3; i++) {
+      ({ error: err } = await supabaseBrowser().auth.mfa.challengeAndVerify({ factorId, code }));
+      if (err?.code !== "mfa_ip_address_mismatch") break;
+    }
     setBusy(false);
+    if (err?.code === "mfa_ip_address_mismatch") { setError("Tu conexión cambió mientras verificábamos. Espera unos segundos y vuelve a intentar."); return; }
     if (err) { setError("Código incorrecto o vencido. Usa el que aparece ahora en tu app."); setCode(""); return; }
     router.replace("/admin");
     router.refresh();

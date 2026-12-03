@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
+import { loadFinanceSettings } from "@/server/admin/finance";
 import { ProductEditor, type EditorData } from "@/components/admin/ProductEditor";
 import type { ProductInput } from "../actions";
 
@@ -55,8 +56,8 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   }
   const [{ data: stock }, costRes, fxRes] = await Promise.all([
     variantIds.length ? sb.from("v_inventory_status").select("variant_id,on_hand,reserved,available").in("variant_id", variantIds) : Promise.resolve({ data: [] }),
-    canSeeCosts && variantIds.length ? sb.from("variant_costs").select("variant_id,original_currency,original_amount,fx_cop_per_usd,intl_shipping_cents,packaging_cents,other_cents,total_unit_cost_cents,valid_from").in("variant_id", variantIds).eq("is_current", true) : Promise.resolve({ data: [] }),
-    canSeeCosts ? sb.from("business_settings").select("cop_per_usd,minimum_margin_pct,target_margin_pct").eq("id", 1).single() : Promise.resolve({ data: null }),
+    canSeeCosts && variantIds.length ? sb.from("variant_costs").select("variant_id,original_currency,original_amount,fx_cop_per_usd,total_unit_cost_cents,source").in("variant_id", variantIds).eq("is_current", true) : Promise.resolve({ data: [] }),
+    canSeeCosts ? loadFinanceSettings(sb) : Promise.resolve(null),
   ]);
 
   const catList = (cats ?? []).map((c) => ({ id: c.id, auto: c.auto_rule as string | null, warrantyId: c.default_warranty_policy_id as string | null, ...(es<Tr>(c.category_translations) ?? { name: "", slug: "" }) }));
@@ -93,11 +94,9 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     storageBase: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
     stock: Object.fromEntries((stock ?? []).map((s) => [s.variant_id, { onHand: s.on_hand as number, reserved: s.reserved as number, available: s.available as number }])),
     kit,
-    costs: Object.fromEntries(((costRes.data ?? []) as { variant_id: string; original_currency: string; original_amount: number; fx_cop_per_usd: number | null; total_unit_cost_cents: number | null; valid_from: string }[])
-      .map((c) => [c.variant_id, { currency: c.original_currency, amount: Number(c.original_amount), fx: c.fx_cop_per_usd ? Number(c.fx_cop_per_usd) : null, totalCents: c.total_unit_cost_cents, since: c.valid_from }])),
-    fx: fxRes.data?.cop_per_usd ? Number(fxRes.data.cop_per_usd) : null,
-    minMargin: fxRes.data?.minimum_margin_pct != null ? Number(fxRes.data.minimum_margin_pct) : null,
-    targetMargin: fxRes.data?.target_margin_pct != null ? Number(fxRes.data.target_margin_pct) : null,
+    costs: Object.fromEntries(((costRes.data ?? []) as { variant_id: string; original_currency: string; original_amount: number; fx_cop_per_usd: number | null; total_unit_cost_cents: number | null; source: string }[])
+      .map((c) => [c.variant_id, { currency: c.original_currency, amount: Number(c.original_amount), fx: c.fx_cop_per_usd ? Number(c.fx_cop_per_usd) : null, totalCents: c.total_unit_cost_cents, source: c.source }])),
+    pricing: fxRes,
     media: ((p?.product_media ?? []) as { id: string; variant_id: string | null; variants: Record<string, string>; alt: Record<string, string>; position: number }[])
       .sort((a, b) => a.position - b.position).map((m) => ({ id: m.id, variantId: m.variant_id ?? "", thumb: m.variants["400"] ?? Object.values(m.variants)[0] ?? "", alt: m.alt?.es ?? "" })),
   };

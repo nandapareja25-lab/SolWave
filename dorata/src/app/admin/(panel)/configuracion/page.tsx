@@ -1,19 +1,19 @@
+import Link from "next/link";
 import { requireAdmin } from "@/server/admin/auth";
 import { Card, areaCls, helpCls, inputCls, labelCls } from "@/components/admin/ui";
 import { ActionForm } from "@/components/admin/forms";
 import { BUSINESS_TIMEZONES, formatInZone, tzLabel, utcToWallTime } from "@/lib/tz";
 import { StoreModeFields, type ReadinessCheck } from "@/components/admin/StoreModeFields";
-import { saveAnalyticsSettings, saveGeneral, saveRate, saveStoreMode } from "./actions";
+import { saveAnalyticsSettings, saveGeneral, saveStoreMode } from "./actions";
 
 export const metadata = { title: "Configuración" };
 
 
 export default async function StoreConfigPage() {
   const { sb, role } = await requireAdmin("admin");
-  const [{ data: s }, { data: b }, { data: rates }, { data: readiness }] = await Promise.all([
+  const [{ data: s }, { data: b }, { data: readiness }] = await Promise.all([
     sb.from("store_settings").select("store_mode,live_at,maintenance_message,timezone,contact_email,privacy_email,legal_name,whatsapp_e164,social_links,packaging_note,newsletter_enabled").eq("id", 1).single(),
-    sb.from("business_settings").select("cop_per_usd,cop_rate_updated_at,cart_abandon_minutes,session_timeout_minutes,analytics_retention_days").eq("id", 1).single(),
-    sb.from("exchange_rates").select("cop_per_usd,note,effective_at").order("effective_at", { ascending: false }).limit(5),
+    sb.from("business_settings").select("cart_abandon_minutes,session_timeout_minutes,analytics_retention_days").eq("id", 1).single(),
     sb.rpc("admin_store_readiness"),
   ]);
   if (!s) return <p>No se pudo cargar la configuración.</p>;
@@ -94,25 +94,9 @@ export default async function StoreConfigPage() {
       )}
 
       {role !== "staff" && (
-        <Card title="Tasa de cambio COP / USD" step={4}>
-          <p className="mb-4 text-[14px] text-ink-2">
-            Se usa para convertir el costo de tus piezas compradas en pesos colombianos. No cambia sola: tú la defines.
-            {b?.cop_per_usd ? <> Vigente: <strong className="tabular">{Number(b.cop_per_usd).toLocaleString("es-US")} COP</strong> por 1 USD{b.cop_rate_updated_at ? ` (desde ${formatInZone(b.cop_rate_updated_at, tz)})` : ""}.</> : <> Aún no hay tasa definida.</>}
-          </p>
-          <ActionForm action={saveRate} submitLabel="Guardar tasa">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className={labelCls}>COP por 1 USD<input name="cop_per_usd" inputMode="decimal" required placeholder="Ej: 4100" className={inputCls} /></label>
-              <label className={labelCls}>Nota (opcional)<input name="note" maxLength={200} placeholder="Tasa de mi compra de diciembre" className={inputCls} /></label>
-            </div>
-          </ActionForm>
-          {(rates ?? []).length > 0 && (
-            <ul className="mt-4 divide-y divide-line text-[13px] text-ink-2">
-              {(rates ?? []).map((r) => (
-                <li key={r.effective_at} className="flex justify-between gap-3 py-2"><span>{formatInZone(r.effective_at, tz)}{r.note ? ` · ${r.note}` : ""}</span><span className="tabular font-semibold text-ink">{Number(r.cop_per_usd).toLocaleString("es-US")}</span></li>
-              ))}
-            </ul>
-          )}
-        </Card>
+        <p className="text-[14px] text-ink-2">
+          La tasa de cambio ahora se guarda en cada compra, con lo que de verdad pagaste: <Link href="/admin/finanzas/compras" className="font-semibold text-ink underline underline-offset-4">Finanzas › Compras</Link>.
+        </p>
       )}
     </div>
   );

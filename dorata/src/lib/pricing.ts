@@ -56,9 +56,10 @@ export function summarizeMarket(refs: MarketRef[], today: Date, freshnessDays: n
   const limit = today.getTime() - freshnessDays * 86_400_000;
   const prices = refs.filter((r) => r.comparable && new Date(r.observedAt).getTime() >= limit).map((r) => r.priceCents).sort((a, b) => a - b);
   if (!prices.length) return { count: 0, lowCents: null, medianCents: null, highCents: null, backed: false };
+  const at = (i: number) => prices[i] ?? 0;
   const mid = Math.floor(prices.length / 2);
-  const median = prices.length % 2 ? prices[mid] : Math.round((prices[mid - 1] + prices[mid]) / 2);
-  return { count: prices.length, lowCents: prices[0], medianCents: median, highCents: prices[prices.length - 1], backed: prices.length >= minRefs };
+  const median = prices.length % 2 ? at(mid) : Math.round((at(mid - 1) + at(mid)) / 2);
+  return { count: prices.length, lowCents: at(0), medianCents: median, highCents: at(prices.length - 1), backed: prices.length >= minRefs };
 }
 
 export function positionIn(priceCents: number, m: MarketSummary): Position {

@@ -1,0 +1,177 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, ExternalLink, Info } from "lucide-react";
+import { requireAdmin } from "@/server/admin/auth";
+import { COST_COLUMNS, COST_SOURCE, MATERIAL_CLASS, loadFinanceSettings, loadMarketRefs, loadPricingRows, type CostRow } from "@/server/admin/finance";
+import { Card, helpCls } from "@/components/admin/ui";
+import { PriceTierActions } from "@/components/admin/finance/PriceTierActions";
+import { CostCorrection } from "@/components/admin/finance/CostCorrection";
+import { RecipeEditor, type MaterialOption } from "@/components/admin/finance/RecipeEditor";
+import { formatUSD } from "@/lib/money";
+import { formatCOP } from "@/lib/cop";
+import { priceTiers, profitAt, summarizeMarket, type Position } from "@/lib/pricing";
+
+export const metadata = { title: "Precio de la pieza" };
+
+const POS: Record<NonNullable<Position>, string> = { below: "debajo del mercado", within: "dentro del mercado", above: "encima del mercado" };
+const date = (s: string) => new Date(s.length === 10 ? `${s}T12:00:00` : s).toLocaleDateString("es-US", { day: "numeric", month: "short", year: "numeric" });
+
+export default async function PriceDetailPage({ params }: { params: Promise<{ variantId: string }> }) {
+  const { variantId } = await params;
+  if (!/^[0-9a-f-]{36}$/.test(variantId)) notFound();
+  const { sb } = await requireAdmin("admin");
+  const [rows, s] = await Promise.all([loadPricingRows(sb), loadFinanceSettings(sb)]);
+  const row = rows.find((r) => r.variantId === variantId);
+  if (!row) notFound();
+
+  const [{ data: history }, market, { data: mats }, { data: matCosts }, { data: recipe }, { data: recs }, { data: draftLine }] = await Promise.all([
+    sb.from("variant_costs").select(COST_COLUMNS).eq("variant_id", variantId).order("created_at", { ascending: false }),
+    loadMarketRefs(sb, row.productId, row.categoryId),
+    sb.from("materials").select("id,name,unit").eq("is_active", true).order("name"),
+    sb.from("material_costs").select("material_id,unit_cost_usd").eq("is_current", true),
+    sb.from("fabrication_recipes").select("labor_minutes,labor_rate_cents_per_hour,waste_pct,adjustment_cents,adjustment_note,recipe_items(material_id,quantity)").eq("variant_id", variantId).maybeSingle(),
+    sb.from("price_recommendations").select("id,created_at,total_cost_cents,recommended_price_cents,applied_price_cents,market_backed,market_refs").eq("variant_id", variantId).order("created_at", { ascending: false }).limit(8),
+    sb.from("purchase_lines").select("purchase_id,purchases!inner(reference,status)").eq("variant_id", variantId).eq("purchases.status", "draft").limit(1).maybeSingle(),
+  ]);
+  const costs = (history ?? []) as CostRow[];
+  const current = costs.find((c) => c.is_current);
+  const summary = summarizeMarket(market.refs, new Date(), s.freshnessDays, s.minRefs);
+  const tiers = row.costCents != null ? priceTiers(row.costCents, s, summary) : [];
+  const now = row.costCents != null && row.priceCents > 0 ? profitAt(row.priceCents, row.costCents, s) : null;
+  const minimum = tiers.find((t) => t.key === "minimum");
+  const mcost = new Map(((matCosts ?? []) as { material_id: string; unit_cost_usd: number }[]).map((m) => [m.material_id, Number(m.unit_cost_usd)]));
+  const materials: MaterialOption[] = ((mats ?? []) as { id: string; name: string; unit: string }[]).map((m) => ({ ...m, unitCostUsd: mcost.get(m.id) ?? null }));
+  const rec = recipe as { labor_minutes: number; labor_rate_cents_per_hour: number | null; waste_pct: number; adjustment_cents: number; adjustment_note: string | null; recipe_items: { material_id: string; quantity: number }[] } | null;
+  const draft = draftLine as unknown as { purchase_id: string; purchases: { reference: string } } | null;
+  const isBracelet = /pulsera/i.test(row.name);
+  const comparable = market.rows.filter((m) => m.is_comparable);
+  const other = market.rows.filter((m) => !m.is_comparable);
+
+  return (
+    <div className="grid grid-cols-1 gap-6">
+      <div>
+        <Link href="/admin/finanzas/precios" className="mb-2 inline-flex h-11 items-center gap-2 text-[14px] text-ink-2"><ArrowLeft aria-hidden="true" size={16} />Todas las piezas</Link>
+        <h2 className="font-display text-[28px] leading-[1.15]">{row.name}{row.variantsInProduct > 1 ? ` · ${row.variantTitle}` : ""}</h2>
+        <p className="mt-1 text-[14px] text-ink-2">
+          Precio actual: <strong className="tabular text-ink">{row.priceCents > 0 ? formatUSD(row.priceCents) : "sin precio"}</strong>
+          {now && <> · te quedan <strong className={`tabular ${s.margins.minimum != null && now.marginPct < s.margins.minimum ? "text-danger" : "text-ink"}`}>{formatUSD(now.profitCents)} ({now.marginPct}%)</strong></>}
+          {" · "}<Link href={`/admin/productos/${row.productId}`} className="underline underline-offset-4">Ver ficha</Link>
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+        <div className="grid grid-cols-1 gap-6">
+          <Card title="Precios sugeridos" step={1} aside={row.costCents != null ? <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${summary.backed ? "bg-success/10 text-success" : "bg-line/60 text-ink-2"}`}>{summary.backed ? `Respaldado por el mercado (${summary.count})` : "Solo por fórmula"}</span> : undefined}>
+            {row.costCents == null ? (
+              <div className="grid gap-2 text-[15px]">
+                <p className="font-semibold">Para sugerir precios falta el costo en dólares.</p>
+                {row.missing === "fx" && (draft
+                  ? <p className="text-ink-2">Esta pieza está en la compra <strong className="text-ink">{draft.purchases.reference}</strong>{row.ownPendingCop != null ? ` (${formatCOP(row.ownPendingCop)})` : ""}. Escribe ahí la tasa que pagaste y confírmala. <Link href={`/admin/finanzas/compras/${draft.purchase_id}`} className="font-semibold text-ink underline underline-offset-4">Ir a la compra</Link></p>
+                  : <p className="text-ink-2">Su costo está en pesos y no tiene tasa. Regístralo con una corrección en dólares.</p>)}
+                {row.missing === "cost" && <p className="text-ink-2">Regístralo en una <Link href="/admin/finanzas/compras/nueva" className="font-semibold text-ink underline underline-offset-4">compra</Link>{isBracelet ? ", con la receta de abajo" : ""} o con una corrección.</p>}
+                {row.missing === "pendant" && <p className="text-ink-2">Es un set y aún no tiene dije. <Link href={`/admin/productos/${row.productId}`} className="font-semibold text-ink underline underline-offset-4">Asignar dije</Link></p>}
+                {row.missing === "pendant_cost" && <p className="text-ink-2">El dije ({row.pendantName}) todavía no tiene costo en dólares: se completa al confirmar su compra.</p>}
+              </div>
+            ) : (
+              <>
+                {!s.marginsDefined && <p className="mb-3 rounded-[4px] bg-gold/10 p-3 text-[14px]">Solo se muestra el precio para no perder. <Link href="/admin/finanzas/ajustes" className="font-semibold underline underline-offset-4">Define tus márgenes</Link> para ver competitivo, recomendado y premium.</p>}
+                <PriceTierActions variantId={variantId} minimumCents={minimum?.priceCents ?? 0}
+                  tiers={tiers.map((t) => ({ key: t.key, label: t.label, price: formatUSD(t.priceCents), profit: formatUSD(t.profitCents), margin: t.marginPct, position: t.position ? POS[t.position] : null, current: t.priceCents === row.priceCents }))} />
+                {minimum && (
+                  <p className="mt-4 flex gap-2 rounded-[4px] bg-ivory p-3 text-[14px]">
+                    <Info aria-hidden="true" size={18} className="mt-0.5 shrink-0 text-gold-deep" />
+                    <span>Si una clienta te pide descuento por Instagram o WhatsApp, puedes bajar hasta <strong className="tabular">{formatUSD(minimum.priceCents)}</strong>. Más abajo pierdes tu margen mínimo.</span>
+                  </p>
+                )}
+              </>
+            )}
+          </Card>
+
+          <Card title="Mercado en EE. UU." step={2} aside={<Link href={`/admin/finanzas/mercado?producto=${row.productId}`} className="text-[14px] font-semibold underline underline-offset-4">Agregar referencia</Link>}>
+            {summary.count > 0 ? (
+              <p className="mb-3 text-[15px]">Piezas comparables: <strong className="tabular">{formatUSD(summary.lowCents!)} – {formatUSD(summary.highCents!)}</strong> · la del medio {formatUSD(summary.medianCents!)} <span className={helpCls}>({summary.count} {summary.count === 1 ? "referencia" : "referencias"} de los últimos {s.freshnessDays} días)</span></p>
+            ) : (
+              <p className="mb-3 text-[14px] text-ink-2">Aún no hay referencias comparables (oro laminado o gold filled) para esta pieza o su categoría. Los precios salen solo de tu fórmula.</p>
+            )}
+            {comparable.length > 0 && <RefList items={comparable} />}
+            {other.length > 0 && (
+              <details className="mt-3">
+                <summary className="cursor-pointer text-[14px] font-semibold">No comparables ({other.length}) — oro sólido, chapado u otro</summary>
+                <p className={`mt-1 ${helpCls}`}>Se muestran solo como contexto: no cuentan para el rango.</p>
+                <RefList items={other} />
+              </details>
+            )}
+          </Card>
+
+          <Card title={isBracelet ? "Receta de fabricación" : "¿La fabricas tú? Receta"} step={3} collapsible={!isBracelet && !rec} defaultOpen={isBracelet || !!rec}
+            summary="Calcula el costo con materiales, tu tiempo y el desperdicio.">
+            <RecipeEditor variantId={variantId} materials={materials} defaultRateCents={s.laborRateCents}
+              initial={{ items: (rec?.recipe_items ?? []).map((i) => ({ material_id: i.material_id, quantity: String(Number(i.quantity)) })),
+                labor_minutes: rec ? String(Number(rec.labor_minutes)) : "", labor_rate: rec?.labor_rate_cents_per_hour != null ? (rec.labor_rate_cents_per_hour / 100).toFixed(2) : "",
+                waste_pct: rec ? String(Number(rec.waste_pct)) : "", adjustment: rec?.adjustment_cents ? (rec.adjustment_cents / 100).toFixed(2) : "", adjustment_note: rec?.adjustment_note ?? "" }} />
+          </Card>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6">
+          <Card title="Costo" step={4}>
+            {current ? (
+              <>
+                <p className="font-display text-[32px] leading-none tabular">{row.costCents != null ? formatUSD(row.costCents) : formatCOP(Number(current.original_amount))}</p>
+                <dl className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 text-[14px]">
+                  <dt className="text-ink-2">{row.kitRole === "set_base" ? "Cadena" : "Pieza"}{current.original_currency === "COP" ? ` (${formatCOP(Number(current.original_amount))}${current.fx_cop_per_usd ? ` a ${Number(current.fx_cop_per_usd).toLocaleString("es-CO")}` : ""})` : ""}</dt>
+                  <dd className="text-right tabular">{current.total_unit_cost_cents != null ? formatUSD(current.total_unit_cost_cents - current.intl_shipping_cents) : "—"}</dd>
+                  {current.intl_shipping_cents > 0 && <><dt className="text-ink-2">Gastos de traerla</dt><dd className="text-right tabular">{formatUSD(current.intl_shipping_cents)}</dd></>}
+                  {row.kitRole === "set_base" && <><dt className="text-ink-2">Dije{row.pendantName ? ` · ${row.pendantName}` : ""}</dt><dd className="text-right tabular">{row.pendantCostCents != null ? formatUSD(row.pendantCostCents) : "—"}</dd></>}
+                </dl>
+                <p className={`mt-2 ${helpCls}`}>Origen: {COST_SOURCE[current.source] ?? current.source}{current.notes ? ` · ${current.notes}` : ""}</p>
+              </>
+            ) : <p className="text-[15px] text-gold-deep">Sin costo registrado.</p>}
+            <div className="mt-4"><CostCorrection kind="variant" id={variantId} label={current ? "Corregir costo" : "Registrar costo en dólares"} /></div>
+            {costs.length > 1 && (
+              <details className="mt-4">
+                <summary className="cursor-pointer text-[14px] font-semibold">Historial ({costs.length})</summary>
+                <ul className="mt-2 divide-y divide-line text-[13px]">
+                  {costs.map((c) => (
+                    <li key={c.id} className="flex justify-between gap-3 py-2">
+                      <span className="min-w-0 text-ink-2">{date(c.created_at)} · {COST_SOURCE[c.source] ?? c.source}{c.notes ? <span className="block truncate">{c.notes}</span> : null}</span>
+                      <span className={`shrink-0 tabular ${c.is_current ? "font-semibold text-ink" : "text-ink-3 line-through"}`}>{c.total_unit_cost_cents != null ? formatUSD(c.total_unit_cost_cents) : formatCOP(Number(c.original_amount))}</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </Card>
+
+          {(recs ?? []).length > 0 && (
+            <Card title="Cambios de precio" step={5}>
+              <ul className="divide-y divide-line text-[13px]">
+                {((recs ?? []) as { id: string; created_at: string; total_cost_cents: number; recommended_price_cents: number; applied_price_cents: number | null; market_backed: boolean }[]).map((r) => (
+                  <li key={r.id} className="flex justify-between gap-3 py-2">
+                    <span className="text-ink-2">{date(r.created_at)} · costo {formatUSD(r.total_cost_cents)}{r.market_backed ? " · con mercado" : ""}</span>
+                    <span className="shrink-0 tabular">{r.applied_price_cents != null ? <strong>{formatUSD(r.applied_price_cents)}</strong> : <span className="text-ink-3">solo cálculo</span>}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function RefList({ items }: { items: { id: string; competitor_name: string; url: string; description: string | null; observed_price_cents: number; observed_at: string; material_class: string }[] }) {
+  return (
+    <ul className="mt-2 divide-y divide-line">
+      {items.map((m) => (
+        <li key={m.id} className="flex items-start justify-between gap-3 py-2">
+          <div className="min-w-0">
+            <a href={m.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex min-h-6 items-center gap-1 text-[14px] font-semibold underline underline-offset-4">{m.competitor_name}<ExternalLink aria-hidden="true" size={13} /></a>
+            <p className="text-[13px] text-ink-2">{MATERIAL_CLASS[m.material_class]?.label} · visto el {date(m.observed_at)}{m.description ? ` · ${m.description}` : ""}</p>
+          </div>
+          <span className="shrink-0 text-[15px] font-semibold tabular">{formatUSD(m.observed_price_cents)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}

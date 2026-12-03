@@ -15,13 +15,14 @@ import { useSaveShortcut } from "./useSaveShortcut";
 import { GooglePreview } from "./GooglePreview";
 import { ProductPhotos, type MediaItem } from "./ProductPhotos";
 import { VariantCosts, type CostInfo } from "./VariantCosts";
+import type { PricingParams } from "@/lib/pricing";
 import { SetPendantCard, type PendantOption } from "./SetPendantCard";
 
 export type EditorData = {
   categories: { id: string; auto: string | null; warrantyId: string | null; name: string; slug: string }[];
   warranties: { id: string; code: string; months: number | null; name: string }[];
   collections: { id: string; name: string; slug: string }[];
-  canSeeCosts: boolean; storageBase: string; fx: number | null; minMargin: number | null; targetMargin: number | null;
+  canSeeCosts: boolean; storageBase: string; pricing: PricingParams | null;
   stock: Record<string, { onHand: number; reserved: number; available: number }>;
   costs: Record<string, CostInfo>;
   media: MediaItem[];
@@ -210,7 +211,7 @@ export function ProductEditor({ initial, data }: { initial: ProductInput; data: 
         </Card>
 
         {data.canSeeCosts && d.id && (
-          <VariantCosts variants={d.variants.filter((v) => v.id).map((v) => ({ id: v.id, title: v.title, priceCents: Math.round(Number(v.price.replace(",", ".")) * 100) || 0 }))} costs={data.costs} fx={data.fx} minMargin={data.minMargin} targetMargin={data.targetMargin} />
+          <VariantCosts variants={d.variants.filter((v) => v.id).map((v) => ({ id: v.id, title: v.title, priceCents: Math.round(Number(v.price.replace(",", ".")) * 100) || 0 }))} costs={data.costs} params={data.pricing!} />
         )}
 
         <ProductPhotos productId={d.id} storageBase={data.storageBase} items={data.media} variants={d.variants.filter((v) => v.id).map((v) => ({ id: v.id, title: v.title }))} productName={d.name} />

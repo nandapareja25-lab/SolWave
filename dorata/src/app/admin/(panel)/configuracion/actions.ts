@@ -87,19 +87,3 @@ export async function saveAnalyticsSettings(_p: ActionResult, form: FormData): P
   return done(`Guardado: carrito abandonado a los ${d.data.cart_abandon_minutes} min y visita cerrada a los ${d.data.session_timeout_minutes} min sin actividad.`);
 }
 
-// ---------- Tasa COP/USD ----------
-const rateSchema = z.object({ cop_per_usd: z.coerce.number().positive().max(100000), note: z.string().trim().max(200).optional().default("") });
-
-export async function saveRate(_p: ActionResult, form: FormData): Promise<ActionResult> {
-  const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
-  const d = rateSchema.safeParse(Object.fromEntries(form)); if (!d.success) return fail("Escribe la tasa como número, por ejemplo 4100.");
-  const rate = Math.round(d.data.cop_per_usd * 10000) / 10000;
-  const { error: e1 } = await auth.sb.from("exchange_rates").insert({ cop_per_usd: rate, note: d.data.note || null, source: "manual", created_by: auth.user.id });
-  const { error: e2 } = await auth.sb.from("business_settings").update({ cop_per_usd: rate, cop_rate_updated_at: new Date().toISOString() }).eq("id", 1);
-  if (e1 || e2) return fail("No se pudo guardar la tasa.");
-  // Los costos en pesos que esperaban una tasa se convierten con esta (los ya convertidos no cambian).
-  const { data: filled } = await auth.sb.rpc("admin_apply_fx_to_pending", { p_rate: rate });
-  revalidatePath("/admin/configuracion"); revalidatePath("/admin/productos", "layout");
-  const n = Number(filled ?? 0);
-  return done(`Tasa guardada: ${rate.toLocaleString("es-US")} COP por 1 USD.${n ? ` Se convirtieron ${n} costos que estaban pendientes.` : ""}`);
-}
