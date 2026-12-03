@@ -52,7 +52,7 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
     <div className="grid grid-cols-1 gap-6">
       <div>
         <Link href="/admin/finanzas/precios" className="mb-2 inline-flex h-11 items-center gap-2 text-[14px] text-ink-2"><ArrowLeft aria-hidden="true" size={16} />Todas las piezas</Link>
-        <h2 className="font-display text-[28px] leading-[1.15]">{row.name}{row.variantsInProduct > 1 ? ` · ${row.variantTitle}` : ""}</h2>
+        <h2 className="font-display text-[32px] leading-[1.1]">{row.name}{row.variantsInProduct > 1 ? ` · ${row.variantTitle}` : ""}</h2>
         <p className="mt-1 text-[14px] text-ink-2">
           Precio actual: <strong className="tabular text-ink">{row.priceCents > 0 ? formatUSDTagged(row.priceCents) : "sin precio"}</strong>
           {now && <> · te quedan <strong className={`tabular ${s.margins.minimum != null && now.marginPct < s.margins.minimum ? "text-danger" : "text-ink"}`}>{formatUSDTagged(now.profitCents)} ({now.marginPct}%)</strong></>}
@@ -62,7 +62,7 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <div className="grid grid-cols-1 gap-6">
-          <Card title="Precios sugeridos" step={1} className={row.costCents == null ? "filete-doble bg-cream!" : "filete-doble"} aside={row.costCents != null ? <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${summary.backed ? "bg-success/10 text-success" : "bg-line/60 text-ink-2"}`}>{summary.backed ? `Respaldado por el mercado (${summary.count})` : "Solo por fórmula"}</span> : undefined}>
+          <Card title="Precios sugeridos" step={1} className={row.costCents == null ? "filete-doble bg-cream! p-6!" : "filete-doble p-6!"} aside={row.costCents != null ? <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${summary.backed ? "bg-success/10 text-success" : "bg-line/60 text-ink-2"}`}>{summary.backed ? `Respaldado por el mercado (${summary.count})` : "Solo por fórmula"}</span> : undefined}>
             {row.costCents == null ? (
               <div className="grid gap-2 text-[15px]">
                 <p className="font-semibold">Para sugerir precios falta el costo en dólares.</p>
@@ -121,10 +121,8 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
           <Card title="Costo" step={4}>
             {current ? (
               <>
-                {row.costCents != null ? (
+                {row.costCents != null && (
                   <p className="font-display text-[32px] leading-none tabular"><CountUp value={row.costCents} format="usd-tag" /></p>
-                ) : (
-                  <p className="text-[15px]">Pagaste <strong className="tabular">{formatCOP(Number(current.original_amount))}</strong>. <span className="text-ink-2">En dólares aparece al escribir la tasa.</span></p>
                 )}
                 {row.costCents != null && (
                   <dl className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 text-[14px]">
@@ -134,7 +132,7 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
                     {row.kitRole === "set_base" && <><dt className="text-ink-2">Dije{row.pendantName ? ` · ${row.pendantName}` : ""}</dt><dd className="text-right tabular">{row.pendantCostCents != null ? formatUSDTagged(row.pendantCostCents) : "—"}</dd></>}
                   </dl>
                 )}
-                <p className="mt-2 text-[13px] text-ink-2">{COST_SOURCE[current.source] ?? current.source}</p>
+                <p className={`${row.costCents != null ? "mt-2" : ""} text-[14px] text-ink-2`}>{COST_SOURCE[current.source] ?? current.source} · {date(current.created_at)}</p>
                 {current.notes && (
                   <Disclosure small label="Ver origen">
                     <p className={`mt-1 ${helpCls}`}>{current.notes}</p>

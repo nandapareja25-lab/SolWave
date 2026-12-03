@@ -29,7 +29,7 @@ export type CostRow = {
 export const COST_COLUMNS = "id,variant_id,source,original_currency,original_amount,fx_cop_per_usd,intl_shipping_cents,packaging_cents,other_cents,total_unit_cost_cents,notes,created_at,is_current,breakdown";
 
 export const COST_SOURCE: Record<string, string> = {
-  purchase: "Compra", fabrication: "Receta de fabricación", adjustment: "Corrección", legacy: "Factura (sin tasa)", manual: "Registro manual",
+  purchase: "Compra", fabrication: "Receta de fabricación", adjustment: "Corrección", legacy: "De la factura, en pesos", manual: "Registro manual",
 };
 
 /** Referencias del mercado que aplican a una pieza: las de la pieza y las de su categoría. */

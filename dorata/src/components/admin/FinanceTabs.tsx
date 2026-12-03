@@ -26,7 +26,7 @@ export function FinanceTabs() {
           return (
             <li key={t.href} className="shrink-0">
               <Link href={t.href} aria-current={on ? "page" : undefined}
-                className={`press flex h-10 items-center justify-center whitespace-nowrap rounded-full border px-4 text-[14px] ${on ? "border-ink bg-ink font-semibold text-on-dark" : "border-line bg-surface"}`}>
+                className={`press flex h-10 items-center justify-center whitespace-nowrap rounded-full border px-4 text-[14px] transition-colors duration-200 motion-reduce:transition-none ${on ? "border-ink bg-ink font-semibold text-on-dark" : "border-line bg-surface"}`}>
                 {t.label}
               </Link>
             </li>

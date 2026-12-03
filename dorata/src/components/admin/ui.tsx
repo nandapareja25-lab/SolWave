@@ -33,7 +33,7 @@ export function Card({ title, children, className = "", step = 0, aside, collaps
           </span>
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="shrink-0 text-ink-3 transition-transform group-open:rotate-180 motion-reduce:transition-none"><path d="m6 9 6 6 6-6" /></svg>
         </summary>
-        <div className="px-4 pb-4 md:px-6 md:pb-6">{children}</div>
+        <div className="px-4 pb-4 md:px-6 md:pb-6">{aside && <div className="mb-3">{aside}</div>}{children}</div>
       </details>
     );
   }

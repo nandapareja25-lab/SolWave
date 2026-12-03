@@ -1,12 +1,12 @@
 import { FinanceTabs } from "@/components/admin/FinanceTabs";
-import { PageHeader } from "@/components/admin/ui";
+import { FinanceHeader } from "@/components/admin/FinanceHeader";
 import { requireAdmin } from "@/server/admin/auth";
 
 export default async function FinanceLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin("admin");
   return (
     <>
-      <PageHeader title="Finanzas" />
+      <FinanceHeader />
       <FinanceTabs />
       {children}
     </>

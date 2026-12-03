@@ -55,6 +55,7 @@ export function PurchaseEditor({ initial, suppliers, variants, materials }: {
   useUnsavedGuard(dirty);
   useEffect(() => { if (!removed) return; const t = setTimeout(() => setRemoved(null), 6000); return () => clearTimeout(t); }, [removed]);
   useEffect(() => { if (asking) dialog.current?.showModal(); else dialog.current?.close(); }, [asking]);
+  const goToFx = () => { document.getElementById("tasa")?.scrollIntoView({ behavior: "smooth", block: "start" }); fxInput.current?.focus({ preventScroll: true }); };
   // Viene de "Escribir la tasa" (ficha de precio): lleva al campo y lo deja listo para escribir.
   useEffect(() => { if (window.location.hash === "#tasa") fxInput.current?.focus(); }, []);
 
@@ -162,7 +163,13 @@ export function PurchaseEditor({ initial, suppliers, variants, materials }: {
           <h2 className={`mb-4 ${titleCls}`}>Factura</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className={labelCls}>Número de factura<input value={d.reference} maxLength={60} onChange={(e) => set({ reference: e.target.value })} placeholder="Ej: DLJ-1202" className={inputCls} /></label>
-            <label className={labelCls}>Fecha de la compra<input type="date" lang="es" value={d.purchased_at} onChange={(e) => set({ purchased_at: e.target.value })} className={inputCls} />{longDate(d.purchased_at) && <span className={helpCls}>{longDate(d.purchased_at)}</span>}</label>
+            <label className={labelCls}>Fecha de la compra
+              {/* El selector del navegador puede mostrar mes/día (formato de EE. UU.): encima se ve la fecha en español; al tocarlo se edita normal. */}
+              <span className="relative block">
+                <input type="date" lang="es" value={d.purchased_at} onChange={(e) => set({ purchased_at: e.target.value })} className={`peer ${inputCls} ${longDate(d.purchased_at) ? "text-transparent focus:text-ink" : ""}`} />
+                {longDate(d.purchased_at) && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[15px] font-normal text-ink peer-focus:hidden">{longDate(d.purchased_at)}</span>}
+              </span>
+            </label>
             <label className={labelCls}>Proveedor
               <select value={d.supplier_id} onChange={(e) => set({ supplier_id: e.target.value })} className={inputCls}>
                 <option value="">Sin proveedor</option>
@@ -193,14 +200,16 @@ export function PurchaseEditor({ initial, suppliers, variants, materials }: {
                 <Search aria-hidden="true" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
                 <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar en la factura" className={`${inputCls} pl-9`} />
               </label>
+              {(["product", "material", "unassigned"] as const).some((k) => counts[k] > 0 && counts[k] < counts.all) && (
               <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar líneas">
-                {([["all", "Todas"], ["product", "Piezas"], ["material", "Materiales"], ["unassigned", "Sin elegir"]] as const).filter(([k]) => k === "all" || counts[k] > 0).map(([k, t]) => (
+                {([["all", "Todas"], ["product", "Piezas"], ["material", "Materiales"], ["unassigned", "Sin elegir"]] as const).filter(([k]) => k === "all" || (counts[k] > 0 && counts[k] < counts.all)).map(([k, t]) => (
                   <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}
                     className={`press inline-flex h-10 items-center rounded-full border px-3 text-[13px] ${filter === k ? "border-ink bg-ink font-semibold text-on-dark" : "border-line bg-surface"}`}>
                     {t} <span className="ml-1 tabular opacity-70">{counts[k]}</span>
                   </button>
                 ))}
               </div>
+              )}
             </div>
           )}
           <ul className="grid grid-cols-1 divide-y divide-line border-y border-line">
@@ -318,12 +327,18 @@ export function PurchaseEditor({ initial, suppliers, variants, materials }: {
 
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-line bg-surface px-4 pt-3 lg:hidden" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
         <div className="min-w-0 flex-1">
-          <p className={`flex items-center gap-1.5 whitespace-nowrap text-[12px] ${dirty ? "text-gold-deep" : "text-ink-2"}`}>{dirty && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-gold-deep" />}{dirty ? "Sin guardar" : missingFx ? "Falta la tasa" : "Total en dólares"}</p>
+          {msg ? (
+            <p role={msg.ok ? "status" : "alert"} className={`fade-in line-clamp-2 text-[12px] font-semibold ${msg.ok ? "text-success" : "text-danger"}`}>{msg.text}</p>
+          ) : (
+            <p className={`flex items-center gap-1.5 whitespace-nowrap text-[12px] ${dirty ? "text-gold-deep" : "text-ink-2"}`}>{dirty && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-gold-deep" />}{dirty ? "Sin guardar" : totalUsd != null ? "Total en dólares" : `Mercancía (${d.currency})`}</p>
+          )}
           <p className="truncate text-[17px] font-semibold leading-tight tabular">{totalUsd != null ? usd(totalUsd) : money(subtotal, d.currency)}</p>
         </div>
         {dirty
           ? <button type="button" disabled={pending} onClick={() => save()} className={btnPrimary}>{pending && <Loader2 aria-hidden="true" size={16} className="animate-spin motion-reduce:animate-none" />}Guardar</button>
-          : confirmBtn()}
+          : missingFx
+            ? <button type="button" onClick={goToFx} className={btnPrimary}>Escribir la tasa</button>
+            : confirmBtn()}
       </div>
 
       {removed && (

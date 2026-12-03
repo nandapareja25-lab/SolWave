@@ -43,7 +43,7 @@ export default async function FinanceSummaryPage() {
   const noFx = ((drafts ?? []) as { id: string; reference: string; currency: string; fx_cop_per_usd: number | null }[]).filter((d) => d.currency === "COP" && d.fx_cop_per_usd == null);
 
   const todo = [
-    ...noFx.map((d) => ({ href: `/admin/finanzas/compras/${d.id}`, title: `Escribe la tasa de la compra ${d.reference}`, help: "Sin ella, esas piezas no tienen costo en dólares." })),
+    ...noFx.map((d) => ({ href: `/admin/finanzas/compras/${d.id}#tasa`, title: `Escribe la tasa de la compra ${d.reference}`, help: "Sin ella, esas piezas no tienen costo en dólares." })),
     ...(!s.marginsDefined ? [{ href: "/admin/finanzas/ajustes", title: "Define tus márgenes", help: "Para ver los precios competitivo, recomendado y premium." }] : []),
     ...(below.length ? [{ href: "/admin/finanzas/precios?f=bajo", title: `${below.length} ${below.length === 1 ? "pieza vende" : "piezas venden"} bajo tu mínimo`, help: "Revisa su precio sugerido." }] : []),
     ...(noPrice.length ? [{ href: "/admin/finanzas/precios?f=sinprecio", title: `${noPrice.length} ${noPrice.length === 1 ? "pieza tiene" : "piezas tienen"} costo pero no precio`, help: "Elige uno de los 3 precios sugeridos." }] : []),
@@ -59,13 +59,13 @@ export default async function FinanceSummaryPage() {
   // Celular: la cifra héroe y luego "Qué hacer ahora"; inventario y margen después.
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-      <Card step={1} className="filete-doble sm:col-span-2 md:p-8">
+      <Card step={1} className="filete-doble p-6! sm:col-span-2 md:p-8!">
         <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Ganancia si vendes todo</p>
         <p className="mt-2 font-display text-[48px] leading-none tabular">{pricedUnits ? <CountUp value={profit} format="usd-tag" /> : "—"}</p>
         <p className="mt-2 text-[14px] text-ink-2">
-          {pricedUnits ? <>Si vendes {pricedUnits} {pricedUnits === 1 ? "unidad" : "unidades"} con precio por <span className="tabular">{formatUSDTagged(revenue)}</span>, ya descontado empaque y comisión.</>
+          {pricedUnits ? <>Si vendes {pricedUnits === 1 ? "la unidad" : `las ${pricedUnits} unidades`} que ya tienen precio, por <span className="tabular">{formatUSDTagged(revenue)}</span>, ya descontado empaque y comisión.</>
             : "Aparece cuando tus piezas en stock tengan costo y precio."}
-          {unpricedUnits > 0 && <span className="text-gold-deep"> No incluye {unpricedUnits} {unpricedUnits === 1 ? "unidad" : "unidades"} sin costo o sin precio.</span>}
+          {unpricedUnits > 0 && <span className="text-gold-deep"> Faltan {unpricedUnits} {unpricedUnits === 1 ? "unidad" : "unidades"} en stock sin costo o sin precio.</span>}
         </p>
       </Card>
       <Card step={2} className="max-sm:order-2">
@@ -76,14 +76,14 @@ export default async function FinanceSummaryPage() {
             <div className="grow-x h-full rounded-[2px] bg-gold-deep" style={{ width: `${Math.round((costedUnits / totalUnits) * 100)}%` }} />
           </div>
         )}
-        <p className={`mt-2 ${helpCls}`}>{costedUnits} de {totalUnits} unidades con costo en dólares</p>
+        <p className={`mt-2 ${helpCls}`}>{costedUnits} de {totalUnits} unidades en stock tienen costo en dólares (cuenta también los dijes de los sets)</p>
       </Card>
       <Card step={3} className="max-sm:order-2">
         <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Margen promedio</p>
         {avgMargin != null ? (
           <>
             <p className={`mt-2 font-display text-[28px] leading-none tabular ${s.margins.minimum != null && avgMargin < s.margins.minimum ? "text-danger" : ""}`}>{avgMargin}%</p>
-            <p className={`mt-2 ${helpCls}`}>{margins.length} piezas con precio{s.margins.recommended != null ? ` · tu meta: ${s.margins.recommended}%` : ""}</p>
+            <p className={`mt-2 ${helpCls}`}>{margins.length} modelos con precio{s.margins.recommended != null ? ` · tu meta: ${s.margins.recommended}%` : ""}</p>
           </>
         ) : (
           <p className="mt-2 text-[14px] text-ink-2">Aparece cuando 3 o más piezas tengan costo y precio (hoy {margins.length}).</p>
@@ -91,13 +91,13 @@ export default async function FinanceSummaryPage() {
       </Card>
 
       <Card title="Qué hacer ahora" step={2} className="bg-cream! sm:col-span-2 lg:self-start">
-        {todo.length === 0 ? <p className="text-[15px]">Todo en orden: tus piezas tienen costo, precio y margen sano.</p> : (
+        {todo.length === 0 ? <p className="text-[14px]">Todo en orden: tus piezas tienen costo, precio y margen sano.</p> : (
           <ul className="divide-y divide-line">
             {todo.map((t, i) => (
               <li key={t.href + t.title}>
                 <Link href={t.href} className="press flex min-h-14 items-center gap-3 py-2">
                   <span className={`grid size-9 shrink-0 place-items-center rounded-full ${i === 0 ? "bg-ink text-on-dark" : "bg-gold/15 text-gold-deep"}`}><AlertTriangle aria-hidden="true" size={16} /></span>
-                  <span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold">{t.title}</span><span className="block text-[13px] text-ink-2">{t.help}</span></span>
+                  <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold">{t.title}</span><span className="block text-[14px] text-ink-2">{t.help}</span></span>
                   <ChevronRight aria-hidden="true" size={18} className="shrink-0 text-ink-3" />
                 </Link>
               </li>
@@ -105,17 +105,17 @@ export default async function FinanceSummaryPage() {
           </ul>
         )}
       </Card>
-      <Card title={`Piezas a la venta (${sellable.length})`} step={5} className="max-sm:order-3 sm:col-span-2 lg:self-start">
+      <Card title={`Modelos a la venta (${sellable.length})`} step={5} className="max-sm:order-3 sm:col-span-2 lg:self-start">
         <ul className="-mt-2 divide-y divide-line">
           {rowsInfo.map((r) => {
             const body = (<><span className="min-w-0 flex-1">{r.label}</span><span className={`font-semibold tabular ${r.tone}`}>{r.n}</span></>);
             return (
               <li key={r.label}>
                 {r.n > 0 ? (
-                  <Link href={`/admin/finanzas/precios${r.f ? `?f=${r.f}` : ""}`} className="press flex min-h-11 items-center gap-3 text-[15px]">
+                  <Link href={`/admin/finanzas/precios${r.f ? `?f=${r.f}` : ""}`} className="press flex min-h-11 items-center gap-3 text-[14px]">
                     {body}<ChevronRight aria-hidden="true" size={16} className="shrink-0 text-ink-3" />
                   </Link>
-                ) : <div className="flex min-h-11 items-center gap-3 pr-7 text-[15px] text-ink-2">{body}</div>}
+                ) : <div className="flex min-h-11 items-center gap-3 pr-7 text-[14px] text-ink-2">{body}</div>}
               </li>
             );
           })}
