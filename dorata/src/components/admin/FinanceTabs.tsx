@@ -12,17 +12,18 @@ const TABS = [
   { href: "/admin/finanzas/ajustes", label: "Ajustes" },
 ];
 
+/** Las 6 secciones siempre visibles: 2 filas de 3 en el celular (nada escondido a la derecha), una fila desde tablet. */
 export function FinanceTabs() {
   const path = usePathname();
   return (
-    <nav aria-label="Secciones de finanzas" className="-mx-4 mb-6 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <ul className="flex gap-2">
+    <nav aria-label="Secciones de finanzas" className="mb-6">
+      <ul className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
         {TABS.map((t) => {
           const on = t.href === "/admin/finanzas" ? path === t.href : path.startsWith(t.href);
           return (
-            <li key={t.href} className="shrink-0">
+            <li key={t.href} className="min-w-0">
               <Link href={t.href} aria-current={on ? "page" : undefined}
-                className={`press flex h-11 items-center whitespace-nowrap rounded-full border px-4 text-[14px] ${on ? "border-ink bg-ink font-semibold text-on-dark" : "border-line bg-surface"}`}>
+                className={`press flex h-11 items-center justify-center whitespace-nowrap rounded-full border px-3 text-[14px] sm:px-4 ${on ? "border-ink bg-ink font-semibold text-on-dark" : "border-line bg-surface"}`}>
                 {t.label}
               </Link>
             </li>
