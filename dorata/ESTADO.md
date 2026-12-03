@@ -154,3 +154,10 @@ publicar" bajo el título de Productos.
 - Se mantienen a propósito los identificadores técnicos internos `dorata_*` (carrito, consentimiento, vista previa) para no borrar datos de navegadores.
 - Instagram actualizado a @mariafer_joyeria (29-nov). TikTok quitado de la tienda por pedido de la dueña (sin cuenta aún). Pendiente de la dueña:, dominio (fallback del código: mariaferjoyeria.com, NO comprado), logo oficial, confirmar fecha de lanzamiento 2-dic.
 
+
+## Plan aprobado (29-nov → 3-dic) — fases y decisiones de la dueña
+- Orden: F1 correcciones/seguridad → F2 costos y precios → F3 ventas manuales → F4 certificados y garantías → F5 checkout Stripe (prueba) → F6 administración → F7 lanzamiento.
+- Decisiones: auth con Supabase (sin Clerk); impuestos se definen después (tax_mode 'undecided'); dominio se compra antes de los correos; SIN fecha obligatoria de lanzamiento (apertura manual con requisitos).
+- Ideas tomadas de davos-oficial.vercel.app (aprobadas todas, 3-dic): respuestas listas a objeciones para IG/WhatsApp con precio mínimo (F2–F3); vista previa del certificado (F4); carta de la fundadora, comparación "dorado común vs oro laminado 18K Mariafer" y guía de cuidado gratis a cambio del correo (F7). Textos de la carta/guía: de la dueña. Nada de urgencia falsa ("cupos").
+- F1 estado: implementada y probada (migraciones 14–18, 50 pruebas unitarias, 38 SQL). Falta repetir la revisión visual (se cortó por límite de uso) y entregar el informe.
+- Pendientes de la dueña detectados en F1: SUPABASE_SECRET_KEY no configurada (la lista de espera no guarda altas), claves de Turnstile (gratis en Cloudflare), activar "protección de contraseñas filtradas" en Supabase, logo definitivo. Red: se permitió davos-oficial.vercel.app (solo para ver la referencia).
