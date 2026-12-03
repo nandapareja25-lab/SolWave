@@ -52,7 +52,7 @@ export default async function FinanceSummaryPage() {
   return (
     <div className="grid grid-cols-1 gap-6">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card step={1} className="sm:col-span-2">
+        <Card step={1} className="filete-doble sm:col-span-2 md:p-8">
           <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Ganancia de las piezas que ya tienen precio</p>
           <p className="mt-2 font-display text-[48px] leading-none tabular">{pricedUnits ? <CountUp value={profit} format="usd" /> : "—"}</p>
           <p className="mt-2 text-[14px] text-ink-2">
@@ -63,18 +63,24 @@ export default async function FinanceSummaryPage() {
         </Card>
         <Card step={2}>
           <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Inventario a costo</p>
-          <p className="mt-2 text-[28px] font-medium leading-none tabular">{costedUnits ? <CountUp value={costValue} format="usd" /> : "—"}</p>
+          <p className="mt-2 font-display text-[28px] leading-none tabular">{costedUnits ? <CountUp value={costValue} format="usd" /> : "—"}</p>
           {totalUnits > 0 && (
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-cream" role="img" aria-label={`${costedUnits} de ${totalUnits} unidades tienen costo en dólares`}>
-              <div className="grow-x h-full rounded-full bg-gold-deep" style={{ width: `${Math.round((costedUnits / totalUnits) * 100)}%` }} />
+            <div className="mt-3 h-2 overflow-hidden rounded-[2px] bg-cream" role="img" aria-label={`${costedUnits} de ${totalUnits} unidades tienen costo en dólares`}>
+              <div className="grow-x h-full rounded-[2px] bg-gold-deep" style={{ width: `${Math.round((costedUnits / totalUnits) * 100)}%` }} />
             </div>
           )}
           <p className={`mt-2 ${helpCls}`}>{costedUnits} de {totalUnits} unidades con costo en dólares</p>
         </Card>
         <Card step={3}>
           <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Margen promedio</p>
-          <p className={`mt-2 text-[28px] font-medium leading-none tabular ${avgMargin != null && s.margins.minimum != null && avgMargin < s.margins.minimum ? "text-danger" : ""}`}>{avgMargin != null ? `${avgMargin}%` : "—"}</p>
-          <p className={`mt-2 ${helpCls}`}>{avgMargin != null ? `${margins.length} piezas con precio` : `Aparece con 3 o más piezas con precio (hoy ${margins.length})`}{s.margins.recommended != null ? ` · tu meta: ${s.margins.recommended}%` : ""}</p>
+          {avgMargin != null ? (
+            <>
+              <p className={`mt-2 font-display text-[28px] leading-none tabular ${s.margins.minimum != null && avgMargin < s.margins.minimum ? "text-danger" : ""}`}>{avgMargin}%</p>
+              <p className={`mt-2 ${helpCls}`}>{margins.length} piezas con precio{s.margins.recommended != null ? ` · tu meta: ${s.margins.recommended}%` : ""}</p>
+            </>
+          ) : (
+            <p className="mt-2 text-[14px] text-ink-2">Aparece cuando 3 o más piezas tengan costo y precio (hoy {margins.length}).</p>
+          )}
         </Card>
       </div>
 

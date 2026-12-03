@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ExternalLink, Info, Plus } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
 import { COST_COLUMNS, COST_SOURCE, MATERIAL_CLASS, loadFinanceSettings, loadMarketRefs, loadPricingRows, type CostRow } from "@/server/admin/finance";
-import { Card, btnPrimary, btnQuiet, helpCls } from "@/components/admin/ui";
+import { Card, Disclosure, btnPrimary, btnQuiet, helpCls } from "@/components/admin/ui";
 import { PriceTierActions } from "@/components/admin/finance/PriceTierActions";
 import { CostCorrection } from "@/components/admin/finance/CostCorrection";
 import { RecipeEditor, type MaterialOption } from "@/components/admin/finance/RecipeEditor";
@@ -61,7 +61,7 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <div className="grid grid-cols-1 gap-6">
-          <Card title="Precios sugeridos" step={1} aside={row.costCents != null ? <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${summary.backed ? "bg-success/10 text-success" : "bg-line/60 text-ink-2"}`}>{summary.backed ? `Respaldado por el mercado (${summary.count})` : "Solo por fórmula"}</span> : undefined}>
+          <Card title="Precios sugeridos" step={1} className={row.costCents == null ? "bg-cream!" : ""} aside={row.costCents != null ? <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${summary.backed ? "bg-success/10 text-success" : "bg-line/60 text-ink-2"}`}>{summary.backed ? `Respaldado por el mercado (${summary.count})` : "Solo por fórmula"}</span> : undefined}>
             {row.costCents == null ? (
               <div className="grid gap-2 text-[15px]">
                 <p className="font-semibold">Para sugerir precios falta el costo en dólares.</p>
@@ -100,15 +100,14 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
             )}
             {comparable.length > 0 && <RefList items={comparable} />}
             {other.length > 0 && (
-              <details className="mt-3">
-                <summary className="cursor-pointer text-[14px] font-semibold">No comparables ({other.length}) — oro sólido, chapado u otro</summary>
+              <Disclosure className="mt-3" label={<>No comparables ({other.length}) — oro sólido, chapado u otro</>}>
                 <p className={`mt-1 ${helpCls}`}>Se muestran solo como contexto: no cuentan para el rango.</p>
                 <RefList items={other} />
-              </details>
+              </Disclosure>
             )}
           </Card>
 
-          <Card title={isBracelet ? "Receta de fabricación" : "¿La fabricas tú? Receta"} step={3} collapsible={!isBracelet && !rec} defaultOpen={isBracelet || !!rec}
+          <Card title={isBracelet ? "Receta de fabricación" : "Receta (si la fabricas tú)"} step={3} collapsible={!isBracelet && !rec} defaultOpen={isBracelet || !!rec}
             summary="Calcula el costo con materiales, tu tiempo y el desperdicio.">
             <RecipeEditor variantId={variantId} materials={materials} defaultRateCents={s.laborRateCents}
               initial={{ items: (rec?.recipe_items ?? []).map((i) => ({ material_id: i.material_id, quantity: String(Number(i.quantity)) })),
@@ -117,14 +116,14 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
           </Card>
         </div>
 
-        <div className={`grid grid-cols-1 gap-6 ${row.costCents == null ? "max-lg:order-first" : ""}`}>
+        <div className="grid grid-cols-1 gap-6">
           <Card title="Costo" step={4}>
             {current ? (
               <>
                 {row.costCents != null ? (
                   <p className="font-display text-[32px] leading-none tabular">{formatUSD(row.costCents)}</p>
                 ) : (
-                  <p className="text-[20px] font-semibold leading-tight tabular">{formatCOP(Number(current.original_amount))} <span className="text-[14px] font-normal text-gold-deep">→ en dólares cuando escribas la tasa</span></p>
+                  <p className="font-display text-[32px] leading-none tabular">{formatCOP(Number(current.original_amount))}</p>
                 )}
                 {row.costCents != null && (
                   <dl className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 text-[14px]">
@@ -136,17 +135,15 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
                 )}
                 <p className="mt-2 text-[13px] text-ink-2">{COST_SOURCE[current.source] ?? current.source}</p>
                 {current.notes && (
-                  <details className="mt-1">
-                    <summary className="cursor-pointer text-[13px] font-semibold">Ver origen</summary>
+                  <Disclosure small label="Ver origen">
                     <p className={`mt-1 ${helpCls}`}>{current.notes}</p>
-                  </details>
+                  </Disclosure>
                 )}
               </>
             ) : <p className="text-[15px] text-gold-deep">Sin costo registrado.</p>}
             <div className="mt-4"><CostCorrection kind="variant" id={variantId} label={current ? "Corregir costo" : "Registrar costo en dólares"} /></div>
             {costs.length > 1 && (
-              <details className="mt-4">
-                <summary className="cursor-pointer text-[14px] font-semibold">Historial ({costs.length})</summary>
+              <Disclosure className="mt-2" label={`Historial (${costs.length})`}>
                 <ul className="mt-2 divide-y divide-line text-[13px]">
                   {costs.map((c) => (
                     <li key={c.id} className="flex justify-between gap-3 py-2">
@@ -155,7 +152,7 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
                     </li>
                   ))}
                 </ul>
-              </details>
+              </Disclosure>
             )}
           </Card>
 

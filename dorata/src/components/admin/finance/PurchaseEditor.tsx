@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Loader2, Lock, PencilLine, Plus, Search, X } from "lucide-react";
 import { confirmPurchase, deletePurchase, savePurchase, type PurchaseInput } from "@/app/admin/(panel)/finanzas/actions";
-import { StatusText, btnPrimary, btnQuiet, btnSecondary, helpCls, inputCls, labelCls } from "../ui";
+import { StatusText, btnDanger, btnPrimary, btnQuiet, btnSecondary, helpCls, inputCls, labelCls } from "../ui";
 import { useUnsavedGuard } from "../useUnsavedGuard";
 
 export type Option = { id: string; label: string };
@@ -43,6 +43,7 @@ export function PurchaseEditor({ initial, suppliers, variants, materials }: {
   /** Línea abierta para editar; las demás se muestran en una fila corta (una factura puede tener 40+ líneas). */
   const [editing, setEditing] = useState<number | null>(initial.lines.length ? null : 0);
   const [q, setQ] = useState("");
+  const [shown, setShown] = useState(10);
   const [filter, setFilter] = useState<Filter>("all");
   const [removed, setRemoved] = useState<{ line: Line; index: number } | null>(null);
   const [asking, setAsking] = useState<"confirm" | "delete" | null>(null);
@@ -57,7 +58,7 @@ export function PurchaseEditor({ initial, suppliers, variants, materials }: {
   const setCharge = (i: number, patch: Partial<Charge>) => set({ charges: d.charges.map((c, j) => (j === i ? { ...c, ...patch } : c)) });
   const removeLine = (i: number) => { setRemoved({ line: d.lines[i]!, index: i }); set({ lines: d.lines.filter((_, j) => j !== i) }); setEditing(null); };
   const undoRemove = () => { if (!removed) return; const ls = [...d.lines]; ls.splice(removed.index, 0, removed.line); set({ lines: ls }); setRemoved(null); };
-  const addLine = (kind: Line["kind"]) => { set({ lines: [...d.lines, { kind, ref_id: "", description: "", quantity: kind === "product" ? "1" : "", unit_amount: "" }] }); setEditing(d.lines.length); setFilter("all"); setQ(""); };
+  const addLine = (kind: Line["kind"]) => { set({ lines: [...d.lines, { kind, ref_id: "", description: "", quantity: kind === "product" ? "1" : "", unit_amount: "" }] }); setEditing(d.lines.length); setFilter("all"); setQ(""); setShown(d.lines.length + 1); };
   const label = useMemo(() => new Map([...variants, ...materials].map((o) => [o.id, o.label])), [variants, materials]);
 
   const isCop = d.currency === "COP";
@@ -86,6 +87,11 @@ export function PurchaseEditor({ initial, suppliers, variants, materials }: {
   const visible = d.lines.map((l, i) => ({ l, i })).filter(({ l, i }) =>
     i === editing || ((filter === "all" || (filter === "unassigned" ? !l.ref_id : l.kind === filter))
       && (!needle || `${l.description} ${label.get(l.ref_id) ?? ""}`.toLowerCase().includes(needle))));
+
+  // Una factura larga se muestra de a 10 (la línea abierta siempre se ve); buscar o filtrar muestra todo lo que coincide.
+  const paged = !needle && filter === "all";
+  const listed = paged ? visible.filter((x, k) => k < shown || x.i === editing) : visible;
+  const hiddenCount = visible.length - listed.length;
 
   const save = (then?: (id: string) => Promise<void>) => start(async () => {
     const res = await savePurchase(d);
@@ -180,14 +186,14 @@ export function PurchaseEditor({ initial, suppliers, variants, materials }: {
             </div>
           )}
           <ul className="grid grid-cols-1 gap-2">
-            {visible.map(({ l, i }) => {
+            {listed.map(({ l, i }) => {
               const u = unitUsd(i);
               const amount = parse(l.unit_amount, isCop);
               const opts = l.kind === "product" ? variants : materials;
               if (editing !== i) return (
                 <li key={i} className="flex items-center gap-3 rounded-[4px] border border-line px-3 py-2">
                   <div className="min-w-0 flex-1">
-                    <p className={`truncate text-[14px] font-semibold ${l.ref_id ? "" : "text-gold-deep"}`}>{l.description || label.get(l.ref_id) || "Sin elegir"}{!l.ref_id && l.description ? " · sin pieza" : ""}</p>
+                    <p className={`line-clamp-2 text-[14px] font-semibold ${l.ref_id ? "" : "text-gold-deep"}`}>{l.description || label.get(l.ref_id) || "Sin elegir"}{!l.ref_id && l.description ? " · sin pieza" : ""}</p>
                     <p className="text-[13px] text-ink-2 tabular">{l.quantity || "0"} × {amount != null ? money(amount, d.currency) : "—"}{l.kind === "material" ? " · material" : ""}</p>
                   </div>
                   {u != null && <span className="shrink-0 text-right text-[14px] font-semibold tabular">{usd(u)}</span>}
@@ -223,6 +229,11 @@ export function PurchaseEditor({ initial, suppliers, variants, materials }: {
               );
             })}
           </ul>
+          {hiddenCount > 0 && (
+            <button type="button" onClick={() => setShown((n) => n + 20)} className={`${btnQuiet} mt-2 w-full`}>
+              Ver más líneas ({hiddenCount} más)
+            </button>
+          )}
           {d.lines.length > 0 && visible.length === 0 && <p className="py-3 text-[14px] text-ink-2">Ninguna línea coincide. <button type="button" onClick={() => { setQ(""); setFilter("all"); }} className="font-semibold text-ink underline underline-offset-4">Ver todas</button></p>}
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" onClick={() => addLine("product")} className={btnQuiet}><Plus aria-hidden="true" size={15} />Agregar pieza</button>
@@ -312,10 +323,10 @@ export function PurchaseEditor({ initial, suppliers, variants, materials }: {
         ) : asking === "delete" ? (
           <>
             <h2 id="pe-dlg-title" className="font-display text-[24px] leading-tight">¿Eliminar este borrador?</h2>
-            <p className="mt-2 text-[15px] text-ink-2">Se borra la compra {d.reference} con sus {d.lines.length} líneas. No cambia ningún costo ya registrado.</p>
+            <p className="mt-2 text-[15px] text-ink-2">Se borra la compra {d.reference} con {d.lines.length === 1 ? "su única línea" : `sus ${d.lines.length} líneas`}. No cambia ningún costo ya registrado.</p>
             <div className="mt-6 flex flex-wrap justify-end gap-2">
               <button type="button" onClick={() => setAsking(null)} className={btnSecondary}>Volver</button>
-              <button type="button" onClick={doDelete} className={`${btnPrimary} bg-danger`}>Sí, eliminar</button>
+              <button type="button" onClick={doDelete} className={btnDanger}>Sí, eliminar</button>
             </div>
           </>
         ) : null}

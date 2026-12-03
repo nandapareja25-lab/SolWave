@@ -87,6 +87,8 @@ export const labelCls = "grid gap-1 text-[13px] font-medium text-ink-2";
 export const helpCls = "text-[12px] font-normal text-ink-3";
 export const btnPrimary = "press inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 text-[14px] font-semibold text-on-dark disabled:opacity-60";
 export const btnSecondary = "press inline-flex h-11 items-center justify-center gap-2 rounded-full border border-ink px-5 text-[14px] font-semibold text-ink disabled:opacity-60";
+/** Acción destructiva confirmada (eliminar): mismo tamaño que la principal, en rojo. */
+export const btnDanger = "press inline-flex h-11 items-center justify-center gap-2 rounded-full bg-danger px-5 text-[14px] font-semibold text-on-dark disabled:opacity-60";
 /** Acción secundaria dentro de una tarjeta (agregar, registrar). Un solo estilo para todas. */
 export const btnQuiet = "press inline-flex h-11 w-fit items-center justify-center gap-2 rounded-full border border-line bg-surface px-4 text-[14px] text-ink disabled:opacity-40";
 /** Chip pequeño de acción en una fila (activar, hacer principal). */
@@ -97,4 +99,17 @@ export function collectFields(el: Element | null): Record<string, string> {
   const out: Record<string, string> = {};
   el?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input[name],select[name],textarea[name]").forEach((f) => { out[f.name] = f.value; });
   return out;
+}
+
+/** Sección desplegable dentro de una tarjeta: misma flecha que las tarjetas plegables (sin el triángulo del navegador). */
+export function Disclosure({ label, children, className = "", small = false }: { label: React.ReactNode; children: React.ReactNode; className?: string; small?: boolean }) {
+  return (
+    <details className={`group/d ${className}`}>
+      <summary className={`flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-semibold [&::-webkit-details-marker]:hidden ${small ? "text-[13px]" : "text-[14px]"}`}>
+        <span className="min-w-0">{label}</span>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="shrink-0 text-ink-3 transition-transform group-open/d:rotate-180 motion-reduce:transition-none"><path d="m6 9 6 6 6-6" /></svg>
+      </summary>
+      {children}
+    </details>
+  );
 }
