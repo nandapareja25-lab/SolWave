@@ -29,13 +29,11 @@ begin
   begin perform public.admin_assign_pendant(v_other, v_d1); raise exception 'debió fallar';
   exception when others then assert sqlerrm = 'PENDANT_TAKEN', sqlerrm; end;
   update public.products set status = 'active' where id = v_chain;  -- ahora sí
-  -- costo en pesos sin tasa: queda pendiente y se completa al definir la tasa
+  -- costo en pesos sin tasa: queda pendiente (la tasa real se pone en la compra, ver costs_pricing_test)
   select id into v_var from public.product_variants where product_id = v_chain;
   insert into public.variant_costs (variant_id, original_currency, original_amount) values (v_var, 'COP', 40000);
   assert (select total_unit_cost_cents from public.variant_costs where variant_id = v_var and is_current) is null;
-  assert public.admin_apply_fx_to_pending(4000) >= 1;
-  assert (select total_unit_cost_cents from public.variant_costs where variant_id = v_var and is_current) = 1000;
-  raise notice 'OK K1 — sets: publicar exige dije, dije no se vende solo, dije único, costos COP con tasa pendiente';
+  raise notice 'OK K1 — sets: publicar exige dije, dije no se vende solo, dije único, costo en pesos queda pendiente sin tasa';
 end $$;
 reset role;
 rollback;
