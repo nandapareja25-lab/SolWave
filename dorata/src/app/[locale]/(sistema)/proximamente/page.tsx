@@ -10,7 +10,7 @@ import { definedByDuration, formatWarranty } from "@/lib/warranty";
 import { getAnnouncement, getStoreModeInfo, getStoreSettings, getWarrantyPolicies } from "@/server/catalog";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Muy pronto", description: "Mariafer Joyería · Oro laminado 18K. Muy pronto." };
+export const metadata: Metadata = { title: "Muy pronto", description: "Maxlo · Oro laminado 18K. Muy pronto." };
 
 export default async function ComingSoonPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

@@ -49,7 +49,7 @@ describe("banner de anuncios", () => {
     expect(v.kind).toBe("visible");
     if (v.kind === "visible") {
       expect(v.countdownTarget).toBe(a.countdown_target_at);
-      expect(v.items.map((i) => i.text)).toEqual(["Faltan {countdown}", "✦ Lanzamiento de Mariafer · 2 DE DICIEMBRE · MUY PRONTO ✦"]);
+      expect(v.items.map((i) => i.text)).toEqual(["Faltan {countdown}", "✦ Lanzamiento de Maxlo · 2 DE DICIEMBRE · MUY PRONTO ✦"]);
     }
   });
   it("al llegar a cero cambia solo a 'ya disponible'", () => {

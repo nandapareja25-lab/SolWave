@@ -52,7 +52,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
     name: p.name,
     description: p.shortDescription,
     sku: firstSku,
-    brand: { "@type": "Brand", name: "Mariafer Joyería" },
+    brand: { "@type": "Brand", name: "Maxlo" },
     material: p.material,
     offers: p.variants.map((v) => ({
       "@type": "Offer",

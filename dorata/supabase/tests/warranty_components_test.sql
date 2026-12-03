@@ -43,7 +43,7 @@ declare s jsonb := public.public_shipping_summary();
 begin
   assert (s ->> 'configured')::boolean = false and s -> 'free_over_cents' = 'null'::jsonb and jsonb_array_length(s -> 'methods') = 0, s::text;
   assert (select count(*) from public.product_warranty_components) = 2, 'componentes visibles en productos activos';
-  assert (select packaging_note ->> 'es' from public.store_settings) like '%estuche Mariafer%';
+  assert (select packaging_note ->> 'es' from public.store_settings) like '%estuche Maxlo%';
   raise notice 'OK W3 — envíos sin configurar no se anuncian; texto de estuche configurable';
 end $$;
 reset role;

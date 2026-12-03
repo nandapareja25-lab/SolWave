@@ -1,8 +1,9 @@
-# FICHA DE DIRECCIÓN DE ARTE — Mariafer Joyería
+# FICHA DE DIRECCIÓN DE ARTE — Maxlo
 
 ## Referencia del usuario (CONTRATO)
+- LOGO OFICIAL (3-dic-2026): corona dorada sobre "Maxlo" en serif dorado metálico, "ORO LAMINADO 18K" entre filetes, círculo con estrella. Va sobre negro o marfil; nunca recolorear ni deformar.
 - Referencia: brief verbal de marca (no imagen). Marfil/crema + blanco + dorado; negro secundario;
-  serif elegante; corona dorada sobre Mariafer Joyería; "ORO LAMINADO 18K". Sin "Joyería", sin corazones,
+  serif elegante; corona dorada sobre Maxlo; "ORO LAMINADO 18K". Sin "Joyería", sin corazones,
   sin degradados exagerados, nada recargado. Femenina, premium, limpia, confiable.
 - Elección A/B/C (25-nov-2026): **mezcla A+B** → hero de B (oscuro, dorado, producto protagonista),
   después marfil/crema, categorías circulares de A, alternar secciones oscuras y claras, filetes dorados finos.

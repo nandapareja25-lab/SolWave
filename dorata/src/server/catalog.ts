@@ -15,7 +15,7 @@ const live = () => supabasePublicConfig() !== null;
 
 /** Valores seguros si la base no responde (sin datos inventados: sin redes, sin WhatsApp). */
 const SAFE_SETTINGS: StoreSettings = {
-  storeName: "Mariafer Joyería", descriptor: "Oro laminado 18K", logoUrl: null, whatsappE164: null, contactEmail: null,
+  storeName: "Maxlo", descriptor: "Oro laminado 18K", logoUrl: null, whatsappE164: null, contactEmail: null,
   social: {}, socialHandle: null, testimonialsEnabled: false, newsletterEnabled: false, packagingNote: null, isDemo: false,
 };
 

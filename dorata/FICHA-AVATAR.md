@@ -1,4 +1,4 @@
-# FICHA-AVATAR — Mariafer Joyería
+# FICHA-AVATAR — Maxlo
 
 > ⚠️ BORRADOR derivado SOLO de lo que la dueña contó (25-nov-2026). Pendiente de su aprobación.
 > Los campos marcados [validar] se confirman con ventas/conversaciones reales; no se inventan.
@@ -22,7 +22,7 @@
 - Verse elegante y arreglada con piezas que combinan (sets).
 - Tener una marca de confianza a la que volver.
 
-## Objeciones → respuesta de Mariafer Joyería (hechos de la marca, no promesas inventadas)
+## Objeciones → respuesta de Maxlo (hechos de la marca, no promesas inventadas)
 | Objeción | Respuesta |
 |---|---|
 | "¿Se va a poner negra?" | Garantía de color por escrito: 1 año piezas terminadas, 5 años balinería, incluso con piscina, mar, sudor, cremas y lociones. |
@@ -31,7 +31,7 @@
 | "¿Es seguro pagar?" | Pago con Stripe, Apple Pay y Google Pay; sin crear cuenta. |
 
 ## Consciencia y sofisticación
-- Nivel de consciencia: **3 — consciente de la solución** (sabe que existe el oro laminado, no conoce Mariafer Joyería) [validar].
+- Nivel de consciencia: **3 — consciente de la solución** (sabe que existe el oro laminado, no conoce Maxlo) [validar].
 - Sofisticación del mercado: **alta** (muchas tiendas de "oro laminado" en redes) → el diferenciador es
   la **garantía escrita + certificado**, no "brillo" ni "calidad" genéricos.
 

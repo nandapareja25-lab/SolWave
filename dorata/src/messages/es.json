@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Mariafer Joyería · Oro laminado 18K",
+    "title": "Maxlo · Oro laminado 18K",
     "description": "Joyas en oro laminado 18K con garantía de color. Cadenas, aretes y pulseras."
   },
   "nav": {
@@ -46,7 +46,7 @@
     "explainLayerGold": "Capa de oro 18K",
     "explainLayerBase": "Base metálica",
     "explainBody": "Una capa de oro de 18 quilates sobre una base metálica resistente: el brillo del oro, pensado para usarse todos los días.",
-    "benefitsTitle": "Por qué Mariafer",
+    "benefitsTitle": "Por qué Maxlo",
     "benefitCertTitle": "Certificado de autenticidad",
     "benefitCertBody": "Cada compra incluye su tarjeta física con tu número de orden.",
     "benefitWarrantyTitle": "Garantía de color",
@@ -144,7 +144,7 @@
     "help": "Ayuda",
     "legal": "Legal",
     "privacyPrefs": "Preferencias de privacidad",
-    "rights": "© {year} Mariafer Joyería. Todos los derechos reservados.",
+    "rights": "© {year} Maxlo. Todos los derechos reservados.",
     "demo": "Vista de demostración: catálogo y precios de ejemplo."
   },
   "cookies": {
@@ -173,10 +173,10 @@
     "submitting": "Enviando…",
     "waitlistSubmit": "Quiero acceso al lanzamiento",
     "success": "Listo. Te escribiremos con las novedades.",
-    "waitlistSuccess": "Listo. Recibirás el acceso al lanzamiento y las novedades de Mariafer.",
+    "waitlistSuccess": "Listo. Recibirás el acceso al lanzamiento y las novedades de Maxlo.",
     "invalid": "Revisa el correo: parece incompleto.",
     "unavailable": "No pudimos guardar tu correo en este momento. Inténtalo en unos minutos o escríbenos por Instagram.",
-    "legal": "Recibirás novedades de Mariafer. Puedes darte de baja en cualquier correo. Ver Privacidad.",
+    "legal": "Recibirás novedades de Maxlo. Puedes darte de baja en cualquier correo. Ver Privacidad.",
     "offline": "Sin conexión. Revisa tu internet e inténtalo de nuevo."
   },
   "comingSoon": {
@@ -189,7 +189,7 @@
     "minutes": "minutos",
     "seconds": "segundos",
     "arrived": "Muy pronto abrimos las puertas.",
-    "benefit": "Sé de las primeras en descubrir Mariafer"
+    "benefit": "Sé de las primeras en descubrir Maxlo"
   },
   "maintenance": {
     "title": "Volvemos en un momento",
@@ -203,7 +203,7 @@
     "covers": "Qué cubre",
     "excludes": "Qué no cubre",
     "componentsTitle": "Piezas con componentes distintos",
-    "componentsBody": "En las pulseras artesanales Mariafer, la balinería de oro laminado conserva su garantía de color de {long}. El hilo, el neopreno y el armado no tienen esa misma garantía: sus condiciones se publicarán aquí cuando estén definidas.",
+    "componentsBody": "En las pulseras artesanales Maxlo, la balinería de oro laminado conserva su garantía de color de {long}. El hilo, el neopreno y el armado no tienen esa misma garantía: sus condiciones se publicarán aquí cuando estén definidas.",
     "setsNote": "Los sets compuestos por piezas terminadas llevan {short} de garantía, salvo que un componente tenga expresamente otra.",
     "returnsSeparate": "La garantía cubre el color y el proceso de laminado. Los cambios y devoluciones se rigen por su propia política."
   },

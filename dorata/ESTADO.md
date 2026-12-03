@@ -1,4 +1,4 @@
-# ESTADO — Mariafer Joyería (antes D'ORATA) · tienda online propia
+# ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
 Última actualización: 2026-11-26 | Fase actual: 3 — Panel administrativo (casi completo)
 
 ⏸️ CHECKPOINT — Última acción: factura DLJ-1202 importada (41 piezas en borrador con costo real), sets cadena+dije
@@ -149,7 +149,12 @@ publicar" bajo el título de Productos.
 - Revisión visual: 12 rondas, mejor 32/40 · 15/20 (última 31/40 · 15/20). NO alcanzó el gate (36/16); los defectos restantes son de pulido y los revisores alternan criterios. Pendiente decisión de la dueña.
 - Hallazgo: `loading.tsx` en páginas que filtran por parámetros de URL bloquea la navegación en producción (Next 15.5). Quitado en analítica, productos e inventario; no volver a ponerlo ahí.
 
-## Cambio de nombre (29-nov, aprobado por la dueña): D'ORATA → **Mariafer Joyería** · "Joyería | Oro laminado 18K"
+## Cambio de nombre (3-dic, pedido por la dueña): Mariafer Joyería → **Maxlo** · "Oro laminado 18K"
+- Logo OFICIAL entregado (corona + Maxlo + ORO LAMINADO 18K + círculo con estrella). Archivos con fondo transparente en `public/brand/` (emblema completo y versión horizontal para el encabezado), en `src/components/brand/Logo.tsx`.
+- Cambiado en código, textos, base real (migración 19: textos guardados + valores por defecto), seed y pruebas. Prefijo de pedidos MF → MX (no había pedidos). Prueba automática `tests/unit/brand.test.ts` impide que vuelva "Mariafer"/"D'ORATA".
+- NO cambiado a propósito: historial de auditoría y enlace de Instagram @mariafer_joyeria (esperando la cuenta nueva de la dueña). Pendiente confirmar razón social legal.
+
+## Cambio de nombre anterior (29-nov): D'ORATA → Mariafer Joyería · "Joyería | Oro laminado 18K"
 - Hecho: logo provisional (MARIAFER + JOYERÍA · ORO LAMINADO 18K), títulos, textos, banner de lanzamiento, garantía, cookies, WhatsApp, Google/JSON-LD, panel; base real + seed + migración 13 (valores por defecto).
 - Se mantienen a propósito los identificadores técnicos internos `dorata_*` (carrito, consentimiento, vista previa) para no borrar datos de navegadores.
 - Instagram actualizado a @mariafer_joyeria (29-nov). TikTok quitado de la tienda por pedido de la dueña (sin cuenta aún). Pendiente de la dueña:, dominio (fallback del código: mariaferjoyeria.com, NO comprado), logo oficial, confirmar fecha de lanzamiento 2-dic.

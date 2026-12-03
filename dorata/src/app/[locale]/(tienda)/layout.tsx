@@ -26,7 +26,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <Footer />
       {mode.canSell && <CartDrawer labels={await cartLabels()} checkoutEnabled={mode.canSell} certificatesReady={mode.certificatesReady} packagingNote={settings.packagingNote} />}
       <CookieConsent labels={await cookieLabels()} policyVersion={policyVersion} integrations={integrations} />
-      <WhatsAppFab e164={settings.whatsappE164} message="Hola Mariafer, tengo una pregunta." />
+      <WhatsAppFab e164={settings.whatsappE164} message="Hola Maxlo, tengo una pregunta." />
       <OfflineNotice label={tSys("offline")} />
     </CartProvider>
   );

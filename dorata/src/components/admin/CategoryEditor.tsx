@@ -121,10 +121,10 @@ export function CategoryEditor({ initial, parents, warranties, storageBase, canD
         </Card>
         <Card title="Cómo se ve en Google (opcional)" step={2}>
           <div className="grid gap-4">
-            <GooglePreview title={d.seo_title || `${d.name || "Categoría"} | Mariafer`} url={`${displayHost()} › ${d.slug || "categoria"}`} description={d.seo_description || d.description} />
+            <GooglePreview title={d.seo_title || `${d.name || "Categoría"} | Maxlo`} url={`${displayHost()} › ${d.slug || "categoria"}`} description={d.seo_description || d.description} />
             <label className={labelCls}>Título en Google
               <input maxLength={70} value={d.seo_title} onChange={(e) => set("seo_title", e.target.value)} className={inputCls} />
-              <span className={`${helpCls} flex justify-between gap-2`}><span>Vacío: “{d.name || "Categoría"} | Mariafer”.</span><span className="tabular">{d.seo_title.length}/70</span></span>
+              <span className={`${helpCls} flex justify-between gap-2`}><span>Vacío: “{d.name || "Categoría"} | Maxlo”.</span><span className="tabular">{d.seo_title.length}/70</span></span>
             </label>
             <label className={labelCls}>Descripción en Google
               <textarea maxLength={160} value={d.seo_description} onChange={(e) => set("seo_description", e.target.value)} className={`min-h-20 ${areaCls}`} />

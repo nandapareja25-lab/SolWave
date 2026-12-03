@@ -185,7 +185,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <section aria-labelledby="social-title" className="mt-16 border-y border-line bg-surface px-4 py-12">
           <div className="mx-auto max-w-xl text-center">
             <p className="text-[12px] font-semibold uppercase tracking-[.16em] text-gold-deep">{t("socialKicker")}</p>
-            <h2 id="social-title" className="mt-2 font-display text-[28px] leading-[1.1]">{settings.socialHandle ?? "Mariafer"}</h2>
+            <h2 id="social-title" className="mt-2 font-display text-[28px] leading-[1.1]">{settings.socialHandle ?? "Maxlo"}</h2>
             <p className="mt-2 text-[14px] text-ink-2">{t("socialBody")}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-2">
               {settings.social.instagram && (

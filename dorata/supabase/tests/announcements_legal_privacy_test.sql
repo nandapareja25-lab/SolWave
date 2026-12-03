@@ -18,10 +18,10 @@ declare r jsonb;
 begin
   r := public.current_announcement('es', timestamp '2026-11-30 18:00:00' at time zone 'America/New_York');
   assert r ->> 'mode' = 'messages', r::text;
-  assert r -> 'items' -> 0 ->> 'text' = '✦ Lanzamiento de Mariafer · muy pronto ✦';
+  assert r -> 'items' -> 0 ->> 'text' = '✦ Lanzamiento de Maxlo · muy pronto ✦';
   assert r -> 'after' is null or r -> 'after' = 'null'::jsonb, 'no hay mensaje automático de "compra ahora"';
   r := public.current_announcement('es', timestamp '2026-12-02 00:00:01' at time zone 'America/New_York');
-  assert r ->> 'mode' = 'messages' and r -> 'items' -> 0 ->> 'text' = '✦ Lanzamiento de Mariafer · muy pronto ✦', 'el 2 de diciembre no cambia solo';
+  assert r ->> 'mode' = 'messages' and r -> 'items' -> 0 ->> 'text' = '✦ Lanzamiento de Maxlo · muy pronto ✦', 'el 2 de diciembre no cambia solo';
   raise notice 'OK A0 — banner de lanzamiento sin fecha fija ni cambio automático a "compra ahora"';
 end $$;
 
@@ -52,7 +52,7 @@ begin
   assert not (r ->> 'ready')::boolean and jsonb_array_length(r -> 'checks') = 8;
   -- Se cumplen TODOS los requisitos → ahora sí se puede abrir
   update public.business_settings set payments_ready = true, email_ready = true, tax_mode = 'manual_rates', cop_per_usd = 4000;
-  update public.store_settings set legal_name = 'Mariafer Studio LLC', contact_email = 'hola@test.local', privacy_email = 'privacidad@test.local';
+  update public.store_settings set legal_name = 'Maxlo Studio LLC', contact_email = 'hola@test.local', privacy_email = 'privacidad@test.local';
   update public.shipping_methods set is_active = true, price_cents = 599, eta_min_days = 3, eta_max_days = 5 where code = 'standard';
   insert into public.page_versions (page_id, locale, version_label, title, body_md, effective_at, published_at)
     select p.id, 'es', '1.0', t.title, 'Texto de prueba', now() - interval '1 minute', now() - interval '2 minutes'
@@ -81,20 +81,20 @@ end $$;
 delete from public.announcement_campaigns;
 with c as (
   insert into public.announcement_campaigns (internal_name, is_active, priority, starts_at, ends_at, style, motion)
-  values ('Lanzamiento Mariafer', true, 10,
+  values ('Lanzamiento Maxlo', true, 10,
           timestamp '2026-11-25 00:00:00' at time zone 'America/New_York',
           timestamp '2026-12-02 23:59:59' at time zone 'America/New_York', 'black', 'marquee')
   returning id
 ), m as (insert into public.announcement_messages (campaign_id, position) select id, 1 from c returning id)
 insert into public.announcement_message_translations (message_id, locale, text)
-select id, 'es', '✨ Lanzamiento de Mariafer — 2 DE DICIEMBRE ✨' from m;
+select id, 'es', '✨ Lanzamiento de Maxlo — 2 DE DICIEMBRE ✨' from m;
 do $$
 declare r jsonb;
 begin
   r := public.current_announcement('es', timestamp '2026-11-24 23:59:00' at time zone 'America/New_York');
   assert r is null, 'antes del inicio no debe mostrarse';
   r := public.current_announcement('es', timestamp '2026-11-26 12:00:00' at time zone 'America/New_York');
-  assert r ->> 'mode' = 'messages' and r -> 'items' -> 0 ->> 'text' = '✨ Lanzamiento de Mariafer — 2 DE DICIEMBRE ✨', r::text;
+  assert r ->> 'mode' = 'messages' and r -> 'items' -> 0 ->> 'text' = '✨ Lanzamiento de Maxlo — 2 DE DICIEMBRE ✨', r::text;
   assert r ->> 'motion' = 'marquee';
   r := public.current_announcement('es', timestamp '2026-12-02 23:59:30' at time zone 'America/New_York');
   assert r is not null, 'el 2-dic a las 11:59 p. m. sigue visible';
@@ -138,7 +138,7 @@ with c as (
   returning id
 )
 insert into public.announcement_campaign_translations (campaign_id, locale, countdown_text, after_text, after_link_label)
-select id, 'es', 'Mariafer llega en {countdown}', '✨ Mariafer ya está disponible — compra ahora ✨', 'Comprar' from c;
+select id, 'es', 'Maxlo llega en {countdown}', '✨ Maxlo ya está disponible — compra ahora ✨', 'Comprar' from c;
 do $$
 declare r jsonb;
 begin

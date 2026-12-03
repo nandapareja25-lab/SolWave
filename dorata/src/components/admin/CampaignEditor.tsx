@@ -274,7 +274,7 @@ export function CampaignEditor({ initial, pages }: { initial: CampaignInput; pag
               ) : (
                 <p className="p-4 text-[13px] text-ink-2">Sin barra: escribe un mensaje{d.countdown_enabled ? " o revisa el contador" : ""}.</p>
               )}
-              <div className="flex h-14 items-center justify-center border-t border-line font-display text-[20px] tracking-[.08em]">Mariafer</div>
+              <div className="flex h-14 items-center justify-center border-t border-line font-display text-[20px] tracking-[.08em]">Maxlo</div>
             </div>
           </div>
           {d.countdown_enabled && d.countdown_target_at && (

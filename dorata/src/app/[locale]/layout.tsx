@@ -21,9 +21,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const site = configuredSiteUrl(); // sin dominio definitivo no se inventa uno
   return {
     ...(site ? { metadataBase: new URL(site) } : {}),
-    title: { default: t("title"), template: "%s · Mariafer Joyería" },
+    title: { default: t("title"), template: "%s · Maxlo" },
     description: t("description"),
-    openGraph: { siteName: "Mariafer Joyería", locale: "es_US", type: "website", title: t("title"), description: t("description") },
+    openGraph: { siteName: "Maxlo", locale: "es_US", type: "website", title: t("title"), description: t("description") },
     ...(site ? { alternates: { canonical: "/" } } : {}),
     robots: { index: true, follow: true },
   };
