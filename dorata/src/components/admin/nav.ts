@@ -4,7 +4,7 @@ export type NavItem = { href: string; label: string; icon: string; min: AdminRol
 
 /** Menú del panel (orden pedido por la dueña). `phase` = sección aún en construcción. */
 export const ADMIN_NAV: NavItem[] = [
-  { href: "/admin", label: "Dashboard", icon: "LayoutDashboard", min: "staff" },
+  { href: "/admin", label: "Inicio", icon: "LayoutDashboard", min: "staff" },
   { href: "/admin/productos", label: "Productos", icon: "Gem", min: "staff" },
   { href: "/admin/categorias", label: "Categorías", icon: "Tags", min: "staff" },
   { href: "/admin/colecciones", label: "Colecciones", icon: "Layers", min: "staff" },

@@ -36,7 +36,7 @@ export default async function PurchasePage({ params }: { params: Promise<{ id: s
     return (
       <div>
         {back}
-        <h2 className="mb-4 font-display text-[28px] leading-[1.15]">Compra {p.reference} <span className="align-middle text-[14px] font-normal text-ink-2">· borrador</span></h2>
+        <h2 className="mb-4 font-display text-[28px] leading-[1.15]">Compra {p.reference} <span className="ml-1 inline-flex h-6 items-center rounded-full bg-cream px-2.5 align-middle font-sans text-[12px] font-semibold text-ink-2">Borrador</span></h2>
         <PurchaseEditor {...opts} initial={{
           id: p.id, supplier_id: p.supplier_id ?? "", reference: p.reference, purchased_at: p.purchased_at, currency: p.currency,
           fx: p.fx_cop_per_usd != null ? String(Number(p.fx_cop_per_usd)) : "", fx_note: p.fx_note ?? "", allocation_method: p.allocation_method, notes: p.notes ?? "",

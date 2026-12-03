@@ -7,7 +7,8 @@ import { Card, Disclosure, btnPrimary, btnQuiet, helpCls } from "@/components/ad
 import { PriceTierActions } from "@/components/admin/finance/PriceTierActions";
 import { CostCorrection } from "@/components/admin/finance/CostCorrection";
 import { RecipeEditor, type MaterialOption } from "@/components/admin/finance/RecipeEditor";
-import { formatUSD } from "@/lib/money";
+import { formatUSDTagged } from "@/lib/money";
+import { CountUp } from "@/components/admin/CountUp";
 import { formatCOP } from "@/lib/cop";
 import { priceTiers, profitAt, summarizeMarket, type Position } from "@/lib/pricing";
 
@@ -53,22 +54,22 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
         <Link href="/admin/finanzas/precios" className="mb-2 inline-flex h-11 items-center gap-2 text-[14px] text-ink-2"><ArrowLeft aria-hidden="true" size={16} />Todas las piezas</Link>
         <h2 className="font-display text-[28px] leading-[1.15]">{row.name}{row.variantsInProduct > 1 ? ` · ${row.variantTitle}` : ""}</h2>
         <p className="mt-1 text-[14px] text-ink-2">
-          Precio actual: <strong className="tabular text-ink">{row.priceCents > 0 ? formatUSD(row.priceCents) : "sin precio"}</strong>
-          {now && <> · te quedan <strong className={`tabular ${s.margins.minimum != null && now.marginPct < s.margins.minimum ? "text-danger" : "text-ink"}`}>{formatUSD(now.profitCents)} ({now.marginPct}%)</strong></>}
+          Precio actual: <strong className="tabular text-ink">{row.priceCents > 0 ? formatUSDTagged(row.priceCents) : "sin precio"}</strong>
+          {now && <> · te quedan <strong className={`tabular ${s.margins.minimum != null && now.marginPct < s.margins.minimum ? "text-danger" : "text-ink"}`}>{formatUSDTagged(now.profitCents)} ({now.marginPct}%)</strong></>}
           {" · "}<Link href={`/admin/productos/${row.productId}`} className="underline underline-offset-4">Ver ficha</Link>
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <div className="grid grid-cols-1 gap-6">
-          <Card title="Precios sugeridos" step={1} className={row.costCents == null ? "bg-cream!" : ""} aside={row.costCents != null ? <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${summary.backed ? "bg-success/10 text-success" : "bg-line/60 text-ink-2"}`}>{summary.backed ? `Respaldado por el mercado (${summary.count})` : "Solo por fórmula"}</span> : undefined}>
+          <Card title="Precios sugeridos" step={1} className={row.costCents == null ? "filete-doble bg-cream!" : "filete-doble"} aside={row.costCents != null ? <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${summary.backed ? "bg-success/10 text-success" : "bg-line/60 text-ink-2"}`}>{summary.backed ? `Respaldado por el mercado (${summary.count})` : "Solo por fórmula"}</span> : undefined}>
             {row.costCents == null ? (
               <div className="grid gap-2 text-[15px]">
                 <p className="font-semibold">Para sugerir precios falta el costo en dólares.</p>
                 {row.missing === "fx" && (draft
                   ? <>
                       <p className="text-ink-2">Esta pieza te costó <strong className="tabular text-ink">{row.ownPendingCop != null ? formatCOP(row.ownPendingCop) : "en pesos"}</strong> en la compra <strong className="text-ink">{draft.purchases.reference}</strong>. Con la tasa que pagaste por el dólar se calcula su costo y sus 3 precios.</p>
-                      <Link href={`/admin/finanzas/compras/${draft.purchase_id}`} className={`${btnPrimary} mt-2 w-full`}>Escribir la tasa de {draft.purchases.reference}<ArrowRight aria-hidden="true" size={16} /></Link>
+                      <Link href={`/admin/finanzas/compras/${draft.purchase_id}#tasa`} className={`${btnPrimary} mt-2 w-full`}>Escribir la tasa de {draft.purchases.reference}<ArrowRight aria-hidden="true" size={16} /></Link>
                     </>
                   : <p className="text-ink-2">Su costo está en pesos y no tiene tasa. Regístralo con una corrección en dólares.</p>)}
                 {row.missing === "cost" && <p className="text-ink-2">Regístralo en una <Link href="/admin/finanzas/compras/nueva" className="font-semibold text-ink underline underline-offset-4">compra</Link>{isBracelet ? ", con la receta de abajo" : ""} o con una corrección.</p>}
@@ -79,11 +80,11 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
               <>
                 {!s.marginsDefined && <p className="mb-3 rounded-[4px] bg-gold/10 p-3 text-[14px]">Solo se muestra el precio para no perder. <Link href="/admin/finanzas/ajustes" className="font-semibold underline underline-offset-4">Define tus márgenes</Link> para ver competitivo, recomendado y premium.</p>}
                 <PriceTierActions variantId={variantId} minimumCents={minimum?.priceCents ?? 0}
-                  tiers={tiers.map((t) => ({ key: t.key, label: t.label, price: formatUSD(t.priceCents), profit: formatUSD(t.profitCents), margin: t.marginPct, position: t.position ? POS[t.position] : null, current: t.priceCents === row.priceCents }))} />
+                  tiers={tiers.map((t) => ({ key: t.key, label: t.label, price: formatUSDTagged(t.priceCents), profit: formatUSDTagged(t.profitCents), margin: t.marginPct, position: t.position ? POS[t.position] : null, current: t.priceCents === row.priceCents }))} />
                 {minimum && (
                   <p className="mt-4 flex gap-2 rounded-[4px] bg-ivory p-3 text-[14px]">
                     <Info aria-hidden="true" size={18} className="mt-0.5 shrink-0 text-gold-deep" />
-                    <span>Si una clienta te pide descuento por Instagram o WhatsApp, puedes bajar hasta <strong className="tabular">{formatUSD(minimum.priceCents)}</strong>. Más abajo pierdes tu margen mínimo.</span>
+                    <span>Si una clienta te pide descuento por Instagram o WhatsApp, puedes bajar hasta <strong className="tabular">{formatUSDTagged(minimum.priceCents)}</strong>. Más abajo pierdes tu margen mínimo.</span>
                   </p>
                 )}
               </>
@@ -94,7 +95,7 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
             summary={summary.count > 0 ? `${summary.count} ${summary.count === 1 ? "referencia comparable" : "referencias comparables"}` : "Aún sin referencias comparables"}
             aside={<Link href={`/admin/finanzas/mercado?producto=${row.productId}`} className={btnQuiet}><Plus aria-hidden="true" size={15} />Agregar referencia</Link>}>
             {summary.count > 0 ? (
-              <p className="mb-3 text-[15px]">Piezas comparables: <strong className="tabular">{formatUSD(summary.lowCents!)} – {formatUSD(summary.highCents!)}</strong> · la del medio {formatUSD(summary.medianCents!)} <span className={helpCls}>({summary.count} {summary.count === 1 ? "referencia" : "referencias"} de los últimos {s.freshnessDays} días)</span></p>
+              <p className="mb-3 text-[15px]">Piezas comparables: <strong className="tabular">{formatUSDTagged(summary.lowCents!)} – {formatUSDTagged(summary.highCents!)}</strong> · la del medio {formatUSDTagged(summary.medianCents!)} <span className={helpCls}>({summary.count} {summary.count === 1 ? "referencia" : "referencias"} de los últimos {s.freshnessDays} días)</span></p>
             ) : (
               <p className="mb-3 text-[14px] text-ink-2">Aún no hay referencias comparables (oro laminado o gold filled) para esta pieza o su categoría. Los precios salen solo de tu fórmula.</p>
             )}
@@ -108,7 +109,7 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
           </Card>
 
           <Card title={isBracelet ? "Receta de fabricación" : "Receta (si la fabricas tú)"} step={3} collapsible={!isBracelet && !rec} defaultOpen={isBracelet || !!rec}
-            summary="Calcula el costo con materiales, tu tiempo y el desperdicio.">
+            summary="Costo con materiales y tu tiempo">
             <RecipeEditor variantId={variantId} materials={materials} defaultRateCents={s.laborRateCents}
               initial={{ items: (rec?.recipe_items ?? []).map((i) => ({ material_id: i.material_id, quantity: String(Number(i.quantity)) })),
                 labor_minutes: rec ? String(Number(rec.labor_minutes)) : "", labor_rate: rec?.labor_rate_cents_per_hour != null ? (rec.labor_rate_cents_per_hour / 100).toFixed(2) : "",
@@ -121,16 +122,16 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
             {current ? (
               <>
                 {row.costCents != null ? (
-                  <p className="font-display text-[32px] leading-none tabular">{formatUSD(row.costCents)}</p>
+                  <p className="font-display text-[32px] leading-none tabular"><CountUp value={row.costCents} format="usd-tag" /></p>
                 ) : (
-                  <p className="font-display text-[32px] leading-none tabular">{formatCOP(Number(current.original_amount))}</p>
+                  <p className="text-[15px]">Pagaste <strong className="tabular">{formatCOP(Number(current.original_amount))}</strong>. <span className="text-ink-2">En dólares aparece al escribir la tasa.</span></p>
                 )}
                 {row.costCents != null && (
                   <dl className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 text-[14px]">
                     <dt className="text-ink-2">{row.kitRole === "set_base" ? "Cadena" : "Pieza"}{current.original_currency === "COP" ? ` (${formatCOP(Number(current.original_amount))}${current.fx_cop_per_usd ? ` a ${Number(current.fx_cop_per_usd).toLocaleString("es-CO")}` : ""})` : ""}</dt>
-                    <dd className="text-right tabular">{current.total_unit_cost_cents != null ? formatUSD(current.total_unit_cost_cents - current.intl_shipping_cents) : "—"}</dd>
-                    {current.intl_shipping_cents > 0 && <><dt className="text-ink-2">Gastos de traerla</dt><dd className="text-right tabular">{formatUSD(current.intl_shipping_cents)}</dd></>}
-                    {row.kitRole === "set_base" && <><dt className="text-ink-2">Dije{row.pendantName ? ` · ${row.pendantName}` : ""}</dt><dd className="text-right tabular">{row.pendantCostCents != null ? formatUSD(row.pendantCostCents) : "—"}</dd></>}
+                    <dd className="text-right tabular">{current.total_unit_cost_cents != null ? formatUSDTagged(current.total_unit_cost_cents - current.intl_shipping_cents) : "—"}</dd>
+                    {current.intl_shipping_cents > 0 && <><dt className="text-ink-2">Gastos de traerla</dt><dd className="text-right tabular">{formatUSDTagged(current.intl_shipping_cents)}</dd></>}
+                    {row.kitRole === "set_base" && <><dt className="text-ink-2">Dije{row.pendantName ? ` · ${row.pendantName}` : ""}</dt><dd className="text-right tabular">{row.pendantCostCents != null ? formatUSDTagged(row.pendantCostCents) : "—"}</dd></>}
                   </dl>
                 )}
                 <p className="mt-2 text-[13px] text-ink-2">{COST_SOURCE[current.source] ?? current.source}</p>
@@ -148,7 +149,7 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
                   {costs.map((c) => (
                     <li key={c.id} className="flex justify-between gap-3 py-2">
                       <span className="min-w-0 text-ink-2">{date(c.created_at)} · {COST_SOURCE[c.source] ?? c.source}{c.notes ? <span className="block truncate">{c.notes}</span> : null}</span>
-                      <span className={`shrink-0 tabular ${c.is_current ? "font-semibold text-ink" : "text-ink-3 line-through"}`}>{c.total_unit_cost_cents != null ? formatUSD(c.total_unit_cost_cents) : formatCOP(Number(c.original_amount))}</span>
+                      <span className={`shrink-0 tabular ${c.is_current ? "font-semibold text-ink" : "text-ink-3 line-through"}`}>{c.total_unit_cost_cents != null ? formatUSDTagged(c.total_unit_cost_cents) : formatCOP(Number(c.original_amount))}</span>
                     </li>
                   ))}
                 </ul>
@@ -161,8 +162,8 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
               <ul className="divide-y divide-line text-[13px]">
                 {((recs ?? []) as { id: string; created_at: string; total_cost_cents: number; recommended_price_cents: number; applied_price_cents: number | null; market_backed: boolean }[]).map((r) => (
                   <li key={r.id} className="flex justify-between gap-3 py-2">
-                    <span className="text-ink-2">{date(r.created_at)} · costo {formatUSD(r.total_cost_cents)}{r.market_backed ? " · con mercado" : ""}</span>
-                    <span className="shrink-0 tabular">{r.applied_price_cents != null ? <strong>{formatUSD(r.applied_price_cents)}</strong> : <span className="text-ink-3">solo cálculo</span>}</span>
+                    <span className="text-ink-2">{date(r.created_at)} · costo {formatUSDTagged(r.total_cost_cents)}{r.market_backed ? " · con mercado" : ""}</span>
+                    <span className="shrink-0 tabular">{r.applied_price_cents != null ? <strong>{formatUSDTagged(r.applied_price_cents)}</strong> : <span className="text-ink-3">solo cálculo</span>}</span>
                   </li>
                 ))}
               </ul>
@@ -183,7 +184,7 @@ function RefList({ items }: { items: { id: string; competitor_name: string; url:
             <a href={m.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex min-h-6 items-center gap-1 text-[14px] font-semibold underline underline-offset-4">{m.competitor_name}<ExternalLink aria-hidden="true" size={13} /></a>
             <p className="text-[13px] text-ink-2">{MATERIAL_CLASS[m.material_class]?.label} · visto el {date(m.observed_at)}{m.description ? ` · ${m.description}` : ""}</p>
           </div>
-          <span className="shrink-0 text-[15px] font-semibold tabular">{formatUSD(m.observed_price_cents)}</span>
+          <span className="shrink-0 text-[15px] font-semibold tabular">{formatUSDTagged(m.observed_price_cents)}</span>
         </li>
       ))}
     </ul>

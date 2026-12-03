@@ -3,7 +3,7 @@ import { ChevronRight, Search } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
 import { loadFinanceSettings, loadPricingRows, type PricingRow } from "@/server/admin/finance";
 import { inputCls } from "@/components/admin/ui";
-import { formatUSD } from "@/lib/money";
+import { formatUSDTagged } from "@/lib/money";
 import { formatCOP } from "@/lib/cop";
 import { profitAt } from "@/lib/pricing";
 
@@ -76,15 +76,15 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-2 text-[15px] font-semibold leading-snug">{r.name}{r.variantsInProduct > 1 ? ` · ${r.variantTitle}` : ""}</p>
                   <p className="mt-0.5 text-[13px] text-ink-2">
-                    {r.costCents != null ? <>Costo <span className="tabular text-ink">{formatUSD(r.costCents)}</span>{r.kitRole === "set_base" ? " (cadena + dije)" : ""}</>
+                    {r.costCents != null ? <>Costo <span className="tabular text-ink">{formatUSDTagged(r.costCents)}</span>{r.kitRole === "set_base" ? " (cadena + dije)" : ""}</>
                       : <span className="text-gold-deep">{MISSING[r.missing!]}{r.missing === "fx" && r.ownPendingCop != null ? ` · ${formatCOP(r.ownPendingCop)}` : ""}</span>}
-                    {" · "}{r.priceCents > 0 ? <>Precio <span className="tabular text-ink">{formatUSD(r.priceCents)}</span></> : <span>Sin precio</span>}
+                    {" · "}{r.priceCents > 0 ? <>Precio <span className="tabular text-ink">{formatUSDTagged(r.priceCents)}</span></> : <span>Sin precio</span>}
                   </p>
                 </div>
                 {r.p ? (
                   <div className="shrink-0 text-right">
                     <p className={`text-[17px] font-semibold leading-none tabular ${r.low ? "text-danger" : "text-ink"}`}>{r.p.marginPct}%</p>
-                    <p className="mt-1 text-[12px] text-ink-2 tabular">{r.low ? "bajo mínimo" : `+${formatUSD(r.p.profitCents)}`}</p>
+                    <p className="mt-1 text-[12px] text-ink-2 tabular">{r.low ? "bajo mínimo" : `+${formatUSDTagged(r.p.profitCents)}`}</p>
                   </div>
                 ) : null}
                 <ChevronRight aria-hidden="true" size={18} className="shrink-0 text-ink-3" />

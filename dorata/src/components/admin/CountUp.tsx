@@ -7,7 +7,7 @@ const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" 
 const int = new Intl.NumberFormat("en-US");
 
 /** `usd`: el valor llega en centavos y se muestra en dólares con centavos (igual que formatUSD). */
-export function CountUp({ value, suffix = "", format = "plain" }: { value: number; suffix?: string; format?: "plain" | "int" | "usd" }) {
+export function CountUp({ value, suffix = "", format = "plain" }: { value: number; suffix?: string; format?: "plain" | "int" | "usd" | "usd-tag" }) {
   const [shown, setShown] = useState(0); // cuenta desde 0 al montar (sin mostrar antes el valor final y saltar a 0)
   const first = useRef(true);
   useEffect(() => {
@@ -24,5 +24,5 @@ export function CountUp({ value, suffix = "", format = "plain" }: { value: numbe
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo reacciona a cambios del valor final
   }, [value]);
-  return <>{format === "usd" ? usd.format(shown / 100) : format === "int" ? int.format(shown) : shown}{suffix}</>;
+  return <>{format === "usd-tag" ? usd.format(shown / 100).replace("$", "US$") : format === "usd" ? usd.format(shown / 100) : format === "int" ? int.format(shown) : shown}{suffix}</>;
 }

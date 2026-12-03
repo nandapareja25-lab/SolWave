@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 const TABS = [
   { href: "/admin/finanzas", label: "Resumen" },
@@ -12,24 +13,27 @@ const TABS = [
   { href: "/admin/finanzas/ajustes", label: "Ajustes" },
 ];
 
-/** Las 6 secciones siempre visibles: 2 filas de 3 en el celular (nada escondido a la derecha), una fila desde tablet. */
+/** Una fila de pestañas. En el celular se desliza y la pestaña actual se lleva a la vista (con un desvanecido a la derecha que avisa que hay más). */
 export function FinanceTabs() {
   const path = usePathname();
+  const ref = useRef<HTMLUListElement>(null);
+  useEffect(() => { ref.current?.querySelector<HTMLElement>("[aria-current=page]")?.scrollIntoView({ block: "nearest", inline: "center" }); }, [path]);
   return (
-    <nav aria-label="Secciones de finanzas" className="mb-6">
-      <ul className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+    <nav aria-label="Secciones de finanzas" className="relative -mx-4 mb-5 sm:mx-0">
+      <ul ref={ref} className="flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
         {TABS.map((t) => {
           const on = t.href === "/admin/finanzas" ? path === t.href : path.startsWith(t.href);
           return (
-            <li key={t.href} className="min-w-0">
+            <li key={t.href} className="shrink-0">
               <Link href={t.href} aria-current={on ? "page" : undefined}
-                className={`press flex h-11 items-center justify-center whitespace-nowrap rounded-full border px-3 text-[14px] sm:px-4 ${on ? "border-ink bg-ink font-semibold text-on-dark" : "border-line bg-surface"}`}>
+                className={`press flex h-10 items-center justify-center whitespace-nowrap rounded-full border px-4 text-[14px] ${on ? "border-ink bg-ink font-semibold text-on-dark" : "border-line bg-surface"}`}>
                 {t.label}
               </Link>
             </li>
           );
         })}
       </ul>
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-ivory sm:hidden" />
     </nav>
   );
 }

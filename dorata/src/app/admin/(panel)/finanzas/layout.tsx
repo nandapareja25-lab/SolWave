@@ -6,7 +6,7 @@ export default async function FinanceLayout({ children }: { children: React.Reac
   await requireAdmin("admin");
   return (
     <>
-      <PageHeader title="Finanzas" eyebrow="Solo lo ves tú" />
+      <PageHeader title="Finanzas" />
       <FinanceTabs />
       {children}
     </>

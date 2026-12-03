@@ -13,3 +13,8 @@ export function discountPercent(priceCents: Cents, compareAtCents: Cents | null 
   if (!compareAtCents || compareAtCents <= priceCents) return null;
   return Math.floor(((compareAtCents - priceCents) / compareAtCents) * 100);
 }
+
+/** Dólares con "US$" explícito, para pantallas donde conviven pesos y dólares (Finanzas). */
+export function formatUSDTagged(cents: Cents): string {
+  return formatUSD(cents).replace("$", "US$");
+}

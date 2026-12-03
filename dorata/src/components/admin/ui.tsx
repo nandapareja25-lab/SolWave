@@ -29,7 +29,7 @@ export function Card({ title, children, className = "", step = 0, aside, collaps
         <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 p-4 md:px-6 [&::-webkit-details-marker]:hidden">
           <span className="min-w-0 flex-1">
             <span className={`block ${headCls}`}>{title}</span>
-            {summary && <span className="mt-1 block truncate text-[14px] text-ink group-open:hidden">{summary}</span>}
+            {summary && <span className="mt-1 block line-clamp-2 text-[14px] text-ink group-open:hidden">{summary}</span>}
           </span>
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="shrink-0 text-ink-3 transition-transform group-open:rotate-180 motion-reduce:transition-none"><path d="m6 9 6 6 6-6" /></svg>
         </summary>

@@ -3,7 +3,7 @@ import { loadFinanceSettings } from "@/server/admin/finance";
 import { ActionForm } from "@/components/admin/forms";
 import { Card, helpCls, inputCls, labelCls } from "@/components/admin/ui";
 import { priceTiers } from "@/lib/pricing";
-import { formatUSD } from "@/lib/money";
+import { formatUSDTagged } from "@/lib/money";
 import { saveFinanceSettings } from "../actions";
 
 export const metadata = { title: "Ajustes de precios" };
@@ -92,7 +92,7 @@ export default async function FinanceSettingsPage() {
           {example.map((t) => (
             <li key={t.key} className="flex items-baseline justify-between gap-3 py-2">
               <span className="text-[14px] text-ink-2">{t.label}</span>
-              <span className="text-right"><strong className="tabular text-[17px]">{formatUSD(t.priceCents)}</strong><span className={`block ${helpCls}`}>te quedan {formatUSD(t.profitCents)}</span></span>
+              <span className="text-right"><strong className="tabular text-[17px]">{formatUSDTagged(t.priceCents)}</strong><span className={`block ${helpCls}`}>te quedan {formatUSDTagged(t.profitCents)}</span></span>
             </li>
           ))}
         </ul>

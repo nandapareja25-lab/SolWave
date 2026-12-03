@@ -4,7 +4,7 @@ import { MATERIAL_CLASS, loadFinanceSettings } from "@/server/admin/finance";
 import { ActionForm } from "@/components/admin/forms";
 import { Card, helpCls, inputCls, labelCls } from "@/components/admin/ui";
 import { DeleteRefButton } from "@/components/admin/finance/DeleteRefButton";
-import { formatUSD } from "@/lib/money";
+import { formatUSDTagged } from "@/lib/money";
 import { addMarketRef } from "../actions";
 
 export const metadata = { title: "Mercado" };
@@ -47,7 +47,7 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
             </p>
             {r.description && <p className="text-[13px] text-ink-2">{r.description}</p>}
           </div>
-          <span className="shrink-0 pt-0.5 text-[16px] font-semibold tabular">{formatUSD(r.observed_price_cents)}</span>
+          <span className="shrink-0 pt-0.5 text-[16px] font-semibold tabular">{formatUSDTagged(r.observed_price_cents)}</span>
           <DeleteRefButton id={r.id} name={r.competitor_name} />
         </li>
       ))}
