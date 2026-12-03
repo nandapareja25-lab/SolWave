@@ -40,8 +40,8 @@ describe("precio por margen", () => {
   it("sin márgenes definidos solo muestra el precio para no perder", () => {
     const t = priceTiers(1000, { ...base, margins: { minimum: null, competitive: null, recommended: null, premium: null } });
     expect(t).toHaveLength(1);
-    expect(t[0].key).toBe("minimum");
-    expect(t[0].profitCents).toBeGreaterThanOrEqual(0);
+    expect(t[0]?.key).toBe("minimum");
+    expect(t[0]?.profitCents).toBeGreaterThanOrEqual(0);
   });
 });
 
