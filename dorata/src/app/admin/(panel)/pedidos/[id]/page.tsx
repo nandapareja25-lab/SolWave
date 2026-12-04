@@ -1,0 +1,195 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { AlertTriangle, ArrowLeft, CheckCircle2, ExternalLink, ShieldCheck } from "lucide-react";
+import { requireAdmin } from "@/server/admin/auth";
+import { Card, PageHeader, helpCls, inputCls, labelCls } from "@/components/admin/ui";
+import { ActionForm } from "@/components/admin/forms";
+import { formatUSD } from "@/lib/money";
+import { CHANNEL_LABEL, PAYMENT_LABEL, STATUS_LABEL, orderActions, type Channel, type OrderStatus, type PaymentStatus } from "@/lib/orders";
+import { addNote, cancelOrder, markPaid, packOrder, refundOrder, setStatus, shipOrder } from "../actions";
+
+export const metadata = { title: "Pedido" };
+
+type Order = {
+  id: string; order_number: number; channel: Channel; status: OrderStatus; payment_status: PaymentStatus; customer_name: string | null;
+  email: string | null; phone_e164: string | null; shipping_address: Record<string, string | null> | null; subtotal_cents: number;
+  discount_cents: number; shipping_cents: number; tax_cents: number; total_cents: number; refunded_cents: number; discount_code: string | null;
+  shipping_method_name: string | null; payment_provider: "stripe" | "manual"; payment_method_label: string | null; customer_note: string | null;
+  needs_attention: boolean; attention_reason: string | null; placed_at: string; packaged_at: string | null; warranty_reserve_cents: number;
+  restocked_at: string | null;
+};
+type Item = { id: string; product_name: string; variant_title: string | null; sku: string; quantity: number; unit_price_cents: number;
+  discount_cents: number; line_total_cents: number; warranty_months: number; warranty_ends_on: string | null };
+type Event = { id: number; type: string; message: string | null; created_at: string; to_status: OrderStatus | null };
+
+const when = (s: string) => new Date(s).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
+const addr = (a: Record<string, string | null>) => [a.name, a.line1, a.line2, [a.city, a.state, a.postal_code].filter(Boolean).join(", "), a.country].filter(Boolean);
+
+export default async function OrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ nuevo?: string }> }) {
+  const { sb, role } = await requireAdmin("staff");
+  const { id } = await params;
+  const { nuevo } = await searchParams;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  const [{ data: o }, { data: items }, { data: events }, { data: ships }, { data: types }] = await Promise.all([
+    sb.from("orders").select("id,order_number,channel,status,payment_status,customer_name,email,phone_e164,shipping_address,subtotal_cents,discount_cents,shipping_cents,tax_cents,total_cents,refunded_cents,discount_code,shipping_method_name,payment_provider,payment_method_label,customer_note,needs_attention,attention_reason,placed_at,packaged_at,warranty_reserve_cents,restocked_at").eq("id", id).maybeSingle(),
+    sb.from("order_items").select("id,product_name,variant_title,sku,quantity,unit_price_cents,discount_cents,line_total_cents,warranty_months,warranty_ends_on").eq("order_id", id).order("created_at"),
+    sb.from("order_events").select("id,type,message,created_at,to_status").eq("order_id", id).order("created_at", { ascending: false }),
+    sb.from("shipments").select("carrier,tracking_number,tracking_url,label_cost_cents,shipped_at").eq("order_id", id),
+    sb.from("packaging_types").select("id,name").order("name"),
+  ]);
+  if (!o) notFound();
+  const order = o as Order;
+  const can = orderActions(order);
+  const admin = role !== "staff";
+  const lines = (items ?? []) as Item[];
+  const hidden = <input type="hidden" name="order_id" value={order.id} />;
+
+  return (
+    <>
+      <Link href="/admin/pedidos" className="press mb-3 inline-flex min-h-11 items-center gap-1 text-[14px] text-ink-2"><ArrowLeft aria-hidden="true" size={16} /> Pedidos</Link>
+      <PageHeader eyebrow={`${CHANNEL_LABEL[order.channel]} · ${when(order.placed_at)}`} title={`Pedido #${order.order_number}`}
+        description={<span className="font-semibold text-ink">{STATUS_LABEL[order.status]} · {PAYMENT_LABEL[order.payment_status]}</span>} />
+
+      {nuevo && <p role="status" className="mb-4 flex items-center gap-2 rounded-[4px] bg-success/10 px-4 py-3 text-[14px] text-success"><CheckCircle2 aria-hidden="true" size={18} /> Venta registrada. El inventario ya se descontó.</p>}
+      {order.needs_attention && (
+        <p role="alert" className="mb-4 flex items-start gap-2 rounded-[4px] border border-danger/40 bg-danger/5 px-4 py-3 text-[14px] text-danger">
+          <AlertTriangle aria-hidden="true" size={18} className="mt-0.5 shrink-0" /> Revisar: {order.attention_reason ?? "hay algo que no cuadra"}.
+        </p>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+        <div className="grid gap-6">
+          <Card title="Piezas">
+            <ul className="divide-y divide-line">
+              {lines.map((l) => (
+                <li key={l.id} className="flex items-start justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <p className="text-[15px] font-medium">{l.product_name}{l.variant_title ? ` · ${l.variant_title}` : ""}</p>
+                    <p className="text-[13px] text-ink-2">{l.sku} · {l.quantity} × {formatUSD(l.unit_price_cents)}{l.discount_cents > 0 ? ` · −${formatUSD(l.discount_cents)}` : ""}</p>
+                    {l.warranty_months > 0 && <p className="mt-1 flex items-center gap-1 text-[12px] text-ink-2"><ShieldCheck aria-hidden="true" size={14} className="text-gold-deep" /> Garantía hasta {new Date(`${l.warranty_ends_on}T12:00:00`).toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric" })}</p>}
+                  </div>
+                  <span className="tabular shrink-0 text-[15px] font-semibold">{formatUSD(l.line_total_cents)}</span>
+                </li>
+              ))}
+            </ul>
+            <dl className="mt-2 grid gap-1 border-t border-line pt-3 text-[14px]">
+              <div className="flex justify-between"><dt className="text-ink-2">Subtotal</dt><dd className="tabular">{formatUSD(order.subtotal_cents)}</dd></div>
+              {order.discount_cents > 0 && <div className="flex justify-between"><dt className="text-ink-2">Descuento{order.discount_code ? ` (${order.discount_code})` : ""}</dt><dd className="tabular">−{formatUSD(order.discount_cents)}</dd></div>}
+              <div className="flex justify-between"><dt className="text-ink-2">Envío{order.shipping_method_name ? ` · ${order.shipping_method_name}` : ""}</dt><dd className="tabular">{formatUSD(order.shipping_cents)}</dd></div>
+              {order.tax_cents > 0 && <div className="flex justify-between"><dt className="text-ink-2">Sales tax</dt><dd className="tabular">{formatUSD(order.tax_cents)}</dd></div>}
+              <div className="flex justify-between text-[17px] font-semibold"><dt>Total</dt><dd className="tabular">{formatUSD(order.total_cents)}</dd></div>
+              {order.refunded_cents > 0 && <div className="flex justify-between text-danger"><dt>Reembolsado</dt><dd className="tabular">−{formatUSD(order.refunded_cents)}</dd></div>}
+              {admin && order.warranty_reserve_cents > 0 && <p className={helpCls}>Reserva de garantía apartada: {formatUSD(order.warranty_reserve_cents)}</p>}
+            </dl>
+          </Card>
+
+          <Card title="Clienta y entrega">
+            <div className="grid gap-4 text-[14px] sm:grid-cols-2">
+              <div>
+                <p className="font-semibold">{order.customer_name ?? "Sin nombre"}</p>
+                {order.email && <a href={`mailto:${order.email}`} className="block break-all text-ink-2 underline underline-offset-4">{order.email}</a>}
+                {order.phone_e164 && <a href={`tel:${order.phone_e164}`} className="block text-ink-2 underline underline-offset-4">{order.phone_e164}</a>}
+                <p className="mt-2 text-ink-2">Pago: {order.payment_method_label ?? (order.payment_provider === "stripe" ? "Stripe" : "manual")}</p>
+              </div>
+              <div>
+                {order.shipping_address ? addr(order.shipping_address).map((l, i) => <p key={i}>{l}</p>) : <p className="text-ink-2">{order.channel === "in_person" ? "Entrega en persona" : "Sin dirección registrada"}</p>}
+                {(ships ?? []).map((s, i) => (
+                  <p key={i} className="mt-2 text-ink-2">
+                    {[s.carrier, s.tracking_number].filter(Boolean).join(" · ") || "Enviado"}
+                    {s.tracking_url && <a href={s.tracking_url} target="_blank" rel="noreferrer" className="ml-1 inline-flex items-center gap-1 underline underline-offset-4">seguimiento <ExternalLink aria-hidden="true" size={12} /></a>}
+                    {admin && s.label_cost_cents != null && ` · guía ${formatUSD(s.label_cost_cents)}`}
+                  </p>
+                ))}
+              </div>
+            </div>
+            {order.customer_note && <p className="mt-3 rounded-[4px] bg-cream px-3 py-2 text-[14px]">Nota: {order.customer_note}</p>}
+          </Card>
+
+          <Card title="Historial">
+            <ol className="grid gap-3">
+              {((events ?? []) as Event[]).map((e) => (
+                <li key={e.id} className="grid grid-cols-[110px_1fr] gap-3 text-[14px]">
+                  <span className="text-[13px] text-ink-2">{when(e.created_at)}</span>
+                  <span>{e.message ?? (e.to_status ? STATUS_LABEL[e.to_status] : e.type)}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-4 border-t border-line pt-4">
+              <ActionForm action={addNote} submitLabel="Guardar nota">
+                {hidden}
+                <label className={labelCls}>Nota interna (solo la ve el equipo)
+                  <textarea name="note" rows={2} maxLength={1000} required className="w-full rounded-[4px] border border-line bg-ivory p-3 text-[15px]" />
+                </label>
+              </ActionForm>
+            </div>
+          </Card>
+        </div>
+
+        <div className="grid gap-6">
+          {(can.markPaid || can.prepare || can.pack || can.ship || can.deliver) && (
+            <Card title="Siguiente paso" step={1}>
+              <div className="grid gap-5">
+                {can.markPaid && admin && (
+                  <ActionForm action={markPaid} submitLabel="Registrar pago" primary>
+                    {hidden}
+                    <label className={labelCls}>Cómo pagó<input name="method_label" maxLength={40} placeholder="Zelle, efectivo, Cash App…" className={inputCls} /></label>
+                    <label className={labelCls}>Comisión que te cobraron (opcional)<input name="fee" inputMode="decimal" placeholder="0.00" className={`${inputCls} tabular`} /></label>
+                  </ActionForm>
+                )}
+                {can.pack && admin && (types ?? []).length > 0 && (
+                  <ActionForm action={packOrder} submitLabel="Empacar pedido">
+                    {hidden}
+                    <label className={labelCls}>Empaque usado
+                      <select name="packaging_type_id" required className={inputCls}>{(types ?? []).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
+                      <span className={helpCls}>Descuenta caja, bolsa y demás insumos de Materiales. Se hace una sola vez.</span>
+                    </label>
+                  </ActionForm>
+                )}
+                {can.prepare && !can.pack && <ActionForm action={setStatus} submitLabel="Marcar como preparando">{hidden}<input type="hidden" name="to" value="preparing" /></ActionForm>}
+                {can.ship && (
+                  <ActionForm action={shipOrder} submitLabel="Marcar como enviado" primary>
+                    {hidden}
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                      <label className={labelCls}>Transportadora<input name="carrier" maxLength={40} placeholder="USPS, UPS…" className={inputCls} /></label>
+                      <label className={labelCls}>Número de guía<input name="tracking_number" maxLength={80} className={inputCls} /></label>
+                    </div>
+                    <label className={labelCls}>Enlace de seguimiento (opcional)<input name="tracking_url" type="url" maxLength={200} placeholder="https://…" className={inputCls} /></label>
+                    {admin && <label className={labelCls}>Lo que pagaste por la guía<input name="label_cost" inputMode="decimal" placeholder="0.00" className={`${inputCls} tabular`} /><span className={helpCls}>Entra en Finanzas como costo de envío.</span></label>}
+                  </ActionForm>
+                )}
+                {can.deliver && <ActionForm action={setStatus} submitLabel="Marcar como entregado" primary={!can.ship}>{hidden}<input type="hidden" name="to" value="delivered" /></ActionForm>}
+              </div>
+            </Card>
+          )}
+
+          {admin && (can.cancel || can.refund) && (
+            <Card title={can.cancel ? "Cancelar" : "Reembolsar"} collapsible summary={can.cancel ? "Si la clienta no pagó" : `Hasta ${formatUSD(can.refundableCents)}`}>
+              {can.cancel ? (
+                <ActionForm action={cancelOrder} submitLabel="Cancelar pedido">
+                  {hidden}
+                  <label className={labelCls}>Motivo<input name="reason" maxLength={300} required className={inputCls} /></label>
+                  <p className={helpCls}>Las piezas vuelven al inventario. El pedido queda en el historial.</p>
+                </ActionForm>
+              ) : (
+                <ActionForm action={refundOrder} submitLabel="Reembolsar">
+                  {hidden}
+                  <label className={labelCls}>Monto a devolver (US$)
+                    <input name="amount" inputMode="decimal" required defaultValue={(can.refundableCents / 100).toFixed(2)} className={`${inputCls} tabular`} />
+                    <span className={helpCls}>{order.payment_provider === "stripe" ? "Se devuelve a la tarjeta de la clienta por Stripe (tarda 5–10 días en verse). La comisión de Stripe no se recupera." : "Registra lo que ya le devolviste por tu cuenta (Zelle, efectivo…)."}</span>
+                  </label>
+                  <label className={labelCls}>Motivo<input name="reason" maxLength={300} required className={inputCls} /></label>
+                  {!order.restocked_at && (
+                    <label className="flex items-start gap-3 text-[14px]">
+                      <input type="checkbox" name="restock" className="mt-1 size-5 accent-[var(--ink)]" />
+                      <span>Las piezas volvieron y están en buen estado: <b>devolverlas al inventario</b>.</span>
+                    </label>
+                  )}
+                </ActionForm>
+              )}
+            </Card>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}

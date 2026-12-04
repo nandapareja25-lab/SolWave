@@ -153,3 +153,10 @@ export async function stripePing(): Promise<{ livemode: boolean }> {
   const b = await stripe<{ livemode: boolean }>("GET", "/balance");
   return { livemode: b.livemode };
 }
+
+/** Devuelve dinero de un pago de la web. La clave de idempotencia evita reembolsar dos veces por doble clic. */
+export async function refundPayment(paymentIntent: string, amountCents: number, key: string): Promise<{ id: string; status: string }> {
+  return stripe<{ id: string; status: string }>("POST", "/refunds", {
+    payment_intent: paymentIntent, amount: amountCents, reason: "requested_by_customer",
+  }, key);
+}
