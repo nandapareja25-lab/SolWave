@@ -13,7 +13,7 @@ type Line = PurchaseInput["lines"][number];
 type Charge = PurchaseInput["charges"][number];
 type Filter = "all" | "product" | "material" | "unassigned";
 
-const CHARGE: Record<Charge["kind"], string> = { shipping: "Envío", transfer_fee: "Comisión de giro", customs: "Aduana / impuestos", packaging: "Empaque", other: "Otro" };
+const CHARGE: Record<Charge["kind"], string> = { shipping: "Envío", transfer_fee: "Comisión de giro", customs: "Aduana", tax: "Impuestos", discount: "Descuento (se resta)", packaging: "Empaque", other: "Otro" };
 
 /** "40.000" (pesos) o "12.50" (dólares) → número; null si está vacío o mal escrito. */
 function parse(s: string, cop: boolean): number | null {
@@ -84,7 +84,7 @@ export function PurchaseEditor({ initial, suppliers, variants, materials }: {
   const lineTotals = d.lines.map((l) => { const n = parse(l.quantity, false) ?? 0, a = parse(l.unit_amount, isCop) ?? 0; return { q: n, a, total: n * a }; });
   const subtotal = lineTotals.reduce((s, l) => s + l.total, 0);
   const units = lineTotals.reduce((s, l) => s + l.q, 0);
-  const chargesUsd = d.charges.reduce<number | null>((s, c) => { const a = parse(c.amount, c.currency === "COP"); const u = a == null ? 0 : toUsd(a, c.currency); return s == null || u == null ? null : s + u; }, 0);
+  const chargesUsd = d.charges.reduce<number | null>((s, c) => { const a = parse(c.amount, c.currency === "COP"); const u = a == null ? 0 : toUsd(a, c.currency); return s == null || u == null ? null : s + (c.kind === "discount" ? -u : u); }, 0);
   const subtotalUsd = toUsd(subtotal, d.currency);
   const totalUsd = subtotalUsd != null && chargesUsd != null ? subtotalUsd + chargesUsd : null;
   const unitUsd = (i: number) => {

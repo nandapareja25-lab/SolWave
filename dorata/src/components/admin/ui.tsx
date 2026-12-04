@@ -42,7 +42,7 @@ export function Card({ title, children, className = "", step = 0, aside, collaps
       {(title || aside) && (
         <div className="mb-4 flex items-center justify-between gap-3">
           {title && <h2 className={headCls}>{title}</h2>}
-          {aside}
+          {aside && <div className="shrink-0 whitespace-nowrap">{aside}</div>}
         </div>
       )}
       {children}
@@ -84,7 +84,7 @@ export function SaveBar({ children, dirty, status, quiet }: { children: React.Re
 export const inputCls = "h-11 w-full rounded-[4px] border border-line bg-ivory px-3 text-[15px] outline-none focus:border-gold-deep disabled:opacity-60";
 export const areaCls = "w-full rounded-[4px] border border-line bg-ivory p-3 text-[15px] leading-relaxed outline-none focus:border-gold-deep";
 export const labelCls = "grid gap-1 text-[13px] font-medium text-ink-2";
-export const helpCls = "text-[12px] font-normal text-ink-3";
+export const helpCls = "text-[12px] font-normal text-ink-2";
 export const btnPrimary = "press inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 text-[14px] font-semibold text-on-dark disabled:opacity-60";
 export const btnSecondary = "press inline-flex h-11 items-center justify-center gap-2 rounded-full border border-ink px-5 text-[14px] font-semibold text-ink disabled:opacity-60";
 /** Acción destructiva confirmada (eliminar): mismo tamaño que la principal, en rojo. */
@@ -102,9 +102,9 @@ export function collectFields(el: Element | null): Record<string, string> {
 }
 
 /** Sección desplegable dentro de una tarjeta: misma flecha que las tarjetas plegables (sin el triángulo del navegador). */
-export function Disclosure({ label, children, className = "", small = false }: { label: React.ReactNode; children: React.ReactNode; className?: string; small?: boolean }) {
+export function Disclosure({ label, children, className = "", small = false, open = false, id }: { label: React.ReactNode; children: React.ReactNode; className?: string; small?: boolean; open?: boolean; id?: string }) {
   return (
-    <details className={`group/d ${className}`}>
+    <details id={id} open={open} className={`group/d ${className}`}>
       <summary className={`flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-semibold [&::-webkit-details-marker]:hidden ${small ? "text-[13px]" : "text-[14px]"}`}>
         <span className="min-w-0">{label}</span>
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="shrink-0 text-ink-3 transition-transform group-open/d:rotate-180 motion-reduce:transition-none"><path d="m6 9 6 6 6-6" /></svg>

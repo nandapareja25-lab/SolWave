@@ -5,8 +5,11 @@ import { requireAdmin } from "@/server/admin/auth";
 import { COST_COLUMNS, COST_SOURCE, MATERIAL_CLASS, loadFinanceSettings, loadMarketRefs, loadPricingRows, rowPricingParams, rowProfitInput, type CostRow } from "@/server/admin/finance";
 import { ProfitCard } from "@/components/admin/finance/ProfitCard";
 import { profitView, realProfit, withDiscount } from "@/lib/profit";
-import { Card, Disclosure, btnPrimary, btnQuiet, helpCls } from "@/components/admin/ui";
+import { Card, Disclosure, btnPrimary, btnQuiet, helpCls, inputCls, labelCls } from "@/components/admin/ui";
+import { ActionForm } from "@/components/admin/forms";
+import { fabricate } from "../../materials-actions";
 import { PriceTierActions } from "@/components/admin/finance/PriceTierActions";
+import { ApproveProposed } from "@/components/admin/finance/ApproveProposed";
 import { CostCorrection } from "@/components/admin/finance/CostCorrection";
 import { RecipeEditor, type MaterialOption } from "@/components/admin/finance/RecipeEditor";
 import { formatUSDTagged } from "@/lib/money";
@@ -30,8 +33,8 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
   const [{ data: history }, market, { data: mats }, { data: matCosts }, { data: recipe }, { data: recs }, { data: draftLine }, { data: sold }] = await Promise.all([
     sb.from("variant_costs").select(COST_COLUMNS).eq("variant_id", variantId).order("created_at", { ascending: false }),
     loadMarketRefs(sb, row.productId, row.categoryId),
-    sb.from("materials").select("id,name,unit").eq("is_active", true).order("name"),
-    sb.from("material_costs").select("material_id,unit_cost_usd").eq("is_current", true),
+    sb.from("materials").select("id,name,unit,category").eq("is_active", true).neq("category", "tools").order("name"),
+    sb.from("v_material_costs").select("material_id,usage_unit_cost_usd"),
     sb.from("fabrication_recipes").select("labor_minutes,labor_rate_cents_per_hour,waste_pct,adjustment_cents,adjustment_note,recipe_items(material_id,quantity)").eq("variant_id", variantId).maybeSingle(),
     sb.from("price_recommendations").select("id,created_at,total_cost_cents,recommended_price_cents,applied_price_cents,market_backed,market_refs").eq("variant_id", variantId).order("created_at", { ascending: false }).limit(8),
     sb.from("purchase_lines").select("purchase_id,purchases!inner(reference,status)").eq("variant_id", variantId).eq("purchases.status", "draft").limit(1).maybeSingle(),
@@ -49,7 +52,8 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
   const real = realProfit(((sold ?? []) as unknown as { quantity: number; line_total_cents: number; order_item_costs: { unit_cost_cents: number } | null }[])
     .map((o) => ({ quantity: o.quantity, lineTotalCents: o.line_total_cents, unitCostCents: o.order_item_costs?.unit_cost_cents ?? null })));
   const minimum = tiers.find((t) => t.key === "minimum");
-  const mcost = new Map(((matCosts ?? []) as { material_id: string; unit_cost_usd: number }[]).map((m) => [m.material_id, Number(m.unit_cost_usd)]));
+  // Costo por unidad de USO (cm, unidad…); null si falta el rendimiento o el costo.
+  const mcost = new Map(((matCosts ?? []) as { material_id: string; usage_unit_cost_usd: number | null }[]).map((m) => [m.material_id, m.usage_unit_cost_usd == null ? null : Number(m.usage_unit_cost_usd)]));
   const materials: MaterialOption[] = ((mats ?? []) as { id: string; name: string; unit: string }[]).map((m) => ({ ...m, unitCostUsd: mcost.get(m.id) ?? null }));
   const rec = recipe as { labor_minutes: number; labor_rate_cents_per_hour: number | null; waste_pct: number; adjustment_cents: number; adjustment_note: string | null; recipe_items: { material_id: string; quantity: number }[] } | null;
   const draft = draftLine as unknown as { purchase_id: string; purchases: { reference: string } } | null;
@@ -65,19 +69,27 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
         <p className="mt-1 text-[14px] text-ink-2">
           <span className="tabular">SKU <strong className="text-ink">{row.sku}</strong> · código interno {row.internalCode}</span>{row.status === "draft" ? " · borrador, no publicada" : ""}
         </p>
-        <p className="mt-1 text-[14px] text-ink-2">
-          Precio actual: <strong className="tabular text-ink">{row.priceCents > 0 ? formatUSDTagged(row.priceCents) : "sin precio"}</strong>
-          {row.priceCents <= 0 && row.proposedCents != null && <> · propuesto <strong className="tabular text-ink">{formatUSDTagged(row.proposedCents)}</strong> (pendiente de tu aprobación)</>}
-          {now && <> · te quedan <strong className={`tabular ${s.margins.minimum != null && now.marginPct < s.margins.minimum ? "text-danger" : "text-ink"}`}>{formatUSDTagged(now.profitCents)} ({now.marginPct}%)</strong></>}
-          {" · "}<Link href={`/admin/productos/${row.productId}`} className="underline underline-offset-4">Ver ficha</Link>
-        </p>
+        <p className="mt-1"><Link href={`/admin/productos/${row.productId}`} className="inline-flex min-h-11 items-center text-[14px] underline underline-offset-4">Ver ficha del producto</Link></p>
       </div>
+
+      <Card step={1} className="filete-doble p-6!"
+        aside={row.priceCents <= 0 && row.proposedCents != null ? <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[12px] font-semibold text-gold-deep">Sin aprobar</span> : undefined}
+        title={row.priceCents > 0 ? "Precio en la tienda" : row.proposedCents != null ? "Precio propuesto" : "Precio"}>
+        <p className="font-display text-[48px] leading-none tabular">{row.priceCents > 0 ? formatUSDTagged(row.priceCents) : row.proposedCents != null ? formatUSDTagged(row.proposedCents) : "—"}</p>
+        <p className="mt-3 text-[14px] text-ink-2">
+          {row.priceCents > 0
+            ? now ? <>Te quedan <strong className={`tabular ${s.margins.minimum != null && now.marginPct < s.margins.minimum ? "text-danger" : "text-ink"}`}>{view.profitIsCeiling ? "hasta " : ""}{formatUSDTagged(now.profitCents)} ({view.profitIsCeiling ? "≤ " : ""}{now.marginPct}%)</strong> por venta.</> : "Precio aplicado."
+            : row.proposedCents != null ? "Al aprobarlo queda como precio de la pieza. Sigue en borrador: no se publica ni se cobra hasta que abras la tienda."
+            : "Elige uno de los precios sugeridos de abajo."}
+        </p>
+        {row.priceCents <= 0 && row.proposedCents != null && row.costCents != null && <ApproveProposed variantId={variantId} label={formatUSDTagged(row.proposedCents)} />}
+      </Card>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <div className="grid grid-cols-1 gap-6">
-          <ProfitCard v={view} step={1} real={real} priceKind={row.priceCents > 0 ? "live" : row.proposedCents != null ? "proposed" : "none"}
+          <ProfitCard v={view} step={2} real={real} priceKind={row.priceCents > 0 ? "live" : row.proposedCents != null ? "proposed" : "none"}
             discount={disc && s.launchMaxPct != null ? { pct: s.launchMaxPct, estimatedCents: disc.estimatedCents } : null} />
-          <Card title="Precios sugeridos" step={2} className={row.costCents == null ? "filete-doble bg-cream! p-6!" : "filete-doble p-6!"} aside={row.costCents != null ? <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${summary.backed ? "bg-success/10 text-success" : "bg-line/60 text-ink-2"}`}>{summary.backed ? `Respaldado por el mercado (${summary.count})` : "Solo por fórmula"}</span> : undefined}>
+          <Card title="Precios sugeridos" step={3} className={row.costCents == null ? "bg-cream!" : ""} aside={row.costCents != null ? <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${summary.backed ? "bg-success/10 text-success" : "bg-line/60 text-ink-2"}`}>{summary.backed ? `Respaldado por el mercado (${summary.count})` : "Solo por fórmula"}</span> : undefined}>
             {row.costCents == null ? (
               <div className="grid gap-2 text-[15px]">
                 <p className="font-semibold">Para sugerir precios falta el costo en dólares.</p>
@@ -106,9 +118,9 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
             )}
           </Card>
 
-          <Card title="Mercado en EE. UU." step={3} collapsible={row.costCents == null} defaultOpen={row.costCents != null}
+          <Card title="Mercado en EE. UU." step={4} collapsible defaultOpen={summary.count > 0}
             summary={summary.count > 0 ? `${summary.count} ${summary.count === 1 ? "referencia comparable" : "referencias comparables"}` : "Aún sin referencias comparables"}
-            aside={<Link href={`/admin/finanzas/mercado?producto=${row.productId}`} className={btnQuiet}><Plus aria-hidden="true" size={15} />Agregar referencia</Link>}>
+            aside={<Link href={`/admin/finanzas/mercado?producto=${row.productId}`} className={`${btnQuiet} whitespace-nowrap`}><Plus aria-hidden="true" size={15} />Agregar referencia</Link>}>
             {summary.count > 0 ? (
               <p className="mb-3 text-[15px]">Piezas comparables: <strong className="tabular">{formatUSDTagged(summary.lowCents!)} – {formatUSDTagged(summary.highCents!)}</strong> · la del medio {formatUSDTagged(summary.medianCents!)} <span className={helpCls}>({summary.count} {summary.count === 1 ? "referencia" : "referencias"} de los últimos {s.freshnessDays} días)</span></p>
             ) : (
@@ -123,8 +135,17 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
             )}
           </Card>
 
-          <Card title={isBracelet ? "Receta de fabricación" : "Receta (si la fabricas tú)"} step={4} collapsible={!isBracelet && !rec} defaultOpen={isBracelet || !!rec}
+          <Card title={isBracelet ? "Receta de fabricación" : "Receta (si la fabricas tú)"} step={5} collapsible={!isBracelet && !rec} defaultOpen={isBracelet || !!rec}
             summary="Costo con materiales y tu tiempo">
+            {rec && (
+              <div className="mb-4 rounded-[4px] bg-ivory p-3">
+                <ActionForm action={fabricate} submitLabel="Registrar fabricación">
+                  <input type="hidden" name="variant_id" value={variantId} />
+                  <label className={labelCls}>¿Cuántas fabricaste?<input name="qty" type="number" min={1} max={500} defaultValue={1} required className={`${inputCls} tabular`} /></label>
+                  <p className={helpCls}>Descuenta los materiales de la receta y suma las piezas al inventario.</p>
+                </ActionForm>
+              </div>
+            )}
             <RecipeEditor variantId={variantId} materials={materials} defaultRateCents={s.laborRateCents}
               initial={{ items: (rec?.recipe_items ?? []).map((i) => ({ material_id: i.material_id, quantity: String(Number(i.quantity)) })),
                 labor_minutes: rec ? String(Number(rec.labor_minutes)) : "", labor_rate: rec?.labor_rate_cents_per_hour != null ? (rec.labor_rate_cents_per_hour / 100).toFixed(2) : "",
@@ -133,11 +154,11 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
         </div>
 
         <div className="grid grid-cols-1 gap-6">
-          <Card title="Costo" step={5}>
+          <Card title="Costo" step={6}>
             {current ? (
               <>
                 {row.costCents != null ? (
-                  <p className="font-display text-[32px] leading-none tabular"><CountUp value={row.costCents} format="usd-tag" /></p>
+                  <p className="font-display text-[24px] leading-none tabular"><CountUp value={row.costCents} format="usd-tag" /></p>
                 ) : (
                   <>
                     <p className="font-display text-[28px] leading-none tabular">{formatCOP(Number(current.original_amount))}</p>

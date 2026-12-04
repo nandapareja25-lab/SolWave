@@ -31,16 +31,16 @@ export async function saveFinanceSettings(_p: ActionResult, form: FormData): Pro
   const cents = (k: string) => { const v = num(opt(form.get(k))); return v === null ? 0 : Number.isNaN(v) || v > 1000 ? NaN : Math.round(v * 100); };
   const m = { minimum_margin_pct: pct("minimum"), competitive_margin_pct: pct("competitive"), target_margin_pct: pct("recommended"), premium_margin_pct: pct("premium") };
   const fee = pct("fee_pct", 20), variable = pct("variable_pct", 50);
-  const ads = pct("ads_pct", 60), warranty = pct("warranty_pct", 30), launch = pct("launch_pct", 60);
+  const warranty = pct("warranty_pct", 30), launch = pct("launch_pct", 60);
   const labor = num(opt(form.get("labor_rate")));
   const values = {
     ...m, stripe_fee_pct: fee ?? 0, variable_cost_pct: variable ?? 0,
     stripe_fee_fixed_cents: cents("fee_fixed"),
-    ads_pct: ads, warranty_reserve_pct: warranty, launch_discount_max_pct: launch,
+    warranty_reserve_pct: warranty, launch_discount_max_pct: launch,
     labor_rate_cents_per_hour: labor === null ? null : Number.isNaN(labor) || labor > 1000 ? NaN : Math.round(labor * 100),
     price_rounding: opt(form.get("rounding")), market_freshness_days: Number(form.get("freshness")), market_min_refs: Number(form.get("min_refs")),
   };
-  if (Object.values(values).some((v) => typeof v === "number" && Number.isNaN(v))) return fail("Revisa los números: márgenes de 0 a 95, publicidad hasta 60 %, garantía hasta 30 % y montos en dólares (ej: 1.50).");
+  if (Object.values(values).some((v) => typeof v === "number" && Number.isNaN(v))) return fail("Revisa los números: márgenes de 0 a 95, garantía hasta 30 % y montos en dólares (ej: 1.50).");
   if (!["none", "x.99", "x.00", "x.95"].includes(values.price_rounding)) return fail("Elige cómo terminar los precios.");
   if (!(values.market_freshness_days >= 7 && values.market_freshness_days <= 730) || !(values.market_min_refs >= 1 && values.market_min_refs <= 20)) return fail("Revisa los ajustes del mercado.");
   const ordered = [m.minimum_margin_pct, m.competitive_margin_pct, m.target_margin_pct, m.premium_margin_pct].filter((x): x is number => x != null);
@@ -57,7 +57,7 @@ const lineSchema = z.object({
   quantity: z.string().trim().max(12), unit_amount: z.string().trim().max(16),
 });
 const chargeSchema = z.object({
-  kind: z.enum(["shipping", "transfer_fee", "customs", "packaging", "other"]), description: z.string().trim().max(200),
+  kind: z.enum(["shipping", "transfer_fee", "customs", "packaging", "tax", "discount", "other"]), description: z.string().trim().max(200),
   currency: z.enum(["COP", "USD"]), amount: z.string().trim().max(16),
 });
 const purchaseSchema = z.object({
@@ -121,14 +121,22 @@ export async function deletePurchase(id: string): Promise<FinResult> {
 export async function saveMaterial(_p: ActionResult, form: FormData): Promise<ActionResult> {
   const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
   const s = z.object({
-    name: z.string().trim().min(2, "Escribe el nombre del material.").max(120), unit: z.enum(["unidad", "par", "cm", "m", "g"]),
+    name: z.string().trim().min(2, "Escribe el nombre del material.").max(120),
+    category: z.enum(["packaging", "bracelet_raw", "tools"]),
+    purchase_unit: z.enum(["unidad", "par", "rollo", "hoja", "paquete", "caja", "cm", "m", "g"]),
+    unit: z.enum(["unidad", "par", "cm", "m", "g", "tarjeta", "sticker", "etiqueta", "hoja"]),
     reference: z.string().trim().max(60), notes: z.string().trim().max(500),
-  }).safeParse(Object.fromEntries(form));
+  }).safeParse({ name: form.get("name") ?? "", category: form.get("category") ?? "bracelet_raw", purchase_unit: form.get("purchase_unit") ?? "unidad",
+    unit: form.get("unit") ?? "unidad", reference: form.get("reference") ?? "", notes: form.get("notes") ?? "" });
   if (!s.success) return fail(s.error.issues[0]?.message ?? "Revisa el material.");
-  const { error } = await auth.sb.from("materials").insert({ name: s.data.name, unit: s.data.unit, reference: s.data.reference || null, notes: s.data.notes || null });
+  const y = num(opt(form.get("yield")));
+  if (y !== null && (Number.isNaN(y) || y <= 0)) return fail("El rendimiento es un número mayor que 0. Déjalo vacío si aún no lo sabes.");
+  const same = s.data.purchase_unit === s.data.unit;
+  const { error } = await auth.sb.from("materials").insert({ name: s.data.name, category: s.data.category, purchase_unit: s.data.purchase_unit, unit: s.data.unit,
+    yield_per_unit: same ? 1 : y, reference: s.data.reference || null, notes: s.data.notes || null });
   if (error) return fail(error.code === "23505" ? "Ya existe un material con ese nombre." : financeError(error.message));
   refresh();
-  return { ok: true, message: `Material “${s.data.name}” creado. Su costo llega al confirmar la compra donde lo pagaste.` };
+  return { ok: true, message: `Material “${s.data.name}” creado. Su costo y sus existencias llegan al confirmar la compra donde lo pagaste.` };
 }
 
 export async function adjustCost(kind: "variant" | "material", id: string, amount: string, reason: string): Promise<FinResult> {
@@ -179,7 +187,7 @@ export async function saveRecipe(variantId: string, input: RecipeInput): Promise
 
 // ---------- Precio ----------
 /** Recalcula en el servidor (nunca confía en números del navegador), guarda el registro y aplica si se pidió. */
-export async function recordPrice(variantId: string, choice: TierKey | "custom" | "save", custom = ""): Promise<FinResult> {
+export async function recordPrice(variantId: string, choice: TierKey | "custom" | "save" | "proposed", custom = ""): Promise<FinResult> {
   const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
   if (!uuid.safeParse(variantId).success) return fail("Pieza no válida.");
   const row = (await loadPricingRows(auth.sb)).find((r) => r.variantId === variantId);
@@ -196,6 +204,9 @@ export async function recordPrice(variantId: string, choice: TierKey | "custom" 
     const n = num(custom);
     if (n === null || Number.isNaN(n) || n < 1) return fail("Escribe el precio en dólares, por ejemplo 29.99");
     apply = Math.round(n * 100);
+  } else if (choice === "proposed") {
+    if (row.proposedCents == null) return fail("Esta pieza no tiene precio propuesto.");
+    apply = row.proposedCents;
   } else if (choice !== "save") {
     apply = get(choice) ?? null;
     if (apply == null) return fail("Ese precio todavía no se puede calcular: define su margen en Ajustes.");

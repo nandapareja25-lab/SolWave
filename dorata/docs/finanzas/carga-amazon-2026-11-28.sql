@@ -1,0 +1,12 @@
+-- Carga de las compras Amazon del 28-nov-2026 (aplicada el 5-dic como la dueña, con verificación en dos pasos).
+-- Montos tal cual los pedidos; impuestos y descuentos se reparten al confirmar (admin_confirm_purchase).
+-- Pedido 112-1738553-9525053: subtotal 86.30 − descuento 0.31 + impuestos 5.70 + envío 0 = 91.69
+--   24 cajas blancas 24.99 · 50 bolsas rosadas 23.75 · hilo azul 6.29 · hilo negro 4.99 · hilo rosado 5.03
+--   vinilo dorado Cricut 7.69 · 24 contenedores organizadores 13.56
+-- Pedido 112-2721188-5265849: subtotal 44.65 + impuestos 2.96 + envío 0 = 47.61
+--   telar ajustable 8.88 · hilo rojo 7.99 · papel Koala 260 gsm 100 hojas 16.79 · cinta de transferencia Cricut 10.99
+-- Resultado por renglón (USD, con su parte de impuesto/descuento):
+--   26.55 · 25.23 · 6.68 · 5.30 · 5.35 · 8.17 · 14.41 = 91.69
+--   9.47 · 8.52 · 17.90 · 11.72 = 47.61
+-- Rendimientos sin dato quedan NULL (pendientes). Cada hilo, vinilo y cinta = 1 rollo.
+-- Ver el script completo en el historial de la sesión; la estructura es la de supabase/tests/materials_stock_test.sql.

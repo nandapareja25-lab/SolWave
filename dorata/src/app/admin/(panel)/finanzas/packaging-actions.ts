@@ -39,6 +39,23 @@ export async function savePackagingItem(_p: ActionResult, form: FormData): Promi
   return { ok: true, message: cost === null ? "Guardado con costo pendiente: las piezas que lo usan siguen como provisionales." : "Guardado. Las ganancias ya usan este costo." };
 }
 
+/** Todos los insumos en un solo guardado: cada uno toma su costo de un material (mat_<id>) o escrito a mano (cost_<id>). */
+export async function savePackagingItems(_p: ActionResult, form: FormData): Promise<ActionResult> {
+  const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
+  const ids = [...new Set([...form.keys()].filter((k) => k.startsWith("mat_")).map((k) => k.slice(4)))];
+  if (!ids.length || ids.some((id) => !uuid.safeParse(id).success)) return fail("Revisa los insumos.");
+  for (const id of ids) {
+    const mat = String(form.get(`mat_${id}`) ?? "");
+    if (mat && !uuid.safeParse(mat).success) return fail("Revisa el material elegido.");
+    const cost = mat ? null : money(String(form.get(`cost_${id}`) ?? ""));
+    if (cost !== null && (Number.isNaN(cost) || cost > 1000)) return fail("Escribe cada costo en dólares, por ejemplo 0.85. Déjalo vacío si aún no lo sabes.");
+    const { error } = await auth.sb.from("packaging_items").update({ material_id: mat || null, unit_cost_usd: cost }).eq("id", id);
+    if (error) return fail(financeError(error.message));
+  }
+  refresh();
+  return { ok: true, message: "Costos de empaque guardados. Las ganancias ya los usan." };
+}
+
 // ---------- Empaques: tipos ----------
 export async function savePackagingType(_p: ActionResult, form: FormData): Promise<ActionResult> {
   const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);

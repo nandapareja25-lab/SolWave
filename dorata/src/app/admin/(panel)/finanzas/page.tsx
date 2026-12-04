@@ -67,7 +67,7 @@ export default async function FinanceSummaryPage() {
   const rowsInfo = [
     { label: "Con costo y precio", n: margins.length - proposed.length, f: "listas", tone: "" },
     { label: "Con precio propuesto", n: proposed.length, f: "propuesto", tone: "" },
-    { label: "Sin costo en dólares", n: noCost.length, f: "sincosto", tone: "text-gold-deep" },
+    { label: "Sin costo en dólares", n: noCost.length, f: "sincosto", tone: noCost.length ? "text-gold-deep" : "" },
     { label: "Con costo, sin precio", n: noPrice.length, f: "sinprecio", tone: "" },
     { label: "Bajo tu mínimo", n: below.length, f: "bajo", tone: below.length ? "text-danger" : "" },
   ];
@@ -80,11 +80,12 @@ export default async function FinanceSummaryPage() {
           <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Ganancia estimada del inventario</p>
           {pricedUnits > 0 && (ceiling || proposedUnits > 0) && <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[12px] font-semibold text-gold-deep">Provisional</span>}
         </div>
-        <p className="mt-2 font-display text-[48px] leading-none tabular">{pricedUnits ? <>{ceiling && <span className="text-[24px]">hasta </span>}<CountUp value={profit} format="usd-tag" /></> : "—"}</p>
-        <p className="mt-2 text-[14px] text-ink-2">
-          {pricedUnits ? <>Si vendes las {pricedUnits} unidades{proposedUnits ? " con los precios propuestos" : ""}, cobras <span className="tabular">{formatUSDTagged(revenue)}</span> y te queda esto después de comisión{s.adsPct != null ? ", publicidad" : ""}{s.warrantyPct != null ? " y reserva de garantía" : ""}.{ceiling ? " Falta costear empaques o publicidad: la cifra final será igual o menor." : ""}</>
+        {ceiling && pricedUnits > 0 && <p className="mt-3 text-[14px] text-ink-2">hasta</p>}
+        <p className={`${ceiling && pricedUnits > 0 ? "mt-1" : "mt-3"} font-display text-[48px] leading-none tabular`}>{pricedUnits ? <CountUp value={profit} format="usd-tag" /> : "—"}</p>
+        <p className="mt-3 text-[14px] text-ink-2">
+          {pricedUnits ? <>{pricedUnits} unidades{proposedUnits ? " a precio propuesto" : ""} · cobras <span className="tabular">{formatUSDTagged(revenue)}</span>.{ceiling ? " Faltan empaques y publicidad." : ""}</>
             : "Aparece cuando tus piezas en stock tengan costo y precio."}
-          {unpricedUnits > 0 && <span className="text-gold-deep"> Las otras {unpricedUnits} aún no tienen costo o precio.</span>}
+          {unpricedUnits > 0 && <span className="text-gold-deep"> {unpricedUnits} sin costo o precio.</span>}
         </p>
       </Card>
       <Card step={2} className="max-sm:order-2">
@@ -134,7 +135,7 @@ export default async function FinanceSummaryPage() {
           })}
         </ul>
         <p className={`mt-3 ${helpCls}`}>{avgMargin != null
-          ? <>Margen promedio <strong className={`tabular ${s.margins.minimum != null && avgMargin < s.margins.minimum ? "text-danger" : "text-ink"}`}>{ceiling ? "≤ " : ""}{avgMargin}%</strong>{s.margins.recommended != null ? ` · tu meta: ${s.margins.recommended}%` : ""}</>
+          ? <>{proposedUnits ? "Margen con precios propuestos" : "Margen promedio"} <strong className={`tabular ${s.margins.minimum != null && avgMargin < s.margins.minimum ? "text-danger" : "text-ink"}`}>{ceiling ? "≤ " : ""}{avgMargin}%</strong>{s.margins.recommended != null ? ` · tu meta: ${s.margins.recommended}%` : ""}</>
           : <>El margen promedio aparece cuando 3 o más modelos tengan costo y precio (hoy {margins.length}).</>}</p>
       </Card>
     </div>

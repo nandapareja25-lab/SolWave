@@ -26,17 +26,24 @@ export function ProfitCard({ v, priceKind, real, discount, step }: {
       value: real.profitCents == null ? <span className="text-ink-3">Sin ventas</span> : formatUSDTagged(real.profitCents) },
   ];
   return (
-    <Card title="Ganancia por pieza" step={step} className="filete-doble p-6!"
+    <Card title="Ganancia por pieza" step={step}
       aside={v.provisional ? <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[12px] font-semibold text-gold-deep">Provisional</span> : undefined}>
       <p className="-mt-1 mb-3 text-[14px] text-ink-2">
         {priceKind === "live" ? "Con el precio actual de la tienda." : priceKind === "proposed" ? "Con el precio propuesto (aún no aprobado)." : "Falta el precio: solo se muestran los costos."}
       </p>
       <dl className="divide-y divide-line">
         {rows.map((r) => (
-          <div key={r.label} className="flex items-baseline justify-between gap-3 py-2.5">
-            <dt className="min-w-0"><span className={`block text-[15px] ${r.strong ? "font-semibold" : ""}`}>{r.label}</span><span className={helpCls}>{r.help}</span></dt>
-            <dd className={`shrink-0 text-right tabular ${r.strong ? "font-display text-[24px] leading-none" : "text-[16px] font-semibold"} ${r.tone ?? ""}`}>{r.value}</dd>
-          </div>
+          r.strong ? (
+            <div key={r.label} className="py-3">
+              <dt><span className="block text-[15px] font-semibold">{r.label}</span><span className={helpCls}>{r.help}</span></dt>
+              <dd className={`mt-2 font-display text-[40px] leading-none tabular ${r.tone ?? ""}`}>{r.value}</dd>
+            </div>
+          ) : (
+            <div key={r.label} className="flex items-baseline justify-between gap-3 py-2.5">
+              <dt className="min-w-0"><span className="block text-[15px]">{r.label}</span><span className={helpCls}>{r.help}</span></dt>
+              <dd className={`shrink-0 text-right text-[16px] font-semibold tabular ${r.tone ?? ""}`}>{r.value}</dd>
+            </div>
+          )
         ))}
       </dl>
       {v.deductions && (
@@ -57,7 +64,9 @@ export function ProfitCard({ v, priceKind, real, discount, step }: {
             Falta: {v.pending.map((p) => PENDING_LABEL[p]).join(", ")}. No se cuenta como $0: la ganancia final será igual o menor.{" "}
             {v.pending.includes("packaging") && <Link href="/admin/finanzas/empaques" className="font-semibold underline underline-offset-4">Empaques</Link>}
             {v.pending.includes("packaging") && (v.pending.includes("ads") || v.pending.includes("warranty")) && " · "}
-            {(v.pending.includes("ads") || v.pending.includes("warranty")) && <Link href="/admin/finanzas/ajustes" className="font-semibold underline underline-offset-4">Ajustes</Link>}
+            {v.pending.includes("ads") && <Link href="/admin/finanzas/publicidad" className="font-semibold underline underline-offset-4">Publicidad</Link>}
+            {v.pending.includes("ads") && v.pending.includes("warranty") && " · "}
+            {v.pending.includes("warranty") && <Link href="/admin/finanzas/ajustes" className="font-semibold underline underline-offset-4">Ajustes</Link>}
           </p>
         </div>
       )}

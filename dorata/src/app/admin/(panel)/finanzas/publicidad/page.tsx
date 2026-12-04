@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/server/admin/auth";
 import { loadFinanceSettings } from "@/server/admin/finance";
 import { ActionForm } from "@/components/admin/forms";
-import { Card, helpCls, inputCls, labelCls } from "@/components/admin/ui";
+import { Card, btnPrimary, helpCls, inputCls, labelCls } from "@/components/admin/ui";
 import { ConfirmDelete } from "@/components/admin/finance/ConfirmDelete";
 import { CountUp } from "@/components/admin/CountUp";
 import { formatUSDTagged } from "@/lib/money";
@@ -32,8 +32,11 @@ export default async function AdsPage() {
           <p className="mt-2 text-[14px] text-ink-2">{camps.length ? `${camps.length} ${camps.length === 1 ? "campaña registrada" : "campañas registradas"}. Es lo que pagaste de verdad, aparte del porcentaje que reservas en cada venta.` : "Aún no registras campañas. Cuando pagues una, anótala aquí con lo que gastaste."}</p>
         </Card>
 
+        {camps.length === 0 ? (
+          <a href="#registrar" className={`${btnPrimary} w-full sm:w-fit`}>Registrar mi primera campaña</a>
+        ) : (
         <Card title={`Campañas (${camps.length})`} step={2}>
-          {camps.length === 0 ? <p className="text-[14px] text-ink-2">Sin campañas todavía.</p> : (
+          {(
             <ul className="divide-y divide-line">
               {camps.map((c) => (
                 <li key={c.id} className="flex items-start justify-between gap-3 py-3">
@@ -50,6 +53,7 @@ export default async function AdsPage() {
             </ul>
           )}
         </Card>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-6">
@@ -58,20 +62,20 @@ export default async function AdsPage() {
           <ActionForm action={saveAdsPct} submitLabel="Guardar porcentaje">
             <label className={labelCls}>Publicidad (% de cada venta)
               <input name="ads_pct" inputMode="decimal" defaultValue={s.adsPct == null ? "" : String(s.adsPct)} placeholder="Sin definir" className={`${inputCls} tabular`} />
-              <span className={helpCls}>Déjalo vacío hasta decidirlo. Mientras tanto la ganancia estimada sale como provisional (nunca se toma como 0 %).</span>
+              <span className={helpCls}>Déjalo vacío hasta decidirlo. Mientras tanto la ganancia estimada sale como provisional (nunca se toma como 0 %).</span>
             </label>
           </ActionForm>
         </Card>
 
-        <Card title="Registrar campaña" step={4}>
+        <Card id="registrar" title="Registrar campaña" step={4}>
           <ActionForm action={saveAdCampaign} submitLabel="Registrar campaña">
             <label className={labelCls}>Nombre<input name="name" required maxLength={120} placeholder="Ej: Lanzamiento sets Navidad" className={inputCls} /></label>
             <label className={labelCls}>Dónde
               <select name="platform" defaultValue="meta" className={inputCls}>{Object.entries(PLATFORM).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
             </label>
-            <div className="grid grid-cols-2 gap-3">
-              <label className={labelCls}>Empezó<input name="starts_on" type="date" required max={today} className={inputCls} /></label>
-              <label className={labelCls}><span>Terminó <span className={helpCls}>(opcional)</span></span><input name="ends_on" type="date" className={inputCls} /></label>
+            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
+              <label className={labelCls}>Empezó<input name="starts_on" type="date" required max={today} className={`${inputCls} min-w-0`} /></label>
+              <label className={labelCls}><span>Terminó <span className={helpCls}>(opcional)</span></span><input name="ends_on" type="date" className={`${inputCls} min-w-0`} /></label>
             </div>
             <label className={labelCls}>Gastado (USD)<input name="spend" inputMode="decimal" required placeholder="Ej: 45.50" className={`${inputCls} tabular`} /></label>
             <label className={labelCls}><span>Notas <span className={helpCls}>(opcional)</span></span><input name="notes" maxLength={500} className={inputCls} /></label>

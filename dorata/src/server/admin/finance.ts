@@ -82,6 +82,12 @@ export function financeError(message: string | undefined): string {
   if (m.includes("PURCHASE_EMPTY")) return "Agrega al menos una pieza o material a la compra.";
   if (m.includes("ALLOCATION_ZERO_VALUE")) return "Las líneas suman 0: no hay cómo repartir los gastos por valor. Usa reparto por unidades.";
   if (m.includes("MATERIAL_WITHOUT_COST")) return `Estos materiales aún no tienen costo: ${m.split("MATERIAL_WITHOUT_COST:")[1]?.trim() ?? ""}. Regístralos en una compra o con una corrección.`;
+  const after = (k: string) => m.split(`${k}:`)[1]?.trim() ?? "";
+  if (m.includes("MATERIAL_YIELD_PENDING")) return `Falta el rendimiento de: ${after("MATERIAL_YIELD_PENDING")}. Escríbelo en Materiales (cuántos cm, tarjetas o unidades salen de cada rollo u hoja).`;
+  if (m.includes("MATERIAL_IS_TOOL")) return `Las herramientas no se cargan a una pieza: ${after("MATERIAL_IS_TOOL")}.`;
+  if (m.includes("MATERIAL_SHORT")) return `No alcanza el material${after("MATERIAL_SHORT") ? `: ${after("MATERIAL_SHORT")}` : ""}. Revisa las existencias en Materiales.`;
+  if (m.includes("PACKAGING_NO_MATERIALS")) return "Este empaque no tiene insumos ligados a un material, así que no hay nada que descontar. Liga sus insumos en Empaques.";
+  if (m.includes("MOVEMENT_IMMUTABLE")) return "Los movimientos de materiales no se editan: registra un ajuste con su motivo.";
   if (m.includes("LABOR_RATE_MISSING")) return "Falta el valor de tu hora de trabajo (Finanzas › Ajustes) o escríbelo en la receta.";
   if (m.includes("RECIPE_EMPTY")) return "Agrega al menos un material a la receta.";
   if (m.includes("COST_REQUIRED")) return "Esta pieza todavía no tiene costo en dólares.";
@@ -119,18 +125,21 @@ export type PricingRow = {
 
 /** Una fila por variante activa con su costo vigente (y el del dije si es un set). */
 export async function loadPricingRows(sb: SupabaseClient): Promise<PricingRow[]> {
-  const [{ data: products }, { data: costs }, { data: stock }, { data: ptypes }, { data: kits }] = await Promise.all([
+  const [{ data: products }, { data: costs }, { data: stock }, { data: ptypes }, { data: kits }, { data: itemCosts }] = await Promise.all([
     sb.from("products").select("id,status,primary_category_id,kit_role,set_pendant_product_id,packaging_type_id,tags,product_translations(locale,name),product_variants(id,sku,internal_code,title,price_cents,proposed_price_cents,is_active,is_default)"),
     sb.from("variant_costs").select("variant_id,total_unit_cost_cents,intl_shipping_cents,other_cents,original_amount,original_currency,source").eq("is_current", true),
     sb.from("v_inventory_status").select("variant_id,on_hand,available"),
-    sb.from("packaging_types").select("id,name,packaging_type_items(quantity,packaging_items(unit_cost_usd))"),
+    sb.from("packaging_types").select("id,name,packaging_type_items(item_id,quantity)"),
     sb.from("kit_components").select("kit_variant_id,component_variant_id,quantity,position").order("position"),
+    sb.from("v_packaging_item_costs").select("item_id,unit_cost_usd"),
   ]);
   type V = { id: string; sku: string; internal_code: string; title: string; price_cents: number; proposed_price_cents: number | null; is_active: boolean; is_default: boolean };
   type P = { id: string; status: string; primary_category_id: string | null; kit_role: string | null; set_pendant_product_id: string | null; packaging_type_id: string | null; tags: string[] | null; product_translations: { locale: string; name: string }[]; product_variants: V[] };
-  type T = { id: string; name: string; packaging_type_items: { quantity: number; packaging_items: { unit_cost_usd: number | null } | null }[] };
-  const pack = new Map(((ptypes ?? []) as unknown as T[]).map((t) => [t.id, {
-    name: t.name, cents: packagingCost(t.packaging_type_items.map((i) => ({ quantity: Number(i.quantity), unitCostUsd: i.packaging_items?.unit_cost_usd == null ? null : Number(i.packaging_items.unit_cost_usd) }))),
+  type T = { id: string; name: string; packaging_type_items: { item_id: string; quantity: number }[] };
+  // Costo efectivo de cada insumo: el del material ligado (por unidad de uso) o el escrito a mano; null = pendiente.
+  const itemCost = new Map(((itemCosts ?? []) as { item_id: string; unit_cost_usd: number | null }[]).map((c) => [c.item_id, c.unit_cost_usd == null ? null : Number(c.unit_cost_usd)]));
+  const pack = new Map(((ptypes ?? []) as T[]).map((t) => [t.id, {
+    name: t.name, cents: packagingCost(t.packaging_type_items.map((i) => ({ quantity: Number(i.quantity), unitCostUsd: itemCost.get(i.item_id) ?? null }))),
   }]));
   const cost = new Map(((costs ?? []) as { variant_id: string; total_unit_cost_cents: number | null; intl_shipping_cents: number; other_cents: number; original_amount: number; original_currency: string; source: string }[]).map((c) => [c.variant_id, c]));
   const variantInfo = new Map<string, { sku: string; name: string }>();
