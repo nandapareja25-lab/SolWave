@@ -98,7 +98,7 @@ export function DiscountEditor({ initial, timezone, timesUsed, categories, produ
           <div className="mb-4 flex flex-wrap gap-2" role="radiogroup" aria-label="Dónde aplica">
             {SCOPES.map((sc) => (
               <button key={sc.value} type="button" role="radio" aria-checked={d.scope === sc.value} onClick={() => set("scope", sc.value)}
-                className={`press inline-flex h-10 items-center rounded-full border px-4 text-[14px] ${d.scope === sc.value ? "border-ink bg-ink font-semibold text-on-dark" : "border-line"}`}>{sc.label}</button>
+                className={`press inline-flex h-10 items-center rounded-full border px-4 text-[14px] ${d.scope === sc.value ? "border-ink bg-ink font-semibold text-on-ink" : "border-line"}`}>{sc.label}</button>
             ))}
           </div>
           {d.scope === "categories" && (

@@ -35,7 +35,7 @@ export function MenuButton({ categories, help, settings, labels }: {
               </li>
             ))}
           </ul>
-          <p className="mt-8 text-[12px] font-semibold uppercase tracking-[.14em] text-gold">{labels.help}</p>
+          <p className="mt-8 text-[12px] font-semibold uppercase tracking-[.14em] text-gold-deep">{labels.help}</p>
           <ul className="mt-2 grid">
             {help.map((h) => (
               <li key={h.slug}><Link href={`/${h.slug}`} onClick={() => setOpen(false)} className="flex min-h-11 items-center text-[15px] text-on-dark-2 hover:text-on-dark">{h.title}</Link></li>
@@ -43,8 +43,8 @@ export function MenuButton({ categories, help, settings, labels }: {
           </ul>
           {(settings.social.instagram || settings.social.tiktok) && (
             <div className="mt-8 flex gap-2">
-              {settings.social.instagram && <a href={settings.social.instagram} target="_blank" rel="noopener noreferrer" aria-label={`Instagram ${settings.socialHandle ?? ""}`} className="press grid size-11 place-items-center rounded-full border border-gold text-gold"><Instagram aria-hidden="true" size={20} strokeWidth={1.5} /></a>}
-              {settings.social.tiktok && <a href={settings.social.tiktok} target="_blank" rel="noopener noreferrer" aria-label={`TikTok ${settings.socialHandle ?? ""}`} className="press grid size-11 place-items-center rounded-full border border-gold text-gold"><Music2 aria-hidden="true" size={20} strokeWidth={1.5} /></a>}
+              {settings.social.instagram && <a href={settings.social.instagram} target="_blank" rel="noopener noreferrer" aria-label={`Instagram ${settings.socialHandle ?? ""}`} className="press grid size-11 place-items-center rounded-full border border-gold text-gold-deep"><Instagram aria-hidden="true" size={20} strokeWidth={1.5} /></a>}
+              {settings.social.tiktok && <a href={settings.social.tiktok} target="_blank" rel="noopener noreferrer" aria-label={`TikTok ${settings.socialHandle ?? ""}`} className="press grid size-11 place-items-center rounded-full border border-gold text-gold-deep"><Music2 aria-hidden="true" size={20} strokeWidth={1.5} /></a>}
             </div>
           )}
         </nav>

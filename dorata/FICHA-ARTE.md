@@ -1,5 +1,13 @@
 # FICHA DE DIRECCIÓN DE ARTE — Maxlo
 
+## ⚑ CAMBIO DE IDENTIDAD DECIDIDO POR LA DUEÑA (4-dic-2026) — MANDA SOBRE TODO LO DE ABAJO
+- "No quiero que predomine el negro." Tienda premium, **luminosa, moderna y delicada**, acorde con el logo y los empaques.
+- Colores fijados por la dueña: **dorado `#C99A24`** · **marfil `#FFFBF2`** · **texto marrón oscuro `#594A36`**.
+- Se eliminan las bandas oscuras: las antiguas superficies "terciopelo" pasan a **champán `#F8EFDC`** (elevado `#F3E7CC`, línea `#E3D2AE`).
+- Texto: `#594A36` / `#6E5D45` / `#7A6850` (todos ≥4.5:1 sobre marfil). Botón principal: fondo `#594A36` + texto marfil (8.3:1). Nunca negro.
+- Dorado `#C99A24` solo decorativo (filetes, barras, íconos grandes, logo): 2.5:1 no sirve para texto. Texto dorado = `#7E5D0E` (≥4.9:1).
+- Logo: el entregado por la dueña, sin modificar.
+
 ## Referencia del usuario (CONTRATO)
 - LOGO OFICIAL (3-dic-2026): corona dorada sobre "Maxlo" en serif dorado metálico, "ORO LAMINADO 18K" entre filetes, círculo con estrella. Va sobre negro o marfil; nunca recolorear ni deformar.
 - Referencia: brief verbal de marca (no imagen). Marfil/crema + blanco + dorado; negro secundario;

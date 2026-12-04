@@ -17,7 +17,7 @@ export async function ProductCard({ product, priority }: { product: Card; priori
           <ProductImage image={product.image} className="aspect-[4/5] rounded-[4px]" priority={priority} />
           <div className="absolute left-2 top-2 z-[2] flex flex-col items-start gap-1">
             {product.isNew && <span className="rounded-[4px] bg-surface px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em]">{t("new")}</span>}
-            {pct && <span className="rounded-[4px] bg-ink px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em] text-gold">−{pct}%</span>}
+            {pct && <span className="rounded-[4px] bg-ink px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em] text-on-ink">−{pct}%</span>}
             {!product.available && <span className="rounded-[4px] bg-surface px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em] text-ink-2">{t("soldOut")}</span>}
           </div>
         </div>

@@ -20,7 +20,7 @@ const TABS = [
 export function FinanceTabs() {
   const path = usePathname();
   const ref = useRef<HTMLUListElement>(null);
-  useEffect(() => { ref.current?.querySelector<HTMLElement>("[aria-current=page]")?.scrollIntoView({ block: "nearest", inline: "center" }); }, [path]);
+  useEffect(() => { const box = ref.current; const el = box?.querySelector<HTMLElement>("[aria-current=page]"); if (box && el) box.scrollLeft = el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2; }, [path]);
   return (
     <nav aria-label="Secciones de finanzas" className="relative -mx-4 mb-5 sm:mx-0">
       <ul ref={ref} className="flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
@@ -29,7 +29,7 @@ export function FinanceTabs() {
           return (
             <li key={t.href} className="shrink-0">
               <Link href={t.href} aria-current={on ? "page" : undefined}
-                className={`press flex h-10 items-center justify-center whitespace-nowrap rounded-full border px-4 text-[14px] transition-colors duration-200 motion-reduce:transition-none ${on ? "border-ink bg-ink font-semibold text-on-dark" : "border-line bg-surface"}`}>
+                className={`press flex h-10 items-center justify-center whitespace-nowrap rounded-full border px-4 text-[14px] transition-colors duration-200 motion-reduce:transition-none ${on ? "border-ink bg-ink font-semibold text-on-ink" : "border-line bg-surface"}`}>
                 {t.label}
               </Link>
             </li>

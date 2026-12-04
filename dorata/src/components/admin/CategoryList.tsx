@@ -57,7 +57,7 @@ export function CategoryList({ items }: { items: CategoryItem[] }) {
       <div className="filete-doble rounded-[4px] border border-line bg-surface p-6 text-center">
         <p className="font-display text-[22px]">Aún no hay categorías</p>
         <p className="mx-auto mt-2 max-w-md text-[14px] text-ink-2">Las categorías ordenan tu catálogo y forman los círculos de la portada.</p>
-        <Link href="/admin/categorias/nueva" className="press mt-4 inline-flex h-11 items-center rounded-full bg-ink px-5 text-[14px] font-semibold text-on-dark">Crear la primera categoría</Link>
+        <Link href="/admin/categorias/nueva" className="press mt-4 inline-flex h-11 items-center rounded-full bg-ink px-5 text-[14px] font-semibold text-on-ink">Crear la primera categoría</Link>
       </div>
     );
   }
@@ -67,7 +67,7 @@ export function CategoryList({ items }: { items: CategoryItem[] }) {
       {sorting ? (
         <div className="fade-in mb-4 flex items-center gap-3 rounded-[4px] border border-gold/50 bg-gold/10 p-3">
           <p className="flex-1 text-[14px]">Mueve cada categoría con las flechas. El orden se guarda solo.</p>
-          <button type="button" onClick={() => setSorting(false)} className="press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 text-[14px] font-semibold text-on-dark"><Check aria-hidden="true" size={15} />Listo</button>
+          <button type="button" onClick={() => setSorting(false)} className="press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 text-[14px] font-semibold text-on-ink"><Check aria-hidden="true" size={15} />Listo</button>
         </div>
       ) : (
         <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -77,7 +77,7 @@ export function CategoryList({ items }: { items: CategoryItem[] }) {
           <span aria-hidden="true" className="h-6 w-px shrink-0 bg-line" />
           {([["all", `Todas (${list.length})`], ["nav", `En el menú (${list.filter((c) => c.visible && c.nav).length})`], ["hidden", `Ocultas (${list.filter((c) => !c.visible || !c.nav).length})`]] as [Filter, string][]).map(([k, label]) => (
             <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}
-              className={`press inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full border px-3 text-[13px] ${filter === k ? "border-ink bg-ink font-semibold text-on-dark" : "border-line bg-surface"}`}>{label}</button>
+              className={`press inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full border px-3 text-[13px] ${filter === k ? "border-ink bg-ink font-semibold text-on-ink" : "border-line bg-surface"}`}>{label}</button>
           ))}
         </div>
       )}
@@ -126,9 +126,9 @@ export function CategoryList({ items }: { items: CategoryItem[] }) {
         ))}
       </ol>
       {toast && (
-        <div role={toast.ok ? "status" : "alert"} className="fade-in fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-md items-center gap-3 rounded-[4px] bg-ink px-4 py-3 text-[14px] text-on-dark shadow-[0_12px_32px_rgb(22_19_15/.25)]">
+        <div role={toast.ok ? "status" : "alert"} className="fade-in fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-md items-center gap-3 rounded-[4px] bg-ink px-4 py-3 text-[14px] text-on-ink shadow-[0_12px_32px_rgb(22_19_15/.25)]">
           <span className="flex-1">{toast.text}</span>
-          {toast.undo && <button type="button" onClick={toast.undo} className="press h-10 rounded-full px-3 font-semibold text-gold">Deshacer</button>}
+          {toast.undo && <button type="button" onClick={toast.undo} className="press h-10 rounded-full px-3 font-semibold text-gold-deep">Deshacer</button>}
           <button type="button" aria-label="Cerrar aviso" onClick={() => setToast(null)} className="press grid size-10 place-items-center text-on-dark-2"><X aria-hidden="true" size={16} /></button>
         </div>
       )}

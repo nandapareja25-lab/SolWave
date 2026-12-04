@@ -67,7 +67,7 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
         <nav aria-label="Filtrar materiales" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
           {FILTERS.map(([k, label]) => (
             <Link key={k} href={k ? `?c=${k}` : "?"} aria-current={c === k ? "page" : undefined}
-              className={`press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-[14px] ${c === k ? "border-ink bg-ink text-on-dark" : "border-line bg-surface"}`}>
+              className={`press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-[14px] ${c === k ? "border-ink bg-ink text-on-ink" : "border-line bg-surface"}`}>
               {label}<span className="tabular opacity-70">{count(k)}</span>
             </Link>
           ))}

@@ -19,3 +19,14 @@ export function monthRange(m: string | undefined, today: string): { key: string;
   const prev = mo === 1 ? fmt(y - 1, 12) : fmt(y, mo - 1);
   return { key, start: `${key}-01`, end: `${next}-01`, prev, next };
 }
+
+/** Valor escrito por una persona: "68.000" (pesos) o "45,50" / "45.50" (dólares) → número; "" → null; inválido → NaN. Igual que el servidor. */
+export function parseAmount(raw: string, cop: boolean): number | null {
+  let t = raw.trim().replace(/[$\s]/g, "");
+  if (!t) return null;
+  t = cop ? t.replace(/\.(?=\d{3}(?:\D|$))/g, "").replace(",", ".") : t.replace(",", ".");
+  return /^\d{1,9}(\.\d{1,2})?$/.test(t) ? Number(t) : NaN;
+}
+
+/** Tasas fuera de este rango se aceptan, pero se pide confirmarlas (suele ser un cero de más o de menos). */
+export const FX_USUAL = { min: 2500, max: 6000 } as const;

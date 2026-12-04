@@ -41,7 +41,7 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
     const qs = new URLSearchParams(Object.entries({ f: key, q: sp.q }).filter(([, v]) => v) as [string, string][]);
     return (
       <Link href={`/admin/finanzas/precios${qs.size ? `?${qs}` : ""}`} aria-current={on ? "page" : undefined}
-        className={`press inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-3 text-[13px] ${on ? "border-ink bg-ink font-semibold text-on-dark" : "border-line bg-surface"}`}>{text} <span className="ml-1 tabular opacity-70">{n}</span></Link>
+        className={`press inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-3 text-[13px] ${on ? "border-ink bg-ink font-semibold text-on-ink" : "border-line bg-surface"}`}>{text} <span className="ml-1 tabular opacity-70">{n}</span></Link>
     );
   };
 

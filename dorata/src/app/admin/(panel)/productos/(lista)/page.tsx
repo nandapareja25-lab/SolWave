@@ -69,7 +69,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   };
   const chip = (patch: Partial<Sp>, text: string, on: boolean) => (
     <Link href={href(patch)} aria-current={on ? "page" : undefined}
-      className={`press inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full border px-3 text-[13px] ${on ? "border-ink bg-ink font-semibold text-on-dark" : "border-line bg-surface"}`}>{text}</Link>
+      className={`press inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full border px-3 text-[13px] ${on ? "border-ink bg-ink font-semibold text-on-ink" : "border-line bg-surface"}`}>{text}</Link>
   );
 
   return (

@@ -33,8 +33,8 @@ export async function LegalView({ page }: { page: LegalPage }) {
           <div className="mt-4 grid grid-cols-2 gap-2">
             {warranties.map((w) => (
               <div key={w.code} className="filete-doble velvet rounded-[4px] p-5">
-                <ShieldCheck aria-hidden="true" size={20} className="text-gold" strokeWidth={1.5} />
-                <p className="mt-2 font-display text-[28px] leading-none text-gold">{years(w.months)}</p>
+                <ShieldCheck aria-hidden="true" size={20} className="text-gold-deep" strokeWidth={1.5} />
+                <p className="mt-2 font-display text-[28px] leading-none text-gold-deep">{years(w.months)}</p>
                 <p className="mt-2 text-[13px] leading-[1.4] text-on-dark-2">{w.categoryNames.map((n, i) => (i === 0 ? n : n.toLowerCase())).join(", ").replace(/, ([^,]*)$/, " y $1")}</p>
               </div>
             ))}

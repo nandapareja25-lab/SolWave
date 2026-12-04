@@ -75,7 +75,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           <ProductGallery images={p.images} label={t("photos")} />
           <div className="absolute left-4 top-4 z-[2] flex gap-1">
             {p.isNew && <span className="rounded-[4px] bg-surface px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em]">{t("new")}</span>}
-            {pct && <span className="rounded-[4px] bg-ink px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em] text-gold">{t("save", { percent: pct })}</span>}
+            {pct && <span className="rounded-[4px] bg-ink px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em] text-on-ink">{t("save", { percent: pct })}</span>}
           </div>
           <p className="absolute bottom-3 right-4 z-[2] rounded-full bg-surface/90 px-2 py-0.5 text-[12px] text-ink-2 md:hidden" aria-hidden="true">1 / {p.images.length}</p>
         </div>
@@ -112,26 +112,26 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           {/* Garantía: tarjeta destacada solo cuando la pieza tiene garantía con nombre */}
           {p.warrantyComponents.length > 0 ? (
             <div className="rise rise-4 filete-doble velvet mt-6 rounded-[4px] p-5">
-              <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[.14em] text-gold"><ShieldCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {t("components")}</p>
+              <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[.14em] text-gold-deep"><ShieldCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {t("components")}</p>
               <ul className="mt-3 grid gap-3">
                 {p.warrantyComponents.map((c) => (
                   <li key={c.label}>
                     <p className="flex items-baseline justify-between gap-3">
                       <span className="text-[15px] font-semibold text-on-dark">{c.label}</span>
-                      {c.policy?.months ? <span className="shrink-0 font-display text-[20px] leading-none text-gold">{formatWarranty(c.policy.months)}</span> : null}
+                      {c.policy?.months ? <span className="shrink-0 font-display text-[20px] leading-none text-gold-deep">{formatWarranty(c.policy.months)}</span> : null}
                     </p>
                     <p className="mt-1 text-[13px] leading-[1.45] text-on-dark-2">{c.policy?.months ? c.policy.summary : <>{t("componentPending")}{" "}<Link href="/contacto" className="font-semibold text-on-dark underline decoration-gold underline-offset-4">{t("noWarrantyContact")}</Link></>}</p>
                   </li>
                 ))}
               </ul>
-              <Link href="/garantia" className="mt-3 inline-flex min-h-11 items-center text-[15px] font-semibold text-gold underline decoration-gold/60 underline-offset-4">{t("warrantyLink")}</Link>
+              <Link href="/garantia" className="mt-3 inline-flex min-h-11 items-center text-[15px] font-semibold text-gold-deep underline decoration-gold/60 underline-offset-4">{t("warrantyLink")}</Link>
             </div>
           ) : p.warranty ? (
             <div className="rise rise-4 filete-doble velvet mt-6 rounded-[4px] p-5">
-              <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[.14em] text-gold"><ShieldCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {t("warranty")}</p>
+              <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[.14em] text-gold-deep"><ShieldCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {t("warranty")}</p>
               <p className="mt-2 font-display text-[20px] leading-tight">{p.warranty.name}</p>
               <p className="mt-1 text-[15px] leading-[1.5] text-on-dark-2">{p.warranty.summary}</p>
-              <Link href="/garantia" className="mt-3 inline-flex min-h-11 items-center text-[15px] font-semibold text-gold underline decoration-gold/60 underline-offset-4">{t("warrantyLink")}</Link>
+              <Link href="/garantia" className="mt-3 inline-flex min-h-11 items-center text-[15px] font-semibold text-gold-deep underline decoration-gold/60 underline-offset-4">{t("warrantyLink")}</Link>
             </div>
           ) : null}
 

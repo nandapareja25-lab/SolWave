@@ -2,8 +2,9 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
 import { ActionForm } from "@/components/admin/forms";
-import { Card, Disclosure, helpCls, inputCls, labelCls } from "@/components/admin/ui";
+import { Card, Disclosure, btnPrimary, helpCls, inputCls, labelCls } from "@/components/admin/ui";
 import { ConfirmDelete } from "@/components/admin/finance/ConfirmDelete";
+import { CampaignDates } from "@/components/admin/finance/CampaignDates";
 import { CountUp } from "@/components/admin/CountUp";
 import { formatUSDTagged } from "@/lib/money";
 import { deleteAdCampaign, saveAdCampaign } from "../packaging-actions";
@@ -30,15 +31,12 @@ export default async function AdsPage() {
     .filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
 
   const form = (
-    <ActionForm action={saveAdCampaign} submitLabel="Crear campaña">
+    <ActionForm action={saveAdCampaign} submitLabel="Crear campaña" primary>
       <label className={labelCls}>Nombre<input name="name" required maxLength={120} placeholder="Ej: Lanzamiento sets Navidad" className={inputCls} /></label>
       <label className={labelCls}>Dónde
         <select name="platform" defaultValue="meta" className={inputCls}>{Object.entries(PLATFORM).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
       </label>
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
-        <label className={labelCls}>Empieza<input name="starts_on" type="date" required className={`${inputCls} min-w-0`} /></label>
-        <label className={labelCls}><span>Termina <span className={helpCls}>(opcional)</span></span><input name="ends_on" type="date" className={`${inputCls} min-w-0`} /></label>
-      </div>
+      <CampaignDates />
       <label className={labelCls}><span>Notas <span className={helpCls}>(opcional)</span></span><input name="notes" maxLength={500} className={inputCls} /></label>
     </ActionForm>
   );
@@ -49,7 +47,8 @@ export default async function AdsPage() {
         <Card step={1} className="filete-doble p-6!">
           <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Gastado en publicidad</p>
           <p className="mt-2 font-display text-[48px] leading-none tabular"><CountUp value={totalCents} format="usd-tag" /></p>
-          <p className="mt-2 text-[14px] text-ink-2">Solo lo que pagaste de verdad. No hay un porcentaje fijo: cada pago se anota en <Link href="/admin/finanzas/gastos?c=ads" className="underline underline-offset-4">Gastos</Link> y se resta de la ganancia del mes en que lo pagaste.</p>
+          <p className="mt-2 text-[14px] text-ink-2">Solo lo que pagaste de verdad, sin porcentaje fijo. Cada pago se resta de la ganancia del mes en que lo pagaste.</p>
+          <Link href="/admin/finanzas/gastos?cat=ads#nuevo-gasto" className={`${btnPrimary} mt-4 w-full sm:w-auto`}><Plus aria-hidden="true" size={16} /> Registrar un pago de publicidad</Link>
           {byPlatform.length > 0 && (
             <ul className="mt-4 grid gap-1 text-[14px]">
               {byPlatform.map(([p, v]) => <li key={p} className="flex justify-between gap-3"><span>{PLATFORM[p] ?? p}</span><span className="font-semibold tabular">{formatUSDTagged(v)}</span></li>)}
@@ -58,7 +57,7 @@ export default async function AdsPage() {
           )}
         </Card>
 
-        <Card title={camps.length ? `Campañas (${camps.length})` : "Tu primera campaña"} step={2}>
+        <Card title={camps.length ? `Campañas (${camps.length})` : "Tu primera campaña"} step={2} className={camps.length ? "" : "lg:hidden"}>
           {camps.length === 0 ? (
             <>
               <p className="mb-4 text-[14px] text-ink-2">Crea la campaña (nombre, dónde y fechas). Después, cada vez que pagues, registras el gasto y eliges la campaña: así ves cuánto te costó cada una.</p>

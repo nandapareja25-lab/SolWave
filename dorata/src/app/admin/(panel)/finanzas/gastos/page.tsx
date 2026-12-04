@@ -70,34 +70,35 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
             {isFuture ? <span aria-disabled="true" title="Aún no llega" className="grid size-11 place-items-center rounded-full border border-line text-ink-3 opacity-50"><ChevronRight aria-hidden="true" size={18} /></span> : <Link href={q({ m: range.next })} aria-label="Mes siguiente" className="press grid size-11 place-items-center rounded-full border border-line"><ChevronRight aria-hidden="true" size={18} /></Link>}
           </div>
           <p className="mt-3 text-center font-display text-[48px] leading-none tabular"><CountUp value={monthCents} format="usd-tag" /></p>
-          <p className="mt-3 text-center text-[14px] text-ink-2">{active.length ? `${active.length} ${active.length === 1 ? "gasto" : "gastos"} · ` : "Sin gastos este mes · "}desde el inicio <span className="tabular">{formatUSDTagged(allCents)}</span></p>
+          <p className="mt-3 text-center text-[14px] text-ink-2">{active.length ? `${active.length} ${active.length === 1 ? "gasto" : "gastos"} este mes` : "Sin gastos este mes"}{allCents > 0 && allCents !== monthCents ? <> · desde el inicio <span className="tabular">{formatUSDTagged(allCents)}</span></> : null}</p>
           {perCat.length > 0 && (
             <ul className="mt-5 grid gap-2">
               {perCat.slice(0, 4).map(({ c, cents }) => (
                 <li key={c.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 text-[14px]">
                   <span className="truncate">{c.name}</span><span className="tabular font-semibold">{formatUSDTagged(cents)}</span>
-                  <span className="col-span-2 h-1.5 overflow-hidden rounded-[2px] bg-cream"><span className="grow-x block h-full rounded-[2px] bg-gold-deep" style={{ width: `${Math.max(4, Math.round((cents / monthCents) * 100))}%` }} /></span>
+                  <span className="col-span-2 h-2 overflow-hidden rounded-[2px] bg-cream"><span className="grow-x block h-full rounded-[2px] bg-gold-deep" style={{ width: `${Math.max(4, Math.round((cents / monthCents) * 100))}%` }} /></span>
                 </li>
               ))}
             </ul>
           )}
         </Card>
 
-        <Card id="nuevo-gasto" title="Registrar gasto" step={2} collapsible defaultOpen={allCents === 0 || !!sp.cat}
+        <Card id="nuevo-gasto" title="Registrar gasto" step={2} collapsible defaultOpen={!!sp.cat}
           summary="Anota un pago: fecha, categoría, valor y comprobante." className="lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <ExpenseForm categories={categories} campaigns={(camps ?? []) as { id: string; name: string }[]} today={today}
             initialCategory={initialCat} initialCampaign={sp.campaign} />
         </Card>
 
         <Card title={`Movimientos (${shown.length})`} step={3} className="lg:col-start-1">
-          <nav aria-label="Filtrar por categoría" className="relative -mx-4 mb-3 md:mx-0">
+          {month.length > 0 && <nav aria-label="Filtrar por categoría" className="relative -mx-4 mb-3 md:mx-0">
             <ul className="flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden">
-              <li className="shrink-0"><Link href={q({ c: null })} aria-current={!filter ? "page" : undefined} className={`press flex h-10 items-center rounded-full border px-3 text-[13px] ${!filter ? "border-ink bg-ink font-semibold text-on-dark" : "border-line"}`}>Todas</Link></li>
+              <li className="shrink-0"><Link href={q({ c: null })} aria-current={!filter ? "page" : undefined} className={`press flex h-10 items-center rounded-full border px-3 text-[13px] ${!filter ? "border-ink bg-ink font-semibold text-on-ink" : "border-line"}`}>Todas</Link></li>
               {categories.map((c) => (
-                <li key={c.id} className="shrink-0"><Link href={q({ c: c.code })} aria-current={filter?.id === c.id ? "page" : undefined} className={`press flex h-10 items-center whitespace-nowrap rounded-full border px-3 text-[13px] ${filter?.id === c.id ? "border-ink bg-ink font-semibold text-on-dark" : "border-line"}`}>{c.name}</Link></li>
+                <li key={c.id} className="shrink-0"><Link href={q({ c: c.code })} aria-current={filter?.id === c.id ? "page" : undefined} className={`press flex h-10 items-center whitespace-nowrap rounded-full border px-3 text-[13px] ${filter?.id === c.id ? "border-ink bg-ink font-semibold text-on-ink" : "border-line"}`}>{c.name}</Link></li>
               ))}
             </ul>
-          </nav>
+            <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-surface md:hidden" />
+          </nav>}
           {filter && <p className={`mb-2 ${helpCls}`}>Mostrando solo {filter.name.toLowerCase()} · <Link href={q({ c: null })} className="underline underline-offset-4">ver todas</Link></p>}
           {shown.length === 0 ? (
             <div className="rounded-[4px] bg-cream p-4">

@@ -9,7 +9,7 @@ export function SectionHeading({ kicker, title, href, linkLabel, tone = "light",
     <div className="mb-4 flex items-end justify-between gap-4">
       <div>
         {kicker && (
-          <p className={`flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[.16em] ${dark ? "text-gold" : "text-gold-deep"}`}>
+          <p className={`flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[.16em] ${dark ? "text-gold-deep" : "text-gold-deep"}`}>
             <Crown aria-hidden="true" size={14} strokeWidth={1.75} /> {kicker}
           </p>
         )}

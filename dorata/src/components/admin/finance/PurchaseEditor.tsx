@@ -207,7 +207,7 @@ export function PurchaseEditor({ initial, suppliers, variants, materials }: {
               <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar líneas">
                 {([["all", "Todas"], ["product", "Piezas"], ["material", "Materiales"], ["unassigned", "Sin elegir"]] as const).filter(([k]) => k === "all" || (counts[k] > 0 && counts[k] < counts.all)).map(([k, t]) => (
                   <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}
-                    className={`press inline-flex h-10 items-center rounded-full border px-3 text-[13px] ${filter === k ? "border-ink bg-ink font-semibold text-on-dark" : "border-line bg-surface"}`}>
+                    className={`press inline-flex h-10 items-center rounded-full border px-3 text-[13px] ${filter === k ? "border-ink bg-ink font-semibold text-on-ink" : "border-line bg-surface"}`}>
                     {t} <span className="ml-1 tabular opacity-70">{counts[k]}</span>
                   </button>
                 ))}
@@ -349,7 +349,7 @@ export function PurchaseEditor({ initial, suppliers, variants, materials }: {
       </div>
 
       {removed && (
-        <div role="status" className="fade-in fixed inset-x-4 bottom-24 z-40 mx-auto flex max-w-[420px] items-center justify-between gap-3 rounded-[4px] bg-ink px-4 py-3 text-[14px] text-on-dark lg:bottom-6">
+        <div role="status" className="fade-in fixed inset-x-4 bottom-24 z-40 mx-auto flex max-w-[420px] items-center justify-between gap-3 rounded-[4px] bg-ink px-4 py-3 text-[14px] text-on-ink lg:bottom-6">
           <span className="min-w-0 truncate">{removed.kind === "line" ? "Línea quitada" : "Gasto quitado"}</span>
           <button type="button" onClick={undoRemove} className="press h-11 shrink-0 font-semibold underline underline-offset-4">Deshacer</button>
         </div>

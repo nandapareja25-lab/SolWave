@@ -37,7 +37,7 @@ export async function CategoryView({ category, basePath, search, collection = fa
     { key: "precio-desc", label: t("sortPriceDesc") },
   ];
   const chip = (active: boolean) =>
-    `press flex h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[14px] ${active ? "border-ink bg-ink font-semibold text-on-dark" : "border-line bg-surface text-ink hover:border-ink-3"}`;
+    `press flex h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[14px] ${active ? "border-ink bg-ink font-semibold text-on-ink" : "border-line bg-surface text-ink hover:border-ink-3"}`;
 
   return (
     <>
@@ -77,7 +77,7 @@ export async function CategoryView({ category, basePath, search, collection = fa
             <p className="mt-2 max-w-xs text-[15px] text-ink-2">{t("emptyBody")}</p>
             <div className="mt-6 flex flex-col gap-2">
               {(search.filtro || search.orden) && <Link href={basePath} className="press flex h-12 items-center justify-center rounded-full border border-ink px-6 text-[15px] font-semibold">{t("clearFilters")}</Link>}
-              <Link href="/tienda" className="press flex h-12 items-center justify-center rounded-full bg-ink px-6 text-[15px] font-semibold text-on-dark">{t("emptyCta")}</Link>
+              <Link href="/tienda" className="press flex h-12 items-center justify-center rounded-full bg-ink px-6 text-[15px] font-semibold text-on-ink">{t("emptyCta")}</Link>
             </div>
           </div>
         ) : (

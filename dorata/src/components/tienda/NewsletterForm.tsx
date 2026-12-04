@@ -60,7 +60,7 @@ export function NewsletterForm({ labels, source, tone = "light" }: { labels: New
         {/* trampa para bots: invisible para personas */}
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] size-px opacity-0" />
         <button type="submit" disabled={status === "submitting"}
-          className={`press flex h-12 shrink-0 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold disabled:opacity-70 ${dark ? "bg-gold text-ink" : "bg-ink text-on-dark"}`}>
+          className={`press flex h-12 shrink-0 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold disabled:opacity-70 ${dark ? "bg-gold text-ink" : "bg-ink text-on-ink"}`}>
           {status === "submitting" && <Loader2 aria-hidden="true" size={16} className="animate-spin motion-reduce:animate-none" />}
           {status === "submitting" ? labels.submitting : labels.submit}
         </button>

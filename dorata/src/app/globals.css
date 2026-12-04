@@ -5,29 +5,31 @@
    ============================================================================= */
 :root {
   /* claro */
-  --ivory: #FAF6EF;
+  --ivory: #FFFBF2;
   --surface: #FFFFFF;
-  --cream: #F2EADB;
-  --line: #E6DCC8;
-  /* oscuro */
-  --velvet: #16130F;
-  --velvet-2: #221D17;
-  --velvet-line: #3A342C;
+  --cream: #F8EFDC;
+  --line: #EADDC2;
+  /* superficie destacada (antes oscura): champán luminoso, nunca negro */
+  --velvet: #F8EFDC;
+  --velvet-2: #F3E7CC;
+  --velvet-line: #E3D2AE;
   /* texto */
-  --ink: #1C1915;
-  --ink-2: #5E554A;
-  --ink-3: #8A8072;
-  --on-dark: #FAF6EF;
-  --on-dark-2: #CFC5B5;
+  --ink: #594A36;
+  --ink-2: #6E5D45;
+  --ink-3: #7A6850;
+  --on-dark: #594A36;
+  --on-dark-2: #6E5D45;
+  /* texto sobre botones rellenos (marrón, rojo) */
+  --on-ink: #FFFBF2;
   /* oro */
-  --gold: #C9A45C;
-  --gold-deep: #8A6628;
-  --gold-soft: #EADBB8;
+  --gold: #C99A24;
+  --gold-deep: #7E5D0E;
+  --gold-soft: #F3E2B3;
   /* semánticos */
   --success: #3F6B4A;
   --danger: #A3392F;
-  --danger-on-dark: #F0A79F;
-  --warning: #9A6A12;
+  --danger-on-dark: #A3392F;
+  --warning: #8A5C0A;
 
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   --dur-tap: 120ms;
@@ -48,6 +50,7 @@
   --color-ink-3: var(--ink-3);
   --color-on-dark: var(--on-dark);
   --color-on-dark-2: var(--on-dark-2);
+  --color-on-ink: var(--on-ink);
   --color-gold: var(--gold);
   --color-gold-deep: var(--gold-deep);
   --color-gold-soft: var(--gold-soft);
@@ -76,18 +79,18 @@ body {
 }
 h1, h2, h3 { text-wrap: balance; }
 :focus-visible { outline: 2px solid var(--gold-deep); outline-offset: 2px; }
-.on-dark :focus-visible, .velvet :focus-visible { outline-color: var(--gold); }
+
 ::selection { background: var(--gold-soft); color: var(--ink); }
 
 /* ---------- superficies ---------- */
 .velvet {
   background:
-    radial-gradient(120% 70% at 50% 0%, #2C2620 0%, transparent 60%),
+    radial-gradient(120% 80% at 50% 0%, #FFFDF7 0%, transparent 65%),
     var(--velvet);
   color: var(--on-dark);
 }
 .studio { background: radial-gradient(120% 90% at 50% 30%, #FFFDF8 0%, var(--cream) 70%, #EADFCB 100%); }
-.velvet-photo { background: radial-gradient(110% 90% at 50% 35%, #2C2620 0%, #17140F 70%, #0F0D0A 100%); }
+.velvet-photo { background: radial-gradient(110% 90% at 50% 35%, #FFFDF8 0%, #F6EBD3 70%, #EEDDBA 100%); }
 
 /* Dispositivo ownable: filete dorado doble (marco de certificado) */
 .filete-doble { position: relative; }
@@ -104,6 +107,9 @@ h1, h2, h3 { text-wrap: balance; }
 .rail { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
 .rail::-webkit-scrollbar { display: none; }
 .rail > * { scroll-snap-align: start; flex: none; }
+
+/* Prefijo de moneda: dentro de títulos Bodoni va en Manrope, pequeño y alto (el "$" didone se confunde con una S) */
+.font-display .cur { font-family: var(--font-sans); font-weight: 600; font-size: .46em; letter-spacing: .02em; vertical-align: .62em; margin-right: .14em; }
 
 /* Números que cambian */
 .tabular { font-variant-numeric: tabular-nums; }

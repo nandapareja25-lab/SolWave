@@ -27,7 +27,7 @@ export async function Footer() {
             <ul className="flex gap-2" aria-label="Redes sociales">
               {social.map(({ href, label, Icon }) => (
                 <li key={label}>
-                  <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label} ${settings.socialHandle ?? ""}`} className="press grid size-11 place-items-center rounded-full border border-gold/70 text-gold hover:bg-gold hover:text-ink">
+                  <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label} ${settings.socialHandle ?? ""}`} className="press grid size-11 place-items-center rounded-full border border-gold/70 text-gold-deep hover:bg-gold hover:text-ink">
                     <Icon aria-hidden="true" size={20} strokeWidth={1.5} />
                   </a>
                 </li>
@@ -37,7 +37,7 @@ export async function Footer() {
         </div>
         <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3">
           <nav aria-label={t("shop")}>
-            <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-gold">{t("shop")}</p>
+            <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-gold-deep">{t("shop")}</p>
             <ul className="mt-3">
               {categories.slice(0, 6).map((c) => (
                 <li key={c.slug}><Link href={`/${c.slug}`} className="flex min-h-9 items-center text-[14px] text-on-dark-2 hover:text-on-dark">{c.name}</Link></li>
@@ -45,7 +45,7 @@ export async function Footer() {
             </ul>
           </nav>
           <nav aria-label={t("help")}>
-            <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-gold">{t("help")}</p>
+            <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-gold-deep">{t("help")}</p>
             <ul className="mt-3">
               {help.map((p) => (
                 <li key={p.slug}><Link href={`/${p.slug}`} className="flex min-h-9 items-center text-[14px] text-on-dark-2 hover:text-on-dark">{short(p.title)}</Link></li>
@@ -53,7 +53,7 @@ export async function Footer() {
             </ul>
           </nav>
           <nav aria-label={t("legal")} className="col-span-2 md:col-span-1">
-            <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-gold">{t("legal")}</p>
+            <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-gold-deep">{t("legal")}</p>
             <ul className="mt-3 grid grid-cols-2 gap-x-4 md:grid-cols-1">
               {legalLinks.map((p) => (
                 <li key={p.slug}><Link href={`/${p.slug}`} className="flex min-h-9 items-center text-[14px] text-on-dark-2 hover:text-on-dark">{short(p.title)}</Link></li>

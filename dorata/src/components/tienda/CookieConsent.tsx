@@ -118,7 +118,7 @@ export function CookieConsent({ labels, policyVersion, integrations }: { labels:
       )}
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button type="button" onClick={() => persist("reject_all", categoriesFor("reject_all"))} className="press h-11 rounded-full border border-ink text-[14px] font-semibold">{labels.rejectAll}</button>
-        <button type="button" onClick={() => persist("accept_all", categoriesFor("accept_all"))} className="press h-11 rounded-full bg-ink text-[14px] font-semibold text-on-dark">{labels.acceptAll}</button>
+        <button type="button" onClick={() => persist("accept_all", categoriesFor("accept_all"))} className="press h-11 rounded-full bg-ink text-[14px] font-semibold text-on-ink">{labels.acceptAll}</button>
       </div>
       {expanded && (
         <button type="button" onClick={() => persist("custom", prefs)} className="press mt-1 h-11 w-full text-[14px] font-semibold underline underline-offset-4">
@@ -150,7 +150,7 @@ function Toggle({ k, label, body, prefs, setPrefs, locked }: {
 export function PrivacyPreferencesButton({ label, plain = false }: { label: string; plain?: boolean }) {
   return (
     <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_PRIVACY_EVENT))}
-      className={plain ? "inline-flex min-h-11 items-center text-left hover:text-on-dark" : "min-h-11 text-left text-[14px] text-gold underline decoration-gold/60 underline-offset-[3px]"}>
+      className={plain ? "inline-flex min-h-11 items-center text-left hover:text-on-dark" : "min-h-11 text-left text-[14px] text-gold-deep underline decoration-gold/60 underline-offset-[3px]"}>
       {label}
     </button>
   );

@@ -26,9 +26,9 @@ export function CartDrawer({ labels, checkoutEnabled, certificatesReady, packagi
   }, [lastRemoved, clearRemoved]);
 
   const undoToast = lastRemoved && (
-    <div role="status" className="rise mx-4 mb-3 flex items-center justify-between gap-3 rounded-[4px] bg-ink px-4 py-2 text-[14px] text-on-dark">
+    <div role="status" className="rise mx-4 mb-3 flex items-center justify-between gap-3 rounded-[4px] bg-ink px-4 py-2 text-[14px] text-on-ink">
       <span className="line-clamp-2">{labels.removed.replace("{name}", lastRemoved.line.name)}</span>
-      <button type="button" onClick={undoRemove} className="press min-h-11 shrink-0 font-semibold text-gold underline underline-offset-4">{labels.undo}</button>
+      <button type="button" onClick={undoRemove} className="press min-h-11 shrink-0 font-semibold text-gold-deep underline underline-offset-4">{labels.undo}</button>
     </div>
   );
 
@@ -40,7 +40,7 @@ export function CartDrawer({ labels, checkoutEnabled, certificatesReady, packagi
       </div>
       <p className="mt-1 text-[13px] text-ink-2">{labels.shippingNote}</p>
       <button type="button" disabled={!checkoutEnabled} aria-describedby={checkoutEnabled ? undefined : "checkout-soon"}
-        className="press mt-4 flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-on-dark disabled:cursor-not-allowed disabled:bg-ink-3">
+        className="press mt-4 flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-on-ink disabled:cursor-not-allowed disabled:bg-ink-3">
         <Lock aria-hidden="true" size={16} /> {labels.checkout}
       </button>
       {!checkoutEnabled && <p id="checkout-soon" className="mt-2 text-center text-[13px] text-gold-deep">{labels.checkoutSoon}</p>}
@@ -58,7 +58,7 @@ export function CartDrawer({ labels, checkoutEnabled, certificatesReady, packagi
           </div>
           <p className="mt-6 font-display text-[20px]">{labels.emptyTitle}</p>
           <p className="mt-2 text-[15px] text-ink-2">{labels.emptyBody}</p>
-          <Link href="/tienda" onClick={close} className="press mt-6 flex h-12 items-center rounded-full bg-ink px-6 text-[15px] font-semibold text-on-dark">{labels.emptyCta}</Link>
+          <Link href="/tienda" onClick={close} className="press mt-6 flex h-12 items-center rounded-full bg-ink px-6 text-[15px] font-semibold text-on-ink">{labels.emptyCta}</Link>
         </div>
       ) : (
         <ul className="divide-y divide-line px-4">

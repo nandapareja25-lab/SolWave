@@ -29,7 +29,7 @@ export function PeriodNav({ options, active, offset, label, isCurrent, children 
         <div className="grid grid-cols-4 gap-2 sm:flex">
           {options.map((k) => (
             <Link key={k.key} href={href(k.key, 0)} scroll={false} aria-current={k.key === active ? "page" : undefined}
-              className={`press inline-flex h-11 items-center justify-center rounded-full border px-2 text-[14px] sm:px-5 ${k.key === active ? "border-ink bg-ink font-semibold text-on-dark" : "border-line bg-surface text-ink"}`}>
+              className={`press inline-flex h-11 items-center justify-center rounded-full border px-2 text-[14px] sm:px-5 ${k.key === active ? "border-ink bg-ink font-semibold text-on-ink" : "border-line bg-surface text-ink"}`}>
               <Pending>{k.label}</Pending>
             </Link>
           ))}

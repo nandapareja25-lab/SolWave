@@ -24,5 +24,13 @@ export function CountUp({ value, suffix = "", format = "plain" }: { value: numbe
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo reacciona a cambios del valor final
   }, [value]);
-  return <>{format === "usd-tag" ? usd.format(shown / 100).replace("$", "US$") : format === "usd" ? usd.format(shown / 100) : format === "int" ? int.format(shown) : shown}{suffix}</>;
+  if (format === "usd" || format === "usd-tag") {
+    return <><span className="cur">{format === "usd-tag" ? "US$" : "$"}</span>{usd.format(shown / 100).replace("$", "")}{suffix}</>;
+  }
+  return <>{format === "int" ? int.format(shown) : shown}{suffix}</>;
+}
+
+/** Monto fijo con el prefijo "US$" separado: en títulos con letra Bodoni el "$" se lee mal, así que va en Manrope y más pequeño. */
+export function Usd({ cents }: { cents: number }) {
+  return <><span className="cur">US$</span>{usd.format(cents / 100).replace("$", "")}</>;
 }

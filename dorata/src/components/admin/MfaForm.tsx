@@ -70,7 +70,7 @@ export function MfaForm({ hasFactor }: { hasFactor: boolean }) {
           className="tabular h-12 rounded-[4px] border border-line bg-ivory px-3 text-center text-[22px] tracking-[.3em] outline-none focus:border-gold-deep" />
       </label>
       {error && <p role="alert" className="text-[14px] text-danger">{error}</p>}
-      <button type="submit" disabled={busy || !factorId} className="press flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-on-dark disabled:opacity-70">
+      <button type="submit" disabled={busy || !factorId} className="press flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-on-ink disabled:opacity-70">
         {busy ? <Loader2 aria-hidden="true" size={18} className="animate-spin motion-reduce:animate-none" /> : <ShieldCheck aria-hidden="true" size={18} />}
         Verificar
       </button>

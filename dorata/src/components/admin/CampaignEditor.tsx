@@ -225,7 +225,7 @@ export function CampaignEditor({ initial, pages }: { initial: CampaignInput; pag
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Estilo">
               {STYLES.map((s) => (
                 <button key={s.value} type="button" role="radio" aria-checked={d.style === s.value} onClick={() => set("style", s.value)}
-                  className={`press h-10 rounded-full border px-4 text-[14px] ${d.style === s.value ? "border-ink bg-ink font-semibold text-on-dark" : "border-line"}`}>{s.label}</button>
+                  className={`press h-10 rounded-full border px-4 text-[14px] ${d.style === s.value ? "border-ink bg-ink font-semibold text-on-ink" : "border-line"}`}>{s.label}</button>
               ))}
             </div>
             {d.style === "custom" && (
@@ -260,7 +260,7 @@ export function CampaignEditor({ initial, pages }: { initial: CampaignInput; pag
           <div className="mb-3 flex gap-2" role="radiogroup" aria-label="Dispositivo">
             {([["mobile", "Celular", Smartphone], ["desktop", "Computador", Monitor]] as const).map(([v, l, Icon]) => (
               <button key={v} type="button" role="radio" aria-checked={device === v} onClick={() => setDevice(v)}
-                className={`press inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[14px] ${device === v ? "border-ink bg-ink font-semibold text-on-dark" : "border-line"}`}>
+                className={`press inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[14px] ${device === v ? "border-ink bg-ink font-semibold text-on-ink" : "border-line"}`}>
                 <Icon aria-hidden="true" size={15} />{l}
               </button>
             ))}

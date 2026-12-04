@@ -9,7 +9,7 @@ export default function GlobalNotFound() {
         <div>
           <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-gold-deep">404</p>
           <h1 className="mt-2 text-[28px]">No encontramos esta página</h1>
-          <Link href="/" className="mt-6 inline-flex h-12 items-center rounded-full bg-ink px-6 text-on-dark">Volver al inicio</Link>
+          <Link href="/" className="mt-6 inline-flex h-12 items-center rounded-full bg-ink px-6 text-on-ink">Volver al inicio</Link>
         </div>
       </body>
     </html>

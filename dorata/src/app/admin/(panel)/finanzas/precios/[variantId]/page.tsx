@@ -13,7 +13,7 @@ import { ApproveProposed } from "@/components/admin/finance/ApproveProposed";
 import { CostCorrection } from "@/components/admin/finance/CostCorrection";
 import { RecipeEditor, type MaterialOption } from "@/components/admin/finance/RecipeEditor";
 import { formatUSDTagged } from "@/lib/money";
-import { CountUp } from "@/components/admin/CountUp";
+import { CountUp, Usd } from "@/components/admin/CountUp";
 import { formatCOP } from "@/lib/cop";
 import { priceTiers, summarizeMarket, type Position } from "@/lib/pricing";
 
@@ -75,7 +75,7 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
       <Card step={1} className="filete-doble p-6!"
         aside={row.priceCents <= 0 && row.proposedCents != null ? <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[12px] font-semibold text-gold-deep">Sin aprobar</span> : undefined}
         title={row.priceCents > 0 ? "Precio en la tienda" : row.proposedCents != null ? "Precio propuesto" : "Precio"}>
-        <p className="font-display text-[48px] leading-none tabular">{row.priceCents > 0 ? formatUSDTagged(row.priceCents) : row.proposedCents != null ? formatUSDTagged(row.proposedCents) : "—"}</p>
+        <p className="font-display text-[48px] leading-none tabular">{row.priceCents > 0 ? <Usd cents={row.priceCents} /> : row.proposedCents != null ? <Usd cents={row.proposedCents} /> : "—"}</p>
         <p className="mt-3 text-[14px] text-ink-2">
           {row.priceCents > 0
             ? now ? <>Te quedan <strong className={`tabular ${s.margins.minimum != null && now.marginPct < s.margins.minimum ? "text-danger" : "text-ink"}`}>{view.profitIsCeiling ? "hasta " : ""}{formatUSDTagged(now.profitCents)} ({view.profitIsCeiling ? "≤ " : ""}{now.marginPct}%)</strong> por venta.</> : "Precio aplicado."

@@ -85,10 +85,10 @@ export const inputCls = "h-11 w-full rounded-[4px] border border-line bg-ivory p
 export const areaCls = "w-full rounded-[4px] border border-line bg-ivory p-3 text-[15px] leading-relaxed outline-none focus:border-gold-deep";
 export const labelCls = "grid gap-1 text-[13px] font-medium text-ink-2";
 export const helpCls = "text-[12px] font-normal text-ink-2";
-export const btnPrimary = "press inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 text-[14px] font-semibold text-on-dark disabled:opacity-60";
+export const btnPrimary = "press inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 text-[14px] font-semibold text-on-ink disabled:opacity-60";
 export const btnSecondary = "press inline-flex h-11 items-center justify-center gap-2 rounded-full border border-ink px-5 text-[14px] font-semibold text-ink disabled:opacity-60";
 /** Acción destructiva confirmada (eliminar): mismo tamaño que la principal, en rojo. */
-export const btnDanger = "press inline-flex h-11 items-center justify-center gap-2 rounded-full bg-danger px-5 text-[14px] font-semibold text-on-dark disabled:opacity-60";
+export const btnDanger = "press inline-flex h-11 items-center justify-center gap-2 rounded-full bg-danger px-5 text-[14px] font-semibold text-on-ink disabled:opacity-60";
 /** Acción secundaria dentro de una tarjeta (agregar, registrar). Un solo estilo para todas. */
 export const btnQuiet = "press inline-flex h-11 w-fit items-center justify-center gap-2 rounded-full border border-line bg-surface px-4 text-[14px] text-ink disabled:opacity-40";
 /** Chip pequeño de acción en una fila (activar, hacer principal). */

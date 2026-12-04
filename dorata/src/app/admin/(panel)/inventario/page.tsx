@@ -53,7 +53,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
   const label = new Map(all.map((r) => [r.variantId, r.title === "Única" ? r.product : `${r.product} · ${r.title}`]));
   const chip = (v: string | undefined, text: string) => (
     <Link href={link({ ver: v, p: undefined })} aria-current={sp.ver === v ? "page" : undefined}
-      className={`press inline-flex h-9 items-center rounded-full border px-3 text-[13px] ${sp.ver === v ? "border-ink bg-ink font-semibold text-on-dark" : "border-line bg-surface"}`}>{text}</Link>
+      className={`press inline-flex h-9 items-center rounded-full border px-3 text-[13px] ${sp.ver === v ? "border-ink bg-ink font-semibold text-on-ink" : "border-line bg-surface"}`}>{text}</Link>
   );
 
   return (
@@ -88,7 +88,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
         <div className="filete-doble rounded-[4px] border border-line bg-surface p-6 text-center">
           <p className="font-display text-[22px]">Aún no hay piezas en inventario</p>
           <p className="mx-auto mt-2 max-w-md text-[14px] text-ink-2">Cuando crees un producto e indiques cuántas unidades tienes, aparecerá aquí.</p>
-          <Link href="/admin/productos/nuevo" className="press mt-4 inline-flex h-11 items-center rounded-full bg-ink px-5 text-[14px] font-semibold text-on-dark">Crear un producto</Link>
+          <Link href="/admin/productos/nuevo" className="press mt-4 inline-flex h-11 items-center rounded-full bg-ink px-5 text-[14px] font-semibold text-on-ink">Crear un producto</Link>
         </div>
       ) : list.length === 0 ? (
         <p className="rounded-[4px] border border-line bg-surface p-6 text-[15px]">Nada coincide con este filtro. <Link href="/admin/inventario" className="underline underline-offset-4">Ver todo</Link></p>

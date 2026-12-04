@@ -50,7 +50,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </h1>
             <p className="rise rise-3 mt-4 max-w-md text-[15px] leading-[1.55] text-ink-2">{t("heroSub")}</p>
             <div className="rise rise-4 mt-6 flex flex-col gap-2 sm:flex-row">
-              <Link href="/tienda" className="press flex h-[52px] items-center justify-center gap-2 rounded-full bg-ink px-8 text-[15px] font-semibold text-on-dark hover:bg-ink/90">
+              <Link href="/tienda" className="press flex h-[52px] items-center justify-center gap-2 rounded-full bg-ink px-8 text-[15px] font-semibold text-on-ink hover:bg-ink/90">
                 {t("heroCta")} <ArrowRight aria-hidden="true" size={18} />
               </Link>
             </div>
@@ -91,14 +91,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {shortW && longW && (
         <section aria-labelledby="warranty-title" className="mt-16 bg-velvet px-4 py-12">
           <div data-reveal className="filete-doble velvet mx-auto max-w-3xl rounded-[4px] border border-velvet-line px-6 py-8 md:px-12">
-            <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[.16em] text-gold">
+            <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[.16em] text-gold-deep">
               <ShieldCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {t("warrantyKicker")}
             </p>
             <h2 id="warranty-title" className="mt-2 font-display text-[28px] leading-[1.1]">{t("warrantyTitle")}</h2>
             <div className="mt-6 grid grid-cols-2 gap-2">
               {[shortW, longW].map((w) => (
                 <div key={w.code} className="rounded-[4px] bg-velvet-2 p-4">
-                  <p className="font-display text-[32px] leading-none text-gold">{years(w.months)}</p>
+                  <p className="font-display text-[32px] leading-none text-gold-deep">{years(w.months)}</p>
                   <p className="mt-2 text-[13px] leading-[1.4] text-on-dark-2">{w.categoryNames.length ? `${joinEs(w.categoryNames).replace(/^./, (c) => c.toUpperCase())}` : (w.summary || w.name)}</p>
                 </div>
               ))}
@@ -106,12 +106,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <ul className="mt-6 grid gap-2 text-[14px] text-on-dark">
               {[t("warrantyCovers"), ...(mode.certificatesReady ? [t("warrantyCertificate")] : [])].map((line) => (
                 <li key={line} className="flex items-center gap-2">
-                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-gold/20 text-gold"><Check aria-hidden="true" size={12} strokeWidth={2.5} /></span>
+                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-gold/20 text-gold-deep"><Check aria-hidden="true" size={12} strokeWidth={2.5} /></span>
                   {line}
                 </li>
               ))}
             </ul>
-            <Link href="/garantia" className="press mt-6 inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold text-gold underline decoration-gold/60 underline-offset-4">
+            <Link href="/garantia" className="press mt-6 inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold text-gold-deep underline decoration-gold/60 underline-offset-4">
               {t("warrantyLink")} <ArrowRight aria-hidden="true" size={16} />
             </Link>
           </div>
@@ -136,7 +136,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className="p-6 pt-2 text-on-dark md:p-12">
             <h2 id="sets-title" className="font-display text-[28px] leading-none">{t("setsTitle")}</h2>
             <p className="mt-2 max-w-xs text-[14px] text-on-dark-2">{t("setsSub")}</p>
-            <p className="mt-4 flex items-center gap-2 text-[14px] font-semibold text-gold">
+            <p className="mt-4 flex items-center gap-2 text-[14px] font-semibold text-gold-deep">
               <span className="tabular">{formatUSD(home.setProduct.priceCents)} ·</span>
               {t("setsCta")} <ArrowRight aria-hidden="true" size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
             </p>
@@ -189,12 +189,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <p className="mt-2 text-[14px] text-ink-2">{t("socialBody")}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-2">
               {settings.social.instagram && (
-                <a href={settings.social.instagram} target="_blank" rel="noopener noreferrer" className="press flex h-12 items-center justify-center gap-2 rounded-full border border-ink px-6 text-[14px] font-semibold text-ink hover:bg-ink hover:text-on-dark">
+                <a href={settings.social.instagram} target="_blank" rel="noopener noreferrer" className="press flex h-12 items-center justify-center gap-2 rounded-full border border-ink px-6 text-[14px] font-semibold text-ink hover:bg-ink hover:text-on-ink">
                   <Instagram aria-hidden="true" size={18} strokeWidth={1.5} /> Instagram
                 </a>
               )}
               {settings.social.tiktok && (
-                <a href={settings.social.tiktok} target="_blank" rel="noopener noreferrer" className="press flex h-12 items-center justify-center gap-2 rounded-full border border-ink px-6 text-[14px] font-semibold text-ink hover:bg-ink hover:text-on-dark">
+                <a href={settings.social.tiktok} target="_blank" rel="noopener noreferrer" className="press flex h-12 items-center justify-center gap-2 rounded-full border border-ink px-6 text-[14px] font-semibold text-ink hover:bg-ink hover:text-on-ink">
                   <Music2 aria-hidden="true" size={18} strokeWidth={1.5} /> TikTok
                 </a>
               )}

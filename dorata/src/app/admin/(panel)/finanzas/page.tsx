@@ -2,8 +2,8 @@ import Link from "next/link";
 import { AlertTriangle, ChevronRight } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
 import { isForSale, loadFinanceSettings, loadPricingRows } from "@/server/admin/finance";
-import { Card, helpCls } from "@/components/admin/ui";
-import { CountUp } from "@/components/admin/CountUp";
+import { Card, Disclosure, helpCls } from "@/components/admin/ui";
+import { CountUp, Usd } from "@/components/admin/CountUp";
 import { formatUSDTagged } from "@/lib/money";
 
 export const metadata = { title: "Finanzas" };
@@ -79,7 +79,9 @@ export default async function FinanceSummaryPage() {
       <Card step={1} className="filete-doble p-6! md:p-8! lg:col-span-2">
         <p className={lbl}>Recuperado de tu inversión inicial</p>
         <p className="mt-3 font-display text-[48px] leading-none tabular"><CountUp value={Math.max(o.recovered_cents ?? 0, 0)} format="usd-tag" /></p>
-        <p className="mt-2 text-[14px] text-ink-2">de <span className="tabular">{formatUSDTagged(o.initial_cents ?? 0)}</span> · te falta <strong className="tabular text-ink">{formatUSDTagged(o.pending_recovery_cents ?? 0)}</strong></p>
+        <p className="mt-2 text-[14px] text-ink-2">{(o.recovered_cents ?? 0) > 0
+          ? <>Te falta <strong className="tabular text-ink">{formatUSDTagged(o.pending_recovery_cents ?? 0)}</strong> para recuperar lo que invertiste.</>
+          : <>Meta: recuperar tu inversión inicial.</>}</p>
         <div className="mt-4 h-2 overflow-hidden rounded-[2px] bg-cream" role="img" aria-label={`${recoveredPct} % recuperado`}>
           {recoveredPct > 0 && <div className="grow-x h-full rounded-[2px] bg-gold-deep" style={{ width: `${recoveredPct}%` }} />}
         </div>
@@ -94,7 +96,7 @@ export default async function FinanceSummaryPage() {
         <dl>
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 pb-1">
             <dt className="text-[14px] font-semibold">Inversión inicial</dt>
-            <dd className="font-display text-[28px] leading-none tabular">{formatUSDTagged(o.initial_cents ?? 0)}</dd>
+            <dd className="font-display text-[28px] leading-none tabular"><Usd cents={o.initial_cents ?? 0} /></dd>
             <dd className={`col-span-2 ${helpCls}`}>Dato histórico{closed ? `, cerrado el ${closed}` : ""}: no cambia con compras nuevas.</dd>
           </div>
           <div className="mt-2 grid gap-2">
@@ -104,17 +106,19 @@ export default async function FinanceSummaryPage() {
                 <div key={b.grp + (b.supplier_name ?? "")} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
                   <dt className="truncate text-[14px]">{b.grp === "merchandise" ? `Compra ${b.supplier_name ?? "de joyas"}` : GROUP[b.grp] ?? b.grp}</dt>
                   <dd className="text-[14px] tabular">{formatUSDTagged(cents)}</dd>
-                  <dd aria-hidden="true" className="col-span-2 h-1.5 overflow-hidden rounded-[2px] bg-cream">
+                  <dd aria-hidden="true" className="col-span-2 h-2 overflow-hidden rounded-[2px] bg-cream">
                     <span className="grow-x block h-full rounded-[2px] bg-gold-deep" style={{ width: `${Math.max(2, Math.round((cents / (o.initial_cents || 1)) * 100))}%`, ["--i" as string]: i }} />
                   </dd>
                 </div>
               );
             })}
           </div>
-          <div className="mt-3">
-            <Row label="Inversiones adicionales" cents={o.additional_cents ?? 0} help={o.additional_cents ? undefined : "Las compras que confirmes desde ahora suman aquí."} />
-            <Row label="Inversión acumulada" cents={o.accumulated_cents ?? 0} strong />
-          </div>
+          {(o.additional_cents ?? 0) > 0 ? (
+            <div className="mt-3">
+              <Row label="Inversiones adicionales" cents={o.additional_cents} help="Compras confirmadas después de cerrar la inversión inicial." />
+              <Row label="Inversión acumulada" cents={o.accumulated_cents ?? 0} strong />
+            </div>
+          ) : <p className={`mt-3 border-t border-line pt-3 ${helpCls}`}>Las compras que confirmes desde ahora se suman aparte, como inversión adicional.</p>}
         </dl>
         <Link href="/admin/finanzas/compras" className={`mt-2 inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold underline underline-offset-4`}>Ver compras<ChevronRight aria-hidden="true" size={16} /></Link>
       </Card>
@@ -124,7 +128,7 @@ export default async function FinanceSummaryPage() {
         <dl>
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 pb-1">
             <dt className="text-[14px] font-semibold">Inventario a costo</dt>
-            <dd className="font-display text-[28px] leading-none tabular">{formatUSDTagged(stockCost)}</dd>
+            <dd className="font-display text-[28px] leading-none tabular"><Usd cents={stockCost} /></dd>
           </div>
           <Row label="Joyas" cents={jewelCost} help={costedUnits < totalUnits ? `${costedUnits} de ${totalUnits} unidades tienen costo en dólares.` : `${totalUnits} unidades.`} />
           <Row label="Materiales y empaques" cents={o.materials_stock_cents ?? 0} help="Lo que queda sin usar, al costo de compra." />
@@ -135,29 +139,46 @@ export default async function FinanceSummaryPage() {
       </Card>
 
       {/* 4. Ventas, ganancias y caja */}
-      <Card title="Ventas y ganancias" step={4}>
-        {noSales && <p className="mb-2 rounded-[4px] bg-cream px-3 py-2 text-[14px]">Aún no hay ventas. Estas cifras se llenan solas desde la primera.</p>}
-        <dl>
-          <Row label="Ventas totales" cents={o.sales_cents ?? 0} help="Cobrado, sin impuestos y descontando devoluciones." />
-          <Row label="Ganancia bruta" cents={o.gross_cents ?? 0} help="Ventas menos el costo de las joyas vendidas." />
-          <Row label="Ganancia neta" cents={o.net_cents ?? 0} strong tone={(o.net_cents ?? 0) < 0 ? "text-danger" : ""}
-            help={<>Bruta menos comisiones, envíos, empaque usado y <Link href="/admin/finanzas/gastos" className="underline underline-offset-4">gastos</Link> ({formatUSDTagged(o.expenses_cents ?? 0)} registrados).</>} />
-        </dl>
-      </Card>
+      {noSales ? (
+        <Card title="Ventas, ganancias y caja" step={4} className="lg:col-span-2">
+          <p className="text-[15px]">Aún no hay ventas. Desde la primera venta cobrada verás aquí lo que vendiste, lo que ganaste, lo que puedes reinvertir y la reserva para garantías ({s.warrantyPct ?? "—"} % de cada venta).</p>
+          {(o.expenses_cents ?? 0) > 0 && <p className={`mt-2 ${helpCls}`}>Gastos registrados hasta hoy: <span className="tabular">{formatUSDTagged(o.expenses_cents)}</span>. Se restarán de tu ganancia.</p>}
+          <Disclosure label="Cómo se calcula cada cifra" className="mt-3 border-t border-line pt-1">
+            <ul className="grid gap-2 pb-2 text-[14px] text-ink-2">
+              <li><strong className="text-ink">Ventas:</strong> lo cobrado, sin impuestos y descontando devoluciones.</li>
+              <li><strong className="text-ink">Ganancia bruta:</strong> ventas menos el costo de las joyas vendidas.</li>
+              <li><strong className="text-ink">Ganancia neta:</strong> la bruta menos comisiones, envíos, empaque usado y <Link href="/admin/finanzas/gastos" className="underline underline-offset-4">gastos</Link>.</li>
+              <li><strong className="text-ink">Disponible para reinvertir:</strong> lo recuperado, menos lo que ya reinvertiste y menos la reserva.</li>
+              <li><strong className="text-ink">Reserva de garantías:</strong> no es un gasto; solo cuenta como gasto lo que uses al atender una garantía.</li>
+            </ul>
+          </Disclosure>
+        </Card>
+      ) : (
+        <>
+          <Card title="Ventas y ganancias" step={4}>
+            <dl>
+              <Row label="Ventas totales" cents={o.sales_cents ?? 0} help="Cobrado, sin impuestos y descontando devoluciones." />
+              <Row label="Ganancia bruta" cents={o.gross_cents ?? 0} help="Ventas menos el costo de las joyas vendidas." />
+              <Row label="Ganancia neta" cents={o.net_cents ?? 0} strong tone={(o.net_cents ?? 0) < 0 ? "text-danger" : ""}
+                help={<>Bruta menos comisiones, envíos, empaque usado y <Link href="/admin/finanzas/gastos" className="underline underline-offset-4">gastos</Link> ({formatUSDTagged(o.expenses_cents ?? 0)} registrados).</>} />
+            </dl>
+          </Card>
 
-      <Card title="Caja y reserva" step={5}>
-        <dl>
-          <Row label="Disponible para reinvertir" cents={o.available_cents ?? 0} strong tone={(o.available_cents ?? 0) < 0 ? "text-danger" : ""}
-            help="Lo recuperado, menos lo que ya reinvertiste y menos la reserva de garantías." />
-          <div className="mt-3 border-t border-line pt-3">
-            <p className="text-[14px] font-semibold">Reserva para garantías <span className="font-normal text-ink-2">({s.warrantyPct ?? "—"} % de cada venta)</span></p>
-            <Row label="Reservado" cents={o.reserve_cents ?? 0} />
-            <Row label="Usado en garantías" cents={o.reserve_used_cents ?? 0} />
-            <Row label="Disponible" cents={o.reserve_available_cents ?? 0} tone={(o.reserve_available_cents ?? 0) < 0 ? "text-danger" : ""}
-              help="Reservar no es un gasto: solo cuenta como gasto lo que uses al atender una garantía." />
-          </div>
-        </dl>
-      </Card>
+          <Card title="Caja y reserva" step={5}>
+            <dl>
+              <Row label="Disponible para reinvertir" cents={o.available_cents ?? 0} strong tone={(o.available_cents ?? 0) < 0 ? "text-danger" : ""}
+                help="Lo recuperado, menos lo que ya reinvertiste y menos la reserva de garantías." />
+              <div className="mt-3 border-t border-line pt-3">
+                <p className="text-[14px] font-semibold">Reserva para garantías <span className="font-normal text-ink-2">({s.warrantyPct ?? "—"} % de cada venta)</span></p>
+                <Row label="Reservado" cents={o.reserve_cents ?? 0} />
+                <Row label="Usado en garantías" cents={o.reserve_used_cents ?? 0} />
+                <Row label="Queda en la reserva" cents={o.reserve_available_cents ?? 0} tone={(o.reserve_available_cents ?? 0) < 0 ? "text-danger" : ""}
+                  help="Reservar no es un gasto: solo cuenta como gasto lo que uses al atender una garantía." />
+              </div>
+            </dl>
+          </Card>
+        </>
+      )}
 
       {todo.length > 0 && (
         <Card title="Qué hacer ahora" step={6} className="bg-cream! lg:col-span-2">
@@ -165,7 +186,7 @@ export default async function FinanceSummaryPage() {
             {todo.map((t, i) => (
               <li key={t.href + t.title}>
                 <Link href={t.href} className="press flex min-h-14 items-center gap-3 py-2">
-                  <span className={`grid size-9 shrink-0 place-items-center rounded-full ${i === 0 ? "bg-ink text-on-dark" : "bg-gold/15 text-gold-deep"}`}><AlertTriangle aria-hidden="true" size={16} /></span>
+                  <span className={`grid size-9 shrink-0 place-items-center rounded-full ${i === 0 ? "bg-ink text-on-ink" : "bg-gold/15 text-gold-deep"}`}><AlertTriangle aria-hidden="true" size={16} /></span>
                   <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold">{t.title}</span><span className="block text-[14px] text-ink-2">{t.help}</span></span>
                   <ChevronRight aria-hidden="true" size={18} className="shrink-0 text-ink-3" />
                 </Link>
