@@ -42,6 +42,15 @@ const nextConfig: NextConfig = {
   // Metadatos antes del primer byte para TODOS: así un producto inexistente responde 404 real y una
   // URL vieja responde 308 (sin esto Next transmite primero y queda en 200). Los metadatos son instantáneos.
   htmlLimitedBots: /.*/,
+  // Los archivos del navegador se nombran solo con su huella (sin "(tienda)", "(sistema)", "[locale]"):
+  // en Cloudflare los paréntesis de esos nombres provocaban un bucle de redirecciones en Chrome.
+  webpack(config, { isServer, dev }) {
+    if (!isServer && !dev) {
+      config.output.filename = "static/chunks/[contenthash].js";
+      config.output.chunkFilename = "static/chunks/[contenthash].js";
+    }
+    return config;
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
