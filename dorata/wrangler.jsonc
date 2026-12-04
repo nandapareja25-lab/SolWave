@@ -20,6 +20,7 @@
     "NEXT_PUBLIC_SUPABASE_URL": "https://rsjbhvlfqlpqethplawp.supabase.co",
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_cGUFaUFw59_9-s2-87fmNw_l4ka8GTx"
   }
-  // SECRETOS (nunca aquí): SUPABASE_SECRET_KEY, STORE_PREVIEW_TOKEN, TURNSTILE_SECRET_KEY
+  // SECRETOS (nunca aquí): SUPABASE_SECRET_KEY, STORE_PREVIEW_TOKEN, TURNSTILE_SECRET_KEY,
+  //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY. Variables normales: EMAIL_FROM, NEXT_PUBLIC_SITE_URL
   // → Cloudflare › Workers › mafer-studio › Settings › Variables and Secrets (tipo "Secret").
 }
