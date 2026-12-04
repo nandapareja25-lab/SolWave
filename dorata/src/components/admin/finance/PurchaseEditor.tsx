@@ -26,7 +26,7 @@ const usd = (v: number) => `US$${v.toFixed(2)}`;
 const cop = (v: number) => `${Math.round(v).toLocaleString("es-CO")} COP`;
 const money = (v: number, currency: string) => (currency === "COP" ? cop(v) : usd(v));
 /** "2026-11-25" → "25 nov 2026" (el selector del navegador puede mostrar mes/día). */
-const longDate = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(`${s}T12:00:00`).toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric" }).replace(".", "") : "");
+const longDate = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(`${s}T12:00:00`).toLocaleDateString("es-US", { day: "numeric", month: "short", year: "numeric" }).replace(".", "") : "");
 const titleCls = "text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2";
 const cardCls = "rise rounded-[4px] border border-line bg-surface p-4 md:p-6";
 
@@ -184,7 +184,7 @@ export function PurchaseEditor({ initial, suppliers, variants, materials }: {
             <label className={`${labelCls} sm:col-span-2`}><span>Notas <span className={helpCls}>(opcional)</span></span><textarea value={d.notes} maxLength={1000} rows={4} onChange={(e) => set({ notes: e.target.value })} className={`${inputCls} h-auto py-2`} /></label>
           </div>
         </section>
-        {!missingFx && fxCard}
+        {!missingFx && needsFx && fxCard}
 
         <section className={cardCls} style={{ animationDelay: "120ms" }}>
           <div className="mb-3 flex items-center justify-between gap-3">
@@ -222,7 +222,7 @@ export function PurchaseEditor({ initial, suppliers, variants, materials }: {
                   <button type="button" onClick={() => setEditing(i)} aria-label={`Editar: ${l.description || label.get(l.ref_id) || "línea sin elegir"}`}
                     className="press flex min-h-14 w-full items-center gap-3 py-2 text-left hover:bg-ivory">
                     <span className="min-w-0 flex-1">
-                      <span className={`block truncate text-[14px] font-semibold ${l.ref_id ? "" : "text-gold-deep"}`}>{l.description || label.get(l.ref_id) || "Sin elegir"}{!l.ref_id && l.description ? " · sin pieza" : ""}</span>
+                      <span className={`line-clamp-2 text-[14px] font-semibold ${l.ref_id ? "" : "text-gold-deep"}`}>{l.description || label.get(l.ref_id) || "Sin elegir"}{!l.ref_id && l.description ? " · sin pieza" : ""}</span>
                       <span className="block text-[13px] text-ink-2 tabular">{l.quantity || "0"} × {amount != null ? money(amount, d.currency) : "—"}{l.kind === "material" ? " · material" : ""}</span>
                     </span>
                     {u != null && <span className="shrink-0 text-right text-[14px] font-semibold tabular">{usd(u)}</span>}
@@ -305,19 +305,23 @@ export function PurchaseEditor({ initial, suppliers, variants, materials }: {
         </section>
       </div>
 
-      <aside className="rise grid gap-4 rounded-[4px] border border-line bg-surface p-4 md:p-6 lg:sticky lg:top-4" style={{ animationDelay: "120ms" }} aria-label="Totales">
+      <aside className="rise filete-doble grid gap-4 rounded-[4px] border border-line bg-surface p-6! lg:sticky lg:top-4" style={{ animationDelay: "120ms" }} aria-label="Totales">
         <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 text-[14px]">
           <dt className="text-ink-2">Mercancía</dt><dd className="text-right tabular">{money(subtotal, d.currency)}</dd>
           <dt className="text-ink-2">Gastos</dt><dd className="text-right tabular">{d.charges.length === 0 ? "Sin gastos" : chargesUsd != null ? usd(chargesUsd) : "falta la tasa"}</dd>
           <dt className="text-ink-2">Unidades</dt><dd className="text-right tabular">{units.toLocaleString("es-CO")}</dd>
           <div className="col-span-2 mt-1 grid grid-cols-subgrid items-baseline border-t border-line pt-2">
             <dt className="font-semibold">Total en dólares</dt>
-            <dd className="text-right text-[20px] font-semibold leading-none tabular">{totalUsd != null ? usd(totalUsd) : "—"}</dd>
+            <dd className={`text-right font-semibold leading-none tabular ${totalUsd != null ? "text-[20px]" : "text-[14px] text-gold-deep"}`}>{totalUsd != null ? usd(totalUsd) : "falta la tasa"}</dd>
           </div>
         </dl>
         <div className="grid gap-2 max-lg:hidden">
-          {confirmBtn()}
-          {missingFx && <p className="text-[13px] text-gold-deep">Para confirmar, escribe la tasa de cambio.</p>}
+          {missingFx ? (
+            <>
+              <button type="button" onClick={goToFx} className={btnPrimary}>Escribir la tasa</button>
+              <p className="text-[13px] text-ink-2">Con la tasa podrás confirmar la compra.</p>
+            </>
+          ) : confirmBtn()}
           <button type="button" disabled={pending} onClick={() => save()} className={btnSecondary}>Guardar borrador</button>
         </div>
         {d.id && <button type="button" disabled={pending} onClick={() => setAsking("delete")} className="press h-11 w-fit text-[14px] text-danger underline underline-offset-4">Eliminar borrador</button>}

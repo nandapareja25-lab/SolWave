@@ -38,12 +38,13 @@ export default async function FinanceSummaryPage() {
   const avgMargin = revenue > 0 && margins.length >= 3 ? Math.round((profit / revenue) * 1000) / 10 : null;
   const totalUnits = costedUnits + uncostedUnits;
   const unpricedUnits = sellable.filter((r) => r.onHand > 0 && (r.costCents == null || r.priceCents <= 0)).reduce((n, r) => n + r.onHand, 0);
+  const saleUnits = pricedUnits + unpricedUnits;
   const noCost = sellable.filter((r) => r.costCents == null);
   const noPrice = sellable.filter((r) => r.costCents != null && r.priceCents === 0);
   const noFx = ((drafts ?? []) as { id: string; reference: string; currency: string; fx_cop_per_usd: number | null }[]).filter((d) => d.currency === "COP" && d.fx_cop_per_usd == null);
 
   const todo = [
-    ...noFx.map((d) => ({ href: `/admin/finanzas/compras/${d.id}#tasa`, title: `Escribe la tasa de la compra ${d.reference}`, help: "Sin ella, esas piezas no tienen costo en dólares." })),
+    ...noFx.map((d) => ({ href: `/admin/finanzas/compras/${d.id}#tasa`, title: `Escribe la tasa de la compra ${d.reference.replace(/-/g, "\u2011")}`, help: "Sin ella, esas piezas no tienen costo en dólares." })),
     ...(!s.marginsDefined ? [{ href: "/admin/finanzas/ajustes", title: "Define tus márgenes", help: "Para ver los precios competitivo, recomendado y premium." }] : []),
     ...(below.length ? [{ href: "/admin/finanzas/precios?f=bajo", title: `${below.length} ${below.length === 1 ? "pieza vende" : "piezas venden"} bajo tu mínimo`, help: "Revisa su precio sugerido." }] : []),
     ...(noPrice.length ? [{ href: "/admin/finanzas/precios?f=sinprecio", title: `${noPrice.length} ${noPrice.length === 1 ? "pieza tiene" : "piezas tienen"} costo pero no precio`, help: "Elige uno de los 3 precios sugeridos." }] : []),
@@ -60,15 +61,15 @@ export default async function FinanceSummaryPage() {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
       <Card step={1} className="filete-doble p-6! sm:col-span-2 md:p-8!">
-        <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Ganancia si vendes todo</p>
+        <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Ganancia de lo que ya tiene precio</p>
         <p className="mt-2 font-display text-[48px] leading-none tabular">{pricedUnits ? <CountUp value={profit} format="usd-tag" /> : "—"}</p>
         <p className="mt-2 text-[14px] text-ink-2">
-          {pricedUnits ? <>Si vendes {pricedUnits === 1 ? "la unidad" : `las ${pricedUnits} unidades`} que ya tienen precio, por <span className="tabular">{formatUSDTagged(revenue)}</span>, ya descontado empaque y comisión.</>
+          {pricedUnits ? <>{pricedUnits} de {saleUnits} unidades a la venta tienen costo y precio. Venderlas suma <span className="tabular">{formatUSDTagged(revenue)}</span>; esto es lo que te queda, ya descontado empaque y comisión.</>
             : "Aparece cuando tus piezas en stock tengan costo y precio."}
-          {unpricedUnits > 0 && <span className="text-gold-deep"> Faltan {unpricedUnits} {unpricedUnits === 1 ? "unidad" : "unidades"} en stock sin costo o sin precio.</span>}
+          {unpricedUnits > 0 && <span className="text-gold-deep"> Las otras {unpricedUnits} aún no tienen costo o precio.</span>}
         </p>
       </Card>
-      <Card step={2} className="max-sm:order-2">
+      <Card step={2} className={`max-sm:order-2 ${avgMargin == null ? "lg:col-span-2" : ""}`}>
         <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Inventario a costo</p>
         <p className="mt-2 font-display text-[28px] leading-none tabular">{costedUnits ? <CountUp value={costValue} format="usd-tag" /> : "—"}</p>
         {totalUnits > 0 && (
@@ -76,22 +77,16 @@ export default async function FinanceSummaryPage() {
             <div className="grow-x h-full rounded-[2px] bg-gold-deep" style={{ width: `${Math.round((costedUnits / totalUnits) * 100)}%` }} />
           </div>
         )}
-        <p className={`mt-2 ${helpCls}`}>{costedUnits} de {totalUnits} unidades en stock tienen costo en dólares (cuenta también los dijes de los sets)</p>
+        <p className={`mt-2 ${helpCls}`}>{costedUnits} de {totalUnits} unidades tienen costo en dólares{totalUnits > saleUnits ? ` (las ${saleUnits} a la venta + ${totalUnits - saleUnits} dijes de los sets)` : ""}</p>
       </Card>
-      <Card step={3} className="max-sm:order-2">
+      {avgMargin != null && <Card step={3} className="max-sm:order-2">
         <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Margen promedio</p>
-        {avgMargin != null ? (
-          <>
-            <p className={`mt-2 font-display text-[28px] leading-none tabular ${s.margins.minimum != null && avgMargin < s.margins.minimum ? "text-danger" : ""}`}>{avgMargin}%</p>
-            <p className={`mt-2 ${helpCls}`}>{margins.length} modelos con precio{s.margins.recommended != null ? ` · tu meta: ${s.margins.recommended}%` : ""}</p>
-          </>
-        ) : (
-          <p className="mt-2 text-[14px] text-ink-2">Aparece cuando 3 o más piezas tengan costo y precio (hoy {margins.length}).</p>
-        )}
-      </Card>
+        <p className={`mt-2 font-display text-[28px] leading-none tabular ${s.margins.minimum != null && avgMargin < s.margins.minimum ? "text-danger" : ""}`}>{avgMargin}%</p>
+        <p className={`mt-2 ${helpCls}`}>{margins.length} modelos con precio{s.margins.recommended != null ? ` · tu meta: ${s.margins.recommended}%` : ""}</p>
+      </Card>}
 
       <Card title="Qué hacer ahora" step={2} className="bg-cream! sm:col-span-2 lg:self-start">
-        {todo.length === 0 ? <p className="text-[14px]">Todo en orden: tus piezas tienen costo, precio y margen sano.</p> : (
+        {todo.length === 0 ? <p className="text-[14px]">Todo en orden: tus modelos tienen costo, precio y margen sano.</p> : (
           <ul className="divide-y divide-line">
             {todo.map((t, i) => (
               <li key={t.href + t.title}>
@@ -120,6 +115,7 @@ export default async function FinanceSummaryPage() {
             );
           })}
         </ul>
+        {avgMargin == null && <p className={`mt-3 ${helpCls}`}>El margen promedio aparece cuando 3 o más modelos tengan costo y precio (hoy {margins.length}).</p>}
       </Card>
     </div>
   );

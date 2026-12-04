@@ -121,8 +121,13 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
           <Card title="Costo" step={4}>
             {current ? (
               <>
-                {row.costCents != null && (
+                {row.costCents != null ? (
                   <p className="font-display text-[32px] leading-none tabular"><CountUp value={row.costCents} format="usd-tag" /></p>
+                ) : (
+                  <>
+                    <p className="font-display text-[28px] leading-none tabular">{formatCOP(Number(current.original_amount))}</p>
+                    <p className="mt-1 text-[14px] text-gold-deep">En dólares: falta la tasa</p>
+                  </>
                 )}
                 {row.costCents != null && (
                   <dl className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 text-[14px]">
@@ -132,7 +137,7 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
                     {row.kitRole === "set_base" && <><dt className="text-ink-2">Dije{row.pendantName ? ` · ${row.pendantName}` : ""}</dt><dd className="text-right tabular">{row.pendantCostCents != null ? formatUSDTagged(row.pendantCostCents) : "—"}</dd></>}
                   </dl>
                 )}
-                <p className={`${row.costCents != null ? "mt-2" : ""} text-[14px] text-ink-2`}>{COST_SOURCE[current.source] ?? current.source} · {date(current.created_at)}</p>
+                <p className="mt-2 text-[14px] text-ink-2">{COST_SOURCE[current.source] ?? current.source} · registrado el {date(current.created_at)}</p>
                 {current.notes && (
                   <Disclosure small label="Ver origen">
                     <p className={`mt-1 ${helpCls}`}>{current.notes}</p>
@@ -140,7 +145,9 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
                 )}
               </>
             ) : <p className="text-[15px] text-gold-deep">Sin costo registrado.</p>}
-            <div className="mt-4"><CostCorrection kind="variant" id={variantId} label={current ? "Corregir costo" : "Registrar costo en dólares"} /></div>
+            {row.missing === "fx" && draft
+              ? <p className={`mt-4 ${helpCls}`}>El costo en dólares se calcula solo al escribir la tasa de {draft.purchases.reference}: no hace falta corregirlo a mano.</p>
+              : <div className="mt-4"><CostCorrection kind="variant" id={variantId} label={current ? "Corregir costo" : "Registrar costo en dólares"} /></div>}
             {costs.length > 1 && (
               <Disclosure className="mt-2" label={`Historial (${costs.length})`}>
                 <ul className="mt-2 divide-y divide-line text-[13px]">
