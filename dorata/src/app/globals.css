@@ -4,29 +4,36 @@
    Maxlo — tokens (fuente: FICHA-ARTE.md). Ningún componente usa hex directo.
    ============================================================================= */
 :root {
-  /* claro */
-  --ivory: #FFFBF2;
+  /* B2 "Noche dorada, estuche" (5-dic-2026): base blanca, texto casi negro, negro SOLO en la barra del logo y el estuche del inicio */
+  --ivory: #FFFFFF;
   --surface: #FFFFFF;
-  --cream: #F8EFDC;
-  --line: #EADDC2;
-  /* superficie destacada (antes oscura): champán luminoso, nunca negro */
-  --velvet: #F8EFDC;
-  --velvet-2: #F3E7CC;
-  --velvet-line: #E3D2AE;
+  --cream: #F5F3EE;
+  --line: #E6E1D6;
+  /* superficie destacada clara (tarjetas de garantía, sets, menú, pie) */
+  --velvet: #F5F3EE;
+  --velvet-2: #ECE8DF;
+  --velvet-line: #DDD7CA;
+  /* estuche: el único negro de la tienda */
+  --estuche: #141210;
+  --estuche-2: #221F1A;
+  --estuche-line: #3A352D;
+  --on-estuche: #F3EEE3;
+  --on-estuche-2: #D9D4C8;
+  --gold-bright: #E3BD5B;
   /* texto */
-  --ink: #594A36;
-  --ink-2: #6E5D45;
-  --ink-3: #7A6850;
-  --on-dark: #594A36;
-  --on-dark-2: #6E5D45;
-  /* texto sobre botones rellenos (marrón, rojo) */
-  --on-ink: #FFFBF2;
+  --ink: #141210;
+  --ink-2: #3A3732;
+  --ink-3: #55524C;
+  --on-dark: #141210;
+  --on-dark-2: #3A3732;
+  /* texto sobre botones rellenos (negro, rojo) */
+  --on-ink: #F3EEE3;
   /* oro */
   --gold: #C99A24;
-  --gold-deep: #7E5D0E;
-  --gold-soft: #F3E2B3;
+  --gold-deep: #8A6414;
+  --gold-soft: #F1E3B8;
   /* semánticos */
-  --success: #3F6B4A;
+  --success: #2F6B45;
   --danger: #A3392F;
   --danger-on-dark: #A3392F;
   --warning: #8A5C0A;
@@ -51,6 +58,12 @@
   --color-on-dark: var(--on-dark);
   --color-on-dark-2: var(--on-dark-2);
   --color-on-ink: var(--on-ink);
+  --color-estuche: var(--estuche);
+  --color-estuche-2: var(--estuche-2);
+  --color-estuche-line: var(--estuche-line);
+  --color-on-estuche: var(--on-estuche);
+  --color-on-estuche-2: var(--on-estuche-2);
+  --color-gold-bright: var(--gold-bright);
   --color-gold: var(--gold);
   --color-gold-deep: var(--gold-deep);
   --color-gold-soft: var(--gold-soft);
@@ -59,8 +72,8 @@
   --color-danger-on-dark: var(--danger-on-dark);
   --color-warning: var(--warning);
 
-  --font-display: var(--font-bodoni), "Bodoni Moda", Georgia, serif;
-  --font-sans: var(--font-manrope), "Manrope", ui-sans-serif, sans-serif;
+  --font-display: var(--font-jost, var(--font-bodoni)), "Jost", Georgia, serif;
+  --font-sans: var(--font-jost, var(--font-manrope)), "Manrope", ui-sans-serif, sans-serif;
 
   --ease-out-soft: var(--ease-out);
   --radius-card: 4px;
@@ -84,13 +97,26 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* ---------- superficies ---------- */
 .velvet {
-  background:
-    radial-gradient(120% 80% at 50% 0%, #FFFDF7 0%, transparent 65%),
-    var(--velvet);
+  background: radial-gradient(120% 80% at 50% 0%, var(--surface) 0%, transparent 65%), var(--velvet);
   color: var(--on-dark);
 }
-.studio { background: radial-gradient(120% 90% at 50% 30%, #FFFDF8 0%, var(--cream) 70%, #EADFCB 100%); }
-.velvet-photo { background: radial-gradient(110% 90% at 50% 35%, #FFFDF8 0%, #FBF4E6 70%, #F6ECD8 100%); }
+.studio { background: radial-gradient(120% 90% at 50% 30%, var(--surface) 0%, var(--cream) 70%, var(--velvet-2) 100%); }
+.velvet-photo { background: radial-gradient(110% 90% at 50% 35%, var(--surface) 0%, var(--cream) 75%, var(--velvet-2) 100%); }
+/* Estuche negro (barra del logo y recuadro del inicio). Dentro, el dorado de texto se aclara para leerse. */
+.estuche {
+  background: radial-gradient(110% 80% at 50% 0%, var(--estuche-2) 0%, transparent 70%), var(--estuche);
+  color: var(--on-estuche);
+  --gold-deep: var(--gold-bright);
+  --line: var(--estuche-line);
+}
+.estuche :focus-visible { outline-color: var(--gold-bright); }
+.estuche-photo { background: radial-gradient(closest-side, #2E281F 0%, transparent 100%); }
+/* Botón dorado (CTA del estuche) */
+.btn-gold { background: linear-gradient(90deg, #C99A24, #E9C46A); color: var(--estuche); }
+.btn-gold:hover { background: linear-gradient(90deg, #D4A63A, #EECF7E); }
+/* Tienda: títulos grandes en mayúsculas espaciadas (estilo B) */
+.tienda h1.font-display, .tienda h2.font-display { text-transform: uppercase; letter-spacing: .04em; font-weight: 500; }
+.tienda .font-display em { font-style: normal; }
 
 /* Dispositivo ownable: filete dorado doble (marco de certificado) */
 .filete-doble { position: relative; }

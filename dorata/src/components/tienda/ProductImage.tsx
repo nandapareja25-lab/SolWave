@@ -1,12 +1,12 @@
 import { Jewel } from "@/components/brand/Jewel";
 import type { ImageRef } from "@/server/types";
 
-type Props = { image: ImageRef; surface?: "studio" | "velvet"; className?: string; sizes?: string; priority?: boolean };
+type Props = { image: ImageRef; surface?: "studio" | "velvet" | "estuche"; className?: string; sizes?: string; priority?: boolean };
 
 /** Foto real si existe (variantes WebP del Storage); si no, ilustración sobre fondo de estudio. */
 export function ProductImage({ image, surface = "studio", className = "", priority }: Props) {
   return (
-    <div className={`relative grid place-items-center overflow-hidden ${surface === "velvet" ? "velvet-photo" : "studio"} ${className}`} role="img" aria-label={image.alt}>
+    <div className={`relative grid place-items-center overflow-hidden ${surface === "estuche" ? "estuche-photo" : surface === "velvet" ? "velvet-photo" : "studio"} ${className}`} role="img" aria-label={image.alt}>
       {image.url ? (
         // eslint-disable-next-line @next/next/no-img-element -- variantes ya optimizadas al subir
         <img src={image.url} alt="" className="absolute inset-0 h-full w-full object-cover" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" />

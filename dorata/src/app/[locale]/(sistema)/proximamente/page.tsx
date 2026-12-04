@@ -26,14 +26,14 @@ export default async function ComingSoonPage({ params }: { params: Promise<{ loc
 
   return (
     <div className="flex flex-1 flex-col">
-      {/* Banda champán con el logo */}
-      <section className="velvet px-4 pb-8 pt-8">
-        <div className="mx-auto flex max-w-lg flex-col items-center">
+      {/* Estuche negro con el logo (estilo B2) */}
+      <section className="bg-surface px-4 pt-4">
+        <div className="estuche mx-auto flex max-w-lg flex-col items-center rounded-[6px] px-4 pb-6 pt-6">
           <Logo logoUrl={settings.logoUrl} tone="dark" size="md" className="rise" />
-          <ProductImage image={{ url: null, illustration: "chain", alt: "Cadena en oro laminado 18K" }} surface="velvet" priority className="rise rise-1 filete-doble mt-4 h-[120px] w-full rounded-[4px] md:h-[260px]" />
+          <ProductImage image={{ url: null, illustration: "chain", alt: "Cadena en oro laminado 18K" }} surface="estuche" priority className="rise rise-1 mt-4 h-[120px] w-full rounded-[4px] md:h-[260px]" />
         </div>
       </section>
-      <div className="ivory-glow flex-1 px-4 pb-12 pt-8">
+      <div className="flex-1 bg-surface px-4 pb-12 pt-8">
         <div className="mx-auto flex max-w-lg flex-col items-center text-center">
           <p className="rise rise-2 text-[12px] font-semibold uppercase tracking-[.2em] text-gold-deep">{t("eyebrow")}</p>
           <h1 className="rise rise-2 mt-2 font-display text-[32px] leading-[1.1]">{t("title")}</h1>

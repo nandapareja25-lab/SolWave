@@ -19,7 +19,7 @@ type OrderEmail = {
 };
 
 const esc = (s: string | null | undefined) => (s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-const C = { ink: "#594A36", soft: "#8A7A63", gold: "#9A7418", line: "#EADFC8", bg: "#FFFBF2", card: "#FFFFFF" };
+const C = { ink: "#141210", soft: "#55524C", gold: "#8A6414", line: "#E6E1D6", bg: "#F5F3EE", card: "#FFFFFF" };
 
 function layout(title: string, intro: string, body: string, o: OrderEmail): string {
   const help = [o.store.whatsapp && `WhatsApp ${esc(o.store.whatsapp)}`, o.store.contact_email && esc(o.store.contact_email)].filter(Boolean).join(" · ");
@@ -67,7 +67,7 @@ export function orderConfirmationEmail(o: OrderEmail) {
 export function orderShippedEmail(o: OrderEmail) {
   const s = o.shipment;
   const track = s?.tracking_url
-    ? `<tr><td style="padding:0 24px 8px"><a href="${esc(s.tracking_url)}" style="display:inline-block;background:${C.ink};color:#FFFBF2;text-decoration:none;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;padding:14px 24px;border-radius:999px">Seguir mi pedido</a></td></tr>`
+    ? `<tr><td style="padding:0 24px 8px"><a href="${esc(s.tracking_url)}" style="display:inline-block;background:${C.ink};color:#F3EEE3;text-decoration:none;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;padding:14px 24px;border-radius:999px">Seguir mi pedido</a></td></tr>`
     : "";
   const info = s && (s.carrier || s.tracking_number) ? `Va con ${esc([s.carrier, s.tracking_number && `guía ${s.tracking_number}`].filter(Boolean).join(", "))}.` : "";
   return {

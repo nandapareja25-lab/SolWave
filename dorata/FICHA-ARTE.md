@@ -1,6 +1,16 @@
 # FICHA DE DIRECCIÓN DE ARTE — Maxlo
 
-## ⚑ CAMBIO DE IDENTIDAD DECIDIDO POR LA DUEÑA (4-dic-2026) — MANDA SOBRE TODO LO DE ABAJO
+## ⚑ ESTILO B2 "NOCHE DORADA, ESTUCHE" — ELEGIDO POR LA DUEÑA (5-dic-2026) — MANDA SOBRE TODO LO DE ABAJO
+- Motivo: "se ve pálido, no se ve de lujo, no me gusta el marrón, no se ven bien los tonos de los textos". Eligió B con menos negro → **B2**.
+- Comparativas: `direcciones-abc-v2.html`, `direcciones-b-ajuste.html` · capturas `docs/capturas/estilos-v2/` · aplicado: `docs/capturas/estilo-b2/`.
+- **Negro SOLO en 2 lugares**: barra del logo (header) y el recuadro "estuche" del inicio / Próximamente (`.estuche`, `#141210`, radio 6px, rodeado de blanco). Todo lo demás blanco.
+- Base blanca `#FFFFFF` · superficie suave `#F5F3EE` (tarjetas garantía, sets, menú, pie) · `#ECE8DF` · líneas `#E6E1D6` / `#DDD7CA`.
+- Texto casi negro, **cero marrón**: `#141210` / `#3A3732` / `#55524C`. Sobre el estuche: `#F3EEE3` / `#D9D4C8`.
+- Dorado: decorativo `#C99A24` · texto dorado sobre blanco `#8A6414` · texto dorado sobre negro `#E3BD5B` (`.estuche` lo cambia solo) · CTA del estuche = botón dorado degradado `#C99A24→#E9C46A` con texto negro (`.btn-gold`).
+- Tipografía tienda: **Jost** (una sola familia; títulos grandes en MAYÚSCULAS con tracking .04em, peso 500). El panel privado sigue con Bodoni Moda + Manrope.
+- Botones secundarios: negro `#141210` con texto `#F3EEE3`. Logo sin modificar (brilla sobre el negro de la barra).
+
+## (Histórico, reemplazado el 5-dic-2026 por B2) Identidad luminosa del 4-dic-2026
 - "No quiero que predomine el negro." Tienda premium, **luminosa, moderna y delicada**, acorde con el logo y los empaques.
 - Colores fijados por la dueña: **dorado `#C99A24`** · **marfil `#FFFBF2`** · **texto marrón oscuro `#594A36`**.
 - Se eliminan las bandas oscuras: las antiguas superficies "terciopelo" pasan a **champán `#F8EFDC`** (elevado `#F3E7CC`, línea `#E3D2AE`).

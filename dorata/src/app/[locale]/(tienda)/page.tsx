@@ -44,41 +44,41 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     <>
       <Reveal />
       {/* ───────── 1 · HERO (marfil luminoso con dorado) ───────── */}
-      <section aria-labelledby="hero-title" className="ivory-glow overflow-hidden border-b border-line">
-        <div className="mx-auto grid max-w-6xl md:grid-cols-2 md:items-center md:gap-12 md:px-8 md:py-16">
+      <section aria-labelledby="hero-title" className="bg-surface px-4 pb-8 pt-4 md:px-8 md:py-12">
+        {/* Estuche negro: el único bloque oscuro de la página (estilo B2 elegido por la dueña) */}
+        <div className="estuche mx-auto grid max-w-6xl overflow-hidden rounded-[6px] md:grid-cols-2 md:items-center md:gap-12 md:p-12">
           {hero ? (
             <Link href={`/${hero.categorySlug}/${hero.slug}`} className="rise block" aria-label={hero.name}>
-              <ProductImage image={hero.image} priority className="filete-doble h-[200px] md:h-[520px] md:rounded-[4px]" />
+              <ProductImage image={hero.image} priority className="h-[200px] md:h-[440px] md:rounded-[4px]" />
             </Link>
           ) : (
-            <ProductImage image={{ url: null, illustration: "chain", alt: "Cadena en oro laminado 18K" }} surface="velvet" priority className="rise filete-doble h-[200px] md:h-[440px] md:rounded-[4px]" />
+            <ProductImage image={{ url: null, illustration: "chain", alt: "Cadena en oro laminado 18K" }} surface="estuche" priority className="rise h-[180px] md:h-[400px] md:rounded-[4px]" />
           )}
-          <div className="px-4 pb-8 pt-4 md:px-0 md:py-0">
-            <p className="rise rise-1 text-[12px] font-semibold uppercase tracking-[.2em] text-gold-deep">{t("heroEyebrow")}</p>
-            <h1 id="hero-title" className="rise rise-2 mt-2 font-display text-[36px] leading-[1.08] tracking-[-0.01em] md:text-[56px]">
+          <div className="px-5 pb-6 pt-4 md:px-0 md:py-0">
+            <p className="rise rise-1 text-[12px] font-medium uppercase tracking-[.24em] text-gold-deep">{t("heroEyebrow")}</p>
+            <h1 id="hero-title" className="rise rise-2 mt-3 font-display text-[30px] leading-[1.1] md:text-[48px]">
               {t("heroTitleA")} <em className="text-gold-deep">{t("heroTitleB")}</em> {t("heroTitleC")}
             </h1>
-            <p className="rise rise-3 mt-4 max-w-md text-[15px] leading-[1.55] text-ink-2">{shortW && longW ? t("heroSubWarranty", { short: years(shortW.months), long: years(longW.months) }) : t("heroSub")}</p>
+            <p className="rise rise-3 mt-4 max-w-md text-[15px] leading-[1.55] text-on-estuche-2">{shortW && longW ? t("heroSubWarranty", { short: years(shortW.months), long: years(longW.months) }) : t("heroSub")}</p>
             <div className="rise rise-4 mt-6 flex flex-col gap-2 sm:flex-row">
               {/* Sin piezas publicadas no se manda a nadie a un catálogo vacío: el botón lleva al aviso de apertura. */}
               {home.featured.length > 0 || !settings.newsletterEnabled ? (
-                <Link href="/tienda" className="press flex h-[52px] items-center justify-center gap-2 rounded-full bg-ink px-8 text-[15px] font-semibold text-on-ink hover:bg-ink/90">
+                <Link href="/tienda" className="press btn-gold flex h-[52px] items-center justify-center gap-2 rounded-full px-8 text-[15px] font-semibold uppercase tracking-[.06em]">
                   {t("heroCta")} <ArrowRight aria-hidden="true" size={18} />
                 </Link>
               ) : (
-                <a href="#novedades" className="press flex h-[52px] items-center justify-center gap-2 rounded-full bg-ink px-8 text-[15px] font-semibold text-on-ink hover:bg-ink/90">
+                <a href="#novedades" className="press btn-gold flex h-[52px] items-center justify-center gap-2 rounded-full px-8 text-[15px] font-semibold uppercase tracking-[.06em]">
                   {t("heroCtaSoon")} <ArrowRight aria-hidden="true" size={18} />
                 </a>
               )}
             </div>
           </div>
         </div>
-        {trust.length >= 2 && <p className="border-t border-line px-4 py-3 text-center text-[12px] font-medium uppercase tracking-[.12em] text-gold-deep">{trust.join(" · ")}</p>}
-        <div className="hairline-gold" />
+        {trust.length >= 2 && <p className="mx-auto mt-4 max-w-6xl text-center text-[12px] font-medium uppercase tracking-[.12em] text-gold-deep">{trust.join(" · ")}</p>}
       </section>
 
       {/* ───────── 2 · CATEGORÍAS circulares (de la opción A) ───────── */}
-      <section aria-labelledby="cats-title" className="pt-8">
+      <section aria-labelledby="cats-title" className="pt-2">
         <h2 id="cats-title" className="sr-only">{t("categoriesTitle")}</h2>
         <ul className={`rail mx-auto max-w-6xl gap-4 pb-2 pt-2 md:justify-center ${stories.length <= 4 ? "justify-center" : ""}`}>
           {stories.map((c) => (

@@ -6,7 +6,7 @@ import { type Announcement, type AnnouncementItem, marqueeDurationSeconds, viewA
 import { countdownParts, formatCountdown, msToNextSecond } from "@/lib/countdown";
 
 const STYLE_CLASS: Record<Announcement["style"], string> = {
-  black: "bg-velvet text-on-dark [--ann-accent:var(--gold)]",
+  black: "bg-estuche text-on-estuche [--ann-accent:var(--gold-bright)]",
   gold: "bg-gold text-ink [--ann-accent:var(--ink)]",
   cream: "bg-cream text-ink border-b border-line [--ann-accent:var(--gold-deep)]",
   white: "bg-surface text-ink border-b border-line [--ann-accent:var(--gold-deep)]",

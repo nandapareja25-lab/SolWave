@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: { default: "Panel · Maxlo", template: "%s · Panel Maxlo" },
   robots: { index: false, follow: false },
 };
-export const viewport: Viewport = { themeColor: "#FFFBF2", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#FFFFFF", width: "device-width", initialScale: 1 };
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (
