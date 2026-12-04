@@ -67,7 +67,12 @@
     "trustShipping": "Envíos en EE. UU.",
     "benefitShipTitle": "Envíos en Estados Unidos",
     "benefitShipBody": "Ves el costo y el tiempo de entrega antes de pagar.",
-    "benefitPackTitle": "Presentación cuidada"
+    "benefitPackTitle": "Presentación cuidada",
+    "heroSubWarranty": "¿Cansada de joyas doradas que se ponen negras en semanas? Las nuestras tienen garantía de color: {short} en piezas terminadas y {long} en balinería, incluso en el mar, la piscina y con el sudor.",
+    "warrantyShortScope": "En piezas terminadas",
+    "warrantyLongScope": "En balinería de oro laminado",
+    "waitlistTitle": "Te avisamos cuando abra",
+    "waitlistBody": "Te avisamos por correo el día que abra la tienda."
   },
   "product": {
     "new": "Nuevo",
@@ -184,14 +189,16 @@
   "comingSoon": {
     "eyebrow": "Muy pronto",
     "title": "Oro laminado 18K con garantía de color",
-    "body": "¿Piezas doradas que se ponen negras en semanas? Las nuestras tienen garantía de color: {short} en piezas terminadas y {long} en balinería.",
+    "body": "¿Piezas doradas que se ponen negras en semanas? Las nuestras tienen garantía de color, incluso con piscina, mar, sudor, cremas y lociones.",
     "launch": "Abrimos el {date}",
     "days": "días",
     "hours": "horas",
     "minutes": "minutos",
     "seconds": "segundos",
     "arrived": "Muy pronto abrimos las puertas.",
-    "benefit": "Te avisamos por correo el día que abra la tienda."
+    "benefit": "Te avisamos por correo el día que abra la tienda.",
+    "shortScope": "en piezas terminadas",
+    "longScope": "en balinería de oro laminado"
   },
   "maintenance": {
     "title": "Volvemos en un momento",

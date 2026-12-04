@@ -70,7 +70,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
             {isFuture ? <span aria-disabled="true" title="Aún no llega" className="grid size-11 place-items-center rounded-full border border-line text-ink-3 opacity-50"><ChevronRight aria-hidden="true" size={18} /></span> : <Link href={q({ m: range.next })} aria-label="Mes siguiente" className="press grid size-11 place-items-center rounded-full border border-line"><ChevronRight aria-hidden="true" size={18} /></Link>}
           </div>
           <p className="mt-3 text-center font-display text-[48px] leading-none tabular"><CountUp value={monthCents} format="usd-tag" /></p>
-          <p className="mt-3 text-center text-[14px] text-ink-2">{active.length ? `${active.length} ${active.length === 1 ? "gasto" : "gastos"} este mes` : "Sin gastos este mes"}{allCents > 0 && allCents !== monthCents ? <> · desde el inicio <span className="tabular">{formatUSDTagged(allCents)}</span></> : null}</p>
+          <p className="mt-3 text-center text-[14px] text-ink-2">{active.length ? `${active.length} ${active.length === 1 ? "gasto" : "gastos"} este mes` : "Sin gastos este mes"}{allCents > 0 && allCents !== monthCents ? <> · desde el inicio <span className="tabular">{formatUSDTagged(allCents)}</span></> : allCents === 0 ? " · aún no registras ninguno" : null}</p>
           {perCat.length > 0 && (
             <ul className="mt-5 grid gap-2">
               {perCat.slice(0, 4).map(({ c, cents }) => (
@@ -111,6 +111,16 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
             <div className="rounded-[4px] bg-cream p-4">
               <p className="text-[15px] font-semibold">{filter ? `Sin gastos de ${filter.name.toLowerCase()} en ${monthName(range.key)}` : `Nada registrado en ${monthName(range.key)}`}</p>
               <p className="mt-1 text-[14px] text-ink-2">Anota aquí lo que pagas para operar: anuncios, apps, dominio, transporte… Las joyas, materiales y empaques que compras van en <Link href="/admin/finanzas/compras" className="underline underline-offset-4">Compras</Link>, así nada se cuenta dos veces.</p>
+              {!filter && (
+                <div className="mt-3">
+                  <p className="text-[13px] font-semibold text-ink-2">Registra el primero:</p>
+                  <ul className="mt-2 flex flex-wrap gap-2">
+                    {categories.slice(0, 4).map((c) => (
+                      <li key={c.id}><Link href={`/admin/finanzas/gastos?cat=${c.code}#nuevo-gasto`} className="press inline-flex h-10 items-center gap-1 rounded-full border border-ink/30 bg-surface px-3 text-[13px] font-semibold"><Plus aria-hidden="true" size={14} />{c.name}</Link></li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           ) : (
             <ul className="divide-y divide-line">

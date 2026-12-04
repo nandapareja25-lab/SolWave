@@ -30,6 +30,17 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const shortW = sorted[0];
   const longW = sorted.at(-1);
 
+  // La garantía tiene su propia sección: aquí solo lo que suma (sin repetirla).
+  // Sin piezas publicadas, el formulario final es la lista de espera (lo que promete el botón del hero).
+  const waitlist = home.featured.length === 0;
+  const benefits = [
+            ...(mode.certificatesReady ? [{ Icon: BadgeCheck, title: t("benefitCertTitle"), body: t("benefitCertBody") }] : []),
+            ...(settings.whatsappE164 ? [{ Icon: MessageCircle, title: t("benefitWhatsTitle"), body: t("benefitWhatsBody") }] : []),
+            ...(mode.shippingReady ? [{ Icon: Truck, title: t("benefitShipTitle"), body: t("benefitShipBody") }] : []),
+            ...(settings.packagingNote ? [{ Icon: Gift, title: t("benefitPackTitle"), body: settings.packagingNote }] : []),
+            ...(mode.canSell ? [{ Icon: Lock, title: t("benefitPayTitle"), body: t("benefitPayBody") }] : []),
+          ].filter((b) => b.body);
+
   return (
     <>
       <Reveal />
@@ -48,7 +59,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <h1 id="hero-title" className="rise rise-2 mt-2 font-display text-[36px] leading-[1.08] tracking-[-0.01em] md:text-[56px]">
               {t("heroTitleA")} <em className="text-gold-deep">{t("heroTitleB")}</em> {t("heroTitleC")}
             </h1>
-            <p className="rise rise-3 mt-4 max-w-md text-[15px] leading-[1.55] text-ink-2">{t("heroSub")}</p>
+            <p className="rise rise-3 mt-4 max-w-md text-[15px] leading-[1.55] text-ink-2">{shortW && longW ? t("heroSubWarranty", { short: years(shortW.months), long: years(longW.months) }) : t("heroSub")}</p>
             <div className="rise rise-4 mt-6 flex flex-col gap-2 sm:flex-row">
               {/* Sin piezas publicadas no se manda a nadie a un catálogo vacío: el botón lleva al aviso de apertura. */}
               {home.featured.length > 0 || !settings.newsletterEnabled ? (
@@ -103,10 +114,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </p>
             <h2 id="warranty-title" className="mt-2 font-display text-[28px] leading-[1.1]">{t("warrantyTitle")}</h2>
             <div className="mt-6 grid grid-cols-2 gap-2">
-              {[shortW, longW].map((w) => (
+              {([[shortW, t("warrantyShortScope")], [longW, t("warrantyLongScope")]] as const).map(([w, scope]) => (
                 <div key={w.code} className="rounded-[4px] bg-velvet-2 p-4">
-                  <p className="font-display text-[32px] leading-none text-gold-deep">{years(w.months)}</p>
-                  <p className="mt-2 text-[13px] leading-[1.4] text-on-dark-2">{w.categoryNames.length ? `${joinEs(w.categoryNames).replace(/^./, (c) => c.toUpperCase())}` : "Garantía de color"}</p>
+                  <p className="font-display text-[28px] leading-none text-gold-deep">{years(w.months)}</p>
+                  <p className="mt-2 text-[13px] leading-[1.4] text-on-dark-2">{w.categoryNames.length ? `${joinEs(w.categoryNames).replace(/^./, (c) => c.toUpperCase())}` : scope}</p>
                 </div>
               ))}
             </div>
@@ -166,17 +177,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       {/* ───────── 8 · BENEFICIOS (claro) ───────── */}
+      {benefits.length >= 2 && (
       <section data-reveal aria-labelledby="benefits-title" className="mx-auto max-w-6xl px-4 pt-16">
         <SectionHeading id="benefits-title" title={t("benefitsTitle")} />
         <ul className="grid gap-2 md:grid-cols-2">
-          {[
-            ...(mode.certificatesReady ? [{ Icon: BadgeCheck, title: t("benefitCertTitle"), body: t("benefitCertBody") }] : []),
-            { Icon: ShieldCheck, title: t("benefitWarrantyTitle"), body: shortW && longW ? t("benefitWarrantyBody", { short: years(shortW.months), long: years(longW.months) }) : "" },
-            ...(settings.whatsappE164 ? [{ Icon: MessageCircle, title: t("benefitWhatsTitle"), body: t("benefitWhatsBody") }] : []),
-            ...(mode.shippingReady ? [{ Icon: Truck, title: t("benefitShipTitle"), body: t("benefitShipBody") }] : []),
-            ...(settings.packagingNote ? [{ Icon: Gift, title: t("benefitPackTitle"), body: settings.packagingNote }] : []),
-            ...(mode.canSell ? [{ Icon: Lock, title: t("benefitPayTitle"), body: t("benefitPayBody") }] : []),
-          ].filter((b) => b.body).map(({ Icon, title, body }) => (
+          {benefits.map(({ Icon, title, body }) => (
             <li key={title} className="flex items-center gap-4 rounded-[4px] border border-line bg-surface p-4">
               <span className="grid size-11 shrink-0 place-items-center rounded-full bg-gold/15 text-gold-deep"><Icon aria-hidden="true" size={20} strokeWidth={1.5} /></span>
               <div><p className="text-[15px] font-semibold">{title}</p><p className="text-[14px] text-ink-2">{body}</p></div>
@@ -184,6 +189,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           ))}
         </ul>
       </section>
+      )}
 
       {/* Testimonios: solo con reseñas reales publicadas (settings.testimonialsEnabled) — hoy no hay. */}
 
@@ -213,9 +219,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {settings.newsletterEnabled && (
         <section id="novedades" aria-labelledby="news-title" className="scroll-mt-20 bg-cream px-4 py-12">
           <div className="mx-auto max-w-md text-center">
-            <h2 id="news-title" className="font-display text-[28px] leading-[1.1]">{t("newsletterTitle")}</h2>
-            <p className="mb-6 mt-2 text-[15px] text-ink-2">{t("newsletterBody")}</p>
-            <NewsletterForm labels={await newsletterLabels()} source="footer" />
+            <h2 id="news-title" className="font-display text-[28px] leading-[1.1]">{t(waitlist ? "waitlistTitle" : "newsletterTitle")}</h2>
+            <p className="mb-6 mt-2 text-[15px] text-ink-2">{t(waitlist ? "waitlistBody" : "newsletterBody")}</p>
+            <NewsletterForm labels={await newsletterLabels(waitlist)} source={waitlist ? "waitlist" : "footer"} />
           </div>
         </section>
       )}

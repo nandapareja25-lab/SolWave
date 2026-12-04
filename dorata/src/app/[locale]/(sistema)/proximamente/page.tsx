@@ -30,14 +30,14 @@ export default async function ComingSoonPage({ params }: { params: Promise<{ loc
       <section className="velvet px-4 pb-8 pt-8">
         <div className="mx-auto flex max-w-lg flex-col items-center">
           <Logo logoUrl={settings.logoUrl} tone="dark" size="md" className="rise" />
-          <ProductImage image={{ url: null, illustration: "chain", alt: "Cadena en oro laminado 18K" }} surface="velvet" priority className="rise rise-1 filete-doble mt-4 h-[200px] w-full rounded-[4px] md:h-[260px]" />
+          <ProductImage image={{ url: null, illustration: "chain", alt: "Cadena en oro laminado 18K" }} surface="velvet" priority className="rise rise-1 filete-doble mt-4 h-[150px] w-full rounded-[4px] md:h-[260px]" />
         </div>
       </section>
       <div className="ivory-glow flex-1 px-4 pb-12 pt-8">
         <div className="mx-auto flex max-w-lg flex-col items-center text-center">
           <p className="rise rise-2 text-[12px] font-semibold uppercase tracking-[.2em] text-gold-deep">{t("eyebrow")}</p>
           <h1 className="rise rise-2 mt-2 font-display text-[32px] leading-[1.1]">{t("title")}</h1>
-          <p className="rise rise-3 mt-3 text-[15px] leading-[1.55] text-ink-2">{t("body", { short: formatWarranty(defined[0]?.months), long: formatWarranty(defined.at(-1)?.months) })}</p>
+          <p className="rise rise-3 mt-3 text-[15px] leading-[1.55] text-ink-2">{t("body")}</p>
           <div className="rise rise-3 mt-6 w-full">
             <p className="mb-3 text-[15px]">{t("benefit")}</p>
             <NewsletterForm labels={await newsletterLabels(true)} source="waitlist" />
@@ -50,10 +50,10 @@ export default async function ComingSoonPage({ params }: { params: Promise<{ loc
           )}
           {!target && defined.length > 1 && (
             <div className="rise rise-4 mt-8 grid w-full grid-cols-2 gap-2">
-              {[defined[0]!, defined.at(-1)!].map((w) => (
+              {([[defined[0]!, t("shortScope")], [defined.at(-1)!, t("longScope")]] as const).map(([w, scope]) => (
                 <div key={w.code} className="rounded-[4px] border border-line bg-surface p-4">
-                  <p className="font-display text-[32px] leading-none text-gold-deep">{formatWarranty(w.months)}</p>
-                  <p className="mt-2 text-[13px] leading-[1.4] text-ink-2">de garantía de color{w.categoryNames.length ? ` · ${w.categoryNames.join(", ").toLowerCase()}` : ""}</p>
+                  <p className="font-display text-[28px] leading-none text-gold-deep">{formatWarranty(w.months)}</p>
+                  <p className="mt-2 text-[13px] leading-[1.4] text-ink-2">de garantía de color {scope}</p>
                 </div>
               ))}
             </div>

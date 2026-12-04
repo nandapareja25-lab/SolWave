@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
 import { ActionForm } from "@/components/admin/forms";
-import { Card, Disclosure, btnPrimary, btnSecondary, helpCls, inputCls, labelCls } from "@/components/admin/ui";
+import { Card, Disclosure, btnPrimary, helpCls, inputCls, labelCls } from "@/components/admin/ui";
 import { ConfirmDelete } from "@/components/admin/finance/ConfirmDelete";
 import { CampaignDates } from "@/components/admin/finance/CampaignDates";
 import { CountUp } from "@/components/admin/CountUp";
@@ -48,8 +48,8 @@ export default async function AdsPage() {
         <Card step={1} className="filete-doble p-6!">
           <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Gastado en publicidad</p>
           <p className="mt-2 font-display text-[48px] leading-none tabular"><CountUp value={totalCents} format="usd-tag" /></p>
-          <p className="mt-2 text-[14px] text-ink-2">Solo lo que pagaste de verdad.</p>
-          <Link href="/admin/finanzas/gastos?cat=ads#nuevo-gasto" className={`${camps.length ? btnPrimary : btnSecondary} mt-4 w-full sm:w-auto`}><Plus aria-hidden="true" size={16} /> Registrar un pago de publicidad</Link>
+          <p className="mt-2 text-[14px] text-ink-2">{totalCents > 0 ? "Solo lo que pagaste de verdad, sin porcentajes supuestos." : "Aún no registras pagos. Crea una campaña y anota cada pago para ver cuánto te cuesta cada una."}</p>
+          {camps.length > 0 && <Link href="/admin/finanzas/gastos?cat=ads#nuevo-gasto" className={`${btnPrimary} mt-4 w-full sm:w-auto`}><Plus aria-hidden="true" size={16} /> Registrar un pago de publicidad</Link>}
           {byPlatform.length > 0 && (
             <ul className="mt-4 grid gap-1 text-[14px]">
               {byPlatform.map(([p, v]) => <li key={p} className="flex justify-between gap-3"><span>{PLATFORM[p] ?? p}</span><span className="font-semibold tabular">{formatUSDTagged(v)}</span></li>)}
@@ -58,11 +58,16 @@ export default async function AdsPage() {
           )}
         </Card>
 
-        <Card title={camps.length ? `Campañas (${camps.length})` : "Tu primera campaña"} step={2} className={camps.length ? "" : "lg:hidden"}>
+        <Card title={camps.length ? `Campañas (${camps.length})` : "Tu primera campaña"} step={2}>
           {camps.length === 0 ? (
             <>
-              <p className="mb-4 text-[14px] text-ink-2">Crea la campaña (nombre, dónde y fechas). Después, cada vez que pagues, registras el gasto y eliges la campaña: así ves cuánto te costó cada una.</p>
-              <div className="rounded-[4px] bg-cream p-4 lg:hidden">{form}</div>
+              <ol className="mb-4 grid gap-3 text-[14px]">
+                {["Crea la campaña: nombre, dónde y fechas.", "Paga el anuncio donde lo publiques.", "Registra cada pago y elige la campaña: así ves cuánto te costó cada una."].map((step, i) => (
+                  <li key={step} className="flex items-start gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-gold/15 text-[13px] font-semibold text-gold-deep">{i + 1}</span><span className="pt-0.5">{step}</span></li>
+                ))}
+              </ol>
+              <div className="border-t border-line pt-4 lg:hidden">{form}</div>
+              <p className={`mt-3 ${helpCls}`}>¿Ya pagaste sin campaña? <Link href="/admin/finanzas/gastos?cat=ads#nuevo-gasto" className="font-semibold text-ink underline underline-offset-4">Regístralo en Gastos</Link>.</p>
             </>
           ) : (
             <ul className="divide-y divide-line">
@@ -93,7 +98,7 @@ export default async function AdsPage() {
         </Card>
       </div>
 
-      <Card title="Crear campaña" step={3} className="bg-cream! max-lg:hidden">{form}</Card>
+      <Card title="Crear campaña" step={3} className="max-lg:hidden">{form}</Card>
     </div>
   );
 }

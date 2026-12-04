@@ -160,7 +160,7 @@ dialog.sheet-right[open] { transform: none; }
 @media (prefers-reduced-motion: reduce) { dialog.sheet { transition: none; } }
 
 /* Bordes del marquee que se desvanecen (el texto no aparece "cortado") */
-.marquee-mask { -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 56px), transparent calc(100% - 40px)); mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 56px), transparent calc(100% - 40px)); }
+.marquee-mask { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 56px), transparent calc(100% - 40px)); mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 56px), transparent calc(100% - 40px)); }
 
 @keyframes dorata-fade { from { opacity: 0; } to { opacity: 1; } }
 .fade-in { animation: dorata-fade 200ms var(--ease-out); }

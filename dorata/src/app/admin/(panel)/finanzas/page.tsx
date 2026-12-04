@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ChevronRight } from "lucide-react";
+import { AlertTriangle, ChevronRight, ListChecks } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
 import { isForSale, loadFinanceSettings, loadPricingRows } from "@/server/admin/finance";
 import { Card, Disclosure, helpCls } from "@/components/admin/ui";
@@ -67,30 +67,46 @@ export default async function FinanceSummaryPage() {
   const noPack = rows.filter(isForSale).filter((r) => r.onHand > 0 && r.packagingCents == null);
   const noFx = ((drafts ?? []) as { id: string; reference: string; currency: string; fx_cop_per_usd: number | null }[]).filter((d) => d.currency === "COP" && d.fx_cop_per_usd == null);
   const todo = [
-    ...noFx.map((d) => ({ href: `/admin/finanzas/compras/${d.id}#tasa`, title: `Escribe la tasa de la compra ${d.reference.replace(/-/g, "‑")}`, help: "Sin ella, esas piezas no tienen costo en dólares." })),
-    ...(proposed.length ? [{ href: "/admin/finanzas/precios?f=propuesto", title: `Revisa ${proposed.length} precios propuestos`, help: "Siguen en borrador: no se cobran ni se publican hasta que los apruebes." }] : []),
-    ...(noPack.length ? [{ href: "/admin/finanzas/empaques", title: "Registra el costo de tus empaques", help: `${noPack.length} ${noPack.length === 1 ? "pieza no tiene" : "piezas no tienen"} empaque con costo: su ganancia es provisional.` }] : []),
-    ...(!s.marginsDefined ? [{ href: "/admin/finanzas/ajustes", title: "Define tus márgenes", help: "Para ver los precios competitivo, recomendado y premium." }] : []),
+    ...noFx.map((d) => ({ href: `/admin/finanzas/compras/${d.id}#tasa`, alert: true, title: `Escribe la tasa de la compra ${d.reference.replace(/-/g, "‑")}`, help: "Sin ella, esas piezas no tienen costo en dólares." })),
+    ...(proposed.length ? [{ href: "/admin/finanzas/precios?f=propuesto", alert: false, title: `Revisa ${proposed.length} precios propuestos`, help: "Siguen en borrador: no se cobran ni se publican hasta que los apruebes." }] : []),
+    ...(noPack.length ? [{ href: "/admin/finanzas/empaques", alert: false, title: "Registra el costo de tus empaques", help: `${noPack.length} ${noPack.length === 1 ? "pieza no tiene" : "piezas no tienen"} empaque con costo: su ganancia es provisional.` }] : []),
+    ...(!s.marginsDefined ? [{ href: "/admin/finanzas/ajustes", alert: false, title: "Define tus márgenes", help: "Para ver los precios competitivo, recomendado y premium." }] : []),
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
       {/* 1. Recuperación de la inversión inicial */}
       <Card step={1} className={`filete-doble p-6! md:p-8! lg:col-span-2 ${recoveredPct > 0 ? "shine" : ""}`}>
         <p className={lbl}>Recuperado de tu inversión inicial</p>
         <p className="mt-3 font-display text-[48px] leading-none tabular"><CountUp value={Math.max(o.recovered_cents ?? 0, 0)} format="usd-tag" /></p>
-        <p className="mt-2 text-[14px] text-ink-2">{(o.recovered_cents ?? 0) > 0
+        <p className="mt-2 text-[14px] text-ink-2">{(o.pending_recovery_cents ?? 0) > 0
           ? <>Te falta <strong className="tabular text-ink">{formatUSDTagged(o.pending_recovery_cents ?? 0)}</strong> para recuperar lo que invertiste.</>
-          : <>Meta: recuperar tu inversión inicial.</>}</p>
+          : <>Recuperaste toda tu inversión inicial.</>}</p>
         <div className="mt-4 h-2 overflow-hidden rounded-[2px] bg-cream" role="img" aria-label={`${recoveredPct} % recuperado`}>
           {recoveredPct > 0 && <div className="grow-x h-full rounded-[2px] bg-gold" style={{ width: `${recoveredPct}%` }} />}
         </div>
-        <p className="mt-1 flex justify-between text-[12px] text-ink-2 tabular"><span>{recoveredPct} %</span><span>Meta {formatUSDTagged(o.initial_cents ?? 0)}</span></p>
+        <p className="mt-1 flex justify-between text-[12px] text-ink-2 tabular"><span>{recoveredPct} % de {formatUSDTagged(o.initial_cents ?? 0)}</span></p>
         <p className={`mt-3 ${helpCls}`}>{noSales
           ? "Empieza a subir con tu primera venta cobrada."
           : "Ventas cobradas menos comisiones, envíos y gastos. El costo de las joyas no se resta otra vez: ya está en tu inversión."}
           {(o.recovered_cents ?? 0) < 0 && <span className="text-danger"> Tus gastos superan lo cobrado por {formatUSDTagged(-o.recovered_cents)}.</span>}</p>
       </Card>
+
+      {todo.length > 0 && (
+        <Card title="Qué hacer ahora" step={2} className="bg-cream! lg:col-span-2">
+          <ul className="divide-y divide-line">
+            {todo.map((t, i) => (
+              <li key={t.href + t.title}>
+                <Link href={t.href} className="press flex min-h-14 items-center gap-3 py-2">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gold/15 text-gold-deep">{t.alert ? <AlertTriangle aria-hidden="true" size={16} /> : <ListChecks aria-hidden="true" size={16} />}</span>
+                  <span className="min-w-0 flex-1">{i === 0 && todo.length > 1 && <span className="mb-1 inline-block rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-on-ink">Primero</span>}<span className="block text-[14px] font-semibold">{t.title}</span><span className="block text-[14px] text-ink-2">{t.help}</span></span>
+                  <ChevronRight aria-hidden="true" size={18} className="shrink-0 text-ink-3" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       {/* 2. Inversión */}
       <Card title="Tu inversión" step={2}>
@@ -181,21 +197,6 @@ export default async function FinanceSummaryPage() {
         </>
       )}
 
-      {todo.length > 0 && (
-        <Card title="Qué hacer ahora" step={6} className="bg-cream! lg:col-span-2">
-          <ul className="divide-y divide-line">
-            {todo.map((t, i) => (
-              <li key={t.href + t.title}>
-                <Link href={t.href} className="press flex min-h-14 items-center gap-3 py-2">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gold/15 text-gold-deep"><AlertTriangle aria-hidden="true" size={16} /></span>
-                  <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold">{t.title}{i === 0 && todo.length > 1 && <span className="ml-2 rounded-full bg-ink px-2 py-0.5 align-middle text-[11px] font-semibold text-on-ink">Primero</span>}</span><span className="block text-[14px] text-ink-2">{t.help}</span></span>
-                  <ChevronRight aria-hidden="true" size={18} className="shrink-0 text-ink-3" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { ChevronRight } from "lucide-react";
 
 const TABS = [
   { href: "/admin/finanzas", label: "Resumen" },
@@ -23,7 +24,7 @@ export function FinanceTabs() {
   useEffect(() => { const box = ref.current; const el = box?.querySelector<HTMLElement>("[aria-current=page]"); if (box && el) box.scrollLeft = el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2; }, [path]);
   return (
     <nav aria-label="Secciones de finanzas" className="relative -mx-4 mb-5 sm:mx-0">
-      <ul ref={ref} className="flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+      <ul ref={ref} className="flex gap-2 overflow-x-auto pl-4 pr-14 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
         {TABS.map((t) => {
           const on = t.href === "/admin/finanzas" ? path === t.href : path.startsWith(t.href);
           return (
@@ -36,7 +37,7 @@ export function FinanceTabs() {
           );
         })}
       </ul>
-      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-ivory sm:hidden" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 flex w-14 items-center justify-end bg-gradient-to-l from-ivory from-40% pr-1 text-ink-2 sm:hidden"><ChevronRight size={18} /></span>
     </nav>
   );
 }

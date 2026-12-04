@@ -28,6 +28,7 @@ export function ExpenseForm({ categories, campaigns, today, initialCategory, ini
   const [dup, setDup] = useState(false);
   const [amt, setAmt] = useState("");
   const [fx, setFx] = useState("");
+  const [date, setDate] = useState(today);
   const current = categories.find((c) => c.id === cat);
   const isAds = current?.code === "ads";
 
@@ -39,7 +40,9 @@ export function ExpenseForm({ categories, campaigns, today, initialCategory, ini
     const close = d.querySelector<HTMLButtonElement>("[data-close-details]");
     const onClose = () => { d.open = false; d.querySelector("summary")?.focus(); };
     close?.addEventListener("click", onClose);
-    return () => close?.removeEventListener("click", onClose);
+    const onHash = () => { if (window.location.hash === `#${d.id}`) { d.open = true; d.scrollIntoView({ block: "start" }); } };
+    window.addEventListener("hashchange", onHash);
+    return () => { close?.removeEventListener("click", onClose); window.removeEventListener("hashchange", onHash); };
   }, []);
 
   useEffect(() => {
@@ -48,6 +51,7 @@ export function ExpenseForm({ categories, campaigns, today, initialCategory, ini
     setDup(!!state.duplicate);
     msgRef.current?.focus();
     if (state.ok) {
+      setDate(today);
       formRef.current?.reset();
       setCat(""); setCurrency("USD"); setFile(null); setPath(""); setAmt(""); setFx("");
     } else if (path) {
@@ -84,7 +88,8 @@ export function ExpenseForm({ categories, campaigns, today, initialCategory, ini
         </select>
       </label>
       {current?.help && <p className={`-mt-2 ${helpCls}`}>{current.help}</p>}
-      <label className={labelCls}>Fecha del pago<input name="incurred_on" type="date" required defaultValue={today} max={today} className={`${inputCls} min-w-0`} /></label>
+      <label className={labelCls}>Fecha del pago<input name="incurred_on" type="date" required value={date} onChange={(e) => setDate(e.target.value)} max={today} className={`${inputCls} min-w-0`} />
+        {/^\d{4}-\d{2}-\d{2}$/.test(date) && <span className={`${helpCls} font-normal`}>{new Date(`${date}T12:00:00`).toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span>}</label>
       {isAds && (
         <label className={labelCls}>Campaña
           {campaigns.length ? (
