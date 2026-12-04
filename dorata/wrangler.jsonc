@@ -18,8 +18,14 @@
   "vars": {
     // Públicas por diseño (la seguridad la dan las reglas RLS de la base):
     "NEXT_PUBLIC_SUPABASE_URL": "https://rsjbhvlfqlpqethplawp.supabase.co",
-    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_cGUFaUFw59_9-s2-87fmNw_l4ka8GTx"
-  }
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_cGUFaUFw59_9-s2-87fmNw_l4ka8GTx",
+    "NEXT_PUBLIC_SITE_URL": "https://maxlojewelry.com"
+  },
+  // Dominio definitivo (comprado por la dueña, zona en Cloudflare)
+  "routes": [
+    { "pattern": "maxlojewelry.com", "custom_domain": true },
+    { "pattern": "www.maxlojewelry.com", "custom_domain": true }
+  ]
   // SECRETOS (nunca aquí): SUPABASE_SECRET_KEY, STORE_PREVIEW_TOKEN, TURNSTILE_SECRET_KEY,
   //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY. Variables normales: EMAIL_FROM, NEXT_PUBLIC_SITE_URL
   // → Cloudflare › Workers › mafer-studio › Settings › Variables and Secrets (tipo "Secret").
