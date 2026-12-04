@@ -7,6 +7,7 @@ import { wallTimeToUtc } from "@/lib/tz";
 import type { ActionResult } from "@/components/admin/forms";
 import { stripeConfigured, stripePing } from "@/server/stripe";
 import { callSecretRpc } from "@/server/supabase/rpc";
+import { emailConfigured, sendEmail } from "@/server/email";
 
 const fail = (message: string): ActionResult => ({ ok: false, message });
 const done = (message = "Guardado."): ActionResult => ({ ok: true, message });
@@ -118,4 +119,16 @@ export async function verifyStripe(_p: ActionResult, _f: FormData): Promise<Acti
     await callSecretRpc("system_set_payments_ready", { p_ready: false }).catch(() => {});
     return fail("Stripe no aceptó la clave. Revisa que la clave secreta esté bien copiada en el servidor.");
   }
+}
+
+/** Envía un correo de prueba a tu propio correo; si llega, la tienda marca los correos como listos. */
+export async function testEmail(_p: ActionResult, _f: FormData): Promise<ActionResult> {
+  const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
+  if (!emailConfigured()) return fail("Falta conectar Resend en el servidor (clave y remitente con tu dominio).");
+  const to = auth.user.email;
+  if (!to) return fail("Tu usuario no tiene correo.");
+  const ok = await sendEmail(to, "Prueba de correos de Maxlo", "<p>Si lees esto, los correos de pedidos de Maxlo funcionan.</p>").catch(() => false);
+  await callSecretRpc("system_set_email_ready", { p_ready: ok }).catch(() => {});
+  revalidatePath("/admin/configuracion");
+  return ok ? done(`Enviado a ${to}. Revisa tu bandeja (y la carpeta de spam).`) : fail("Resend no aceptó el envío. Revisa que el dominio esté verificado en Resend.");
 }

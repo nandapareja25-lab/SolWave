@@ -1,6 +1,7 @@
 import { verifyStripeSignature } from "@/lib/stripe-signature";
 import { callSecretRpc } from "@/server/supabase/rpc";
 import { sessionForOrder } from "@/server/stripe";
+import { sendOrderEmail } from "@/server/email";
 
 /**
  * Avisos de Stripe. Solo se aceptan con firma válida (secreto STRIPE_WEBHOOK_SECRET) y cada evento
@@ -31,8 +32,9 @@ export async function POST(req: Request) {
     if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
       const s = await sessionForOrder(sessionId);
       if (s.paid) {
-        await callSecretRpc("checkout_complete", { p: s.rpc });
+        const r = await callSecretRpc<{ order_id: string; created: boolean }>("checkout_complete", { p: s.rpc });
         outcome = "processed";
+        if (r.created) await sendOrderEmail(r.order_id, "confirmation"); // nunca lanza error
       } // sin pagar todavía (pago diferido): llegará async_payment_succeeded
     } else {
       const checkout = await callSecretRpc<string | null>("checkout_by_session", { p_session: sessionId });

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { adminAction } from "@/server/admin/auth";
 import { refundPayment, StripeError } from "@/server/stripe";
+import { sendOrderEmail } from "@/server/email";
 import { parseDollarsToCents } from "@/lib/pricing";
 import type { ActionResult } from "@/components/admin/forms";
 
@@ -108,7 +109,8 @@ export async function shipOrder(_p: ActionResult, form: FormData): Promise<Actio
   const { error } = await auth.sb.rpc("admin_order_ship", { p_order: o.data, p: {
     carrier: s("carrier"), tracking_number: s("tracking_number"), tracking_url: s("tracking_url"), label_cost_cents: label > 0 ? label : null } });
   if (error) return fail(msg(error));
-  refresh(o.data); return done("Marcado como enviado.");
+  await sendOrderEmail(o.data, "shipped");
+  refresh(o.data); return done("Marcado como enviado. Si la clienta dejó correo, le avisamos.");
 }
 
 export async function cancelOrder(_p: ActionResult, form: FormData): Promise<ActionResult> {

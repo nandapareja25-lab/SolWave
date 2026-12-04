@@ -4,7 +4,7 @@ import { Card, areaCls, helpCls, inputCls, labelCls } from "@/components/admin/u
 import { ActionForm } from "@/components/admin/forms";
 import { BUSINESS_TIMEZONES, tzLabel, utcToWallTime } from "@/lib/tz";
 import { StoreModeFields, type ReadinessCheck } from "@/components/admin/StoreModeFields";
-import { saveAnalyticsSettings, saveGeneral, saveStoreMode, saveTaxMode, verifyStripe } from "./actions";
+import { saveAnalyticsSettings, saveGeneral, saveStoreMode, saveTaxMode, testEmail, verifyStripe } from "./actions";
 
 export const metadata = { title: "Configuración" };
 
@@ -13,7 +13,7 @@ export default async function StoreConfigPage() {
   const { sb, role } = await requireAdmin("admin");
   const [{ data: s }, { data: b }, { data: readiness }] = await Promise.all([
     sb.from("store_settings").select("store_mode,live_at,maintenance_message,timezone,contact_email,privacy_email,legal_name,whatsapp_e164,social_links,packaging_note,newsletter_enabled").eq("id", 1).single(),
-    sb.from("business_settings").select("cart_abandon_minutes,session_timeout_minutes,analytics_retention_days,tax_mode,payments_ready").eq("id", 1).single(),
+    sb.from("business_settings").select("cart_abandon_minutes,session_timeout_minutes,analytics_retention_days,tax_mode,payments_ready,email_ready").eq("id", 1).single(),
     sb.rpc("admin_store_readiness"),
   ]);
   if (!s) return <p>No se pudo cargar la configuración.</p>;
@@ -84,6 +84,15 @@ export default async function StoreConfigPage() {
               </p>
               <ActionForm action={verifyStripe} submitLabel="Verificar conexión con Stripe" primary>
                 <p className={helpCls}>Comprueba la clave guardada en el servidor sin mover dinero. Con clave de prueba solo se puede comprar desde la vista previa.</p>
+              </ActionForm>
+            </div>
+            <div>
+              <p className="text-[14px] font-semibold">Correos de pedidos (Resend)</p>
+              <p className={`mt-1 text-[14px] ${b.email_ready ? "text-success" : "text-gold-deep"}`}>
+                {b.email_ready ? "Funcionando: tus clientas reciben la confirmación y el aviso de envío." : "Sin verificar: necesita tu dominio verificado en Resend."}
+              </p>
+              <ActionForm action={testEmail} submitLabel="Enviarme un correo de prueba">
+                <p className={helpCls}>Llega a tu propio correo. Es un requisito para abrir la venta.</p>
               </ActionForm>
             </div>
             <ActionForm action={saveTaxMode} submitLabel="Guardar impuestos">

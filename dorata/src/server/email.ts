@@ -1,0 +1,104 @@
+import "server-only";
+import { callSecretRpc } from "@/server/supabase/rpc";
+import { formatUSD } from "@/lib/money";
+
+/**
+ * Correos de pedido con Resend (API por fetch: funciona en Cloudflare y en Node).
+ * Se activan solo con RESEND_API_KEY + EMAIL_FROM (p. ej. "Maxlo <pedidos@tu-dominio.com>") en el servidor.
+ * Sin eso, no se envía nada y la venta sigue normal. Un correo que falla NUNCA tumba un pedido.
+ */
+export const emailConfigured = () => !!process.env.RESEND_API_KEY && !!process.env.EMAIL_FROM;
+
+type OrderEmail = {
+  order_number: number; email: string | null; name: string | null; subtotal_cents: number; discount_cents: number;
+  shipping_cents: number; tax_cents: number; total_cents: number;
+  shipping_address: Record<string, string | null> | null;
+  items: { name: string; variant: string | null; quantity: number; total_cents: number; warranty_months: number }[];
+  shipment: { carrier: string | null; tracking_number: string | null; tracking_url: string | null } | null;
+  store: { contact_email: string | null; whatsapp: string | null; legal_name: string | null };
+};
+
+const esc = (s: string | null | undefined) => (s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+const C = { ink: "#594A36", soft: "#8A7A63", gold: "#9A7418", line: "#EADFC8", bg: "#FFFBF2", card: "#FFFFFF" };
+
+function layout(title: string, intro: string, body: string, o: OrderEmail): string {
+  const help = [o.store.whatsapp && `WhatsApp ${esc(o.store.whatsapp)}`, o.store.contact_email && esc(o.store.contact_email)].filter(Boolean).join(" · ");
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title></head>
+<body style="margin:0;background:${C.bg};font-family:Georgia,'Times New Roman',serif;color:${C.ink}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.bg};padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:${C.card};border:1px solid ${C.line};border-radius:6px">
+<tr><td style="padding:28px 24px 8px;text-align:center;font-size:24px;letter-spacing:.04em;color:${C.ink}">Maxlo</td></tr>
+<tr><td style="padding:0 24px;text-align:center;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:${C.gold}">Oro laminado 18K</td></tr>
+<tr><td style="padding:24px 24px 8px;font-size:22px">${esc(title)}</td></tr>
+<tr><td style="padding:0 24px 16px;font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:${C.ink}">${intro}</td></tr>
+${body}
+<tr><td style="padding:20px 24px 28px;font-family:Arial,sans-serif;font-size:13px;line-height:1.5;color:${C.soft}">
+¿Alguna pregunta? Responde este correo${help ? ` o escríbenos: ${help}` : ""}.<br>${esc(o.store.legal_name ?? "Maxlo")}</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+function itemsTable(o: OrderEmail): string {
+  const row = (l: string, r: string, strong = false) =>
+    `<tr><td style="padding:4px 0;${strong ? "font-weight:bold;font-size:16px" : ""}">${l}</td><td align="right" style="padding:4px 0;${strong ? "font-weight:bold;font-size:16px" : ""}">${r}</td></tr>`;
+  const lines = o.items.map((i) => row(`${esc(i.name)}${i.variant ? ` · ${esc(i.variant)}` : ""} × ${i.quantity}`
+    + (i.warranty_months > 0 ? `<br><span style="font-size:12px;color:${C.soft}">Garantía de color: ${i.warranty_months % 12 === 0 ? `${i.warranty_months / 12} año${i.warranty_months === 12 ? "" : "s"}` : `${i.warranty_months} meses`}</span>` : ""),
+    formatUSD(i.total_cents))).join("");
+  return `<tr><td style="padding:0 24px"><table role="presentation" width="100%" style="font-family:Arial,sans-serif;font-size:14px;color:${C.ink};border-top:1px solid ${C.line};border-bottom:1px solid ${C.line};padding:8px 0">
+${lines}
+${row("Subtotal", formatUSD(o.subtotal_cents))}
+${o.discount_cents > 0 ? row("Descuento", `−${formatUSD(o.discount_cents)}`) : ""}
+${row("Envío", o.shipping_cents > 0 ? formatUSD(o.shipping_cents) : "Gratis")}
+${o.tax_cents > 0 ? row("Sales tax", formatUSD(o.tax_cents)) : ""}
+${row("Total", formatUSD(o.total_cents), true)}
+</table></td></tr>`;
+}
+
+export function orderConfirmationEmail(o: OrderEmail) {
+  const a = o.shipping_address;
+  const addr = a ? [a.name, a.line1, a.line2, [a.city, a.state, a.postal_code].filter(Boolean).join(", ")].filter(Boolean).map(esc).join("<br>") : "";
+  const body = itemsTable(o) + (addr ? `<tr><td style="padding:16px 24px 0;font-family:Arial,sans-serif;font-size:14px;line-height:1.5"><b>Enviamos a:</b><br>${addr}</td></tr>` : "");
+  return {
+    subject: `Recibimos tu pedido #${o.order_number}`,
+    html: layout(`¡Gracias${o.name ? `, ${o.name.split(" ")[0]}` : ""}!`,
+      `Tu pago quedó confirmado. Ya estamos preparando tu pedido <b>#${o.order_number}</b> y te escribiremos cuando salga, con su número de seguimiento.`, body, o),
+  };
+}
+
+export function orderShippedEmail(o: OrderEmail) {
+  const s = o.shipment;
+  const track = s?.tracking_url
+    ? `<tr><td style="padding:0 24px 8px"><a href="${esc(s.tracking_url)}" style="display:inline-block;background:${C.ink};color:#FFFBF2;text-decoration:none;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;padding:14px 24px;border-radius:999px">Seguir mi pedido</a></td></tr>`
+    : "";
+  const info = s && (s.carrier || s.tracking_number) ? `Va con ${esc([s.carrier, s.tracking_number && `guía ${s.tracking_number}`].filter(Boolean).join(", "))}.` : "";
+  return {
+    subject: `Tu pedido #${o.order_number} va en camino`,
+    html: layout("Tu pedido va en camino", `Tu pedido <b>#${o.order_number}</b> ya salió. ${info}`, track + itemsTable(o), o),
+  };
+}
+
+/** Envía por Resend. Devuelve true si se aceptó. */
+export async function sendEmail(to: string, subject: string, html: string, idempotencyKey?: string): Promise<boolean> {
+  if (!emailConfigured()) return false;
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json",
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}) },
+    body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [to], subject, html,
+      ...(process.env.EMAIL_REPLY_TO ? { reply_to: process.env.EMAIL_REPLY_TO } : {}) }),
+  });
+  if (!res.ok) console.error("email_failed", res.status);
+  return res.ok;
+}
+
+/** Correo de un pedido (confirmación o envío). Nunca lanza error: el pedido ya está guardado. */
+export async function sendOrderEmail(orderId: string, kind: "confirmation" | "shipped"): Promise<void> {
+  if (!emailConfigured()) return;
+  try {
+    const o = await callSecretRpc<OrderEmail | null>("order_email_data", { p_order: orderId });
+    if (!o?.email) return;
+    const m = kind === "confirmation" ? orderConfirmationEmail(o) : orderShippedEmail(o);
+    await sendEmail(o.email, m.subject, m.html, `${kind}-${orderId}`);
+  } catch (e) {
+    console.error("order_email_failed", kind, e instanceof Error ? e.message.slice(0, 120) : "unknown");
+  }
+}
