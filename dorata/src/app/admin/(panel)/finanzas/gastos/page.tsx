@@ -76,7 +76,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
               {perCat.slice(0, 4).map(({ c, cents }) => (
                 <li key={c.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 text-[14px]">
                   <span className="truncate">{c.name}</span><span className="tabular font-semibold">{formatUSDTagged(cents)}</span>
-                  <span className="col-span-2 h-2 overflow-hidden rounded-[2px] bg-cream"><span className="grow-x block h-full rounded-[2px] bg-gold-deep" style={{ width: `${Math.max(4, Math.round((cents / monthCents) * 100))}%` }} /></span>
+                  <span className="col-span-2 h-2 overflow-hidden rounded-[2px] bg-cream"><span className="grow-x block h-full rounded-[2px] bg-gold" style={{ width: `${Math.max(4, Math.round((cents / monthCents) * 100))}%` }} /></span>
                 </li>
               ))}
             </ul>
@@ -84,7 +84,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
         </Card>
 
         {/* En el celular: botón principal que despliega el formulario. En computadora: abierto al lado. */}
-        <details id="nuevo-gasto" open={!!sp.cat} className="group rise lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1" style={{ animationDelay: "120ms" }}>
+        <details id="nuevo-gasto" open={!!sp.cat} className="group rise scroll-mt-20 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1" style={{ animationDelay: "120ms" }}>
           <summary className={`${btnPrimary} w-full cursor-pointer list-none group-open:hidden [&::-webkit-details-marker]:hidden`}><Plus aria-hidden="true" size={16} /> Registrar un gasto</summary>
           <section className="rounded-[4px] border border-line bg-surface p-4 shadow-[0_1px_2px_rgb(89_74_54/.06),0_6px_16px_-10px_rgb(89_74_54/.14)] md:p-6">
             <div className="mb-4 flex items-center justify-between gap-3">
@@ -114,9 +114,9 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
               {!filter && (
                 <div className="mt-3">
                   <p className="text-[13px] font-semibold text-ink-2">Registra el primero:</p>
-                  <ul className="mt-2 flex flex-wrap gap-2">
+                  <ul className="mt-2 grid grid-cols-2 gap-2">
                     {categories.slice(0, 4).map((c) => (
-                      <li key={c.id}><Link href={`/admin/finanzas/gastos?cat=${c.code}#nuevo-gasto`} className="press inline-flex h-10 items-center gap-1 rounded-full border border-ink/30 bg-surface px-3 text-[13px] font-semibold"><Plus aria-hidden="true" size={14} />{c.name}</Link></li>
+                      <li key={c.id}><Link href={`/admin/finanzas/gastos?cat=${c.code}#nuevo-gasto`} className="press flex h-10 min-w-0 items-center justify-center gap-1 rounded-full border border-ink/30 bg-surface px-3 text-[13px] font-semibold"><Plus aria-hidden="true" size={14} className="shrink-0" /><span className="truncate">{c.name}</span></Link></li>
                     ))}
                   </ul>
                 </div>

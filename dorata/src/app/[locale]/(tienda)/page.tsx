@@ -14,7 +14,6 @@ import { Reveal } from "@/components/tienda/Reveal";
 
 export const revalidate = 60;
 
-const joinEs = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} y ${xs.at(-1)}`).toLowerCase();
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -49,10 +48,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="mx-auto grid max-w-6xl md:grid-cols-2 md:items-center md:gap-12 md:px-8 md:py-16">
           {hero ? (
             <Link href={`/${hero.categorySlug}/${hero.slug}`} className="rise block" aria-label={hero.name}>
-              <ProductImage image={hero.image} priority className="filete-doble h-[240px] md:h-[520px] md:rounded-[4px]" />
+              <ProductImage image={hero.image} priority className="filete-doble h-[200px] md:h-[520px] md:rounded-[4px]" />
             </Link>
           ) : (
-            <ProductImage image={{ url: null, illustration: "chain", alt: "Cadena en oro laminado 18K" }} surface="velvet" priority className="rise filete-doble h-[240px] md:h-[440px] md:rounded-[4px]" />
+            <ProductImage image={{ url: null, illustration: "chain", alt: "Cadena en oro laminado 18K" }} surface="velvet" priority className="rise filete-doble h-[200px] md:h-[440px] md:rounded-[4px]" />
           )}
           <div className="px-4 pb-8 pt-4 md:px-0 md:py-0">
             <p className="rise rise-1 text-[12px] font-semibold uppercase tracking-[.2em] text-gold-deep">{t("heroEyebrow")}</p>
@@ -81,7 +80,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* ───────── 2 · CATEGORÍAS circulares (de la opción A) ───────── */}
       <section aria-labelledby="cats-title" className="pt-8">
         <h2 id="cats-title" className="sr-only">{t("categoriesTitle")}</h2>
-        <ul className="rail mx-auto max-w-6xl gap-4 pb-2 md:justify-center">
+        <ul className={`rail mx-auto max-w-6xl gap-4 pb-2 pt-2 md:justify-center ${stories.length <= 4 ? "justify-center" : ""}`}>
           {stories.map((c) => (
             <li key={c.slug} className="w-[76px]">
               <Link href={`/${c.slug}`} className="group flex flex-col items-center gap-2 text-center">
@@ -117,7 +116,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               {([[shortW, t("warrantyShortScope")], [longW, t("warrantyLongScope")]] as const).map(([w, scope]) => (
                 <div key={w.code} className="rounded-[4px] bg-velvet-2 p-4">
                   <p className="font-display text-[28px] leading-none text-gold-deep">{years(w.months)}</p>
-                  <p className="mt-2 text-[13px] leading-[1.4] text-on-dark-2">{w.categoryNames.length ? `${joinEs(w.categoryNames).replace(/^./, (c) => c.toUpperCase())}` : scope}</p>
+                  <p className="mt-2 text-[13px] leading-[1.4] text-on-dark-2">{scope}</p>
                 </div>
               ))}
             </div>
@@ -195,7 +194,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* ───────── 9 · REDES (claro, con filete dorado) ───────── */}
       {(settings.social.instagram || settings.social.tiktok) && (
-        <section aria-labelledby="social-title" className="mt-16 border-y border-line bg-surface px-4 py-10">
+        <section aria-labelledby="social-title" className={`${benefits.length >= 2 ? "mt-16 border-t" : ""} border-b border-line bg-surface px-4 py-10`}>
           <div className="mx-auto max-w-xl text-center">
             <h2 id="social-title" className="font-display text-[28px] leading-[1.1]">{t("socialTitle")}</h2>
             <p className="mt-2 text-[14px] text-ink-2">{t("socialBody")}{settings.socialHandle ? <> <strong className="font-semibold text-ink">{settings.socialHandle}</strong></> : null}</p>

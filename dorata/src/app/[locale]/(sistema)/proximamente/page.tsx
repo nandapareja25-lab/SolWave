@@ -30,7 +30,7 @@ export default async function ComingSoonPage({ params }: { params: Promise<{ loc
       <section className="velvet px-4 pb-8 pt-8">
         <div className="mx-auto flex max-w-lg flex-col items-center">
           <Logo logoUrl={settings.logoUrl} tone="dark" size="md" className="rise" />
-          <ProductImage image={{ url: null, illustration: "chain", alt: "Cadena en oro laminado 18K" }} surface="velvet" priority className="rise rise-1 filete-doble mt-4 h-[150px] w-full rounded-[4px] md:h-[260px]" />
+          <ProductImage image={{ url: null, illustration: "chain", alt: "Cadena en oro laminado 18K" }} surface="velvet" priority className="rise rise-1 filete-doble mt-4 h-[120px] w-full rounded-[4px] md:h-[260px]" />
         </div>
       </section>
       <div className="ivory-glow flex-1 px-4 pb-12 pt-8">

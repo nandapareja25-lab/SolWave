@@ -47,7 +47,7 @@ export default async function AdsPage() {
       <div className="grid grid-cols-1 gap-6">
         <Card step={1} className="filete-doble p-6!">
           <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Gastado en publicidad</p>
-          <p className="mt-2 font-display text-[48px] leading-none tabular"><CountUp value={totalCents} format="usd-tag" /></p>
+          <p className={`mt-2 font-display leading-none tabular ${totalCents > 0 ? "text-[48px]" : "text-[32px]"}`}><CountUp value={totalCents} format="usd-tag" /></p>
           <p className="mt-2 text-[14px] text-ink-2">{totalCents > 0 ? "Solo lo que pagaste de verdad, sin porcentajes supuestos." : "Aún no registras pagos. Crea una campaña y anota cada pago para ver cuánto te cuesta cada una."}</p>
           {camps.length > 0 && <Link href="/admin/finanzas/gastos?cat=ads#nuevo-gasto" className={`${btnPrimary} mt-4 w-full sm:w-auto`}><Plus aria-hidden="true" size={16} /> Registrar un pago de publicidad</Link>}
           {byPlatform.length > 0 && (

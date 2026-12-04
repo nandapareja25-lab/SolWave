@@ -89,7 +89,7 @@ export function ExpenseForm({ categories, campaigns, today, initialCategory, ini
       </label>
       {current?.help && <p className={`-mt-2 ${helpCls}`}>{current.help}</p>}
       <label className={labelCls}>Fecha del pago<input name="incurred_on" type="date" required value={date} onChange={(e) => setDate(e.target.value)} max={today} className={`${inputCls} min-w-0`} />
-        {/^\d{4}-\d{2}-\d{2}$/.test(date) && <span className={`${helpCls} font-normal`}>{new Date(`${date}T12:00:00`).toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span>}</label>
+        {/^\d{4}-\d{2}-\d{2}$/.test(date) && <span className="text-[14px] font-normal text-ink">{new Date(`${date}T12:00:00`).toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span>}</label>
       {isAds && (
         <label className={labelCls}>Campaña
           {campaigns.length ? (

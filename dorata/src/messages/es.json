@@ -42,7 +42,7 @@
     "setsTitle": "Sets",
     "setsSub": "Combinaciones que ya lucen juntas. Listas para regalar.",
     "setsCta": "Ver sets",
-    "explainKicker": "Lo que te llevas",
+    "explainKicker": "Lo esencial",
     "explainTitle": "¿Qué es el oro laminado 18K?",
     "explainLayerGold": "Capa de oro 18K",
     "explainLayerBase": "Base metálica",
@@ -72,7 +72,7 @@
     "warrantyShortScope": "En piezas terminadas",
     "warrantyLongScope": "En balinería de oro laminado",
     "waitlistTitle": "Te avisamos cuando abra",
-    "waitlistBody": "Te avisamos por correo el día que abra la tienda."
+    "waitlistBody": "Deja tu correo y te escribimos el día que abramos la tienda."
   },
   "product": {
     "new": "Nuevo",
@@ -178,7 +178,7 @@
     "placeholder": "tucorreo@ejemplo.com",
     "submit": "Unirme",
     "submitting": "Enviando…",
-    "waitlistSubmit": "Quiero el aviso de apertura",
+    "waitlistSubmit": "Avísame cuando abra",
     "success": "Listo. Te escribiremos con las novedades.",
     "waitlistSuccess": "Listo. Recibirás el acceso al lanzamiento y las novedades de Maxlo.",
     "invalid": "Revisa el correo: parece incompleto.",

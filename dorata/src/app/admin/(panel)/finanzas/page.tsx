@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ChevronRight, ListChecks } from "lucide-react";
+import { AlertTriangle, ChevronRight, Package, Percent, Tag } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
 import { isForSale, loadFinanceSettings, loadPricingRows } from "@/server/admin/finance";
 import { Card, Disclosure, helpCls } from "@/components/admin/ui";
@@ -67,10 +67,10 @@ export default async function FinanceSummaryPage() {
   const noPack = rows.filter(isForSale).filter((r) => r.onHand > 0 && r.packagingCents == null);
   const noFx = ((drafts ?? []) as { id: string; reference: string; currency: string; fx_cop_per_usd: number | null }[]).filter((d) => d.currency === "COP" && d.fx_cop_per_usd == null);
   const todo = [
-    ...noFx.map((d) => ({ href: `/admin/finanzas/compras/${d.id}#tasa`, alert: true, title: `Escribe la tasa de la compra ${d.reference.replace(/-/g, "‑")}`, help: "Sin ella, esas piezas no tienen costo en dólares." })),
-    ...(proposed.length ? [{ href: "/admin/finanzas/precios?f=propuesto", alert: false, title: `Revisa ${proposed.length} precios propuestos`, help: "Siguen en borrador: no se cobran ni se publican hasta que los apruebes." }] : []),
-    ...(noPack.length ? [{ href: "/admin/finanzas/empaques", alert: false, title: "Registra el costo de tus empaques", help: `${noPack.length} ${noPack.length === 1 ? "pieza no tiene" : "piezas no tienen"} empaque con costo: su ganancia es provisional.` }] : []),
-    ...(!s.marginsDefined ? [{ href: "/admin/finanzas/ajustes", alert: false, title: "Define tus márgenes", help: "Para ver los precios competitivo, recomendado y premium." }] : []),
+    ...noFx.map((d) => ({ href: `/admin/finanzas/compras/${d.id}#tasa`, Icon: AlertTriangle, title: `Escribe la tasa de la compra ${d.reference.replace(/-/g, "‑")}`, help: "Sin ella, esas piezas no tienen costo en dólares." })),
+    ...(proposed.length ? [{ href: "/admin/finanzas/precios?f=propuesto", Icon: Tag, title: `Revisa ${proposed.length} precios propuestos`, help: "Siguen en borrador: no se cobran ni se publican hasta que los apruebes." }] : []),
+    ...(noPack.length ? [{ href: "/admin/finanzas/empaques", Icon: Package, title: "Registra el costo de tus empaques", help: `${noPack.length} ${noPack.length === 1 ? "pieza no tiene" : "piezas no tienen"} empaque con costo: su ganancia es provisional.` }] : []),
+    ...(!s.marginsDefined ? [{ href: "/admin/finanzas/ajustes", Icon: Percent, title: "Define tus márgenes", help: "Para ver los precios competitivo, recomendado y premium." }] : []),
   ];
 
   return (
@@ -85,7 +85,7 @@ export default async function FinanceSummaryPage() {
         <div className="mt-4 h-2 overflow-hidden rounded-[2px] bg-cream" role="img" aria-label={`${recoveredPct} % recuperado`}>
           {recoveredPct > 0 && <div className="grow-x h-full rounded-[2px] bg-gold" style={{ width: `${recoveredPct}%` }} />}
         </div>
-        <p className="mt-1 flex justify-between text-[12px] text-ink-2 tabular"><span>{recoveredPct} % de {formatUSDTagged(o.initial_cents ?? 0)}</span></p>
+        {recoveredPct > 0 && <p className="mt-1 flex justify-between text-[12px] text-ink-2 tabular"><span>{recoveredPct} % de {formatUSDTagged(o.initial_cents ?? 0)}</span></p>}
         <p className={`mt-3 ${helpCls}`}>{noSales
           ? "Empieza a subir con tu primera venta cobrada."
           : "Ventas cobradas menos comisiones, envíos y gastos. El costo de las joyas no se resta otra vez: ya está en tu inversión."}
@@ -98,8 +98,8 @@ export default async function FinanceSummaryPage() {
             {todo.map((t, i) => (
               <li key={t.href + t.title}>
                 <Link href={t.href} className="press flex min-h-14 items-center gap-3 py-2">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gold/15 text-gold-deep">{t.alert ? <AlertTriangle aria-hidden="true" size={16} /> : <ListChecks aria-hidden="true" size={16} />}</span>
-                  <span className="min-w-0 flex-1">{i === 0 && todo.length > 1 && <span className="mb-1 inline-block rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-on-ink">Primero</span>}<span className="block text-[14px] font-semibold">{t.title}</span><span className="block text-[14px] text-ink-2">{t.help}</span></span>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gold/15 text-gold-deep"><t.Icon aria-hidden="true" size={16} /></span>
+                  <span className="min-w-0 flex-1">{i === 0 && todo.length > 1 && <span className="mb-1 inline-block rounded-[4px] bg-ink px-2 py-0.5 text-[12px] font-semibold text-on-ink">Primero</span>}<span className="block text-[14px] font-semibold">{t.title}</span><span className="block text-[14px] text-ink-2">{t.help}</span></span>
                   <ChevronRight aria-hidden="true" size={18} className="shrink-0 text-ink-3" />
                 </Link>
               </li>
@@ -113,7 +113,7 @@ export default async function FinanceSummaryPage() {
         <dl>
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 pb-1">
             <dt className="text-[14px] font-semibold">Inversión inicial</dt>
-            <dd className="font-display text-[28px] leading-none tabular"><Usd cents={o.initial_cents ?? 0} /></dd>
+            <dd className="text-[24px] font-semibold leading-none tabular"><Usd cents={o.initial_cents ?? 0} /></dd>
             <dd className={`col-span-2 ${helpCls}`}>Dato histórico{closed ? `, cerrado el ${closed}` : ""}: no cambia con compras nuevas.</dd>
           </div>
           <div className="mt-2 grid gap-2">
@@ -145,7 +145,7 @@ export default async function FinanceSummaryPage() {
         <dl>
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 pb-1">
             <dt className="text-[14px] font-semibold">Inventario a costo</dt>
-            <dd className="font-display text-[28px] leading-none tabular"><Usd cents={stockCost} /></dd>
+            <dd className="text-[24px] font-semibold leading-none tabular"><Usd cents={stockCost} /></dd>
           </div>
           <Row label="Joyas" cents={jewelCost} help={costedUnits < totalUnits ? `${costedUnits} de ${totalUnits} unidades tienen costo en dólares.` : `${totalUnits} unidades.`} />
           <Row label="Materiales y empaques" cents={o.materials_stock_cents ?? 0} help="Lo que queda sin usar, al costo de compra." />
