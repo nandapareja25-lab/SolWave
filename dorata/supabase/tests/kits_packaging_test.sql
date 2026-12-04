@@ -109,7 +109,7 @@ begin
   assert (select count(*) from public.packaging_items where unit_cost_usd is null) >= 7, 'insumos con costo pendiente';
   select ads_pct, warranty_reserve_pct, launch_discount_max_pct into b from public.business_settings where id = 1;
   assert b.ads_pct is null and b.warranty_reserve_pct = 5 and b.launch_discount_max_pct = 10, b::text;
-  insert into public.ad_campaigns (name, platform, starts_on, spend_usd) values ('Prueba', 'meta', '2026-12-01', 25.50);
+  insert into public.ad_campaigns (name, platform, starts_on) values ('Prueba', 'meta', '2026-12-01');
   raise notice 'OK S4 — empaques pendientes no valen 0; publicidad sin definir; reserva 5 %% y descuento 10 %%';
 end $$;
 

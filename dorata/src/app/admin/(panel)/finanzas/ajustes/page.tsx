@@ -39,13 +39,13 @@ export default async function FinanceSettingsPage() {
 
         <Card title="Lo que cuesta cada venta" step={2}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className={labelCls}>Publicidad (% de cada venta)
-              <p className="flex min-h-11 items-center text-[15px] font-normal text-ink tabular">{s.adsPct == null ? "Sin definir" : `${s.adsPct}\u00a0%`}</p>
-              <span className={helpCls}>Se define en <Link href="/admin/finanzas/publicidad" className="font-semibold underline underline-offset-4">Publicidad</Link>, junto con lo que gastas en campañas.</span>
+            <div className={labelCls}>Publicidad
+              <p className="flex min-h-11 items-center text-[15px] font-normal text-ink">Sin porcentaje fijo</p>
+              <span className={helpCls}>Se usan tus pagos reales, registrados en <Link href="/admin/finanzas/gastos?c=ads" className="font-semibold underline underline-offset-4">Gastos</Link> por campaña.</span>
             </div>
             <label className={labelCls}>Reserva para garantías (%)
               <input name="warranty_pct" inputMode="decimal" defaultValue={pct(s.warrantyPct)} placeholder="Ej: 5" className={`${inputCls} tabular`} />
-              <span className={helpCls}>Se aparta de cada venta para cubrir cambios por garantía.</span>
+              <span className={helpCls}>Se aparta de cada venta para cubrir garantías. No es un gasto hasta que la uses.</span>
             </label>
             <label className={labelCls}>Descuento de lanzamiento máximo (%)
               <input name="launch_pct" inputMode="decimal" defaultValue={pct(s.launchMaxPct)} placeholder="Ej: 10" className={`${inputCls} tabular`} />

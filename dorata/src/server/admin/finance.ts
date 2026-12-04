@@ -100,6 +100,10 @@ export function financeError(message: string | undefined): string {
   if (m.includes("KIT_COMPONENT_NO_COST")) return `Una pieza del conjunto aún no tiene costo en dólares (${m.split("KIT_COMPONENT_NO_COST:")[1]?.trim() ?? ""}).`;
   if (m.includes("KIT_NOT_AVAILABLE")) return "No hay conjuntos armados disponibles para desarmar.";
   if (m.includes("packaging_items_name") || m.includes("packaging_types_name")) return "Ya existe uno con ese nombre.";
+  if (m.includes("EXPENSE_NO_DELETE")) return "Los gastos no se borran: anúlalo y quedará en el historial.";
+  if (m.includes("EXPENSE_VOIDED")) return "Ese gasto está anulado. Restáuralo primero si necesitas cambiarlo.";
+  if (m.includes("EXPENSE_CAMPAIGN_NOT_ADS")) return "Solo los gastos de Publicidad se asocian a una campaña.";
+  if (m.includes("expenses_amount_positive")) return "El valor debe ser mayor que 0.";
   if (m.includes("FORBIDDEN") || m.includes("42501")) return "Tu rol no permite esta acción.";
   return "No se pudo guardar. Vuelve a intentarlo.";
 }

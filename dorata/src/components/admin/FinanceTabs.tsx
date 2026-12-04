@@ -8,6 +8,7 @@ const TABS = [
   { href: "/admin/finanzas", label: "Resumen" },
   { href: "/admin/finanzas/precios", label: "Precios" },
   { href: "/admin/finanzas/compras", label: "Compras" },
+  { href: "/admin/finanzas/gastos", label: "Gastos" },
   { href: "/admin/finanzas/materiales", label: "Materiales" },
   { href: "/admin/finanzas/empaques", label: "Empaques" },
   { href: "/admin/finanzas/publicidad", label: "Publicidad" },

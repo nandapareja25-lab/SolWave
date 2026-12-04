@@ -116,17 +116,6 @@ export async function assignPackaging(_p: ActionResult, form: FormData): Promise
 }
 
 // ---------- Publicidad ----------
-export async function saveAdsPct(_p: ActionResult, form: FormData): Promise<ActionResult> {
-  const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
-  const raw = String(form.get("ads_pct") ?? "").trim().replace(",", ".").replace("%", "");
-  const v = raw === "" ? null : /^\d{1,2}(\.\d{1,2})?$/.test(raw) ? Number(raw) : NaN;
-  if (v !== null && (Number.isNaN(v) || v > 60)) return fail("Escribe un porcentaje entre 0 y 60, o déjalo vacío si aún no lo decides.");
-  const { error } = await auth.sb.from("business_settings").update({ ads_pct: v }).eq("id", 1);
-  if (error) return fail(financeError(error.message));
-  refresh();
-  return { ok: true, message: v === null ? "Publicidad sin definir: la ganancia sigue como provisional." : `Guardado: ${v} % de cada venta para publicidad.` };
-}
-
 const PLATFORMS = ["meta", "google", "tiktok", "pinterest", "influencer", "other"] as const;
 
 export async function saveAdCampaign(_p: ActionResult, form: FormData): Promise<ActionResult> {
@@ -134,26 +123,23 @@ export async function saveAdCampaign(_p: ActionResult, form: FormData): Promise<
   const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
   const s = z.object({
     name: z.string().trim().min(2, "Escribe el nombre de la campaña.").max(120), platform: z.enum(PLATFORMS),
-    starts_on: date, ends_on: date.or(z.literal("")), spend: z.string().max(14), notes: z.string().trim().max(500),
+    starts_on: date, ends_on: date.or(z.literal("")), notes: z.string().trim().max(500),
   }).safeParse({ name: form.get("name") ?? "", platform: form.get("platform") ?? "other", starts_on: form.get("starts_on") ?? "",
-    ends_on: form.get("ends_on") ?? "", spend: form.get("spend") ?? "", notes: form.get("notes") ?? "" });
+    ends_on: form.get("ends_on") ?? "", notes: form.get("notes") ?? "" });
   if (!s.success) return fail(s.error.issues[0]?.message ?? "Revisa la campaña: nombre, plataforma y fecha de inicio.");
-  const t = s.data.spend.trim().replace(/[$\s]/g, "").replace(/\.(?=\d{3}(?:\D|$))/g, "").replace(",", ".");
-  const spend = /^\d{1,7}(\.\d{1,2})?$/.test(t) ? Number(t) : NaN;
-  if (Number.isNaN(spend)) return fail("Escribe lo que gastaste en dólares, por ejemplo 45.50");
   if (s.data.ends_on && s.data.ends_on < s.data.starts_on) return fail("La fecha de fin no puede ser antes del inicio.");
-  if (s.data.starts_on > new Date().toISOString().slice(0, 10)) return fail("Registra el gasto cuando la campaña ya haya empezado.");
   const { error } = await auth.sb.from("ad_campaigns").insert({ name: s.data.name, platform: s.data.platform, starts_on: s.data.starts_on,
-    ends_on: s.data.ends_on || null, spend_usd: spend, notes: s.data.notes || null, created_by: auth.user.id });
+    ends_on: s.data.ends_on || null, notes: s.data.notes || null, created_by: auth.user.id });
   if (error) return fail(financeError(error.message));
   refresh();
-  return { ok: true, message: "Campaña registrada." };
+  return { ok: true, message: "Campaña creada. Registra lo que pagues en Gastos › Publicidad." };
 }
 
 export async function deleteAdCampaign(id: string): Promise<Res> {
   const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
   if (!uuid.safeParse(id).success) return fail("No válida.");
   const { error } = await auth.sb.from("ad_campaigns").delete().eq("id", id);
+  if (error?.message.includes("expenses_campaign_id_fkey")) return fail("Esta campaña tiene gastos en el historial: no se puede eliminar.");
   if (error) return fail(financeError(error.message));
   refresh();
   return { ok: true, message: "Campaña eliminada (queda en la auditoría)." };
