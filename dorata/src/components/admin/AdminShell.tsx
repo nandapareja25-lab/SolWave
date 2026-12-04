@@ -52,7 +52,7 @@ export function AdminShell({ nav, email, role, signOutAction, children }: {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[260px_1fr]">
       <aside className="velvet sticky top-0 hidden h-dvh flex-col overflow-y-auto p-4 lg:flex">
-        <div className="mb-6 flex justify-center"><Logo tone="dark" size="sm" /></div>
+        <div className="mb-6 flex justify-center"><Logo tone="dark" size="md" /></div>
         <div className="flex-1">{links}</div>
         {footer}
       </aside>

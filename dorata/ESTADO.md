@@ -150,7 +150,7 @@ publicar" bajo el título de Productos.
 - Hallazgo: `loading.tsx` en páginas que filtran por parámetros de URL bloquea la navegación en producción (Next 15.5). Quitado en analítica, productos e inventario; no volver a ponerlo ahí.
 
 ## Cambio de nombre (3-dic, pedido por la dueña): Mariafer Joyería → **Maxlo** · "Oro laminado 18K"
-- Logo OFICIAL entregado (corona + Maxlo + ORO LAMINADO 18K + círculo con estrella). Archivos con fondo transparente en `public/brand/` (emblema completo y versión horizontal para el encabezado), en `src/components/brand/Logo.tsx`.
+- Logo vigente (4-dic, cambiado por la dueña): corona + MAXLO + estrella + ORO LAMINADO 18K. Fondo quitado → `public/brand/maxlo-logo-360/720.webp`, SIEMPRE completo (sin recortes) en tienda, panel, login, Próximamente y Mantenimiento (`src/components/brand/Logo.tsx`). El logo anterior (círculo) quedó retirado.
 - Cambiado en código, textos, base real (migración 19: textos guardados + valores por defecto), seed y pruebas. Prefijo de pedidos MF → MX (no había pedidos). Prueba automática `tests/unit/brand.test.ts` impide que vuelva "Mariafer"/"D'ORATA".
 - NO cambiado a propósito: historial de auditoría y enlace de Instagram @mariafer_joyeria (esperando la cuenta nueva de la dueña). Pendiente confirmar razón social legal.
 

@@ -1,15 +1,15 @@
 /**
- * Logo oficial de Maxlo (entregado por la dueña, 3-dic-2026), con fondo transparente para usarse
- * sobre negro o marfil. sm = versión compacta (encabezado); md/lg = emblema completo.
+ * Logo de Maxlo (versión entregada por la dueña el 4-dic-2026: corona, MAXLO, estrella y ORO LAMINADO 18K),
+ * con fondo transparente para usarse sobre negro o marfil. Siempre completo, sin recortes.
  * Si la dueña sube otro archivo en Configuración, `logoUrl` lo reemplaza sin tocar código.
  */
 type Props = { logoUrl?: string | null; tone?: "dark" | "light"; size?: "sm" | "md" | "lg"; className?: string };
 
 const ALT = "Maxlo · Oro laminado 18K";
 const VARIANTS = {
-  sm: { src: "/brand/maxlo-horizontal-360.webp", src2x: "/brand/maxlo-horizontal-720.webp", w: 85, h: 50 },
-  md: { src: "/brand/maxlo-emblema-320.webp", src2x: "/brand/maxlo-emblema-640.webp", w: 140, h: 115 },
-  lg: { src: "/brand/maxlo-emblema-320.webp", src2x: "/brand/maxlo-emblema-640.webp", w: 200, h: 164 },
+  sm: { src: "/brand/maxlo-logo-360.webp", src2x: "/brand/maxlo-logo-720.webp", w: 85, h: 52 },
+  md: { src: "/brand/maxlo-logo-360.webp", src2x: "/brand/maxlo-logo-720.webp", w: 150, h: 92 },
+  lg: { src: "/brand/maxlo-logo-360.webp", src2x: "/brand/maxlo-logo-720.webp", w: 210, h: 129 },
 } as const;
 
 export function Logo({ logoUrl, size = "md", className }: Props) {
