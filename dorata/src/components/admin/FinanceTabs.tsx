@@ -36,7 +36,7 @@ export function FinanceTabs() {
           );
         })}
       </ul>
-      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-ivory sm:hidden" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-ivory sm:hidden" />
     </nav>
   );
 }

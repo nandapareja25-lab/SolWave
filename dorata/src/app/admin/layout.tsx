@@ -14,7 +14,7 @@ export const viewport: Viewport = { themeColor: "#FFFBF2", width: "device-width"
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${display.variable} ${sans.variable}`}>
+    <html lang="es-CO" className={`${display.variable} ${sans.variable}`}>
       <body className="min-h-dvh bg-ivory text-ink antialiased">
         <SvgDefs />
         {children}

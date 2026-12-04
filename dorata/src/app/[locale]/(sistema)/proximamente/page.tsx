@@ -26,11 +26,11 @@ export default async function ComingSoonPage({ params }: { params: Promise<{ loc
 
   return (
     <div className="flex flex-1 flex-col">
-      {/* Banda oscura con el logo (el negro como acento, no como fondo de toda la página) */}
+      {/* Banda champán con el logo */}
       <section className="velvet px-4 pb-8 pt-8">
         <div className="mx-auto flex max-w-lg flex-col items-center">
           <Logo logoUrl={settings.logoUrl} tone="dark" size="md" className="rise" />
-          <ProductImage image={{ url: null, illustration: "chain", alt: "Cadena en oro laminado 18K" }} surface="velvet" priority className="rise rise-1 filete-doble mt-4 h-[160px] w-full rounded-[4px] md:h-[260px]" />
+          <ProductImage image={{ url: null, illustration: "chain", alt: "Cadena en oro laminado 18K" }} surface="velvet" priority className="rise rise-1 filete-doble mt-4 h-[200px] w-full rounded-[4px] md:h-[260px]" />
         </div>
       </section>
       <div className="ivory-glow flex-1 px-4 pb-12 pt-8">
@@ -46,6 +46,16 @@ export default async function ComingSoonPage({ params }: { params: Promise<{ loc
             <div className="rise rise-4 mt-8 w-full">
               <BigCountdown tone="light" target={target} serverNow={Date.now()} labels={{ days: t("days"), hours: t("hours"), minutes: t("minutes"), seconds: t("seconds"), arrived: t("arrived") }} />
               {launchDate && <p className="mt-3 text-[13px] text-ink-2">{t("launch", { date: launchDate })}</p>}
+            </div>
+          )}
+          {!target && defined.length > 1 && (
+            <div className="rise rise-4 mt-8 grid w-full grid-cols-2 gap-2">
+              {[defined[0]!, defined.at(-1)!].map((w) => (
+                <div key={w.code} className="rounded-[4px] border border-line bg-surface p-4">
+                  <p className="font-display text-[32px] leading-none text-gold-deep">{formatWarranty(w.months)}</p>
+                  <p className="mt-2 text-[13px] leading-[1.4] text-ink-2">de garantía de color{w.categoryNames.length ? ` · ${w.categoryNames.join(", ").toLowerCase()}` : ""}</p>
+                </div>
+              ))}
             </div>
           )}
           {(settings.social.instagram || settings.social.tiktok) && (

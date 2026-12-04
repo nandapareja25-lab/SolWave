@@ -90,7 +90,7 @@ h1, h2, h3 { text-wrap: balance; }
   color: var(--on-dark);
 }
 .studio { background: radial-gradient(120% 90% at 50% 30%, #FFFDF8 0%, var(--cream) 70%, #EADFCB 100%); }
-.velvet-photo { background: radial-gradient(110% 90% at 50% 35%, #FFFDF8 0%, #F6EBD3 70%, #EEDDBA 100%); }
+.velvet-photo { background: radial-gradient(110% 90% at 50% 35%, #FFFDF8 0%, #FBF4E6 70%, #F6ECD8 100%); }
 
 /* Dispositivo ownable: filete dorado doble (marco de certificado) */
 .filete-doble { position: relative; }
@@ -121,6 +121,8 @@ h1, h2, h3 { text-wrap: balance; }
 @keyframes dorata-skeleton { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
 .rise { animation: dorata-rise 280ms var(--ease-out) both; }
+@keyframes dorata-slide-up { from { transform: translate3d(0,100%,0); } to { transform: none; } }
+.slide-up { animation: dorata-slide-up 320ms var(--ease-out) both; }
 .rise-1 { animation-delay: 60ms; } .rise-2 { animation-delay: 120ms; } .rise-3 { animation-delay: 180ms; } .rise-4 { animation-delay: 240ms; }
 .shine { animation: dorata-shine 600ms var(--ease-out); }
 .skeleton { background: linear-gradient(90deg, var(--cream) 25%, #F7F1E6 50%, var(--cream) 75%); background-size: 200% 100%; animation: dorata-skeleton 1.4s linear infinite; }
@@ -130,7 +132,7 @@ h1, h2, h3 { text-wrap: balance; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .rise, .shine, .skeleton { animation: none !important; }
+  .rise, .shine, .skeleton, .slide-up { animation: none !important; }
   .press:active { transform: none; }
 }
 

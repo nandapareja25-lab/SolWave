@@ -37,7 +37,7 @@ export function ActionForm({ action, children, submitLabel = "Guardar", classNam
       className={`grid gap-4 ${className}`}>
       {children}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={pending} className={dirty || primary ? btnPrimary : btnSecondary.replace("border-ink", "border-line")}>
+        <button type="submit" disabled={pending} className={`${dirty || primary ? btnPrimary : btnSecondary.replace("border-ink", "border-line")} w-full sm:w-auto`}>
           {pending ? <Loader2 aria-hidden="true" size={16} className="animate-spin motion-reduce:animate-none" /> : dirty || primary ? <Save aria-hidden="true" size={16} /> : <Check aria-hidden="true" size={16} />}
           {submitLabel}
         </button>

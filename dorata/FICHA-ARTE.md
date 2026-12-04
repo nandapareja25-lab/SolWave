@@ -15,7 +15,7 @@
   sin degradados exagerados, nada recargado. Femenina, premium, limpia, confiable.
 - Elección A/B/C (25-nov-2026): **mezcla A+B** → hero de B (oscuro, dorado, producto protagonista),
   después marfil/crema, categorías circulares de A, alternar secciones oscuras y claras, filetes dorados finos.
-- Prohibiciones anti-IA que el contrato levanta: modo oscuro SOLO en hero y bandas alternas (decisión de la dueña).
+- (Histórico, reemplazado el 4-dic-2026) hero oscuro y bandas alternas oscuras → ahora todo claro y luminoso.
 
 ## Identidad derivada
 - Líderes de joyería premium como referencia: Mejuri (marfil + foto protagonista + sans limpia),
@@ -29,12 +29,11 @@
 - Motion: easing `cubic-bezier(.16,1,.3,1)` · base 240ms · tap 120ms · stagger 60ms · sin rebotes ·
   celebración nivel 1 (sutil: brillo dorado al agregar al carrito). Exclamaciones: 0.
 
-## Brand kit final (tokens en `src/app/globals.css`)
-- Claro: fondo `#FAF6EF` (marfil) · elevado `#FFFFFF` · hundido `#F2EADB` (crema) · línea `#E6DCC8`
-- Oscuro: terciopelo `#16130F` · elevado `#221D17` · línea `#3A342C`
-- Texto: `#1C1915` / `#5E554A` / `#8A8072` · sobre oscuro: `#FAF6EF` / `#CFC5B5`
-- Dorado: decorativo `#C9A45C` (filetes, logo, íconos sobre oscuro) · texto/ícono sobre claro `#8A6628` (≥4.5:1)
-  · CTA dorado sobre oscuro: fondo `#C9A45C` + texto `#1C1915`
+## Brand kit final (tokens en `src/app/globals.css`) — actualizado 4-dic-2026 (identidad luminosa)
+- Fondo marfil `#FFFBF2` · elevado `#FFFFFF` · hundido/destacado champán `#F8EFDC` (`--velvet`) · `#F3E7CC` · línea `#EADDC2` / `#E3D2AE`
+- Texto: `#594A36` / `#6E5D45` / `#7A6850` · texto sobre botón oscuro: marfil `#FFFBF2`
+- Dorado: decorativo `#C99A24` (filetes, barras, íconos grandes, logo) · texto dorado `#7E5D0E` · suave `#F3E2B3`
+- Ya NO existe superficie oscura: los nombres `velvet`/`on-dark` se conservan en código pero son champán y marrón.
 - Acento SOLO en: CTA del hero, precios destacados de oferta, íconos de garantía, filetes finos.
 - Semánticos: éxito `#3F6B4A` · error `#A3392F` · aviso `#9A6A12`
 - Escala: hero 36 (móvil) / 56 (escritorio) [panel: cifra héroe de datos 48 / 56] · h1 32 · h2 de sección 28 · title 20 · body 15 · secundario 13-14 · label 12 (mayúsculas, tracking .14em)
@@ -43,7 +42,7 @@
   Gráficos del panel: barras de datos con extremo de 4px (verticales) o 2px (rieles horizontales de 8px de alto), nunca píldora.
 - Profundidad: bordes finos + elevación blanca sobre marfil; sombras solo en flotantes (drawer, FAB, cookies).
 - Dispositivo ownable: **filete dorado doble** (marco de certificado) + anillo dorado en categorías.
-- Imágenes: estudio cálido (marfil) en claro; terciopelo en oscuro.
+- Imágenes: estudio cálido (marfil/champán). Sin fondos negros.
 
 ## Trazabilidad
 - Comparativa: `dorata/direcciones-abc.html` · capturas `docs/capturas/direcciones-abc-*.png`

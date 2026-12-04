@@ -24,7 +24,7 @@ function Row({ label, cents, help, strong, tone = "" }: { label: string; cents: 
   return (
     <div className={`grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 py-2 ${strong ? "border-t border-line pt-3" : ""}`}>
       <dt className={`text-[14px] ${strong ? "font-semibold" : ""}`}>{label}</dt>
-      <dd className={`tabular ${strong ? "text-[17px] font-semibold" : "text-[15px]"} ${tone}`}>{formatUSDTagged(cents)}</dd>
+      <dd className={`tabular text-[14px] ${strong ? "font-semibold" : ""} ${tone}`}>{formatUSDTagged(cents)}</dd>
       {help && <dd className={`col-span-2 ${helpCls}`}>{help}</dd>}
     </div>
   );
@@ -76,15 +76,16 @@ export default async function FinanceSummaryPage() {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
       {/* 1. Recuperación de la inversión inicial */}
-      <Card step={1} className="filete-doble p-6! md:p-8! lg:col-span-2">
+      <Card step={1} className={`filete-doble p-6! md:p-8! lg:col-span-2 ${recoveredPct > 0 ? "shine" : ""}`}>
         <p className={lbl}>Recuperado de tu inversión inicial</p>
         <p className="mt-3 font-display text-[48px] leading-none tabular"><CountUp value={Math.max(o.recovered_cents ?? 0, 0)} format="usd-tag" /></p>
         <p className="mt-2 text-[14px] text-ink-2">{(o.recovered_cents ?? 0) > 0
           ? <>Te falta <strong className="tabular text-ink">{formatUSDTagged(o.pending_recovery_cents ?? 0)}</strong> para recuperar lo que invertiste.</>
           : <>Meta: recuperar tu inversión inicial.</>}</p>
         <div className="mt-4 h-2 overflow-hidden rounded-[2px] bg-cream" role="img" aria-label={`${recoveredPct} % recuperado`}>
-          {recoveredPct > 0 && <div className="grow-x h-full rounded-[2px] bg-gold-deep" style={{ width: `${recoveredPct}%` }} />}
+          {recoveredPct > 0 && <div className="grow-x h-full rounded-[2px] bg-gold" style={{ width: `${recoveredPct}%` }} />}
         </div>
+        <p className="mt-1 flex justify-between text-[12px] text-ink-2 tabular"><span>{recoveredPct} %</span><span>Meta {formatUSDTagged(o.initial_cents ?? 0)}</span></p>
         <p className={`mt-3 ${helpCls}`}>{noSales
           ? "Empieza a subir con tu primera venta cobrada."
           : "Ventas cobradas menos comisiones, envíos y gastos. El costo de las joyas no se resta otra vez: ya está en tu inversión."}
@@ -107,7 +108,7 @@ export default async function FinanceSummaryPage() {
                   <dt className="truncate text-[14px]">{b.grp === "merchandise" ? `Compra ${b.supplier_name ?? "de joyas"}` : GROUP[b.grp] ?? b.grp}</dt>
                   <dd className="text-[14px] tabular">{formatUSDTagged(cents)}</dd>
                   <dd aria-hidden="true" className="col-span-2 h-2 overflow-hidden rounded-[2px] bg-cream">
-                    <span className="grow-x block h-full rounded-[2px] bg-gold-deep" style={{ width: `${Math.max(2, Math.round((cents / (o.initial_cents || 1)) * 100))}%`, ["--i" as string]: i }} />
+                    <span className="grow-x block h-full rounded-[2px] bg-gold" style={{ width: `${Math.max(2, Math.round((cents / (o.initial_cents || 1)) * 100))}%`, ["--i" as string]: i }} />
                   </dd>
                 </div>
               );
@@ -132,7 +133,7 @@ export default async function FinanceSummaryPage() {
           </div>
           <Row label="Joyas" cents={jewelCost} help={costedUnits < totalUnits ? `${costedUnits} de ${totalUnits} unidades tienen costo en dólares.` : `${totalUnits} unidades.`} />
           <Row label="Materiales y empaques" cents={o.materials_stock_cents ?? 0} help="Lo que queda sin usar, al costo de compra." />
-          <Row label="A precio de venta" cents={potential} strong
+          <Row label="A precio de venta" cents={potential}
             help={<>Lo que cobrarías vendiéndolo todo (no es ganancia).{proposedUnits ? ` ${proposedUnits === totalUnits - unpriced ? "Todo" : `${proposedUnits} unidades`} con precio propuesto, en borrador.` : ""}{unpriced ? ` ${unpriced} sin precio.` : ""}</>} />
         </dl>
         <p className={`mt-2 ${helpCls}`}>Herramientas aparte (no se venden): <span className="tabular">{formatUSDTagged(o.tools_cents ?? 0)}</span>.</p>
@@ -186,8 +187,8 @@ export default async function FinanceSummaryPage() {
             {todo.map((t, i) => (
               <li key={t.href + t.title}>
                 <Link href={t.href} className="press flex min-h-14 items-center gap-3 py-2">
-                  <span className={`grid size-9 shrink-0 place-items-center rounded-full ${i === 0 ? "bg-ink text-on-ink" : "bg-gold/15 text-gold-deep"}`}><AlertTriangle aria-hidden="true" size={16} /></span>
-                  <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold">{t.title}</span><span className="block text-[14px] text-ink-2">{t.help}</span></span>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gold/15 text-gold-deep"><AlertTriangle aria-hidden="true" size={16} /></span>
+                  <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold">{t.title}{i === 0 && todo.length > 1 && <span className="ml-2 rounded-full bg-ink px-2 py-0.5 align-middle text-[11px] font-semibold text-on-ink">Primero</span>}</span><span className="block text-[14px] text-ink-2">{t.help}</span></span>
                   <ChevronRight aria-hidden="true" size={18} className="shrink-0 text-ink-3" />
                 </Link>
               </li>

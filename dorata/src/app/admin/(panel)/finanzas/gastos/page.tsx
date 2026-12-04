@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, FileText } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileText, Plus, X } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
-import { Card, helpCls } from "@/components/admin/ui";
+import { Card, btnPrimary, helpCls } from "@/components/admin/ui";
 import { CountUp } from "@/components/admin/CountUp";
 import { ExpenseForm } from "@/components/admin/finance/ExpenseForm";
 import { ExpenseRowActions } from "@/components/admin/finance/ExpenseRowActions";
@@ -83,11 +83,18 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
           )}
         </Card>
 
-        <Card id="nuevo-gasto" title="Registrar gasto" step={2} collapsible defaultOpen={!!sp.cat}
-          summary="Anota un pago: fecha, categoría, valor y comprobante." className="lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <ExpenseForm categories={categories} campaigns={(camps ?? []) as { id: string; name: string }[]} today={today}
-            initialCategory={initialCat} initialCampaign={sp.campaign} />
-        </Card>
+        {/* En el celular: botón principal que despliega el formulario. En computadora: abierto al lado. */}
+        <details id="nuevo-gasto" open={!!sp.cat} className="group rise lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1" style={{ animationDelay: "120ms" }}>
+          <summary className={`${btnPrimary} w-full cursor-pointer list-none group-open:hidden [&::-webkit-details-marker]:hidden`}><Plus aria-hidden="true" size={16} /> Registrar un gasto</summary>
+          <section className="rounded-[4px] border border-line bg-surface p-4 shadow-[0_1px_2px_rgb(89_74_54/.06),0_6px_16px_-10px_rgb(89_74_54/.14)] md:p-6">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Registrar gasto</h2>
+              <button type="button" aria-label="Cerrar formulario" data-close-details className="press grid size-11 place-items-center rounded-full text-ink-2 lg:hidden"><X aria-hidden="true" size={18} /></button>
+            </div>
+            <ExpenseForm categories={categories} campaigns={(camps ?? []) as { id: string; name: string }[]} today={today}
+              initialCategory={initialCat} initialCampaign={sp.campaign} />
+          </section>
+        </details>
 
         <Card title={`Movimientos (${shown.length})`} step={3} className="lg:col-start-1">
           {month.length > 0 && <nav aria-label="Filtrar por categoría" className="relative -mx-4 mb-3 md:mx-0">

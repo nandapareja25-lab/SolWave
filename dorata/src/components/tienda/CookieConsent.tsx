@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CONSENT_CHANGED_EVENT } from "./analytics";
 import { Link } from "@/i18n/navigation";
 import {
@@ -51,6 +51,7 @@ function loadIntegrations(list: TrackingIntegration[], c: ConsentCategories) {
 
 export function CookieConsent({ labels, policyVersion, integrations }: { labels: CookieLabels; policyVersion: string; integrations: TrackingIntegration[] }) {
   const [visible, setVisible] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [saved, setSaved] = useState(false);
   const [gpc, setGpc] = useState(false);
@@ -91,16 +92,26 @@ export function CookieConsent({ labels, policyVersion, integrations }: { labels:
     setTimeout(() => { setVisible(false); setExpanded(false); }, 900);
   }, [gpc, policyVersion, integrations]);
 
+  // Mientras el aviso está abierto, la página reserva su alto abajo: así nunca tapa el final de un formulario.
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!visible || !el) return;
+    const apply = () => { document.body.style.paddingBottom = `${el.offsetHeight}px`; };
+    apply();
+    const ro = new ResizeObserver(apply); ro.observe(el);
+    return () => { ro.disconnect(); document.body.style.paddingBottom = ""; };
+  }, [visible, expanded]);
+
   if (!visible) return null;
 
   return (
-    <div role="dialog" aria-modal="false" aria-labelledby="cookie-title"
-      className="rise fixed inset-x-2 bottom-2 z-50 mx-auto max-h-[85dvh] max-w-md overflow-y-auto rounded-[4px] border border-line bg-surface p-4 shadow-[0_-8px_32px_-12px_rgba(40,30,15,.28)] md:left-auto md:right-4">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="cookie-title" className="font-display text-[20px] leading-tight">{labels.title}</h2>
+    <div ref={boxRef} role="dialog" aria-modal="false" aria-labelledby="cookie-title"
+      className="slide-up fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto border-t border-line bg-surface px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-6px_24px_-14px_rgba(89,74,54,.35)] md:inset-x-auto md:bottom-4 md:right-4 md:max-w-md md:rounded-[4px] md:border">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="cookie-title" className="text-[14px] font-semibold">{labels.title}</h2>
         {!expanded && <button type="button" onClick={() => setExpanded(true)} className="min-h-11 shrink-0 text-[13px] font-semibold underline underline-offset-4">{labels.configure}</button>}
       </div>
-      <p className="text-[14px] leading-[1.45] text-ink-2">
+      <p className="-mt-1 text-[13px] leading-[1.45] text-ink-2">
         {labels.body}{" "}
         <Link href="/cookies" className="text-ink underline decoration-gold underline-offset-[3px]">{labels.policy}</Link>
       </p>
@@ -116,7 +127,7 @@ export function CookieConsent({ labels, policyVersion, integrations }: { labels:
           <Toggle k="personalization" label={labels.personalization} body={labels.personalizationBody} prefs={prefs} setPrefs={setPrefs} locked={false} />
         </div>
       )}
-      <div className="mt-3 grid grid-cols-2 gap-2">
+      <div className="mt-2 grid grid-cols-2 gap-2">
         <button type="button" onClick={() => persist("reject_all", categoriesFor("reject_all"))} className="press h-11 rounded-full border border-ink text-[14px] font-semibold">{labels.rejectAll}</button>
         <button type="button" onClick={() => persist("accept_all", categoriesFor("accept_all"))} className="press h-11 rounded-full bg-ink text-[14px] font-semibold text-on-ink">{labels.acceptAll}</button>
       </div>

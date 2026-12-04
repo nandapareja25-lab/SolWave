@@ -34,7 +34,12 @@ export function ExpenseForm({ categories, campaigns, today, initialCategory, ini
   // En computadora el formulario va abierto al lado; en el celular empieza plegado.
   useEffect(() => {
     const d = formRef.current?.closest("details");
-    if (d && (window.matchMedia("(min-width: 1024px)").matches || window.location.hash === `#${d.id}`)) d.open = true;
+    if (!d) return;
+    if (window.matchMedia("(min-width: 1024px)").matches || window.location.hash === `#${d.id}`) d.open = true;
+    const close = d.querySelector<HTMLButtonElement>("[data-close-details]");
+    const onClose = () => { d.open = false; d.querySelector("summary")?.focus(); };
+    close?.addEventListener("click", onClose);
+    return () => close?.removeEventListener("click", onClose);
   }, []);
 
   useEffect(() => {
@@ -72,16 +77,14 @@ export function ExpenseForm({ categories, campaigns, today, initialCategory, ini
   const busy = pending || uploading;
   return (
     <form ref={formRef} action={action} onSubmit={onSubmit} onChange={() => setShown(null)} className="grid gap-4">
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
-        <label className={labelCls}>Fecha<input name="incurred_on" type="date" required defaultValue={today} max={today} className={`${inputCls} min-w-0`} /></label>
-        <label className={labelCls}>Categoría
-          <select name="category_id" required value={cat} onChange={(e) => setCat(e.target.value)} className={`${inputCls} min-w-0`}>
-            <option value="" disabled>Elige…</option>
-            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-        </label>
-      </div>
+      <label className={labelCls}>Categoría
+        <select name="category_id" required value={cat} onChange={(e) => setCat(e.target.value)} className={`${inputCls} min-w-0`}>
+          <option value="" disabled>Elige…</option>
+          {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+      </label>
       {current?.help && <p className={`-mt-2 ${helpCls}`}>{current.help}</p>}
+      <label className={labelCls}>Fecha del pago<input name="incurred_on" type="date" required defaultValue={today} max={today} className={`${inputCls} min-w-0`} /></label>
       {isAds && (
         <label className={labelCls}>Campaña
           {campaigns.length ? (
@@ -107,7 +110,7 @@ export function ExpenseForm({ categories, campaigns, today, initialCategory, ini
         </div>
       </fieldset>
       <div className={`grid gap-3 ${currency === "COP" ? "grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" : ""}`}>
-        <label className={labelCls}>Valor {currency === "COP" ? "(COP)" : "(USD)"}
+        <label className={labelCls}>{currency === "COP" ? "Valor en pesos" : "Valor en dólares"}
           <input name="amount" required inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value)} placeholder={currency === "COP" ? "Ej: 68.000" : "Ej: 45.50"} className={`${inputCls} min-w-0 tabular`} />
         </label>
         {currency === "COP" && (
@@ -154,7 +157,7 @@ export function ExpenseForm({ categories, campaigns, today, initialCategory, ini
         </label>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={busy} className={btnPrimary}>
+        <button type="submit" disabled={busy} className={`${btnPrimary} w-full sm:w-auto`}>
           {busy ? <Loader2 aria-hidden="true" size={16} className="animate-spin motion-reduce:animate-none" /> : <Save aria-hidden="true" size={16} />}
           {uploading ? "Subiendo comprobante…" : "Guardar gasto"}
         </button>

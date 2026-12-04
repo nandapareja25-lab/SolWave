@@ -27,6 +27,7 @@
     "heroTitleC": "para durar.",
     "heroSub": "¿Cansada de joyas doradas que se ponen negras en semanas? Las nuestras tienen garantía de color, incluso en el mar, la piscina y con el sudor.",
     "heroCta": "Elegir mi pieza",
+    "heroCtaSoon": "Avísame cuando abra",
     "heroSecondary": "Ver sets",
     "categoriesTitle": "Encuentra tu pieza",
     "featuredKicker": "Nuestra selección",
@@ -56,6 +57,7 @@
     "benefitPayTitle": "Pago seguro",
     "benefitPayBody": "Tarjeta, Apple Pay y Google Pay, sin crear cuenta.",
     "socialKicker": "Síguenos",
+    "socialTitle": "Maxlo en Instagram",
     "socialBody": "Nuevos ingresos, combinaciones y cómo se ven puestas.",
     "newsletterTitle": "Novedades primero",
     "newsletterBody": "Nuevos ingresos y sets antes que nadie.",
@@ -171,7 +173,7 @@
     "placeholder": "tucorreo@ejemplo.com",
     "submit": "Unirme",
     "submitting": "Enviando…",
-    "waitlistSubmit": "Quiero acceso al lanzamiento",
+    "waitlistSubmit": "Quiero el aviso de apertura",
     "success": "Listo. Te escribiremos con las novedades.",
     "waitlistSuccess": "Listo. Recibirás el acceso al lanzamiento y las novedades de Maxlo.",
     "invalid": "Revisa el correo: parece incompleto.",
@@ -189,7 +191,7 @@
     "minutes": "minutos",
     "seconds": "segundos",
     "arrived": "Muy pronto abrimos las puertas.",
-    "benefit": "Sé de las primeras en descubrir Maxlo"
+    "benefit": "Te avisamos por correo el día que abra la tienda."
   },
   "maintenance": {
     "title": "Volvemos en un momento",

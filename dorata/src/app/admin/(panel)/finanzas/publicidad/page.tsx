@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
 import { ActionForm } from "@/components/admin/forms";
-import { Card, Disclosure, btnPrimary, helpCls, inputCls, labelCls } from "@/components/admin/ui";
+import { Card, Disclosure, btnPrimary, btnSecondary, helpCls, inputCls, labelCls } from "@/components/admin/ui";
 import { ConfirmDelete } from "@/components/admin/finance/ConfirmDelete";
 import { CampaignDates } from "@/components/admin/finance/CampaignDates";
 import { CountUp } from "@/components/admin/CountUp";
@@ -18,6 +18,7 @@ const date = (s: string) => new Date(`${s}T12:00:00`).toLocaleDateString("es-CO"
 /** Publicidad = gastos reales. Cada pago se registra en Gastos › Publicidad y se asocia a su campaña (una sola fuente). */
 export default async function AdsPage() {
   const { sb } = await requireAdmin("admin");
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
   const [{ data }, { data: spend }, { data: loose }] = await Promise.all([
     sb.from("ad_campaigns").select("id,name,platform,starts_on,ends_on,notes").order("starts_on", { ascending: false }),
     sb.from("v_campaign_spend").select("campaign_id,spend_cents,entries"),
@@ -36,7 +37,7 @@ export default async function AdsPage() {
       <label className={labelCls}>Dónde
         <select name="platform" defaultValue="meta" className={inputCls}>{Object.entries(PLATFORM).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
       </label>
-      <CampaignDates />
+      <CampaignDates today={today} />
       <label className={labelCls}><span>Notas <span className={helpCls}>(opcional)</span></span><input name="notes" maxLength={500} className={inputCls} /></label>
     </ActionForm>
   );
@@ -47,8 +48,8 @@ export default async function AdsPage() {
         <Card step={1} className="filete-doble p-6!">
           <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Gastado en publicidad</p>
           <p className="mt-2 font-display text-[48px] leading-none tabular"><CountUp value={totalCents} format="usd-tag" /></p>
-          <p className="mt-2 text-[14px] text-ink-2">Solo lo que pagaste de verdad, sin porcentaje fijo. Cada pago se resta de la ganancia del mes en que lo pagaste.</p>
-          <Link href="/admin/finanzas/gastos?cat=ads#nuevo-gasto" className={`${btnPrimary} mt-4 w-full sm:w-auto`}><Plus aria-hidden="true" size={16} /> Registrar un pago de publicidad</Link>
+          <p className="mt-2 text-[14px] text-ink-2">Solo lo que pagaste de verdad.</p>
+          <Link href="/admin/finanzas/gastos?cat=ads#nuevo-gasto" className={`${camps.length ? btnPrimary : btnSecondary} mt-4 w-full sm:w-auto`}><Plus aria-hidden="true" size={16} /> Registrar un pago de publicidad</Link>
           {byPlatform.length > 0 && (
             <ul className="mt-4 grid gap-1 text-[14px]">
               {byPlatform.map(([p, v]) => <li key={p} className="flex justify-between gap-3"><span>{PLATFORM[p] ?? p}</span><span className="font-semibold tabular">{formatUSDTagged(v)}</span></li>)}
@@ -61,7 +62,7 @@ export default async function AdsPage() {
           {camps.length === 0 ? (
             <>
               <p className="mb-4 text-[14px] text-ink-2">Crea la campaña (nombre, dónde y fechas). Después, cada vez que pagues, registras el gasto y eliges la campaña: así ves cuánto te costó cada una.</p>
-              <div className="lg:hidden">{form}</div>
+              <div className="rounded-[4px] bg-cream p-4 lg:hidden">{form}</div>
             </>
           ) : (
             <ul className="divide-y divide-line">
@@ -92,7 +93,7 @@ export default async function AdsPage() {
         </Card>
       </div>
 
-      <Card title="Crear campaña" step={3} className="max-lg:hidden">{form}</Card>
+      <Card title="Crear campaña" step={3} className="bg-cream! max-lg:hidden">{form}</Card>
     </div>
   );
 }
