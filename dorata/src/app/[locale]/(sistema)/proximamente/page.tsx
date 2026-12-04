@@ -38,10 +38,13 @@ export default async function ComingSoonPage({ params }: { params: Promise<{ loc
           <p className="rise rise-2 text-[12px] font-semibold uppercase tracking-[.2em] text-gold-deep">{t("eyebrow")}</p>
           <h1 className="rise rise-2 mt-2 font-display text-[32px] leading-[1.1]">{t("title")}</h1>
           <p className="rise rise-3 mt-3 text-[15px] leading-[1.55] text-ink-2">{t("body")}</p>
-          <div className="rise rise-3 mt-6 w-full">
-            <p className="mb-3 text-[15px]">{t("benefit")}</p>
-            <NewsletterForm labels={await newsletterLabels(true)} source="waitlist" />
-          </div>
+          {/* Lista de espera: solo con el interruptor "novedades por correo" encendido en Configuración (hoy apagada por decisión de la dueña). */}
+          {settings.newsletterEnabled && (
+            <div className="rise rise-3 mt-6 w-full">
+              <p className="mb-3 text-[15px]">{t("benefit")}</p>
+              <NewsletterForm labels={await newsletterLabels(true)} source="waitlist" />
+            </div>
+          )}
           {target && (
             <div className="rise rise-4 mt-8 w-full">
               <BigCountdown tone="light" target={target} serverNow={Date.now()} labels={{ days: t("days"), hours: t("hours"), minutes: t("minutes"), seconds: t("seconds"), arrived: t("arrived") }} />
