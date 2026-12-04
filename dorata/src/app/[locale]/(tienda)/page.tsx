@@ -56,7 +56,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           )}
           <div className="px-5 pb-6 pt-4 md:px-0 md:py-0">
             <p className="rise rise-1 text-[12px] font-medium uppercase tracking-[.24em] text-gold-deep">{t("heroEyebrow")}</p>
-            <h1 id="hero-title" className="rise rise-2 mt-3 font-display text-[30px] leading-[1.1] md:text-[48px]">
+            <h1 id="hero-title" className="rise rise-2 mt-3 font-display text-[34px] leading-[1.08] md:text-[52px]">
               {t("heroTitleA")} <em className="text-gold-deep">{t("heroTitleB")}</em> {t("heroTitleC")}
             </h1>
             <p className="rise rise-3 mt-4 max-w-md text-[15px] leading-[1.55] text-on-estuche-2">{shortW && longW ? t("heroSubWarranty", { short: years(shortW.months), long: years(longW.months) }) : t("heroSub")}</p>
@@ -106,7 +106,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* ───────── 4 · GARANTÍA 1 / 4 años (tarjeta champán con filete, "estuche") ───────── */}
       {shortW && longW && (
-        <section aria-labelledby="warranty-title" className="mt-12 px-4 py-8">
+        <section aria-labelledby="warranty-title" className="mt-8 px-4 pb-8">
           <div data-reveal className="filete-doble velvet mx-auto max-w-3xl rounded-[4px] border border-velvet-line px-6 py-8 md:px-12">
             <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[.16em] text-gold-deep">
               <ShieldCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {t("warrantyKicker")}

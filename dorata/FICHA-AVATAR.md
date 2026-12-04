@@ -25,7 +25,7 @@
 ## Objeciones → respuesta de Maxlo (hechos de la marca, no promesas inventadas)
 | Objeción | Respuesta |
 |---|---|
-| "¿Se va a poner negra?" | Garantía de color por escrito: 1 año piezas terminadas, 5 años balinería, incluso con piscina, mar, sudor, cremas y lociones. |
+| "¿Se va a poner negra?" | Garantía de color por escrito: 1 año piezas terminadas, 4 años balinería, incluso con piscina, mar, sudor, cremas y lociones. |
 | "¿Es auténtica?" | Certificado de autenticidad físico con número de orden en cada compra. |
 | "¿Y si tengo dudas?" | Asesoría directa por WhatsApp. |
 | "¿Es seguro pagar?" | Pago con Stripe, Apple Pay y Google Pay; sin crear cuenta. |
