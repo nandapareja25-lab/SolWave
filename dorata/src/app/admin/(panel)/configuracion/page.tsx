@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/server/admin/auth";
 import { Card, areaCls, helpCls, inputCls, labelCls } from "@/components/admin/ui";
 import { ActionForm } from "@/components/admin/forms";
-import { BUSINESS_TIMEZONES, formatInZone, tzLabel, utcToWallTime } from "@/lib/tz";
+import { BUSINESS_TIMEZONES, tzLabel, utcToWallTime } from "@/lib/tz";
 import { StoreModeFields, type ReadinessCheck } from "@/components/admin/StoreModeFields";
 import { saveAnalyticsSettings, saveGeneral, saveStoreMode } from "./actions";
 

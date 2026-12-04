@@ -47,7 +47,7 @@ const ERR: [string, string][] = [
   ["INVALID_SKU", "Un código (SKU) no es válido: usa MAYÚSCULAS, números y guiones (ej: DOR-CAD-45)."],
   ["UNKNOWN_CATEGORY", "La categoría elegida no existe o es automática."],
   ["UNKNOWN_WARRANTY", "La garantía elegida no existe."],
-  ["product_variants_sku_key", "Ese código (SKU) ya lo usa otro producto. Cada variante necesita un código único."],
+  ["product_variants_supplier_sku", "Ese código (SKU) ya lo usa otro producto del mismo proveedor. Cada variante necesita un código único."],
   ["product_translations_locale_slug_key", "Ya existe otro producto con esa dirección. Cambia la dirección."],
   ["compare_at", "El precio “antes” debe ser mayor que el precio actual."],
   ["SET_WITHOUT_PENDANT", "Este set todavía no tiene dije: asígnalo en “Dije del set” antes de publicarlo."],

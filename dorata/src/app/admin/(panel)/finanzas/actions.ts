@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { adminAction } from "@/server/admin/auth";
 import { refreshStore } from "@/server/admin/result";
-import { financeError, loadFinanceSettings, loadMarketRefs, loadPricingRows } from "@/server/admin/finance";
+import { financeError, loadFinanceSettings, loadMarketRefs, loadPricingRows, rowPricingParams } from "@/server/admin/finance";
 import type { ActionResult } from "@/components/admin/forms";
 import { priceTiers, summarizeMarket, type TierKey } from "@/lib/pricing";
 import { FX_MAX, FX_MIN, parseFxRate } from "@/lib/cop";
@@ -31,14 +31,16 @@ export async function saveFinanceSettings(_p: ActionResult, form: FormData): Pro
   const cents = (k: string) => { const v = num(opt(form.get(k))); return v === null ? 0 : Number.isNaN(v) || v > 1000 ? NaN : Math.round(v * 100); };
   const m = { minimum_margin_pct: pct("minimum"), competitive_margin_pct: pct("competitive"), target_margin_pct: pct("recommended"), premium_margin_pct: pct("premium") };
   const fee = pct("fee_pct", 20), variable = pct("variable_pct", 50);
+  const ads = pct("ads_pct", 60), warranty = pct("warranty_pct", 30), launch = pct("launch_pct", 60);
   const labor = num(opt(form.get("labor_rate")));
   const values = {
     ...m, stripe_fee_pct: fee ?? 0, variable_cost_pct: variable ?? 0,
-    stripe_fee_fixed_cents: cents("fee_fixed"), default_packaging_cents: cents("packaging"),
+    stripe_fee_fixed_cents: cents("fee_fixed"),
+    ads_pct: ads, warranty_reserve_pct: warranty, launch_discount_max_pct: launch,
     labor_rate_cents_per_hour: labor === null ? null : Number.isNaN(labor) || labor > 1000 ? NaN : Math.round(labor * 100),
     price_rounding: opt(form.get("rounding")), market_freshness_days: Number(form.get("freshness")), market_min_refs: Number(form.get("min_refs")),
   };
-  if (Object.values(values).some((v) => typeof v === "number" && Number.isNaN(v))) return fail("Revisa los números: los márgenes van de 0 a 95 y los montos en dólares (ej: 1.50).");
+  if (Object.values(values).some((v) => typeof v === "number" && Number.isNaN(v))) return fail("Revisa los números: márgenes de 0 a 95, publicidad hasta 60 %, garantía hasta 30 % y montos en dólares (ej: 1.50).");
   if (!["none", "x.99", "x.00", "x.95"].includes(values.price_rounding)) return fail("Elige cómo terminar los precios.");
   if (!(values.market_freshness_days >= 7 && values.market_freshness_days <= 730) || !(values.market_min_refs >= 1 && values.market_min_refs <= 20)) return fail("Revisa los ajustes del mercado.");
   const ordered = [m.minimum_margin_pct, m.competitive_margin_pct, m.target_margin_pct, m.premium_margin_pct].filter((x): x is number => x != null);
@@ -187,7 +189,7 @@ export async function recordPrice(variantId: string, choice: TierKey | "custom" 
   const params = await loadFinanceSettings(auth.sb);
   const { refs } = await loadMarketRefs(auth.sb, row.productId, row.categoryId);
   const market = summarizeMarket(refs, new Date(), params.freshnessDays, params.minRefs);
-  const tiers = priceTiers(row.costCents, params, market);
+  const tiers = priceTiers(row.costCents, rowPricingParams(row, params), market);
   const get = (k: TierKey) => tiers.find((t) => t.key === k)?.priceCents;
   let apply: number | null = null;
   if (choice === "custom") {

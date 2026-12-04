@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/server/admin/auth";
 import { loadFinanceSettings } from "@/server/admin/finance";
 import { ActionForm } from "@/components/admin/forms";
+import Link from "next/link";
 import { Card, helpCls, inputCls, labelCls } from "@/components/admin/ui";
 import { priceTiers } from "@/lib/pricing";
 import { formatUSDTagged } from "@/lib/money";
@@ -15,7 +16,7 @@ export default async function FinanceSettingsPage() {
   const { sb } = await requireAdmin("admin");
   const s = await loadFinanceSettings(sb);
   // Ejemplo vivo: una pieza que te cuesta $12 con tus ajustes actuales.
-  const example = priceTiers(1200, s);
+  const example = priceTiers(1200, { ...s, packagingCents: 0, variablePct: s.variablePct + (s.adsPct ?? 0) + (s.warrantyPct ?? 0) });
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
       <ActionForm action={saveFinanceSettings} submitLabel="Guardar ajustes">
@@ -38,13 +39,21 @@ export default async function FinanceSettingsPage() {
 
         <Card title="Lo que cuesta cada venta" step={2}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className={labelCls}>Empaque por pedido (USD)
-              <input name="packaging" inputMode="decimal" defaultValue={usd(s.packagingCents)} placeholder="Ej: 1.50" className={`${inputCls} tabular`} />
-              <span className={helpCls}>Estuche, bolsa, tarjeta.</span>
+            <label className={labelCls}>Publicidad (% de cada venta)
+              <input name="ads_pct" inputMode="decimal" defaultValue={pct(s.adsPct)} placeholder="Sin definir" className={`${inputCls} tabular`} />
+              <span className={helpCls}>Déjalo vacío hasta decidirlo: mientras tanto la ganancia sale como provisional. El gasto real va en <Link href="/admin/finanzas/publicidad" className="underline underline-offset-4">Publicidad</Link>.</span>
             </label>
-            <label className={labelCls}>Otros gastos por venta (%)
+            <label className={labelCls}>Reserva para garantías (%)
+              <input name="warranty_pct" inputMode="decimal" defaultValue={pct(s.warrantyPct)} placeholder="Ej: 5" className={`${inputCls} tabular`} />
+              <span className={helpCls}>Se aparta de cada venta para cubrir cambios por garantía.</span>
+            </label>
+            <label className={labelCls}>Descuento de lanzamiento máximo (%)
+              <input name="launch_pct" inputMode="decimal" defaultValue={pct(s.launchMaxPct)} placeholder="Ej: 10" className={`${inputCls} tabular`} />
+              <span className={helpCls}>Se usa para mostrar cuánto ganarías con ese descuento. No crea ningún cupón.</span>
+            </label>
+            <label className={labelCls}>Merma u otros gastos (%)
               <input name="variable_pct" inputMode="decimal" defaultValue={pct(s.variablePct)} placeholder="0" className={`${inputCls} tabular`} />
-              <span className={helpCls}>Ej.: publicidad. Déjalo en 0 si no aplica.</span>
+              <span className={helpCls}>Piezas que se pierden o dañan. Déjalo en 0 si no aplica.</span>
             </label>
             <label className={labelCls}>Comisión del pago con tarjeta (%)
               <input name="fee_pct" inputMode="decimal" defaultValue={pct(s.feePct)} className={`${inputCls} tabular`} />
@@ -53,7 +62,7 @@ export default async function FinanceSettingsPage() {
               <input name="fee_fixed" inputMode="decimal" defaultValue={usd(s.feeFixedCents)} className={`${inputCls} tabular`} />
             </label>
           </div>
-          <p className={`mt-3 ${helpCls}`}>2,9 % + $0.30 es la tarifa estándar de Stripe en EE. UU. Cuando abras tu cuenta, confirma la tuya y cámbiala aquí si es distinta.</p>
+          <p className={`mt-3 ${helpCls}`}>2,9 % + $0.30 es la tarifa estándar de Stripe en EE. UU. Cuando abras tu cuenta, confirma la tuya y cámbiala aquí si es distinta. El empaque ya no va aquí: cada producto usa el de su tipo en <Link href="/admin/finanzas/empaques" className="underline underline-offset-4">Empaques</Link>.</p>
         </Card>
 
         <Card title="Fabricación y redondeo" step={3}>
