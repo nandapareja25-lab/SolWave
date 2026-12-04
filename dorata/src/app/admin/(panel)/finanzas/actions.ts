@@ -7,6 +7,7 @@ import { refreshStore } from "@/server/admin/result";
 import { financeError, loadFinanceSettings, loadMarketRefs, loadPricingRows } from "@/server/admin/finance";
 import type { ActionResult } from "@/components/admin/forms";
 import { priceTiers, summarizeMarket, type TierKey } from "@/lib/pricing";
+import { FX_MAX, FX_MIN, parseFxRate } from "@/lib/cop";
 
 export type FinResult = { ok: boolean; message: string; id?: string } | null;
 const fail = (message: string): FinResult => ({ ok: false, message });
@@ -72,8 +73,8 @@ export async function savePurchase(input: PurchaseInput): Promise<FinResult> {
   const p = purchaseSchema.safeParse(input); if (!p.success) return fail(p.error.issues[0]?.message ?? "Revisa los datos de la compra.");
   const d = p.data;
   if (d.purchased_at > new Date().toISOString().slice(0, 10)) return fail("La fecha de la compra no puede ser futura.");
-  const fx = num(d.fx);
-  if (fx !== null && (Number.isNaN(fx) || fx <= 0 || fx > 100000)) return fail("Escribe la tasa como número, por ejemplo 3950 (pesos por 1 dólar).");
+  const fx = parseFxRate(d.fx);
+  if (fx !== null && (Number.isNaN(fx) || fx < FX_MIN || fx > FX_MAX)) return fail("Revisa la tasa: escribe cuántos pesos costó 1 dólar, por ejemplo 3.950.");
   const lines = [];
   for (const [i, l] of d.lines.entries()) {
     const q = num(l.quantity), a = num(l.unit_amount, { cop: d.currency === "COP" });

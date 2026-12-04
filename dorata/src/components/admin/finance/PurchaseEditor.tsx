@@ -6,6 +6,7 @@ import { AlertTriangle, Loader2, Lock, PencilLine, Plus, Search, X } from "lucid
 import { confirmPurchase, deletePurchase, savePurchase, type PurchaseInput } from "@/app/admin/(panel)/finanzas/actions";
 import { StatusText, btnDanger, btnPrimary, btnQuiet, btnSecondary, helpCls, inputCls, labelCls } from "../ui";
 import { useUnsavedGuard } from "../useUnsavedGuard";
+import { FX_MAX, FX_MIN, parseFxRate } from "@/lib/cop";
 
 export type Option = { id: string; label: string };
 type Line = PurchaseInput["lines"][number];
@@ -74,7 +75,9 @@ export function PurchaseEditor({ initial, suppliers, variants, materials }: {
   const label = useMemo(() => new Map([...variants, ...materials].map((o) => [o.id, o.label])), [variants, materials]);
 
   const isCop = d.currency === "COP";
-  const fx = parse(d.fx, false);
+  const fxRaw = parseFxRate(d.fx);
+  const fxBad = fxRaw !== null && (Number.isNaN(fxRaw) || fxRaw < FX_MIN || fxRaw > FX_MAX);
+  const fx = fxRaw === null || fxBad ? null : fxRaw;
   const needsFx = isCop || d.charges.some((c) => c.currency === "COP");
   const missingFx = needsFx && fx == null;
   const toUsd = (amount: number, currency: string) => (currency === "COP" ? (fx ? amount / fx : null) : amount);
@@ -146,12 +149,12 @@ export function PurchaseEditor({ initial, suppliers, variants, materials }: {
       {missingFx
         ? <h2 className="flex items-center gap-2 text-[20px] font-semibold leading-tight"><AlertTriangle aria-hidden="true" size={20} className="shrink-0 text-gold-deep" />Falta la tasa de cambio</h2>
         : <h2 className={titleCls}>Tasa de cambio real</h2>}
-      <p className="mb-3 mt-1 text-[14px] text-ink-2">Cuántos pesos te costó cada dólar en ESTA compra (la del giro o la tarjeta, no la del periódico).{missingFx ? " Sin ella puedes guardar el borrador, pero no confirmarlo." : ""}</p>
+      <p className="mb-3 mt-1 text-[14px] text-ink-2">Cuántos pesos te costó cada dólar en esta compra (la del giro o la tarjeta, no la del periódico).{missingFx ? " Sin ella puedes guardar el borrador, pero no confirmarlo." : ""}</p>
       <div className="grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)]">
-        <label className={labelCls}>Pesos por 1 dólar<input ref={fxInput} inputMode="decimal" value={d.fx} onChange={(e) => set({ fx: e.target.value })} placeholder={needsFx ? "Ej: 3950" : "No hace falta"} className={`${inputCls} tabular ${missingFx ? "border-gold-deep bg-surface" : ""}`} /></label>
+        <label className={labelCls}>Pesos por 1 dólar<input ref={fxInput} inputMode="decimal" value={d.fx} onChange={(e) => set({ fx: e.target.value })} placeholder={needsFx ? "Ej: 3.950" : "No hace falta"} className={`${inputCls} tabular ${missingFx ? "border-gold-deep bg-surface" : ""}`} /></label>
         <label className={labelCls}>¿De dónde sale la tasa?<input value={d.fx_note} maxLength={200} onChange={(e) => set({ fx_note: e.target.value })} placeholder="Ej: giro Western Union del 12-nov" className={`${inputCls} ${missingFx ? "bg-surface" : ""}`} /></label>
       </div>
-      {d.fx.trim() && fx == null && <p className="mt-2 text-[14px] text-danger" role="alert">Escribe solo el número, por ejemplo 3950.</p>}
+      {fxBad && <p className="mt-2 text-[14px] text-danger" role="alert">{!Number.isNaN(fxRaw) && fxRaw! < FX_MIN ? `¿Quisiste decir ${Math.round(fxRaw! * 1000).toLocaleString("es-CO")}? ` : ""}Escribe cuántos pesos costó 1 dólar, por ejemplo 3.950.</p>}
     </section>
   );
 
