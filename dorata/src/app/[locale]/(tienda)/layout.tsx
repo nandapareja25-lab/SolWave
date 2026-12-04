@@ -10,21 +10,25 @@ import { WhatsAppFab } from "@/components/tienda/WhatsAppFab";
 import { OfflineNotice } from "@/components/tienda/OfflineNotice";
 import { getAnnouncement, getCookiePolicyVersion, getStoreModeInfo, getStoreSettings, getTrackingConfig } from "@/server/catalog";
 import { cookieLabels, cartLabels } from "@/components/tienda/labels";
+import { checkoutAccess } from "@/server/checkout";
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const [announcement, settings, tAnn, tSys, policyVersion, integrations, mode] = await Promise.all([
     getAnnouncement("es"), getStoreSettings(), getTranslations("announcement"), getTranslations("system"),
     getCookiePolicyVersion(), getTrackingConfig(), getStoreModeInfo(),
   ]);
+  // Venta activa, o vista previa del dueño con Stripe en modo prueba (compras de prueba sin abrir la tienda).
+  const access = await checkoutAccess();
+  const showCart = mode.canSell || access.allowed;
   return (
     <CartProvider>
       <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-surface focus:px-4 focus:py-2">Saltar al contenido</a>
       <AnnouncementBar announcement={announcement} serverNow={Date.now()} labels={{ region: tAnn("region"), pause: tAnn("pause"), play: tAnn("play") }} />
-      <Header canSell={mode.canSell} />
+      <Header canSell={showCart} />
       <AnalyticsTracker />
       <main id="contenido" className="min-h-[60dvh]">{children}</main>
       <Footer />
-      {mode.canSell && <CartDrawer labels={await cartLabels()} checkoutEnabled={mode.canSell} certificatesReady={mode.certificatesReady} packagingNote={settings.packagingNote} />}
+      {showCart && <CartDrawer labels={await cartLabels()} checkoutEnabled={access.allowed} preview={access.preview} certificatesReady={mode.certificatesReady} packagingNote={settings.packagingNote} />}
       <CookieConsent labels={await cookieLabels()} policyVersion={policyVersion} integrations={integrations} />
       <WhatsAppFab e164={settings.whatsappE164} message="Hola Maxlo, tengo una pregunta." />
       <OfflineNotice label={tSys("offline")} />

@@ -153,7 +153,7 @@ import { definedByDuration, formatWarranty } from "@/lib/warranty";
 describe("garantías", () => {
   it("formatea duración y 'por definir'", () => {
     expect(formatWarranty(12)).toBe("1 año");
-    expect(formatWarranty(60)).toBe("5 años");
+    expect(formatWarranty(48)).toBe("4 años");
     expect(formatWarranty(6)).toBe("6 meses");
     expect(formatWarranty(null)).toBe("por definir");
   });

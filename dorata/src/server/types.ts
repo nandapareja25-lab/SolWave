@@ -93,7 +93,7 @@ export type ProductDetail = ProductCard & {
   images: ImageRef[];
   variants: Variant[];
   warranty: WarrantyPolicy | null;
-  /** Si hay componentes, mandan sobre `warranty` (p. ej. balines 5 años + hilo por definir). */
+  /** Si hay componentes, mandan sobre `warranty` (p. ej. balines 4 años + hilo por definir). */
   warrantyComponents: WarrantyComponent[];
 };
 

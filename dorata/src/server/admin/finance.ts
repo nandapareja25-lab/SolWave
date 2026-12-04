@@ -6,13 +6,13 @@ import { packagingCost, type ProfitInput } from "@/lib/profit";
 export type FinanceSettings = PricingParams & {
   laborRateCents: number | null; freshnessDays: number; minRefs: number; marginsDefined: boolean;
   /** null = sin definir (nunca se toma como 0). */
-  adsPct: number | null; warrantyPct: number | null; launchMaxPct: number | null;
+  warrantyPct: number | null; launchMaxPct: number | null;
 };
 
 /** Parámetros de precio guardados en Finanzas › Ajustes (solo administración). */
 export async function loadFinanceSettings(sb: SupabaseClient): Promise<FinanceSettings> {
   const { data: b } = await sb.from("business_settings")
-    .select("stripe_fee_pct,stripe_fee_fixed_cents,default_packaging_cents,variable_cost_pct,minimum_margin_pct,competitive_margin_pct,target_margin_pct,premium_margin_pct,price_rounding,labor_rate_cents_per_hour,market_freshness_days,market_min_refs,ads_pct,warranty_reserve_pct,launch_discount_max_pct")
+    .select("stripe_fee_pct,stripe_fee_fixed_cents,default_packaging_cents,variable_cost_pct,minimum_margin_pct,competitive_margin_pct,target_margin_pct,premium_margin_pct,price_rounding,labor_rate_cents_per_hour,market_freshness_days,market_min_refs,warranty_reserve_pct,launch_discount_max_pct")
     .eq("id", 1).single();
   const n = (v: unknown) => (v == null ? null : Number(v));
   const margins = { minimum: n(b?.minimum_margin_pct), competitive: n(b?.competitive_margin_pct), recommended: n(b?.target_margin_pct), premium: n(b?.premium_margin_pct) };
@@ -21,7 +21,7 @@ export async function loadFinanceSettings(sb: SupabaseClient): Promise<FinanceSe
     variablePct: Number(b?.variable_cost_pct ?? 0), rounding: (b?.price_rounding ?? "x.99") as Rounding, margins,
     laborRateCents: b?.labor_rate_cents_per_hour ?? null, freshnessDays: b?.market_freshness_days ?? 180, minRefs: b?.market_min_refs ?? 3,
     marginsDefined: margins.recommended != null,
-    adsPct: n(b?.ads_pct), warrantyPct: n(b?.warranty_reserve_pct), launchMaxPct: n(b?.launch_discount_max_pct),
+    warrantyPct: n(b?.warranty_reserve_pct), launchMaxPct: n(b?.launch_discount_max_pct),
   };
 }
 
@@ -30,7 +30,7 @@ export async function loadFinanceSettings(sb: SupabaseClient): Promise<FinanceSe
  * Lo pendiente no suma aquí, por eso la ficha marca esos precios como provisionales.
  */
 export function rowPricingParams(row: PricingRow, s: FinanceSettings): PricingParams {
-  return { ...s, packagingCents: row.packagingCents ?? 0, variablePct: s.variablePct + (s.adsPct ?? 0) + (s.warrantyPct ?? 0) };
+  return { ...s, packagingCents: row.packagingCents ?? 0, variablePct: s.variablePct + (s.warrantyPct ?? 0) };
 }
 
 /** Entrada de la calculadora de ganancia para una pieza: precio vigente o, si no tiene, el propuesto. */
@@ -39,7 +39,7 @@ export function rowProfitInput(row: PricingRow, s: FinanceSettings, priceCents?:
     priceCents: priceCents !== undefined ? priceCents : row.priceCents > 0 ? row.priceCents : row.proposedCents,
     acquisitionCents: row.costCents == null ? null : row.costCents - row.importCents,
     importCents: row.importCents, packagingCents: row.packagingCents,
-    feePct: s.feePct, feeFixedCents: s.feeFixedCents, otherPct: s.variablePct, adsPct: s.adsPct, warrantyPct: s.warrantyPct,
+    feePct: s.feePct, feeFixedCents: s.feeFixedCents, otherPct: s.variablePct, warrantyPct: s.warrantyPct,
   };
 }
 

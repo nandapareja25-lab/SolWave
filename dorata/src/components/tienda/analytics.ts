@@ -77,6 +77,12 @@ function cartId(): string {
   return id;
 }
 
+/** Id del carrito ya registrado (para marcarlo como comprado), sin crear uno nuevo. */
+export function cartIdForCheckout(): string | null {
+  const id = store.get(CART_ID_KEY);
+  return id && /^[0-9a-f-]{36}$/i.test(id) ? id : null;
+}
+
 let cartTimer: ReturnType<typeof setTimeout> | undefined;
 let lastPayload = "";
 /** Sincroniza el carrito con la base (con una pequeña espera para agrupar cambios rápidos). */

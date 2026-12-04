@@ -144,7 +144,14 @@
     "removed": "Quitaste {name}",
     "undo": "Deshacer",
     "trustCert": "Certificado de autenticidad incluido",
-    "trustWarranty": "Garantía de color"
+    "trustWarranty": "Garantía de color",
+    "discountLabel": "Código de descuento (opcional)",
+    "emailLabel": "Tu correo (opcional)",
+    "emailHelp": "Lo necesitas para códigos de primera compra. Stripe te lo pedirá igual para el recibo.",
+    "opening": "Abriendo el pago seguro…",
+    "error": "No pudimos abrir el pago. Inténtalo de nuevo.",
+    "secureNote": "Pagas en Stripe: tarjeta, Apple Pay o Google Pay. Envío e impuestos se suman ahí.",
+    "previewNote": "Vista previa: pago en MODO PRUEBA, no se cobra dinero real."
   },
   "footer": {
     "shop": "Tienda",
@@ -224,5 +231,17 @@
     "notFoundTitle": "No encontramos esta página",
     "notFoundBody": "Puede que la pieza ya no esté disponible o que el enlace haya cambiado.",
     "notFoundCta": "Volver al inicio"
+  },
+  "order": {
+    "paidTitle": "¡Gracias por tu compra!",
+    "paidBody": "Tu pago quedó confirmado. Te escribiremos a {email} cuando tu pedido salga.",
+    "number": "Pedido",
+    "total": "Total pagado",
+    "nextStep": "Preparamos tu pedido con cuidado. Si tienes una pregunta, escríbenos por WhatsApp o al correo de contacto.",
+    "pendingTitle": "Estamos confirmando tu pago",
+    "pendingBody": "Esto tarda unos segundos. No cierres esta página.",
+    "unknownTitle": "No encontramos este pago",
+    "unknownBody": "Si pagaste y no ves tu pedido, escríbenos y lo revisamos de inmediato. No se cobra dos veces.",
+    "keepShopping": "Seguir viendo la tienda"
   }
 }

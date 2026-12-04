@@ -17,6 +17,8 @@ export async function cartLabels(): Promise<CartLabels> {
     subtotal: t("subtotal"), shippingNote: t("shippingNote"), checkout: t("checkout"), checkoutSoon: t("checkoutSoon"),
     remove: t.raw("remove") as string, policies: t("policies"), decrease: p("decrease"), increase: p("increase"), quantity: p("quantity"),
     removed: t.raw("removed") as string, undo: t("undo"), trustCert: t("trustCert"), trustWarranty: t("trustWarranty"),
+    discountLabel: t("discountLabel"), emailLabel: t("emailLabel"), emailHelp: t("emailHelp"), opening: t("opening"),
+    error: t("error"), secureNote: t("secureNote"), previewNote: t("previewNote"),
   };
 }
 

@@ -4,7 +4,7 @@ import { Card, areaCls, helpCls, inputCls, labelCls } from "@/components/admin/u
 import { ActionForm } from "@/components/admin/forms";
 import { BUSINESS_TIMEZONES, tzLabel, utcToWallTime } from "@/lib/tz";
 import { StoreModeFields, type ReadinessCheck } from "@/components/admin/StoreModeFields";
-import { saveAnalyticsSettings, saveGeneral, saveStoreMode } from "./actions";
+import { saveAnalyticsSettings, saveGeneral, saveStoreMode, saveTaxMode, verifyStripe } from "./actions";
 
 export const metadata = { title: "Configuración" };
 
@@ -13,7 +13,7 @@ export default async function StoreConfigPage() {
   const { sb, role } = await requireAdmin("admin");
   const [{ data: s }, { data: b }, { data: readiness }] = await Promise.all([
     sb.from("store_settings").select("store_mode,live_at,maintenance_message,timezone,contact_email,privacy_email,legal_name,whatsapp_e164,social_links,packaging_note,newsletter_enabled").eq("id", 1).single(),
-    sb.from("business_settings").select("cart_abandon_minutes,session_timeout_minutes,analytics_retention_days").eq("id", 1).single(),
+    sb.from("business_settings").select("cart_abandon_minutes,session_timeout_minutes,analytics_retention_days,tax_mode,payments_ready").eq("id", 1).single(),
     sb.rpc("admin_store_readiness"),
   ]);
   if (!s) return <p>No se pudo cargar la configuración.</p>;
@@ -75,7 +75,37 @@ export default async function StoreConfigPage() {
       </Card>
 
       {role !== "staff" && b && (
-        <Card id="analitica" title="Analítica y carritos" step={3}>
+        <Card id="cobros" title="Cobros e impuestos" step={3}>
+          <div className="grid gap-5">
+            <div>
+              <p className="text-[14px] font-semibold">Pago en línea (Stripe)</p>
+              <p className={`mt-1 text-[14px] ${b.payments_ready ? "text-success" : "text-gold-deep"}`}>
+                {b.payments_ready ? "Conectado y verificado." : "Sin verificar: la tienda no puede cobrar todavía."}
+              </p>
+              <ActionForm action={verifyStripe} submitLabel="Verificar conexión con Stripe" primary>
+                <p className={helpCls}>Comprueba la clave guardada en el servidor sin mover dinero. Con clave de prueba solo se puede comprar desde la vista previa.</p>
+              </ActionForm>
+            </div>
+            <ActionForm action={saveTaxMode} submitLabel="Guardar impuestos">
+              <fieldset className="grid gap-3">
+                <legend className="text-[14px] font-semibold">Sales tax</legend>
+                <label className="flex items-start gap-3 text-[14px]">
+                  <input type="radio" name="tax_mode" value="stripe_tax" defaultChecked={b.tax_mode === "stripe_tax"} className="mt-1 size-5 accent-[var(--ink)]" required />
+                  <span><b>Lo calcula Stripe Tax</b> según la dirección de envío y lo suma al total. Requiere activar Stripe Tax y tus registros estatales en Stripe (Stripe cobra una comisión por este servicio).</span>
+                </label>
+                <label className="flex items-start gap-3 text-[14px]">
+                  <input type="radio" name="tax_mode" value="not_collected" defaultChecked={b.tax_mode === "not_collected"} className="mt-1 size-5 accent-[var(--ink)]" />
+                  <span><b>No se cobra por ahora.</b> Úsalo solo si tu contador confirmó que todavía no estás obligada a cobrarlo.</span>
+                </label>
+                {b.tax_mode === "undecided" && <p className="text-[13px] text-gold-deep">Sin definir: es un requisito para abrir la venta.</p>}
+              </fieldset>
+            </ActionForm>
+          </div>
+        </Card>
+      )}
+
+      {role !== "staff" && b && (
+        <Card id="analitica" title="Analítica y carritos" step={4}>
           <p className="mb-4 text-[14px] text-ink-2">Definen cómo se cuentan las visitas y cuándo un carrito pasa a “abandonado” en Analíticas.</p>
           <ActionForm action={saveAnalyticsSettings} submitLabel="Guardar analítica">
             <div className="grid gap-4 sm:grid-cols-2">

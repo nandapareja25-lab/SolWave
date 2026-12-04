@@ -49,7 +49,6 @@ export function ProfitCard({ v, priceKind, real, discount, step }: {
       {v.deductions && (
         <p className={`mt-2 ${helpCls}`}>
           Se descuenta: comisión del pago {formatUSDTagged(v.deductions.feeCents)}
-          {" · "}publicidad {v.deductions.adsCents == null ? "pendiente" : formatUSDTagged(v.deductions.adsCents)}
           {" · "}garantía {v.deductions.warrantyCents == null ? "pendiente" : formatUSDTagged(v.deductions.warrantyCents)}
           {v.deductions.otherCents > 0 ? ` · otros ${formatUSDTagged(v.deductions.otherCents)}` : ""}
         </p>
@@ -63,9 +62,7 @@ export function ProfitCard({ v, priceKind, real, discount, step }: {
           <p>
             Falta: {v.pending.map((p) => PENDING_LABEL[p]).join(", ")}. No se cuenta como $0: la ganancia final será igual o menor.{" "}
             {v.pending.includes("packaging") && <Link href="/admin/finanzas/empaques" className="font-semibold underline underline-offset-4">Empaques</Link>}
-            {v.pending.includes("packaging") && (v.pending.includes("ads") || v.pending.includes("warranty")) && " · "}
-            {v.pending.includes("ads") && <Link href="/admin/finanzas/publicidad" className="font-semibold underline underline-offset-4">Publicidad</Link>}
-            {v.pending.includes("ads") && v.pending.includes("warranty") && " · "}
+            {v.pending.includes("packaging") && v.pending.includes("warranty") && " · "}
             {v.pending.includes("warranty") && <Link href="/admin/finanzas/ajustes" className="font-semibold underline underline-offset-4">Ajustes</Link>}
           </p>
         </div>

@@ -5,6 +5,8 @@ import { z } from "zod";
 import { adminAction } from "@/server/admin/auth";
 import { wallTimeToUtc } from "@/lib/tz";
 import type { ActionResult } from "@/components/admin/forms";
+import { stripeConfigured, stripePing } from "@/server/stripe";
+import { callSecretRpc } from "@/server/supabase/rpc";
 
 const fail = (message: string): ActionResult => ({ ok: false, message });
 const done = (message = "Guardado."): ActionResult => ({ ok: true, message });
@@ -87,3 +89,33 @@ export async function saveAnalyticsSettings(_p: ActionResult, form: FormData): P
   return done(`Guardado: carrito abandonado a los ${d.data.cart_abandon_minutes} min y visita cerrada a los ${d.data.session_timeout_minutes} min sin actividad.`);
 }
 
+
+// ---------- Cobros e impuestos ----------
+const taxSchema = z.object({ tax_mode: z.enum(["stripe_tax", "not_collected"]) });
+
+/** Cómo se cobra el sales tax. Stripe Tax lo calcula por dirección; "no se cobra" solo si un asesor lo confirmó. */
+export async function saveTaxMode(_p: ActionResult, form: FormData): Promise<ActionResult> {
+  const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
+  const d = taxSchema.safeParse(Object.fromEntries(form)); if (!d.success) return fail("Elige cómo se cobran los impuestos.");
+  const { error } = await auth.sb.from("business_settings").update({ tax_mode: d.data.tax_mode }).eq("id", 1);
+  if (error) return fail("No se pudo guardar.");
+  revalidatePath("/admin/configuracion");
+  return done(d.data.tax_mode === "stripe_tax"
+    ? "Guardado: Stripe calculará el sales tax según la dirección de cada clienta. Recuerda activar Stripe Tax y tus registros estatales en Stripe."
+    : "Guardado: la tienda no suma sales tax. Confírmalo con tu contador.");
+}
+
+/** Comprueba la conexión con Stripe (sin mover dinero) y habilita el pago si funciona. */
+export async function verifyStripe(_p: ActionResult, _f: FormData): Promise<ActionResult> {
+  const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
+  if (!stripeConfigured()) return fail("Falta conectar Stripe en el servidor (clave secreta y secreto del aviso de pagos).");
+  try {
+    const { livemode } = await stripePing();
+    await callSecretRpc("system_set_payments_ready", { p_ready: true });
+    revalidatePath("/admin/configuracion"); refreshStore();
+    return done(livemode ? "Stripe conectado en MODO REAL: los pagos serán de verdad." : "Stripe conectado en MODO PRUEBA: puedes hacer compras de prueba desde la vista previa. No se cobra dinero real.");
+  } catch {
+    await callSecretRpc("system_set_payments_ready", { p_ready: false }).catch(() => {});
+    return fail("Stripe no aceptó la clave. Revisa que la clave secreta esté bien copiada en el servidor.");
+  }
+}

@@ -104,7 +104,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
       )}
 
-      {/* ───────── 4 · GARANTÍA 1 / 5 años (tarjeta champán con filete, "estuche") ───────── */}
+      {/* ───────── 4 · GARANTÍA 1 / 4 años (tarjeta champán con filete, "estuche") ───────── */}
       {shortW && longW && (
         <section aria-labelledby="warranty-title" className="mt-12 px-4 py-8">
           <div data-reveal className="filete-doble velvet mx-auto max-w-3xl rounded-[4px] border border-velvet-line px-6 py-8 md:px-12">

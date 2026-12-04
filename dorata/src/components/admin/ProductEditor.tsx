@@ -226,7 +226,7 @@ export function ProductEditor({ initial, data }: { initial: ProductInput; data: 
             </label>
             <label className="flex items-start gap-3 text-[15px]">
               <input type="checkbox" checked={useComponents} onChange={(e) => { setUseComponents(e.target.checked); if (e.target.checked && d.components.length === 0) set("components", [{ label: "", warranty_code: "" }, { label: "", warranty_code: "" }]); }} className="mt-0.5 size-5 accent-[var(--ink)]" />
-              <span>Tiene partes con garantías distintas<span className={`block ${helpCls}`}>Ej: pulsera de hilo con balines — balines 5 años, hilo y armado aparte.</span></span>
+              <span>Tiene partes con garantías distintas<span className={`block ${helpCls}`}>Ej: pulsera de hilo con balines — balines 4 años, hilo y armado aparte.</span></span>
             </label>
             {useComponents && (
               <ol className="fade-in grid gap-3">

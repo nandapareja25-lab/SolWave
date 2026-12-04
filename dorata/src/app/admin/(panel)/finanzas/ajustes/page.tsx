@@ -16,7 +16,7 @@ export default async function FinanceSettingsPage() {
   const { sb } = await requireAdmin("admin");
   const s = await loadFinanceSettings(sb);
   // Ejemplo vivo: una pieza que te cuesta $12 con tus ajustes actuales.
-  const example = priceTiers(1200, { ...s, packagingCents: 0, variablePct: s.variablePct + (s.adsPct ?? 0) + (s.warrantyPct ?? 0) });
+  const example = priceTiers(1200, { ...s, packagingCents: 0, variablePct: s.variablePct + (s.warrantyPct ?? 0) });
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
       <ActionForm action={saveFinanceSettings} submitLabel="Guardar ajustes">

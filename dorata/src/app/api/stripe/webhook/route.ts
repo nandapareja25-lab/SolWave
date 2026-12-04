@@ -1,0 +1,53 @@
+import { verifyStripeSignature } from "@/lib/stripe-signature";
+import { callSecretRpc } from "@/server/supabase/rpc";
+import { sessionForOrder } from "@/server/stripe";
+
+/**
+ * Avisos de Stripe. Solo se aceptan con firma válida (secreto STRIPE_WEBHOOK_SECRET) y cada evento
+ * se procesa una sola vez. El pedido se crea SOLO aquí, cuando Stripe confirma que el dinero entró.
+ */
+type Event = { id: string; type: string; data: { object: { id: string; payment_status?: string } } };
+
+export async function POST(req: Request) {
+  const secret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!secret) return new Response("not configured", { status: 503 });
+  const raw = await req.text();
+  if (!(await verifyStripeSignature(raw, req.headers.get("stripe-signature"), secret))) {
+    return new Response("invalid signature", { status: 400 });
+  }
+  let event: Event;
+  try { event = JSON.parse(raw) as Event; } catch { return new Response("invalid", { status: 400 }); }
+
+  const handled = ["checkout.session.completed", "checkout.session.async_payment_succeeded",
+    "checkout.session.expired", "checkout.session.async_payment_failed"];
+  if (!handled.includes(event.type)) return Response.json({ received: true });
+
+  if (!(await callSecretRpc<boolean>("stripe_event_claim", { p_id: event.id, p_type: event.type }))) {
+    return Response.json({ received: true, duplicate: true });
+  }
+  try {
+    const sessionId = event.data.object.id;
+    let outcome = "ignored";
+    if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
+      const s = await sessionForOrder(sessionId);
+      if (s.paid) {
+        await callSecretRpc("checkout_complete", { p: s.rpc });
+        outcome = "processed";
+      } // sin pagar todavía (pago diferido): llegará async_payment_succeeded
+    } else {
+      const checkout = await callSecretRpc<string | null>("checkout_by_session", { p_session: sessionId });
+      if (checkout) {
+        await callSecretRpc("checkout_abandon", { p_checkout: checkout,
+          p_status: event.type === "checkout.session.expired" ? "expired" : "failed" });
+        outcome = "processed";
+      }
+    }
+    await callSecretRpc("stripe_event_done", { p_id: event.id, p_status: outcome, p_error: null });
+    return Response.json({ received: true });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message.slice(0, 300) : "unknown";
+    console.error("stripe_webhook_failed", event.type, msg);
+    await callSecretRpc("stripe_event_done", { p_id: event.id, p_status: "failed", p_error: msg }).catch(() => {});
+    return new Response("retry", { status: 500 }); // Stripe reintenta
+  }
+}

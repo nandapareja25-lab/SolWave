@@ -11,7 +11,7 @@ Estado: **construida y verificada** (25-nov-2026). Código en `dorata/src/`.
 | Hero (B) | `app/[locale]/(tienda)/page.tsx` | Terciopelo + dorado, producto protagonista, CTA visible en la primera pantalla aunque esté el aviso de cookies. |
 | Categorías circulares (A) | idem | Carrusel tipo historias con anillo dorado. |
 | Secciones de productos | `ProductCard.tsx`, `QuickAdd.tsx` | Destacados (grilla) + Nuevos ingresos (carrusel). "+" agrega; con variantes lleva a elegir. |
-| Garantía 1 / 5 años | page + `LegalView.tsx` | Sale de `warranty_policies` (editable). Página `/garantia` con qué cubre y qué no. |
+| Garantía 1 / 4 años | page + `LegalView.tsx` | Sale de `warranty_policies` (editable). Página `/garantia` con qué cubre y qué no. |
 | Sets, oro laminado 18K, beneficios | page | Alternancia oscuro/claro según la ficha. |
 | Redes sociales | page, `Footer.tsx`, menú | @dorata18k (Instagram, TikTok). Facebook aparece al configurarlo. |
 | Aviso de cookies + preferencias | `CookieConsent.tsx`, `api/consent` | 4 categorías, "Solo esenciales" = mismo peso que "Aceptar", GPC respetado, nada no esencial se carga antes. |

@@ -101,7 +101,7 @@ Resolución: reemplazo (elige variante → descuenta stock) · reparación · re
    ▼
 Resuelta — todo con historial (warranty_claim_events) y auditoría
 ```
-Las **políticas de garantía** (1 año / 5 años, qué cubre, qué no) se editan en Configuración › Garantías
+Las **políticas de garantía** (1 año / 4 años, qué cubre, qué no) se editan en Configuración › Garantías
 y alimentan automáticamente: ficha de producto, página de garantía, FAQ y certificado.
 
 ## 6. Flujo del administrador (día a día)

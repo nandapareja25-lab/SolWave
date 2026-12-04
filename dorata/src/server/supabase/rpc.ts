@@ -39,3 +39,28 @@ export async function insertWithSecret(table: string, row: Record<string, unknow
     cache: "no-store",
   });
 }
+
+/** Error de una función de la base: `code` es el mensaje de la excepción (p. ej. INSUFFICIENT_STOCK). */
+export class RpcError extends Error {
+  constructor(public code: string, public detail: string | null, public status: number) { super(code); }
+}
+
+/** Llama una función SOLO del servidor con la clave secreta (cobros, pedidos). Nunca desde el navegador. */
+export async function callSecretRpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const secret = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !secret) throw new RpcError("SUPABASE_NOT_CONFIGURED", null, 503);
+  const res = await fetch(`${url.replace(/\/$/, "")}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { apikey: secret, Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
+    body: JSON.stringify(args),
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    let body: { message?: string; details?: string | null } = {};
+    try { body = await res.json(); } catch { /* sin cuerpo */ }
+    throw new RpcError(body.message ?? `RPC_${fn}_${res.status}`, body.details ?? null, res.status);
+  }
+  const text = await res.text();
+  return (text ? JSON.parse(text) : null) as T;
+}

@@ -1,12 +1,12 @@
 -- Garantía por componente + envíos sin configurar + empaque.
 begin;
 
--- Pulsera artesanal: balines 5 años + hilo/armado "por definir"
+-- Pulsera artesanal: balines 4 años + hilo/armado "por definir"
 insert into public.products (id, status, primary_category_id)
 select '11000000-0000-0000-0000-000000000001', 'active', c.id
   from public.categories c join public.category_translations t on t.category_id = c.id where t.slug = 'pulseras-de-hilo';
 insert into public.product_warranty_components (product_id, position, label, warranty_policy_id)
-select '11000000-0000-0000-0000-000000000001', 1, '{"es":"Balines de oro laminado"}', id from public.warranty_policies where code = 'ball_beads_5y';
+select '11000000-0000-0000-0000-000000000001', 1, '{"es":"Balines de oro laminado"}', id from public.warranty_policies where code = 'ball_beads_4y';
 insert into public.product_warranty_components (product_id, position, label, warranty_policy_id)
 select '11000000-0000-0000-0000-000000000001', 2, '{"es":"Hilo, neopreno y armado"}', id from public.warranty_policies where code = 'wear_components';
 
@@ -16,13 +16,13 @@ begin
   select array_agg(coalesce(w.duration_months::text, 'por definir') order by c.position) as d into r
     from public.product_warranty_components c join public.warranty_policies w on w.id = c.warranty_policy_id
    where c.product_id = '11000000-0000-0000-0000-000000000001';
-  assert r.d = array['60', 'por definir'], r.d::text;
+  assert r.d = array['48', 'por definir'], r.d::text;
   begin
     insert into public.product_warranty_components (product_id, position, label) values ('11000000-0000-0000-0000-000000000001', 3, '{"en":"x"}');
     raise exception 'debió exigir etiqueta en español';
   exception when check_violation then null;
   end;
-  raise notice 'OK W1 — una pieza con componentes de garantía distintos (5 años / por definir)';
+  raise notice 'OK W1 — una pieza con componentes de garantía distintos (4 años / por definir)';
 end $$;
 
 -- Sets y piezas terminadas: 1 año por categoría

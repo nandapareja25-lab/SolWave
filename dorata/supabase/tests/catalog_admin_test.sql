@@ -18,7 +18,7 @@ begin
       jsonb_build_object('sku', 'PH-NEGRO', 'title', 'Hilo negro', 'price_cents', 5999),
       jsonb_build_object('sku', 'PH-ROJO',  'title', 'Hilo rojo',  'price_cents', 5999, 'is_default', true)),
     'components', jsonb_build_array(
-      jsonb_build_object('label', 'Balines de oro laminado', 'warranty_code', 'ball_beads_5y'),
+      jsonb_build_object('label', 'Balines de oro laminado', 'warranty_code', 'ball_beads_4y'),
       jsonb_build_object('label', 'Hilo, neopreno y armado', 'warranty_code', 'wear_components'))));
   select (select count(*) from public.product_variants where product_id = v_id) as nv,
          (select sku from public.product_variants where product_id = v_id and is_default) as def,
@@ -39,7 +39,7 @@ begin
     'id', v_id, 'status', 'active', 'category_slug', 'pulseras-de-hilo',
     'translation', jsonb_build_object('name', 'Pulsera de hilo D''ORATA', 'slug', 'pulsera-hilo-dorata'),
     'variants', jsonb_build_array(jsonb_build_object('sku', 'PH-NEGRO', 'title', 'Hilo negro', 'price_cents', 6499)),
-    'components', jsonb_build_array(jsonb_build_object('label', 'Balines de oro laminado', 'warranty_code', 'ball_beads_5y'))));
+    'components', jsonb_build_array(jsonb_build_object('label', 'Balines de oro laminado', 'warranty_code', 'ball_beads_4y'))));
   assert (select to_path from public.slug_redirects where from_path = '/pulseras-de-hilo/pulsera-hilo-balines') = '/pulseras-de-hilo/pulsera-hilo-dorata', 'redirección 301';
   assert (select is_active from public.product_variants where sku = 'PH-ROJO') = false, 'variante omitida se desactiva, no se borra';
   assert (select is_default from public.product_variants where sku = 'PH-NEGRO'), 'la que queda pasa a ser la de por defecto';

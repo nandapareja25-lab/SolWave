@@ -35,7 +35,7 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
   const q = (sp.q ?? "").trim().toLowerCase();
   const f = sp.f as keyof typeof groups | undefined;
   const list = (f && groups[f] ? groups[f] : enriched).filter((r) => !q || r.name.toLowerCase().includes(q) || r.sku.toLowerCase().includes(q));
-  const pendingNote = [enriched.some((r) => r.packagingCents == null) && "el empaque de algunas piezas", s.adsPct == null && "la publicidad", s.warrantyPct == null && "la reserva de garantía"].filter(Boolean) as string[];
+  const pendingNote = [enriched.some((r) => r.packagingCents == null) && "el empaque de algunas piezas", s.warrantyPct == null && "la reserva de garantía"].filter(Boolean) as string[];
   const chip = (key: keyof typeof groups | undefined, text: string, n: number) => {
     const on = f === key;
     const qs = new URLSearchParams(Object.entries({ f: key, q: sp.q }).filter(([, v]) => v) as [string, string][]);

@@ -2,7 +2,7 @@
 -- D'ORATA — Garantía por componente, políticas "por definir" y texto de empaque
 -- -----------------------------------------------------------------------------
 -- Una pieza puede tener partes con condiciones distintas. Ejemplo (definido por la dueña):
---   Pulsera artesanal D'ORATA → balines de oro laminado: garantía de color 5 años;
+--   Pulsera artesanal D'ORATA → balines de oro laminado: garantía de color 4 años (antes 5; corregido en migración 24);
 --                                hilo/neopreno y armado: condiciones POR DEFINIR (configurable).
 -- Garantía y devoluciones son conceptos separados (devoluciones viven en pages 'returns').
 -- =============================================================================

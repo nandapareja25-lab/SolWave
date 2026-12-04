@@ -8,15 +8,15 @@
 with p as (
   insert into public.warranty_policies (code, duration_months, sort_order) values
     ('finished_pieces_1y', 12, 1),
-    ('ball_beads_5y',      60, 2)
+    ('ball_beads_4y',      48, 2)
   returning id, code
 )
 insert into public.warranty_policy_translations (warranty_policy_id, locale, name, summary, coverage_md, exclusions_md)
 select p.id, 'es',
-  case p.code when 'finished_pieces_1y' then 'Garantía 1 año' else 'Garantía 5 años' end,
+  case p.code when 'finished_pieces_1y' then 'Garantía 1 año' else 'Garantía 4 años' end,
   case p.code when 'finished_pieces_1y'
     then 'Garantía de color por 1 año en piezas terminadas, incluso con piscina, mar, sudor, cremas y lociones.'
-    else 'Garantía de color por 5 años en balinería de oro laminado, incluso con piscina, mar, sudor, cremas y lociones.' end,
+    else 'Garantía de color por 4 años en balinería de oro laminado, incluso con piscina, mar, sudor, cremas y lociones.' end,
   $md$Cubre la pérdida o el cambio de color y las condiciones propias del proceso de laminado, incluso con exposición a piscina, mar, sudor, cremas y lociones.
 
 Según corresponda, también puede cubrir:
@@ -40,7 +40,7 @@ with p as (
 )
 insert into public.warranty_policy_translations (warranty_policy_id, locale, name, summary, coverage_md, exclusions_md)
 select p.id, 'es', 'Hilo, neopreno y armado',
-  'No incluidos en la garantía de 5 años de la balinería. Condiciones por definir.',
+  'No incluidos en la garantía de 4 años de la balinería. Condiciones por definir.',
   '[Pendiente de definir por Maxlo]', '[Pendiente de definir por Maxlo]'
 from p;
 
@@ -52,7 +52,7 @@ with c (name, slug, sort_order, auto_rule, warranty) as (values
   ('Topitos',           'topitos',          4,  null, 'finished_pieces_1y'),
   ('Pulseras',          'pulseras',         5,  null, 'finished_pieces_1y'),
   ('Pulseras de hilo',  'pulseras-de-hilo', 6,  null, null),
-  ('Balinería',         'balineria',        7,  null, 'ball_beads_5y'),
+  ('Balinería',         'balineria',        7,  null, 'ball_beads_4y'),
   ('Sets',              'sets',             8,  null, 'finished_pieces_1y'),
   ('Religiosos',        'religiosos',       9,  null, 'finished_pieces_1y'),
   ('Tréboles',          'treboles',         10, null, 'finished_pieces_1y'),
@@ -97,7 +97,7 @@ with p (kind, slug, title, sort_order, skeleton) as (values
   ('shipping',   'envios',                  'Política de Envíos',                  5, E'[Métodos, costos y tiempos se muestran desde Configuración › Envíos]\n\n> [REQUIERE REVISIÓN]'),
   ('returns',    'cambios-y-devoluciones',  'Política de Cambios y Devoluciones',  6, E'> [REQUIERE REVISIÓN LEGAL]'),
   ('refunds',    'reembolsos',              'Política de Reembolsos',              7, E'> [REQUIERE REVISIÓN LEGAL]'),
-  ('warranty',   'garantia',                'Garantía Maxlo',                   8, E'[Se compone desde Configuración › Garantías: coberturas 1 año / 5 años y exclusiones]'),
+  ('warranty',   'garantia',                'Garantía Maxlo',                   8, E'[Se compone desde Configuración › Garantías: coberturas 1 año / 4 años y exclusiones]'),
   ('contact',    'contacto',                'Información de contacto comercial',   9, E'[Razón social · correo · WhatsApp · dirección comercial cuando corresponda]')
 ), ins as (
   insert into public.pages (kind, is_published, sort_order)

@@ -34,6 +34,8 @@ type Ctx = {
   lastRemoved: { line: CartLine; index: number } | null;
   undoRemove: () => void;
   clearRemoved: () => void;
+  /** Vacía el carrito (pago confirmado). */
+  clear: () => void;
 };
 
 const CartContext = createContext<Ctx | null>(null);
@@ -95,6 +97,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
   const clearRemoved = useCallback(() => setLastRemoved(null), []);
+  const clear = useCallback(() => { setLines([]); setLastRemoved(null); }, []);
   const undoRemove = useCallback(() => {
     setLastRemoved((r) => {
       if (r) setLines((prev) => (prev.some((l) => l.variantId === r.line.variantId) ? prev : [...prev.slice(0, r.index), r.line, ...prev.slice(r.index)]));
@@ -103,10 +106,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo<Ctx>(() => ({
-    lines, open, setOpen, add, setQty, remove, lastAddedAt, lastRemoved, undoRemove, clearRemoved,
+    lines, open, setOpen, add, setQty, remove, lastAddedAt, lastRemoved, undoRemove, clearRemoved, clear,
     count: lines.reduce((n, l) => n + l.qty, 0),
     subtotalCents: lines.reduce((n, l) => n + l.qty * l.priceCents, 0),
-  }), [lines, open, add, setQty, remove, lastAddedAt, lastRemoved, undoRemove, clearRemoved]);
+  }), [lines, open, add, setQty, remove, lastAddedAt, lastRemoved, undoRemove, clearRemoved, clear]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

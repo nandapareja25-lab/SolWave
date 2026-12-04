@@ -1,23 +1,58 @@
 "use client";
 
-import { useEffect } from "react";
-import { BadgeCheck, Gift, Minus, Plus, ShieldCheck, Trash2, Lock } from "lucide-react";
+import { useEffect, useState } from "react";
+import { BadgeCheck, Gift, Loader2, Minus, Plus, ShieldCheck, Trash2, Lock } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Sheet } from "@/components/ui/Sheet";
 import { formatUSD } from "@/lib/money";
 import { MAX_QTY, useCart } from "./CartProvider";
 import { ProductImage } from "./ProductImage";
+import { cartIdForCheckout } from "./analytics";
 
 export type CartLabels = {
   title: string; close: string; emptyTitle: string; emptyBody: string; emptyCta: string; subtotal: string;
   shippingNote: string; checkout: string; checkoutSoon: string; remove: string; policies: string;
   decrease: string; increase: string; quantity: string;
   removed: string; undo: string; trustCert: string; trustWarranty: string;
+  discountLabel: string; emailLabel: string; emailHelp: string; opening: string; error: string; secureNote: string; previewNote: string;
 };
 
-export function CartDrawer({ labels, checkoutEnabled, certificatesReady, packagingNote }: { labels: CartLabels; checkoutEnabled: boolean; certificatesReady: boolean; packagingNote: string | null }) {
+export function CartDrawer({ labels, checkoutEnabled, preview = false, certificatesReady, packagingNote }: { labels: CartLabels; checkoutEnabled: boolean; preview?: boolean; certificatesReady: boolean; packagingNote: string | null }) {
   const { lines, open, setOpen, setQty, remove, subtotalCents, lastRemoved, undoRemove, clearRemoved } = useCart();
   const close = () => setOpen(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [code, setCode] = useState("");
+  const [email, setEmail] = useState("");
+
+  // Volvió atrás desde la página de pago (?carrito=1): se reabre el carrito, intacto.
+  useEffect(() => {
+    const u = new URL(window.location.href);
+    if (u.searchParams.get("carrito") === "1") {
+      setOpen(true);
+      u.searchParams.delete("carrito");
+      window.history.replaceState(null, "", u.pathname + u.search + u.hash);
+    }
+  }, [setOpen]);
+  useEffect(() => { setError(null); }, [lines]);
+
+  async function pay() {
+    if (busy) return; // sin doble cobro por doble toque
+    setBusy(true); setError(null);
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: lines.map((l) => ({ variantId: l.variantId, quantity: l.qty })),
+          discountCode: code.trim() || undefined, email: email.trim() || undefined, cartId: cartIdForCheckout() ?? undefined }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { url?: string; message?: string };
+      if (res.ok && data.url) { window.location.assign(data.url); return; } // se queda "abriendo" hasta salir
+      setError(data.message ?? labels.error);
+    } catch {
+      setError(labels.error);
+    }
+    setBusy(false);
+  }
   // "Deshacer" visible 5 s tras quitar una pieza
   useEffect(() => {
     if (!lastRemoved) return;
@@ -39,10 +74,30 @@ export function CartDrawer({ labels, checkoutEnabled, certificatesReady, packagi
         <span className="tabular text-[20px] font-semibold">{formatUSD(subtotalCents)}</span>
       </div>
       <p className="mt-1 text-[13px] text-ink-2">{labels.shippingNote}</p>
-      <button type="button" disabled={!checkoutEnabled} aria-describedby={checkoutEnabled ? undefined : "checkout-soon"}
+      {checkoutEnabled && (
+        <details className="mt-3 text-[14px]">
+          <summary className="min-h-11 cursor-pointer content-center font-medium text-ink-2 underline underline-offset-4">{labels.discountLabel}</summary>
+          <div className="grid gap-3 pb-1 pt-2">
+            <label className="grid gap-1 text-[13px] font-medium">{labels.discountLabel}
+              <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={40} autoCapitalize="characters" autoComplete="off"
+                className="h-11 rounded-[4px] border border-line bg-ivory px-3 text-[15px] uppercase tracking-wide" />
+            </label>
+            <label className="grid gap-1 text-[13px] font-medium">{labels.emailLabel}
+              <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" inputMode="email" autoComplete="email" maxLength={254}
+                className="h-11 rounded-[4px] border border-line bg-ivory px-3 text-[15px]" />
+              <span className="font-normal text-ink-3">{labels.emailHelp}</span>
+            </label>
+          </div>
+        </details>
+      )}
+      {error && <p role="alert" className="mt-3 rounded-[4px] bg-danger/10 px-3 py-2 text-[14px] text-danger">{error}</p>}
+      <button type="button" onClick={pay} disabled={!checkoutEnabled || busy} aria-busy={busy} aria-describedby={checkoutEnabled ? undefined : "checkout-soon"}
         className="press mt-4 flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-on-ink disabled:cursor-not-allowed disabled:bg-ink-3">
-        <Lock aria-hidden="true" size={16} /> {labels.checkout}
+        {busy ? <><Loader2 aria-hidden="true" size={16} className="animate-spin motion-reduce:animate-none" /> {labels.opening}</>
+              : <><Lock aria-hidden="true" size={16} /> {labels.checkout}</>}
       </button>
+      {checkoutEnabled && <p className="mt-2 text-center text-[12px] text-ink-2">{labels.secureNote}</p>}
+      {preview && <p className="mt-2 rounded-[4px] bg-gold/15 px-3 py-2 text-center text-[12px] font-semibold text-gold-deep">{labels.previewNote}</p>}
       {!checkoutEnabled && <p id="checkout-soon" className="mt-2 text-center text-[13px] text-gold-deep">{labels.checkoutSoon}</p>}
       <p className="mt-3 text-center text-[12px] leading-[1.5] text-ink-3">{labels.policies}</p>
     </div>

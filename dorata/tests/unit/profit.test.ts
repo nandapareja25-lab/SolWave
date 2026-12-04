@@ -3,7 +3,7 @@ import { packagingCost, profitView, realProfit, withDiscount, type ProfitInput }
 
 const base: ProfitInput = {
   priceCents: 8999, acquisitionCents: 1618, importCents: 0, packagingCents: 250,
-  feePct: 2.9, feeFixedCents: 30, otherPct: 0, adsPct: 10, warrantyPct: 5,
+  feePct: 2.9, feeFixedCents: 30, otherPct: 0, warrantyPct: 5,
 };
 
 describe("profitView", () => {
@@ -12,21 +12,21 @@ describe("profitView", () => {
     expect(v.acquisitionCents).toBe(1618);
     expect(v.totalCostCents).toBe(1868);           // 16.18 + 2.50 de empaque
     expect(v.grossCents).toBe(7131);               // 89.99 − 18.68
-    // comisión 2.9 % (261) + 30 = 291 · publicidad 900 · garantía 450
-    expect(v.deductions).toEqual({ feeCents: 291, adsCents: 900, warrantyCents: 450, otherCents: 0 });
-    expect(v.estimatedCents).toBe(7131 - 291 - 900 - 450);
-    expect(v.marginPct).toBe(61.0);
+    // comisión 2.9 % (261) + 30 = 291 · garantía 450 · la publicidad es gasto real, no un %
+    expect(v.deductions).toEqual({ feeCents: 291, warrantyCents: 450, otherCents: 0 });
+    expect(v.estimatedCents).toBe(7131 - 291 - 450);
+    expect(v.marginPct).toBe(71.0);
     expect(v.provisional).toBe(false);
     expect(v.profitIsCeiling).toBe(false);
   });
 
   it("un dato pendiente nunca cuenta como 0: marca provisional y tope", () => {
-    const v = profitView({ ...base, packagingCents: null, adsPct: null });
-    expect(v.pending).toEqual(["packaging", "ads"]);
+    const v = profitView({ ...base, packagingCents: null, warrantyPct: null });
+    expect(v.pending).toEqual(["packaging", "warranty"]);
     expect(v.provisional).toBe(true);
     expect(v.costIsFloor).toBe(true);
     expect(v.profitIsCeiling).toBe(true);
-    expect(v.deductions?.adsCents).toBeNull();
+    expect(v.deductions?.warrantyCents).toBeNull();
     expect(v.totalCostCents).toBe(1618);
   });
 
