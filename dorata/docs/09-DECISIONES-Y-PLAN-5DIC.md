@@ -1,4 +1,4 @@
-# MAXLO · Decisiones de la dueña y plan consolidado (5-dic-2026 · plan APROBADO con ajustes)
+# MAXLO · Decisiones de la dueña y plan consolidado (5-dic-2026 · plan APROBADO · revisión 2 con correcciones de la dueña)
 
 > Fuente única de las decisiones comerciales y legales de MAXLO. **Cosa juzgada:** no se vuelven a preguntar.
 > Si una ley obliga a cambiar algo aprobado, se avisa ANTES de tocarlo (sección 3).
@@ -9,7 +9,7 @@
 - Razón social **MAFER STUDIO LLC** · marca **MAXLO Jewelry** (única marca activa) · Single-Member LLC · New Jersey · constituida 4-dic-2026.
 - EIN, Business Registration Certificate y Sales Tax Certificate of Authority: **obtenidos** (los números NO se guardan en el repositorio).
 - NAICS 458310 · USD · año fiscal ene–dic · https://maxlojewelry.com · inicio de ventas previsto **29-dic-2026**.
-- Dirección comercial = **dirección registrada de MAFER STUDIO LLC** (sin contratar otra). Se usa en políticas, recibos y pie de correos comerciales (CAN-SPAM). La dueña la escribe en Panel › Configuración (no en el chat).
+- Dirección comercial = **dirección registrada de MAFER STUDIO LLC** — **DECIDIDO, ya no es pendiente** (no se contrata otra dirección). Se usa en políticas, recibos y pie de correos comerciales (CAN-SPAM). Único paso: la dueña la escribe en Panel › Configuración (no en el chat).
 - Pendiente: registro de MAXLO como nombre alternativo (DBA).
 
 ### Envíos
@@ -33,6 +33,7 @@ USPS Ground Advantage · solo EE. UU. · desde New Jersey · preparación 1–3 
 **Solo físicos**, dentro del empaque, con los diseños ya trabajados. Sin certificado digital ni verificación pública por QR (aplazado). Se conserva el registro administrativo de piezas vendidas y garantías.
 
 ### Correos
+**Se empieza con alternativas gratuitas. NO se contratan buzones pagados sin autorización de la dueña.**
 hola@, pedidos@, garantias@, admin@ → reenvío a un correo de la dueña (lo da al configurar). Tres funciones distintas:
 1. **Recibir**: Cloudflare Email Routing (gratis; solo reenvía, no envía).
 2. **Responder a mano como hola@**: Email Routing NO lo hace. **Decisión: opción gratuita** = «Enviar como» de Gmail usando el SMTP de Resend (cuenta gratuita, dominio verificado). Buzones pagados: NO sin autorización.
@@ -42,19 +43,24 @@ hola@, pedidos@, garantias@, admin@ → reenvío a un correo de la dueña (lo da
 Google Analytics **sí** (solo con consentimiento; aceptar/rechazar/personalizar/cambiar). Meta Pixel y TikTok Pixel: más adelante.
 
 ### Pagos (cuenta Stripe nueva de MAFER STUDIO LLC)
-Métodos: tarjetas, Apple Pay, Google Pay, Amazon Pay, Cash App Pay, Link, Klarna, Affirm, Afterpay, Zip (dinámicos según monto/lugar/dispositivo). **Stripe Tax Basic** (0,5 % por transacción con impuesto calculado; NJ registrado; 6,625 %; código Bienes tangibles generales; recaudación desde 29-dic). **Radar Standard** (sin Plus/Pro). Liquidación USD semanal los lunes, saldo mínimo US$100, descriptor «MAXLO STRIPE». Banco Bluevine en aprobación (no vincular cuentas personales).
+Métodos: tarjetas, Apple Pay, Google Pay, Amazon Pay, Cash App Pay, Link, Klarna, Affirm, Afterpay, Zip (dinámicos según monto/lugar/dispositivo). **Stripe Tax Basic** (0,5 % por transacción con impuesto calculado; NJ registrado; 6,625 %; código Bienes tangibles generales; recaudación desde 29-dic). **Radar Standard** (sin Radar for Fraud Teams) — ⚠ costo por verificar (ver sección 5). Liquidación USD semanal los lunes, saldo mínimo US$100, descriptor «MAXLO STRIPE». Banco Bluevine en aprobación (no vincular cuentas personales).
 
-### Promoción Instagram (tarjeta física en la caja)
-- 10 % en la próxima compra si la clienta sigue a **@maxlojewelry**, publica foto/video luciendo su joya y etiqueta la cuenta. No escribe a la tienda.
-- La dueña revisa a mano, crea el cupón y lo envía por mensaje directo. Sin automatizar Instagram ni servicios externos.
-- Panel › Descuentos (sistema de cupones EXISTENTE, sin módulo nuevo): códigos individuales 10 %, un solo uso, clienta asociada si existe, usuario de Instagram, vencimiento opcional, no acumulable, activar/desactivar, fechas de creación/entrega/uso, ventas generadas, total descontado y rentabilidad de la campaña.
-- No exige opiniones positivas. Condiciones con **divulgación del incentivo** (Guías de Respaldo de la FTC: la publicación debe indicar que recibió un descuento, p. ej. «#ad» o «recibí un descuento de MAXLO»).
+### Promoción Instagram (tarjeta física en la caja) — incorporada al sistema de cupones existente
+- **10 % de descuento en la próxima compra.**
+- Requisitos para la clienta: seguir a **@maxlojewelry** en Instagram, compartir una foto o video luciendo sus joyas MAXLO y **etiquetar la cuenta**. No tiene que escribir a la tienda.
+- La dueña comprueba la publicación **a mano** y envía el código por **mensaje directo**. Sin automatizar Instagram ni contratar servicios.
+- Cupones **individuales, de un solo uso y no acumulables** (el pago acepta un solo código).
+- Registro de: usuario de Instagram, clienta asociada (si existe), estado del cupón (por entregar / entregado / usado / inactivo / vencido), fechas de creación, entrega y uso, vencimiento opcional; activar/desactivar.
+- Reporte de la campaña: ventas generadas, total descontado, costo de piezas y ganancia (rentabilidad).
+- **Hecho en Fase 1** dentro de Panel › Descuentos › Promoción Instagram (tabla `discounts` existente, sin módulo nuevo).
+- **Condiciones legales** (se redactan en la Fase 2 y deben publicarse ANTES de repartir las tarjetas): no se exige opinión positiva; la clienta debe **divulgar el incentivo** en su publicación (Guías de Respaldo de la FTC, p. ej. «#ad» o «recibí un descuento de MAXLO»); vigencia, un código por clienta, no canjeable por dinero, no acumulable, MAXLO puede rechazar contenido inapropiado.
 
 ### Infraestructura
-Supabase plan actual · Cloudflare (publicación automática desde GitHub). **NO contratar sin autorización:** Supabase Pro, buzones pagados, Shippo, EasyPost ni otros servicios.
+Se **mantienen los planes gratuitos actuales** (Supabase Free, Cloudflare Workers Free, Resend Free) mientras sean suficientes. Antes de contratar o subir de plan CUALQUIER servicio se informa a la dueña con el costo y el motivo, y se espera su autorización. **NO contratar sin autorización:** Supabase Pro, buzones pagados, Shippo, EasyPost ni otros servicios.
 
-### Lanzamiento
-Coming Soon y compras reales desactivadas. El **29-dic es fecha prevista, no obligatoria**: no se abre con funciones pendientes.
+### Lanzamiento y publicación
+Coming Soon y compras reales desactivadas. El **29-dic es fecha tentativa, no obligatoria**: no se abre con funciones pendientes.
+**No se activan ventas reales ni se publican cambios en producción (maxlojewelry.com) sin autorización expresa de la dueña.** Cada publicación se pide por separado; el trabajo se guarda en la rama de GitHub mientras tanto.
 
 ### Pagos — decisión
 Se CONSERVA Stripe Checkout Sessions (sin reconstruir el checkout), con los métodos habilitados, Stripe Tax Basic, Radar Standard y transferencias semanales.
@@ -70,15 +76,15 @@ Lista de espera completa (formulario oculto), compra de prueba Stripe hasta nuev
 | Envío gratis ≥ US$100 | Ya existe `shipping_methods.free_over_cents` | Falta solo cargar el método USPS con sus valores desde el panel |
 | Comisión Stripe | Se guarda la comisión total del cargo (`fee_cents`) | Falta: desglose por tipo (procesamiento, Tax, Radar, disputa) desde las balance transactions |
 | Impuestos | Modo `stripe_tax` en Configuración; impuesto se guarda en `orders.tax_cents` | Falta: pasivo contable, reporte trimestral NJ, ajuste en reembolsos |
-| Pedidos / reembolsos | Completo (manuales + web, reembolso Stripe idempotente) | Falta: registro de solicitudes de cambio/devolución (RMA) y plazo de 5 días visible |
-| Mi pedido · reclamo web | **Hecho hoy** (BD + pantallas + 77 pruebas SQL) | Sin publicar todavía |
-| Buscador | **Hecho hoy** | Sin publicar |
-| Baja de correos | **Hecho hoy** (página con confirmación + registro) | Sin publicar |
-| Certificados | BD lista (emisión 3 joyas por tarjeta + código); verificación pública **oculta** por tu decisión | Falta: botón «Registrar certificado entregado» en el pedido |
-| Clientas / Garantías (panel) | Pantallas en blanco («pendiente») | Por construir sobre tablas existentes |
-| Finanzas | Compras, materiales, recetas, empaques, gastos, inversión inicial/adicional, resumen | No es partida doble. Contabilidad completa = módulo nuevo grande (fase 4) |
+| Pedidos / reembolsos | Completo (manuales + web, reembolso Stripe idempotente) + **cambios/devoluciones con 14 días y reembolso en 5 días hábiles (Fase 1)** | — |
+| Mi pedido · reclamo web | Hecho (BD + pantallas + pruebas SQL) | Sin publicar (espera autorización) |
+| Buscador | Hecho | Sin publicar (espera autorización) |
+| Baja de correos | Hecho (página con confirmación + registro) | Sin publicar (espera autorización) |
+| Certificados | Solo físicos: registro de tarjetas entregadas en el pedido (Fase 1); verificación pública oculta | — |
+| Clientas / Garantías (panel) | Hechos en Fase 1 | Revisión visual con datos: con el primer pedido de prueba |
+| Finanzas | Compras, materiales, recetas, empaques, gastos, inversión inicial/adicional, resumen | No es partida doble → Fase 4A (antes de vender) y 4B (después) |
 | Correos automáticos | Confirmación y envío (Resend, apagados sin clave) | Faltan: pago fallido, cancelación, reembolso, garantía, devolución, disputa (aviso a admin) |
-| Legales | 9 páginas en borrador con marcadores | Redactar ES + EN con tus condiciones |
+| Legales | 9 páginas en borrador con marcadores (ver 4.1) | Redactar ES + EN con tus condiciones |
 
 ## 3. Revisión legal (EE. UU. / New Jersey) — sin cambiar nada aprobado
 
@@ -93,23 +99,40 @@ Ninguna condición aprobada es incompatible. Hay que **agregar** textos obligato
 7. **Privacidad (NJDPA)**: por tamaño, MAXLO probablemente aún no está obligada, pero la política se redacta con sus derechos (acceso, borrado, exclusión de publicidad dirigida) porque ya existe la solicitud de privacidad.
 8. **Nombre comercial**: hasta registrar el DBA, los documentos dirán «MAFER STUDIO LLC» como vendedora y «MAXLO Jewelry» como marca, sin «d/b/a».
 
-## 4. Plan por fases (APROBADO 5-dic con ajustes)
+## 4. Plan por fases (APROBADO 5-dic · revisión 2)
 
-| Fase | Contenido | Archivos / tablas | Horas |
-|---|---|---|---|
-| **1 · Cerrar Etapa 2** | Panel Clientas (lista, ficha, pedidos, notas, anonimizar) · Panel Garantías (bandeja, fotos, decisión, historial, plazos 2 y 15 días) · certificado físico entregado (registro en el pedido) · cambios/devoluciones (14 días, excluidos, reembolso en 5 días) reutilizando pedidos/reembolsos · hilo/neopreno 30 días · **cupones Instagram** en Descuentos existente · publicar | `admin/(panel)/clientes`, `garantias`, `descuentos`, `pedidos/[id]`; `customers`, `customer_notes`, `warranty_*`, `authenticity_certificates`, `warranty_policies`, `refunds`, `discounts`, `discount_redemptions`; nueva `return_requests` | 10–12 |
-| **2 · Legales ES/EN** | 8 documentos (incluye condiciones de la promoción Instagram) + textos obligatorios; dirección registrada de la LLC; enlaces en ficha y checkout | `pages`, `page_translations`, `page_versions`, `business_settings` | 4–5 |
-| **3 · Stripe nueva + impuestos + correos** | Cuenta de MAFER STUDIO LLC (claves de prueba, webhook) · Stripe Tax · mensaje oficial de financiación · comisiones reales desglosadas · correos (pago fallido, cancelación, reembolso, garantía, devolución, disputa) sin duplicar los de Stripe · Resend + SPF/DKIM/DMARC · Email Routing · «Enviar como» gratis · Google Analytics con consentimiento · plan de pruebas en modo prueba | `server/stripe.ts`, webhook, `server/email.ts`, `orders`, nueva `stripe_balance_transactions` | 8–10 |
-| **4a · Contabilidad esencial (ANTES de vender)** | Partida doble mínima: plan de cuentas, asientos automáticos por venta/reembolso/impuesto (pasivo)/comisión/COGS/compra/gasto, aportes y retiros de la dueña, gastos pagados con dinero personal como **aporte o cuenta por reembolsar** (sin duplicar), categoría **gastos de constitución y organización** (LLC, comisiones del estado, DBA, reportes anuales, licencias, legal/contable, dominio, hosting, software, IA en % de uso empresarial), equipos (Cricut US$244,17 del 16-oct-2026), compras antes/después de la LLC con tasa histórica, libro diario + balance de comprobación + panel de inversión y recuperación | reutiliza `purchases`, `expenses`, `orders`, inversión; nuevas `ledger_accounts`, `journal_entries`, `journal_lines`, `owner_equity_events` | 12–16 |
-| **4b · Reportes avanzados (después)** | Estado de resultados, balance, flujo de caja, libro mayor, Sales Tax NJ trimestral, inventario/COGS, resumen anual, conciliación Stripe→Bluevine por CSV | `bank_accounts`, `bank_transactions` | 10–14 |
-| **5 · Seguridad y lanzamiento** | Avisos Supabase, permisos, panel, OWASP, móvil/escritorio, limpieza QA, publicación automática | migraciones de permisos | 4–6 |
+Orden: **1 → 2 → 3 → 4A → 5 → (autorización de la dueña) → abrir ventas → 4B.**
+La 4A va después de la 3 porque los asientos de comisiones, impuestos y transferencias usan los datos reales de Stripe que se conectan en la 3. Ninguna fase publica en producción sin autorización.
 
-Antes de abrir ventas: fases 1, 2, 3, 4a y 5 (**38–49 h**). Fase 4b después (10–14 h). Total ≈ 48–63 h. El 29-dic es meta, no obligación.
+| Fase | Contenido | Archivos / tablas | Horas | Estado |
+|---|---|---|---|---|
+| **1 · Cerrar Etapa 2** | Panel Clientas (lista, ficha, pedidos, notas, borrar datos personales) · Panel Garantías (bandeja, fotos, decisión, historial, plazos 2 y 15 días hábiles) · certificado físico entregado (registro en el pedido) · cambios/devoluciones (14 días, excluidos, reembolso en 5 días hábiles) reutilizando pedidos/reembolsos · hilo/neopreno 30 días · **promoción Instagram** en Descuentos existente | `admin/(panel)/clientes`, `garantias`, `descuentos/instagram`, `pedidos/[id]`; migraciones 29–30 (`return_requests`, columnas de campaña en `discounts`, `duration_days`, `piece_received_on`) | 10–12 | **Construida y probada** (5-dic). Falta: autorización para publicar · revisión visual con datos de prueba |
+| **2 · Legales ES/EN** | Las 9 páginas legales + la página de contacto comercial (ver 4.1), con la dirección registrada de la LLC; enlaces en ficha de producto y checkout | `pages`, `page_translations`, `page_versions`, `business_settings` | 5–6 | Siguiente |
+| **3 · Stripe nueva + impuestos + correos** | Cuenta de MAFER STUDIO LLC (claves de prueba, webhook) · Stripe Tax · mensaje oficial de financiación · comisiones reales desglosadas (procesamiento, Tax, Radar, disputa) · correos (pago fallido, cancelación, reembolso, garantía, devolución, disputa) sin duplicar los de Stripe · Resend + SPF/DKIM/DMARC · Email Routing · «Enviar como» gratis · Google Analytics con consentimiento · plan de pruebas en modo prueba | `server/stripe.ts`, webhook, `server/email.ts`, `orders`, nueva `stripe_balance_transactions` | 8–10 | Pendiente |
+| **4A · Contabilidad esencial — OBLIGATORIA antes de vender** | **Plan de cuentas** · **registros de partida doble esenciales** (asientos automáticos) · **inversión inicial** · **gastos de constitución de la LLC** (y de organización: comisiones gubernamentales, DBA, reportes anuales, licencias, legal/contable, dominio, hosting, software, IA en % de uso empresarial; equipos como la Cricut US$244,17 del 16-oct-2026) · **aportes de la propietaria** (gastos pagados con dinero personal como aporte o cuenta por reembolsar, sin duplicar; retiros) · **inventario y costo de mercancía vendida** (compras antes/después de la LLC con tasa histórica) · **ventas, descuentos, impuestos (pasivo) y comisiones** · **reembolsos** · **saldo y transferencias de Stripe** (saldo pendiente/disponible → transferencia semanal a Bluevine) · libro diario + balance de comprobación para comprobar que todo cuadra | reutiliza `purchases`, `expenses`, `orders`, `refunds`, inversión; nuevas `ledger_accounts`, `journal_entries`, `journal_lines`, `owner_equity_events`, `stripe_payouts` | 14–18 | Pendiente |
+| **5 · Seguridad y preparación del lanzamiento** | Avisos de Supabase, permisos, panel, OWASP, móvil/escritorio, limpieza QA, compra de prueba completa (con autorización) | migraciones de permisos | 4–6 | Pendiente |
+| **4B · Reportes y funciones avanzadas — después de abrir** | **Conciliación bancaria avanzada** (Stripe → Bluevine por CSV) · **estados financieros** (resultados, balance, flujo de caja, libro mayor) · **reportes fiscales** (Sales Tax NJ trimestral, resumen anual para el contador) · **análisis de rentabilidad** · **cierres contables** mensuales/anuales · **indicadores de recuperación de inversión** | `bank_accounts`, `bank_transactions`, `accounting_periods` | 10–14 | Después del lanzamiento |
+
+Antes de abrir ventas: fases 1, 2, 3, 4A y 5 (≈ 41–52 h, de las que la 1 ya está hecha). Con la 4A, desde la primera venta cada movimiento queda registrado en partida doble: la 4B solo AGREGA reportes encima de esos registros, no obliga a reconstruir nada.
+
+### 4.1 Páginas legales: por qué 9 en la base y «8 documentos» en el plan
+En la base hay **9 páginas** creadas en borrador: Privacidad, Cookies, Términos y condiciones (de venta), Términos de uso del sitio, Envíos, Cambios y devoluciones, Reembolsos, Garantía y **Contacto comercial**.
+El plan anterior decía «8 documentos» porque contaba solo los textos legales y dejaba fuera **Contacto comercial**: esa página no es un contrato, es una ficha con los datos de la empresa (razón social, dirección registrada, correos). También es obligatoria. Además faltaba contar las **condiciones de la promoción Instagram**.
+**Corrección:** la Fase 2 entrega **10 páginas** en español e inglés:
+- las 8 legales;
+- Contacto comercial;
+- una página nueva, «Condiciones de la promoción Instagram».
+
+Ninguna página se borra ni se fusiona.
 
 ## 5. Costos
 - Stripe: comisión por venta según el método (tarjeta tarifa estándar de Stripe en EE. UU.; Klarna/Affirm/Afterpay/Zip más altas; Cash App, Amazon Pay y wallets según la tabla de Stripe). Se toman las **reales** de cada transacción.
-- Stripe Tax Basic: 0,5 % por transacción con impuesto calculado. Radar Standard: incluido en la tarifa estándar.
-- Supabase Pro (si se elige): US$25/mes. Cloudflare Workers: gratis hasta 100.000 visitas/día (plan pagado US$5/mes si se supera).
+- Stripe Tax Basic: 0,5 % por transacción con impuesto calculado.
+- **Radar Standard — por verificar.** Según la información pública de Stripe que conozco, Radar viene incluido sin costo en la tarifa estándar (pago por uso). Las cuentas con tarifa personalizada pagan US$0,05 por transacción revisada. **No pude confirmarlo en la página de precios de Stripe desde este entorno: el acceso a stripe.com está bloqueado.** Si tu panel muestra «US$0,05 por transacción revisada», lo seguro es comprobarlo en tu propia cuenta:
+  - Stripe › Configuración › Facturación/Tarifas, o el desglose de comisiones de un pago de prueba (aparece una línea «Radar» si se cobra).
+  - En la Fase 3, el desglose de comisiones de cada venta registra ese cargo por separado. Así se ve el costo real.
+  - Si se cobra, se puede mantener (≈ US$0,05 por pedido) o desactivarlo. Esa decisión es tuya; no se cambia nada sin tu autorización.
+- Supabase: se mantiene el plan gratuito; Pro (US$25/mes) solo si hiciera falta y con tu autorización. Cloudflare Workers: gratis hasta 100.000 visitas/día (plan pagado US$5/mes si se supera).
 - Resend: gratis hasta 3.000 correos/mes (100/día). Email Routing y Google Analytics: gratis.
 - Etiquetas USPS: costo por envío. Comprarlas en USPS Click-N-Ship no tiene costo extra; integrarlas automáticamente (Shippo/EasyPost) sí cobra por etiqueta → no se hace sin tu permiso.
 - Responder como hola@: opción gratuita elegida (Gmail «Enviar como» + SMTP de Resend). Buzones pagados: no.

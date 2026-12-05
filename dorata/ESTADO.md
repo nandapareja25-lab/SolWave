@@ -15,7 +15,10 @@ FASE 1 HECHA (5-dic) — migraciones 29 y 30 aplicadas en Supabase; 82 pruebas S
   clienta opcional, vencimiento opcional, entregado/usado, activar/desactivar, copiar código/mensaje, resultados de
   campaña (admin_campaign_stats). Los códigos de campaña no salen en la lista general.
 - Hilo y neopreno: 30 días (warranty_policies.duration_days) visibles en la ficha de producto.
-Siguiente acción exacta: build manual en Cloudflare (trigger c73fbbb3) → Fase 2 (legales ES/EN, incluye condiciones de la promo IG con divulgación FTC).
+⛔ REGLA (5-dic, revisión 2 de docs/09): NO publicar en producción ni activar ventas sin autorización expresa de la dueña.
+El build de Cloudflare cc5552d3 (commit df4ed04) se CANCELÓ antes de terminar: producción sigue con la versión anterior.
+Planes gratuitos se mantienen; avisar antes de contratar cualquier cosa. Radar: costo por verificar en su cuenta Stripe.
+Siguiente acción exacta: pedir autorización para publicar la Fase 1 → Fase 2 (10 páginas legales ES/EN, ver docs/09 §4.1).
 Pendiente visual: pantallas llenas del panel posventa solo se pueden ver con el primer pedido real/de prueba
 (la base real está vacía y no se cargan datos falsos). Filtros/orden en Clientas cuando haya >10.
 
