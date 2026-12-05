@@ -49,7 +49,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
           <p className="mt-2 text-[15px] text-ink-2">{t("unknownBody")}</p>
         </>
       )}
-      <Link href="/tienda" className="press mt-8 flex h-12 items-center rounded-full bg-ink px-6 text-[15px] font-semibold text-on-ink">{t("keepShopping")}</Link>
+      <Link href="/tienda" className="press mt-8 flex h-11 items-center rounded-[8px] btn-primary px-6 text-[14px] font-semibold">{t("keepShopping")}</Link>
     </div>
   );
 }

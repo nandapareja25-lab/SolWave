@@ -26,7 +26,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
         </div>
         {settings.social.instagram && (
           <a href={settings.social.instagram} target="_blank" rel="noopener noreferrer"
-            className="press rise rise-3 mt-6 flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-ink text-[15px] font-semibold text-ink">
+            className="press btn-secondary rise rise-3 mt-6 flex h-11 items-center justify-center gap-2 rounded-[8px] text-[14px] font-semibold text-ink">
             <InstagramIcon size={18} /> {t("instagram")}
           </a>
         )}

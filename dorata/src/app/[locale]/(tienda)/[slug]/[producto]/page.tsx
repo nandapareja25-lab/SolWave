@@ -14,7 +14,7 @@ import { newsletterLabels } from "@/components/tienda/labels";
 import { TrackProductView } from "@/components/tienda/AnalyticsTracker";
 import { ProductGallery } from "@/components/catalogo/ProductGallery";
 import { VariantProvider } from "@/components/catalogo/VariantContext";
-import { getProduct, getRelated, getStoreModeInfo, getStoreSettings, hasLegalPage } from "@/server/catalog";
+import { getProduct, getRelated, getStoreAddons, getStoreModeInfo, getStoreSettings, hasLegalPage } from "@/server/catalog";
 import { discountPercent } from "@/lib/money";
 import { whatsappLink } from "@/lib/whatsapp";
 
@@ -79,7 +79,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           <div className="absolute left-4 top-4 z-[2] flex gap-1">
             {p.isNew && <span className="rounded-full bg-surface px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em]">{t("new")}</span>}
             {p.tags?.includes("artesanal") && <span className="rounded-full bg-pink px-2 py-1 text-[12px] font-semibold text-ink">{t("handmade")}</span>}
-            {pct && <span className="rounded-full bg-ink px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em] text-on-ink">{t("save", { percent: pct })}</span>}
+            {pct && <span className="rounded-[8px] btn-primary px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em]">{t("save", { percent: pct })}</span>}
           </div>
         </div>
 
@@ -94,8 +94,9 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           <div className="rise rise-3 mt-6">
             <AddToCart
               product={{ slug: p.slug, categorySlug: p.categorySlug, name: p.name, image: p.image, hasWarranty: p.hasWarranty }}
-              labels={{ variant: p.variants.some((x) => x.swatch) ? t("optionLabel") : t("variant"), soldOutShort: t("soldOut"), quantity: t("quantity"), decrease: t("decrease"), increase: t("increase"), addToCart: t("addToCart"), added: t("added"), soldOut: t("soldOut"), lowStock: t("lowStock"), notForSale: t("notForSale") }}
+              labels={{ variant: p.variants.some((x) => x.swatch) ? t("optionLabel") : t("variant"), soldOutShort: t("soldOut"), quantity: t("quantity"), decrease: t("decrease"), increase: t("increase"), addToCart: t("addToCart"), added: t("added"), soldOut: t("soldOut"), lowStock: t("lowStock"), notForSale: t("notForSale"), giftAdd: t("giftAdd"), giftLater: t("giftLater"), giftSoldOut: t("giftSoldOut") }}
               canSell={mode.canSell}
+              giftBag={(await getStoreAddons()).find((a) => a.code === "gift_bag") ?? null}
             />
           </div>
 
@@ -107,12 +108,12 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           )}
 
           {!ask && settings.social.instagram && (
-            <a href={settings.social.instagram} target="_blank" rel="noopener noreferrer" className="press mt-3 flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-ink text-[15px] font-semibold">
+            <a href={settings.social.instagram} target="_blank" rel="noopener noreferrer" className="press btn-secondary mt-3 flex h-11 items-center justify-center gap-2 rounded-[8px] text-[14px] font-semibold">
               <Instagram aria-hidden="true" size={18} strokeWidth={1.5} /> {t("askInstagram")}
             </a>
           )}
           {ask && (
-            <a href={ask} target="_blank" rel="noopener noreferrer" className="press mt-3 flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-ink text-[15px] font-semibold">
+            <a href={ask} target="_blank" rel="noopener noreferrer" className="press btn-secondary mt-3 flex h-11 items-center justify-center gap-2 rounded-[8px] text-[14px] font-semibold">
               <MessageCircle aria-hidden="true" size={18} strokeWidth={1.5} /> {t("askWhatsapp")}
             </a>
           )}

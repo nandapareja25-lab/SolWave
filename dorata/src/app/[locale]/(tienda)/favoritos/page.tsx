@@ -24,7 +24,7 @@ export default async function FavoritesPage({ params }: { params: Promise<{ loca
           <div className="flex flex-col items-center rounded-[18px] bg-pink-soft px-6 py-12 text-center">
             <Heart aria-hidden="true" size={32} strokeWidth={1.5} />
             <p className="mt-4 max-w-xs text-[15px] text-ink-2">{t("favoritesEmpty")}</p>
-            <Link href="/tienda" className="press mt-5 inline-flex h-12 items-center rounded-full bg-ink px-6 text-[15px] font-bold text-on-ink">{t("favoritesCta")}</Link>
+            <Link href="/tienda" className="press mt-5 inline-flex h-11 items-center rounded-[8px] btn-primary px-6 text-[14px] font-semibold">{t("favoritesCta")}</Link>
           </div>
         }
       />

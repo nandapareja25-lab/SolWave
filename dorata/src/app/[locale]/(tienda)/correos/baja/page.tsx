@@ -52,7 +52,7 @@ export default async function UnsubscribePage({ params, searchParams }: { params
             <p className="mt-3 text-[15px] leading-[1.55] text-ink-2">{tr.rich("unsubAskB", { email: sub.email, b: (c) => <strong className="text-ink">{c}</strong> })}</p>
             <form action={unsubscribe} className="mt-8 w-full">
               <input type="hidden" name="t" value={t} />
-              <button type="submit" className="press h-12 w-full rounded-full bg-ink text-[15px] font-semibold text-on-ink">{tr("unsubYes")}</button>
+              <button type="submit" className="press h-11 w-full rounded-[8px] btn-primary text-[14px] font-semibold">{tr("unsubYes")}</button>
             </form>
           </>
         )}

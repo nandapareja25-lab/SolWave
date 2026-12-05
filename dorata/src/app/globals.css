@@ -142,8 +142,14 @@ h1, h2, h3 { text-wrap: balance; }
 .estuche :focus-visible { outline-color: var(--gold-bright); }
 .estuche-photo { background: radial-gradient(closest-side, var(--surface) 0%, var(--pink-soft) 100%); }
 /* CTA principal (nombre heredado): negro con texto blanco (estilo B) */
-.btn-gold { background: var(--ink); color: var(--on-ink); }
-.btn-gold:hover { background: #2A2628; }
+.btn-gold { background: var(--pink); color: var(--ink); }
+.btn-gold:hover { background: color-mix(in srgb, var(--pink) 86%, var(--ink)); }
+/* Botones de acción: principal rosado de marca, secundario de contorno fino. Esquinas 8px, compactos. */
+.btn-primary { background: var(--pink); color: var(--ink); }
+.btn-primary:hover { background: color-mix(in srgb, var(--pink) 86%, var(--ink)); }
+.btn-primary:disabled { background: var(--line); color: var(--ink-3); }
+.btn-secondary { background: var(--surface); color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
+.btn-secondary:hover { background: var(--pink-soft); border-color: var(--pink); }
 /* Títulos en Shantell Sans: grosor 600 (femenino y legible; el 800 se ve pesado), tipo oración, sin cursiva falsa */
 @layer base {
   .font-display { font-weight: 600; letter-spacing: -.005em; }

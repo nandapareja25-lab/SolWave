@@ -105,7 +105,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
       )}
       {error && <p role="alert" className="mt-3 rounded-[16px] bg-danger/10 px-3 py-2 text-[14px] text-danger">{error}</p>}
       <button type="button" onClick={pay} disabled={!checkoutEnabled || busy} aria-busy={busy} aria-describedby={checkoutEnabled ? undefined : "checkout-soon"}
-        className="press mt-4 flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-on-ink disabled:cursor-not-allowed disabled:bg-ink-3">
+        className="press mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-[8px] btn-primary text-[14px] font-semibold disabled:cursor-not-allowed">
         {busy ? <><Loader2 aria-hidden="true" size={16} className="animate-spin motion-reduce:animate-none" /> {labels.opening}</>
               : <><Lock aria-hidden="true" size={16} /> {labels.checkout}</>}
       </button>
@@ -126,7 +126,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
           </div>
           <p className="mt-6 font-display text-[20px]">{labels.emptyTitle}</p>
           <p className="mt-2 text-[15px] text-ink-2">{labels.emptyBody}</p>
-          <Link href="/tienda" onClick={close} className="press mt-6 flex h-12 items-center rounded-full bg-ink px-6 text-[15px] font-semibold text-on-ink">{labels.emptyCta}</Link>
+          <Link href="/tienda" onClick={close} className="press mt-6 flex h-11 items-center rounded-[8px] btn-primary px-6 text-[14px] font-semibold">{labels.emptyCta}</Link>
         </div>
       ) : (
         <ul className="divide-y divide-line px-4">

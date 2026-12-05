@@ -150,7 +150,10 @@
     "close": "Cerrar",
     "viewDetails": "Ver detalles",
     "inStock": "Disponible",
-    "noPhoto": "Foto muy pronto"
+    "noPhoto": "Foto muy pronto",
+    "giftAdd": "Agregar bolsa de regalo",
+    "giftLater": "Podrás agregarla al momento de comprar.",
+    "giftSoldOut": "Bolsa de regalo agotada por ahora."
   },
   "category": {
     "count": "{count, plural, one {# pieza} other {# piezas}}",

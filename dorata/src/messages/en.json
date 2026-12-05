@@ -150,7 +150,10 @@
     "close": "Close",
     "viewDetails": "View details",
     "inStock": "In stock",
-    "noPhoto": "Photo coming soon"
+    "noPhoto": "Photo coming soon",
+    "giftAdd": "Add a gift bag",
+    "giftLater": "You can add it when you check out.",
+    "giftSoldOut": "Gift bag sold out for now."
   },
   "category": {
     "count": "{count, plural, one {# piece} other {# pieces}}",

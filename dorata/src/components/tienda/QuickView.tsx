@@ -61,11 +61,11 @@ export function QuickView({ data, labels }: { data: QuickViewData; labels: Quick
               <div className="mt-2 grid gap-2">
                 {data.line && data.available && (
                   <button type="button" onClick={() => { add(data.line!); setDone(true); setTimeout(() => setDone(false), 1400); }}
-                    className="press flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-bold text-on-ink">
+                    className="press flex h-11 items-center justify-center gap-2 rounded-[8px] btn-primary text-[14px] font-semibold">
                     {done && <Check aria-hidden="true" size={18} />}{done ? labels.added : labels.add}
                   </button>
                 )}
-                <Link href={data.href} onClick={() => setOpen(false)} className="press flex h-12 items-center justify-center rounded-full border-[1.5px] border-ink text-[15px] font-bold text-ink hover:bg-pink-soft">
+                <Link href={data.href} onClick={() => setOpen(false)} className="press btn-secondary flex h-11 items-center justify-center rounded-[8px] text-[14px] font-semibold text-ink">
                   {labels.details}
                 </Link>
               </div>

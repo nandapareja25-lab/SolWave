@@ -125,7 +125,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <li className="flex items-center gap-2.5"><Package aria-hidden="true" size={18} className="shrink-0 text-gold" />{t("giftBoxIncluded")}</li>
               {giftBag && <li className="flex items-center gap-2.5"><Gift aria-hidden="true" size={18} className="shrink-0 text-gold" />{t("giftBagLine", { price: formatUSD(giftBag.priceCents) })}</li>}
             </ul>
-            <Link href="/tienda" className="press mt-5 inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[15px] font-bold text-on-ink">
+            <Link href="/tienda" className="press mt-5 inline-flex h-11 items-center gap-2 rounded-[8px] btn-primary px-6 text-[14px] font-semibold">
               {t("giftCta")} <ArrowRight aria-hidden="true" size={16} />
             </Link>
           </div>
@@ -154,8 +154,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <div>
                 <h2 id="social-title" className="font-display text-[22px] md:text-[26px]">{t("socialKicker")} {settings.socialHandle && <span className="text-ink-2">{settings.socialHandle}</span>}</h2>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  {settings.social.instagram && <a href={settings.social.instagram} target="_blank" rel="noopener noreferrer" className="press flex h-11 items-center gap-2 rounded-full border-[1.5px] border-ink px-5 text-[14px] font-bold hover:bg-pink-soft"><Instagram aria-hidden="true" size={18} strokeWidth={1.5} /> Instagram</a>}
-                  {settings.social.tiktok && <a href={settings.social.tiktok} target="_blank" rel="noopener noreferrer" className="press flex h-11 items-center gap-2 rounded-full border-[1.5px] border-ink px-5 text-[14px] font-bold hover:bg-pink-soft"><Music2 aria-hidden="true" size={18} strokeWidth={1.5} /> TikTok</a>}
+                  {settings.social.instagram && <a href={settings.social.instagram} target="_blank" rel="noopener noreferrer" className="press btn-secondary flex h-11 items-center gap-2 rounded-[8px] px-5 text-[14px] font-semibold"><Instagram aria-hidden="true" size={18} strokeWidth={1.5} /> Instagram</a>}
+                  {settings.social.tiktok && <a href={settings.social.tiktok} target="_blank" rel="noopener noreferrer" className="press btn-secondary flex h-11 items-center gap-2 rounded-[8px] px-5 text-[14px] font-semibold"><Music2 aria-hidden="true" size={18} strokeWidth={1.5} /> TikTok</a>}
                 </div>
               </div>
             )}

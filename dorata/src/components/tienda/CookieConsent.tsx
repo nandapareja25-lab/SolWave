@@ -113,7 +113,7 @@ export function CookieConsent({ labels, policyVersion, integrations, policyHref 
 
   // La X cierra sin aceptar nada opcional: si nunca había elegido, queda "solo esenciales"; si ya había elegido, se respeta su selección.
   const close = () => { if (hasPrior) { setVisible(false); setExpanded(false); } else persist("reject_all", categoriesFor("reject_all")); };
-  const choice = "press h-10 rounded-full border border-ink bg-surface px-4 text-[13px] font-semibold text-ink hover:bg-pink-soft";
+  const choice = "press btn-secondary h-10 rounded-[8px] bg-surface px-4 text-[13px] font-semibold text-ink";
   const policy = policyHref && <Link href={policyHref} className="whitespace-nowrap text-ink underline decoration-pink decoration-2 underline-offset-[3px]">{labels.policy}</Link>;
 
   if (expanded) return (
@@ -140,7 +140,7 @@ export function CookieConsent({ labels, policyVersion, integrations, policyHref 
           <button type="button" onClick={() => persist("reject_all", categoriesFor("reject_all"))} className={choice}>{labels.rejectAll}</button>
           <button type="button" onClick={() => persist("accept_all", categoriesFor("accept_all"))} className={choice}>{labels.acceptAll}</button>
         </div>
-        <button type="button" onClick={() => persist("custom", prefs)} className="press mt-2 h-11 w-full rounded-full bg-ink text-[14px] font-semibold text-on-ink">{labels.save}</button>
+        <button type="button" onClick={() => persist("custom", prefs)} className="press mt-2 h-11 w-full rounded-[8px] btn-primary text-[14px] font-semibold">{labels.save}</button>
       </div>
     </div>
   );

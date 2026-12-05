@@ -44,7 +44,7 @@ export function OrderLookup({ contactHref }: { contactHref: string | null }) {
           <AlertCircle aria-hidden="true" size={18} className="mt-0.5 shrink-0" /> {err.message}
         </p>
       )}
-      <button type="submit" disabled={pending} className="btn-gold press mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold disabled:opacity-70">
+      <button type="submit" disabled={pending} className="btn-primary press mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-[8px] text-[14px] font-semibold disabled:opacity-70">
         {pending ? <Loader2 aria-hidden="true" size={18} className="animate-spin motion-reduce:animate-none" /> : null}
         {pending ? t("searching") : t("submit")}
         {!pending && <ArrowRight aria-hidden="true" size={18} />}
@@ -70,7 +70,7 @@ export function OrderView({ order, keyData, contactHref, onBack, onClaimed }: {
           <p className="text-[12px] font-semibold uppercase tracking-[.2em] text-ink-2">{t("order")}</p>
           <h2 className="tabular font-display text-[28px] leading-none">#{order.order_number}</h2>
         </div>
-        <button type="button" onClick={onBack} className="press min-h-11 rounded-full border border-line px-4 text-[14px]">{t("another")}</button>
+        <button type="button" onClick={onBack} className="press btn-secondary min-h-11 rounded-[8px] px-4 text-[14px]">{t("another")}</button>
       </div>
       <p className="mt-2 text-[14px] text-ink-2">{t("placed", { date: formatDay(order.placed_at, lang) ?? "" })} · {formatUSD(order.total_cents)}</p>
 
@@ -112,7 +112,7 @@ export function OrderView({ order, keyData, contactHref, onBack, onClaimed }: {
             {ship.tracking_number && <p className="tabular truncate text-[13px] text-ink-2">{t("tracking", { n: ship.tracking_number })}</p>}
           </div>
           {ship.tracking_url && (
-            <a href={ship.tracking_url} target="_blank" rel="noopener noreferrer" className="press flex h-11 shrink-0 items-center gap-1 rounded-full bg-ink px-4 text-[14px] font-semibold text-on-ink">
+            <a href={ship.tracking_url} target="_blank" rel="noopener noreferrer" className="press flex h-11 shrink-0 items-center gap-1 rounded-[8px] btn-primary px-4 text-[14px] font-semibold">
               {t("track")} <ExternalLink aria-hidden="true" size={14} />
             </a>
           )}
@@ -138,7 +138,7 @@ export function OrderView({ order, keyData, contactHref, onBack, onClaimed }: {
                 </div>
               </div>
               {canClaim(order, it.id) && claiming !== it.id && (
-                <button type="button" onClick={() => { setClaiming(it.id); setDone(null); }} className="press mt-3 min-h-11 w-full rounded-full border border-ink text-[14px] font-semibold">
+                <button type="button" onClick={() => { setClaiming(it.id); setDone(null); }} className="press btn-secondary mt-3 min-h-11 w-full rounded-[8px] text-[14px] font-semibold">
                   {t("report")}
                 </button>
               )}
@@ -241,13 +241,13 @@ function ClaimForm({ item, keyData, onCancel, onDone }: {
         <p className={label}>{t("photos", { max: MAX_PHOTOS })}</p>
         <div className="flex flex-wrap items-center gap-2">
           {files.map((f, i) => (
-            <span key={`${f.name}-${i}`} className="flex h-11 items-center gap-1 rounded-full bg-cream pl-3 text-[13px]">
+            <span key={`${f.name}-${i}`} className="flex h-11 items-center gap-1 rounded-[8px] bg-cream pl-3 text-[13px]">
               {t("photo", { n: i + 1 })}
               <button type="button" aria-label={t("removePhoto", { n: i + 1 })} onClick={() => setFiles(files.filter((_, j) => j !== i))} className="grid size-11 place-items-center"><X aria-hidden="true" size={16} /></button>
             </span>
           ))}
           {files.length < MAX_PHOTOS && (
-            <label className="press flex h-11 cursor-pointer items-center gap-2 rounded-full border border-dashed border-ink-3 px-4 text-[14px]">
+            <label className="press flex h-11 cursor-pointer items-center gap-2 rounded-[8px] border border-dashed border-ink-3 px-4 text-[14px]">
               <Camera aria-hidden="true" size={18} /> {t("addPhoto")}
               <input type="file" accept="image/*" multiple className="sr-only"
                 onChange={(e) => { setFiles([...files, ...Array.from(e.target.files ?? [])].slice(0, MAX_PHOTOS)); e.target.value = ""; }} />
@@ -258,8 +258,8 @@ function ClaimForm({ item, keyData, onCancel, onDone }: {
       </div>
       {error && <p role="alert" className="mt-4 flex items-start gap-2 text-[14px] text-danger"><AlertCircle aria-hidden="true" size={18} className="mt-0.5 shrink-0" /> {error}</p>}
       <div className="mt-6 grid grid-cols-[auto_1fr] gap-2">
-        <button type="button" onClick={onCancel} disabled={!!busy} className="press h-12 rounded-full border border-line px-5 text-[15px]">{t("cancel")}</button>
-        <button type="submit" disabled={!!busy} className="press flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-on-ink disabled:opacity-70">
+        <button type="button" onClick={onCancel} disabled={!!busy} className="press btn-secondary h-11 rounded-[8px] px-5 text-[14px]">{t("cancel")}</button>
+        <button type="submit" disabled={!!busy} className="press flex h-11 items-center justify-center gap-2 rounded-[8px] btn-primary text-[14px] font-semibold disabled:opacity-70">
           {busy && <Loader2 aria-hidden="true" size={18} className="animate-spin motion-reduce:animate-none" />}
           {busy === "photos" ? t("uploading") : busy ? t("sending") : t("send")}
         </button>

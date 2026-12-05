@@ -2,20 +2,24 @@
 
 import { useState } from "react";
 import { useVariant } from "./VariantContext";
-import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
+import { Check, Gift, Minus, Plus, ShoppingBag } from "lucide-react";
 import { formatUSD } from "@/lib/money";
 import { MAX_QTY, useCart } from "@/components/tienda/CartProvider";
-import type { ImageRef } from "@/server/types";
+import type { ImageRef, StoreAddon } from "@/server/types";
 
-type Labels = Record<"variant" | "soldOutShort" | "quantity" | "decrease" | "increase" | "addToCart" | "added" | "soldOut" | "lowStock" | "notForSale", string>;
+type Labels = Record<"variant" | "soldOutShort" | "quantity" | "decrease" | "increase" | "addToCart" | "added" | "soldOut" | "lowStock" | "notForSale" | "giftAdd" | "giftLater" | "giftSoldOut", string>;
 
-export function AddToCart({ product, labels, canSell }: {
+export function AddToCart({ product, labels, canSell, giftBag = null }: {
   product: { slug: string; categorySlug: string; name: string; image: ImageRef; hasWarranty: boolean };
   labels: Labels;
   /** Solo en "venta activa" con el pago verificado. En catálogo se ve la pieza, pero no se compra. */
   canSell: boolean;
+  /** Bolsa de regalo ($2.99): se ofrece en cada ficha; en catálogo solo se informa. */
+  giftBag?: StoreAddon | null;
 }) {
-  const { add, setOpen } = useCart();
+  const { add, setOpen, giftBags, setGiftBags } = useCart();
+  const [gift, setGift] = useState(false);
+  const giftAvail = !!giftBag && giftBag.available > 0;
   const { variants, selected: v, select } = useVariant();
   const selected = v.id;
   const [qty, setQty] = useState(1);
@@ -25,8 +29,10 @@ export function AddToCart({ product, labels, canSell }: {
 
   function onAdd() {
     if (!v.available) return;
+    if (gift && giftAvail) setGiftBags(giftBags + qty);
     add({ variantId: v.id, productSlug: product.slug, categorySlug: product.categorySlug, name: product.name, variantTitle: many ? v.title : null, priceCents: v.priceCents, image: { ...product.image, tint: v.swatch ?? product.image.tint }, hasWarranty: product.hasWarranty }, qty);
     setAdded(true);
+    setGift(false);
     setTimeout(() => { setAdded(false); setOpen(true); }, 500);
   }
 
@@ -54,6 +60,22 @@ export function AddToCart({ product, labels, canSell }: {
       </p>
       {canSell && v.available && v.lowStock && <p className="mt-1 text-[13px] font-semibold text-warning">{labels.lowStock}</p>}
 
+      {giftBag && (
+        <label className={`mt-4 flex items-start gap-3 rounded-[8px] border p-3 transition-colors duration-150 ${canSell && giftAvail ? "cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-deep" : ""} ${gift ? "border-pink bg-pink-soft" : "border-line bg-surface"}`}>
+          {canSell && giftAvail
+            ? <input type="checkbox" checked={gift} onChange={(e) => setGift(e.target.checked)} className="mt-0.5 size-[18px] shrink-0 accent-[var(--pink)]" />
+            : <Gift aria-hidden="true" size={18} strokeWidth={1.5} className="mt-0.5 shrink-0 text-gold" />}
+          <span className="min-w-0 text-[13px] leading-[1.45]">
+            <span className="flex flex-wrap items-baseline justify-between gap-x-2 font-semibold text-ink">
+              <span>{labels.giftAdd}</span><span className="tabular">+{formatUSD(giftBag.priceCents)}</span>
+            </span>
+            <span className="mt-0.5 block text-ink-2">{giftBag.description}</span>
+            {!canSell && <span className="mt-1 block text-[12px] text-ink-3">{labels.giftLater}</span>}
+            {canSell && !giftAvail && <span className="mt-1 block text-[12px] text-ink-3">{labels.giftSoldOut}</span>}
+          </span>
+        </label>
+      )}
+
       {!canSell ? (
         <p className="mt-4 text-[14px] leading-[1.5] text-ink-2">{labels.notForSale}</p>
       ) : (
@@ -64,7 +86,7 @@ export function AddToCart({ product, labels, canSell }: {
           <button type="button" onClick={() => setQty((q) => Math.min(MAX_QTY, q + 1))} disabled={qty >= MAX_QTY || !v.available} aria-label={labels.increase} className="press grid h-12 w-10 place-items-center text-ink-2 disabled:opacity-40"><Plus aria-hidden="true" size={16} /></button>
         </div>
         <button type="button" onClick={onAdd} disabled={!v.available}
-          className={`press flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-[15px] font-semibold disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-3 ${added ? "shine bg-ink text-on-ink" : "bg-ink text-on-ink"}`}>
+          className={`press btn-primary flex h-12 flex-1 items-center justify-center gap-2 rounded-[8px] text-[14px] font-semibold tracking-[.01em] disabled:cursor-not-allowed ${added ? "shine" : ""}`}>
           {added ? <Check aria-hidden="true" size={18} /> : <ShoppingBag aria-hidden="true" size={18} strokeWidth={1.75} />}
           {!v.available ? labels.soldOut : added ? labels.added : labels.addToCart}
         </button>
