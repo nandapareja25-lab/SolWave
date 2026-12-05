@@ -24,11 +24,12 @@ export async function saveBanner(_p: ActionResult, form: FormData): Promise<Acti
   const g = (k: string) => String(form.get(k) ?? "").trim();
   const s = z.object({
     id: uuid, href: z.string().regex(/^\/[a-z0-9/_?=&#-]*$/).max(200), text_tone: z.enum(["dark", "light"]),
+    text_position: z.enum(["left", "center", "right"]), text_position_mobile: z.enum(["top", "bottom"]),
     sort_order: z.coerce.number().int().min(0).max(10000),
     title_es: z.string().max(70), title_en: z.string().max(70), subtitle_es: z.string().max(140), subtitle_en: z.string().max(140),
     cta_es: z.string().max(30), cta_en: z.string().max(30),
     starts_at: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/), ends_at: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/),
-  }).safeParse({ id: g("id"), href: g("href") || "/tienda", text_tone: g("text_tone") || "dark", sort_order: g("sort_order") || "0",
+  }).safeParse({ id: g("id"), href: g("href") || "/tienda", text_tone: g("text_tone") || "dark", text_position: g("text_position") || "left", text_position_mobile: g("text_position_mobile") || "bottom", sort_order: g("sort_order") || "0",
     title_es: g("title_es"), title_en: g("title_en"), subtitle_es: g("subtitle_es"), subtitle_en: g("subtitle_en"), cta_es: g("cta_es"), cta_en: g("cta_en"),
     starts_at: g("starts_at"), ends_at: g("ends_at") });
   if (!s.success) {
@@ -43,7 +44,7 @@ export async function saveBanner(_p: ActionResult, form: FormData): Promise<Acti
   if (active && !cur.image_desktop && !cur.image_mobile) return fail("Sube al menos una foto antes de mostrar el banner.", "is_active");
   const pair = (es: string, en: string) => ({ es, ...(en ? { en } : {}) });
   const { error } = await auth.sb.from("home_banners").update({
-    href: d.href, text_tone: d.text_tone, sort_order: d.sort_order, is_active: active,
+    href: d.href, text_tone: d.text_tone, text_position: d.text_position, text_position_mobile: d.text_position_mobile, show_text: form.get("show_text") !== "off", sort_order: d.sort_order, is_active: active,
     title: pair(d.title_es, d.title_en), subtitle: pair(d.subtitle_es, d.subtitle_en), cta_label: pair(d.cta_es, d.cta_en),
     starts_at: d.starts_at ? `${d.starts_at}T05:00:00Z` : null, ends_at: d.ends_at ? `${d.ends_at}T05:00:00Z` : null,
     updated_by: auth.user.id, updated_at: new Date().toISOString(),

@@ -21,7 +21,7 @@ export default async function HomeBannersPage({ searchParams }: { searchParams: 
     <div className="grid gap-6">
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="max-w-xl text-[14px] text-ink-2">Banners con foto a todo el ancho al inicio de la tienda. Cada uno lleva una foto para <strong>computadora</strong> (horizontal) y otra para <strong>celular</strong> (vertical). Se muestran en el orden de la lista y van pasando solos.</p>
+          <p className="max-w-xl text-[14px] text-ink-2">Banners publicitarios a todo el ancho al inicio de la tienda. Cada uno lleva una imagen para <strong>computadora</strong> (panorámica) y otra para <strong>celular</strong> (vertical). Pueden llevar título, texto y botón encima, o ser una imagen ya diseñada por ti. Se muestran en el orden de la lista y van pasando solos.</p>
           <form action={createBanner}><button type="submit" className={btnPrimary}><Plus aria-hidden="true" size={16} />Nuevo banner</button></form>
         </div>
         {error && <p role="alert" className="mt-3 text-[14px] text-danger">No se pudo crear el banner. Intenta de nuevo.</p>}

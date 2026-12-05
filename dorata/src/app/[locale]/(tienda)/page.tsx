@@ -61,23 +61,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
-      {/* 1 · Banners fotográficos administrables (celular y computadora). Sin banners: portada compacta con la primera foto real. */}
-      {banners.length > 0 ? (
-        <HeroBanners banners={banners} labels={{ prev: lang === "en" ? "Previous" : "Anterior", next: lang === "en" ? "Next" : "Siguiente", slide: "MAXLO" }} />
-      ) : (
-        <section aria-labelledby="hero-title" className="bg-pink-soft">
-          <div className="mx-auto grid max-w-7xl items-center md:grid-cols-2">
-            <div className="px-4 py-8 md:px-10 md:py-14">
-              <h1 id="hero-title" className="font-display text-[34px] leading-[1.08] [text-wrap:balance] md:text-[52px]">{t("heroFallbackTitle")}</h1>
-              <p className="mt-3 max-w-md text-[16px] leading-[1.5] text-ink-2">{t("heroFallbackSub")}</p>
-              <Link href="/tienda" className="press mt-5 inline-flex h-12 items-center gap-2 rounded-full bg-ink px-7 text-[15px] font-bold text-on-ink">
-                {t("heroCta")} <ArrowRight aria-hidden="true" size={17} />
-              </Link>
-            </div>
-            {heroImage && <ProductImage image={heroImage} priority className="aspect-[4/3] md:aspect-auto md:h-full md:min-h-[440px]" />}
-          </div>
-        </section>
-      )}
+      {/* 1 · Banner publicitario a todo el ancho, administrable (Panel › Configuración › Portada). Sin banners activos: uno de respaldo con la primera foto real. */}
+      <h1 className="sr-only">{settings.storeName} · {t("heroFallbackTitle")}</h1>
+      <HeroBanners
+        banners={banners.length > 0 ? banners : heroImage?.url ? [{ id: "fallback", title: t("heroFallbackTitle"), subtitle: t("heroFallbackSub"), ctaLabel: t("heroCta"), href: "/tienda",
+          imageDesktop: heroImage.url, imageMobile: heroImage.url, textTone: "light", showText: true, textPosition: "left", textPositionMobile: "bottom" }] : []}
+        labels={{ prev: lang === "en" ? "Previous" : "Anterior", next: lang === "en" ? "Next" : "Siguiente", slide: "MAXLO" }} />
 
       {/* 2 · Categorías grandes con foto */}
       {tiles.length > 0 && (

@@ -135,4 +135,6 @@ export type { Announcement };
 export type StoreAddon = { code: string; name: string; description: string; priceCents: number; maxPerItem: number; available: number; imageUrl: string | null };
 
 /** Banner de portada (Panel › Configuración › Portada): foto para computadora y para celular. */
-export type HomeBanner = { id: string; title: string; subtitle: string; ctaLabel: string; href: string; imageDesktop: string; imageMobile: string; textTone: "dark" | "light" };
+export type HomeBanner = { id: string; title: string; subtitle: string; ctaLabel: string; href: string; imageDesktop: string; imageMobile: string; textTone: "dark" | "light";
+  /** false = banner diseñado por la dueña: solo la imagen, sin textos ni botón encima. */
+  showText: boolean; textPosition: "left" | "center" | "right"; textPositionMobile: "top" | "bottom" };

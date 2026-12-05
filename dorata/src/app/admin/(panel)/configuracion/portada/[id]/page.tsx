@@ -11,7 +11,7 @@ export default async function BannerEditPage({ params }: { params: Promise<{ id:
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const [{ data }, { data: cats }] = await Promise.all([
-    sb.from("home_banners").select("id,title,subtitle,cta_label,href,image_desktop,image_mobile,text_tone,sort_order,is_active,starts_at,ends_at").eq("id", id).maybeSingle(),
+    sb.from("home_banners").select("id,title,subtitle,cta_label,href,image_desktop,image_mobile,text_tone,sort_order,is_active,starts_at,ends_at,show_text,text_position,text_position_mobile").eq("id", id).maybeSingle(),
     sb.from("categories").select("category_translations(locale,name,slug)").eq("is_visible", true).order("sort_order"),
   ]);
   if (!data) notFound();

@@ -264,12 +264,14 @@ export async function sbAddons(): Promise<StoreAddon[]> {
 
 // ---------- portada: banners y más vendidos ----------
 type BannerRow = { id: string; title: Record<string, string>; subtitle: Record<string, string>; cta_label: Record<string, string>; href: string;
-  image_desktop: string; image_mobile: string; text_tone: "dark" | "light" };
+  image_desktop: string; image_mobile: string; text_tone: "dark" | "light";
+  show_text?: boolean; text_position?: "left" | "center" | "right"; text_position_mobile?: "top" | "bottom" };
 
 export async function sbBanners(): Promise<HomeBanner[]> {
   const [rows, locale] = await Promise.all([rest<BannerRow[]>("rpc/public_home_banners", { method: "POST", body: {} }), lang()]);
   const tx = (o: Record<string, string> | null) => o?.[locale] || o?.es || "";
   return rows.map((r) => ({ id: r.id, title: tx(r.title), subtitle: tx(r.subtitle), ctaLabel: tx(r.cta_label), href: r.href, textTone: r.text_tone,
+    showText: r.show_text ?? true, textPosition: r.text_position ?? "left", textPositionMobile: r.text_position_mobile ?? "bottom",
     imageDesktop: publicStorageUrl("category-media", r.image_desktop) ?? "", imageMobile: publicStorageUrl("category-media", r.image_mobile) ?? "" }));
 }
 

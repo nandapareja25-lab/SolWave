@@ -13,6 +13,7 @@ export type BannerData = {
   id: string; title: Record<string, string>; subtitle: Record<string, string>; cta_label: Record<string, string>; href: string;
   image_desktop: string | null; image_mobile: string | null; text_tone: "dark" | "light"; sort_order: number; is_active: boolean;
   starts_at: string | null; ends_at: string | null;
+  show_text: boolean; text_position: "left" | "center" | "right"; text_position_mobile: "top" | "bottom";
 };
 
 const IMG_ERR: Record<string, string> = {
@@ -67,8 +68,8 @@ export function BannerEditor({ banner: b, links, storageBase }: { banner: Banner
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
       <Card title="Fotos" step={1}>
         <div className="grid gap-6 sm:grid-cols-[1.6fr_1fr]">
-          <PhotoSlot id={b.id} which="desktop" path={b.image_desktop} base={storageBase} title="Computadora" hint="Horizontal, ideal 1920 × 750 px. La joya o la modelo hacia la derecha; los textos van a la izquierda." Icon={Monitor} ratio="aspect-[1440/560]" />
-          <PhotoSlot id={b.id} which="mobile" path={b.image_mobile} base={storageBase} title="Celular" hint="Vertical, ideal 1080 × 1350 px. Deja aire abajo para el texto." Icon={Smartphone} ratio="aspect-[4/5]" />
+          <PhotoSlot id={b.id} which="desktop" path={b.image_desktop} base={storageBase} title="Computadora" hint="Panorámica, ideal 2400 × 900 px (proporción 8:3). Deja espacio tranquilo donde irá el texto." Icon={Monitor} ratio="aspect-[8/3]" />
+          <PhotoSlot id={b.id} which="mobile" path={b.image_mobile} base={storageBase} title="Celular" hint="Vertical, ideal 1080 × 1350 px (4:5). Deja aire arriba o abajo para el texto." Icon={Smartphone} ratio="aspect-[4/5]" />
         </div>
         <p className="mt-4 text-[13px] text-ink-2">Usa solo fotos propias o autorizadas por D&apos;Lujo. Si falta una de las dos, se usa la otra.</p>
       </Card>
@@ -76,6 +77,13 @@ export function BannerEditor({ banner: b, links, storageBase }: { banner: Banner
         <ActionForm action={saveBanner} submitLabel="Guardar banner">
           <input type="hidden" name="id" value={b.id} />
           <label className="flex min-h-11 items-center gap-2 text-[15px] font-semibold"><input type="checkbox" name="is_active" defaultChecked={b.is_active} className="size-5 accent-ink" />Mostrar en la portada</label>
+          <fieldset className="grid gap-2">
+            <legend className="mb-1 text-[14px] font-semibold">Tipo de banner</legend>
+            <label className="flex min-h-11 items-start gap-3 rounded-[10px] border border-line p-3 text-[14px]"><input type="radio" name="show_text" value="on" defaultChecked={b.show_text} className="mt-0.5 size-5 accent-ink" />
+              <span><b className="block">Con texto y botón sobre la imagen</b><span className="text-ink-2">La tienda escribe el título, el texto y el botón encima de tu foto.</span></span></label>
+            <label className="flex min-h-11 items-start gap-3 rounded-[10px] border border-line p-3 text-[14px]"><input type="radio" name="show_text" value="off" defaultChecked={!b.show_text} className="mt-0.5 size-5 accent-ink" />
+              <span><b className="block">Solo la imagen (banner ya diseñado por ti)</b><span className="text-ink-2">No se agrega nada encima. Toda la imagen lleva al enlace. El título se usa solo como descripción para lectores de pantalla.</span></span></label>
+          </fieldset>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className={labelCls}>Título<input name="title_es" maxLength={70} defaultValue={b.title.es ?? ""} placeholder="Ej.: Nueva colección" className={inputCls} /></label>
             <label className={labelCls}>Título en inglés<input name="title_en" maxLength={70} defaultValue={b.title.en ?? ""} placeholder="Ej.: New collection" className={inputCls} /></label>
@@ -94,6 +102,12 @@ export function BannerEditor({ banner: b, links, storageBase }: { banner: Banner
             </label>
             <label className={labelCls}>Color del texto
               <select name="text_tone" defaultValue={b.text_tone} className={inputCls}><option value="dark">Negro (fotos claras)</option><option value="light">Blanco (fotos oscuras)</option></select>
+            </label>
+            <label className={labelCls}>Posición del texto en computadora
+              <select name="text_position" defaultValue={b.text_position} className={inputCls}><option value="left">Izquierda</option><option value="center">Centro</option><option value="right">Derecha</option></select>
+            </label>
+            <label className={labelCls}>Posición del texto en celular
+              <select name="text_position_mobile" defaultValue={b.text_position_mobile} className={inputCls}><option value="bottom">Abajo</option><option value="top">Arriba</option></select>
             </label>
             <label className={labelCls}>Desde (opcional)<input type="date" name="starts_at" defaultValue={day(b.starts_at)} className={inputCls} /></label>
             <label className={labelCls}>Hasta (opcional)<input type="date" name="ends_at" defaultValue={day(b.ends_at)} className={inputCls} /></label>

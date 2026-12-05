@@ -6,8 +6,9 @@
 - **Paleta fijada por la dueña (colores reales de las tarjetas):** blanco `#FFFFFF` (fondo predominante) · rosa pastel `#F9BBD5` (color de marca) · rosa claro `#FDE7EF` (superficies suaves) · dorado `#D99B12` (SOLO detalles discretos) · negro `#111111` (texto).
 - Derivados: línea `#F2D6E2` · rosa medio `#FBD6E5` / `#F2C6D8` · texto 2.º `#3D383B` · 3.º `#5A5458` · dorado legible como texto `#8A5F05` · error `#B3261E`.
 - Tipografía OFICIAL (aprobada 5-dic-2026, reemplaza Bodoni Moda + Manrope): **Shantell Sans** (títulos, encabezados, categorías, colecciones, banners, promociones, nombres de productos; grosor 600, tipo oración) + **Nunito** (descripciones, precios, botones, menús, formularios, textos informativos). Igual en tienda, panel, correos y en español/inglés. Gratuitas (OFL). Carga única: `src/lib/fonts.ts`; escala en `globals.css` (`text-hero/h1/h2/title/body/small/label`). Referencia del logo: BFC Autumn Harvest (Blush Fonts) — de pago, no se usa en web. Manual: `docs/marca/MANUAL-IDENTIDAD.md`.
+- EXCEPCIÓN (pedido de la dueña 5-dic, noche): los TÍTULOS DE LOS BANNERS DE PORTADA usan **Cormorant Garamond** 600 (`font-hero`) — «más elegante y menos infantil». Solo ahí; el resto sigue en Shantell Sans. Texto sobre la foto con velo degradado, botón fino de contorno en mayúsculas espaciadas.
 - Botón principal: negro `#111111` con texto blanco (`.btn-gold` conserva el nombre en código). Sin degradados dorados.
-- Radios: 16px tarjetas · 20px bloques destacados · píldora en botones/chips/inputs · **arco** (999px arriba, 20px abajo) para la foto del inicio.
+- Radios: 16px tarjetas · 20px bloques destacados · píldora en botones/chips/inputs · **arco** (999px arriba, 20px abajo) para fotos destacadas; el banner de portada va a todo el ancho con esquinas rectas (5-dic).
 - Dispositivos de las tarjetas (con medida, no en todas partes):
   - Ondas rosas de esquina con línea dorada fina (`.ondas`, `.ondas-sm`): hero, pie y bloque de garantía.
   - Resaltado en píldora rosa (`.marca`) en 1 frase clave por vista.

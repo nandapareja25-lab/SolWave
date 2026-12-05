@@ -93,6 +93,7 @@
 
   /* Tipografía oficial MAXLO (5-dic-2026): Shantell Sans (display) + Nunito (texto). Carga: src/lib/fonts.ts */
   --font-display: var(--font-shantell), "Shantell Sans", "Trebuchet MS", ui-sans-serif, sans-serif;
+  --font-hero: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-sans: var(--font-nunito), "Nunito", "Segoe UI", ui-sans-serif, sans-serif;
 
   /* Escala tipográfica (usar estas clases, no tamaños sueltos): text-hero · text-h1 · text-h2 · text-title · text-body · text-small · text-label */
@@ -258,3 +259,11 @@ dialog.sheet-right[open] { transform: none; }
 
 /* Portada clara: marfil con un brillo dorado muy suave (profundidad sin oscurecer) */
 .ivory-glow { background: radial-gradient(90% 70% at 85% 10%, color-mix(in oklab, var(--pink) 30%, transparent) 0%, transparent 60%), linear-gradient(180deg, var(--surface) 0%, var(--ivory) 100%); color: var(--ink); }
+
+/* Banner de portada: el texto entra escalonado cada vez que su banner se activa */
+.hero-copy > * { animation: hero-in 600ms cubic-bezier(.16,1,.3,1) both; }
+.hero-copy > :nth-child(2) { animation-delay: 70ms; }
+.hero-copy > :nth-child(3) { animation-delay: 140ms; }
+.hero-copy > :nth-child(4) { animation-delay: 200ms; }
+@keyframes hero-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-copy > * { animation: none; } }
