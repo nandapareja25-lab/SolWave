@@ -45,7 +45,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <Reveal />
-      {/* ───────── 1 · HERO (identidad rosa B+C: joya en arco rosa, título Bodoni con píldora, ondas de las tarjetas) ───────── */}
+      {/* ───────── 1 · HERO (identidad rosa B+C: joya en arco rosa, título Shantell Sans con píldora, ondas de las tarjetas) ───────── */}
       <section aria-labelledby="hero-title" className="ondas bg-surface px-4 pb-10 pt-6 md:px-8 md:py-16">
         <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-[1.05fr_.95fr] md:items-center md:gap-16">
           <div className="rise arco bg-pink p-2 pb-0 md:order-last">
@@ -61,7 +61,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <p className="rise rise-1 flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[.2em] text-ink">
               <span aria-hidden="true" className="h-px w-6 bg-gold" />{t("heroEyebrow")}
             </p>
-            <h1 id="hero-title" className="rise rise-2 mt-3 font-display text-[32px] leading-[1.3] [text-wrap:balance] md:text-[52px]">
+            <h1 id="hero-title" className="rise rise-2 mt-3 font-display text-hero [text-wrap:balance] md:text-[48px]">
               {t("heroTitleA")} <em className="marca">{t("heroTitleB")} {t("heroTitleC")}</em>
             </h1>
             <HeartRule className="rise rise-3 mt-4 max-w-md" />
@@ -100,7 +100,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <span className="grid size-[76px] place-items-center rounded-full p-[3px] ring-[1.5px] ring-pink transition-[box-shadow] duration-200 [box-shadow:0_0_0_4px_var(--ivory),0_0_0_5px_var(--line)] group-hover:[box-shadow:0_0_0_4px_var(--ivory),0_0_0_5px_var(--pink)]">
                   <ProductImage image={c.image} className="size-full rounded-full" />
                 </span>
-                <span className="line-clamp-2 text-[12px] leading-[1.3] text-ink-2 group-hover:text-ink">{c.name}</span>
+                <span className="line-clamp-2 font-display text-[13px] font-medium leading-[1.3] text-ink-2 group-hover:text-ink">{c.name}</span>
               </Link>
             </li>
           ))}
@@ -124,7 +124,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <p className="flex items-center justify-center gap-2 text-[12px] font-semibold uppercase tracking-[.16em] text-ink">
               <ShieldCheck aria-hidden="true" size={16} strokeWidth={1.75} className="text-gold" /> {t("warrantyKicker")}
             </p>
-            <h2 id="warranty-title" className="mt-3 font-display text-[28px] leading-[1.3]"><span className="marca">{t("warrantyTitle")}</span></h2>
+            <h2 id="warranty-title" className="mt-3 font-display text-h2"><span className="marca">{t("warrantyTitle")}</span></h2>
             <div className="mt-6 grid grid-cols-2 gap-2">
               {([[shortW, t("warrantyShortScope")], [longW, t("warrantyLongScope")]] as const).map(([w, scope]) => (
                 <div key={w.code} className="rounded-[20px] bg-pink-soft p-4">
@@ -170,7 +170,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <Link href={`/${home.setProduct.categorySlug}/${home.setProduct.slug}`} className="group block overflow-hidden rounded-[20px] bg-pink-soft md:grid md:grid-cols-2 md:items-center">
           <ProductImage image={home.setProduct.image} surface="velvet" className="h-[200px] md:h-[360px]" />
           <div className="p-6 pt-4 text-center text-on-dark md:p-12 md:text-left">
-            <h2 id="sets-title" className="font-display text-[32px] leading-[1.1]">{t("setsTitle")}</h2>
+            <h2 id="sets-title" className="font-display text-h1">{t("setsTitle")}</h2>
             <p className="mx-auto mt-2 max-w-xs text-[14px] text-on-dark-2 md:mx-0">{t("setsSub")}</p>
             <p className="mt-4 flex items-center justify-center gap-2 md:justify-start text-[14px] font-semibold text-ink">
               <span className="tabular">{formatUSD(home.setProduct.priceCents)} ·</span>
@@ -185,7 +185,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <section data-reveal aria-labelledby="explain-title" className={`${home.setProduct || home.newArrivals.length > 0 ? "mt-16" : ""} border-t border-line bg-surface px-6 py-12 text-center`}>
         <div className="mx-auto max-w-xl">
           <p className="text-[12px] font-semibold uppercase tracking-[.2em] text-ink-2">{t("explainKicker")}</p>
-          <h2 id="explain-title" className="mt-3 font-display text-[28px] leading-[1.1]">{t("explainTitle")}</h2>
+          <h2 id="explain-title" className="mt-3 font-display text-h2">{t("explainTitle")}</h2>
           <div aria-hidden="true" className="mx-auto my-8 grid w-56 gap-1">
             <div className="grid h-8 place-items-center rounded-full bg-gold text-[12px] font-semibold uppercase tracking-[.12em] text-ink">{t("explainLayerGold")}</div>
             <div className="grid h-11 place-items-center rounded-full border border-line bg-pink-soft text-[12px] font-semibold uppercase tracking-[.12em] text-ink-2">{t("explainLayerBase")}</div>
@@ -215,7 +215,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {(settings.social.instagram || settings.social.tiktok) && !settings.newsletterEnabled && (
         <section aria-labelledby="social-title" className={`${benefits.length >= 2 ? "mt-16 border-t" : ""} border-b border-line bg-surface px-4 py-10`}>
           <div className="mx-auto max-w-xl text-center">
-            <h2 id="social-title" className="font-display text-[28px] leading-[1.1]">{t("socialTitle")}</h2>
+            <h2 id="social-title" className="font-display text-h2">{t("socialTitle")}</h2>
             <p className="mt-2 text-[14px] text-ink-2">{t("socialBody")}{settings.socialHandle ? <> <strong className="font-semibold text-ink">{settings.socialHandle}</strong></> : null}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-2">
               {settings.social.instagram && (
@@ -237,7 +237,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {settings.newsletterEnabled && (
         <section id="novedades" aria-labelledby="news-title" className="scroll-mt-20 bg-cream px-4 py-12">
           <div className="mx-auto max-w-md text-center">
-            <h2 id="news-title" className="font-display text-[28px] leading-[1.1]">{t(waitlist ? "waitlistTitle" : "newsletterTitle")}</h2>
+            <h2 id="news-title" className="font-display text-h2">{t(waitlist ? "waitlistTitle" : "newsletterTitle")}</h2>
             <p className="mb-6 mt-2 text-[15px] text-ink-2">{t(waitlist ? "waitlistBody" : "newsletterBody")}</p>
             <NewsletterForm labels={await newsletterLabels(waitlist)} source={waitlist ? "waitlist" : "footer"} />
             {/* Canal humano: redes oficiales (Instagram/TikTok) para dudas, dentro del mismo bloque. */}

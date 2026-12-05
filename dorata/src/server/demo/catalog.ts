@@ -139,7 +139,7 @@ export const DEMO_LEGAL: LegalPage[] = [
 ];
 
 /** Banner de demostración (el de producción está desactivado): solo datos reales de la garantía, sin llamar a comprar. */
-export function demoAnnouncement(_nowMs: number): Announcement | null {
+export function demoAnnouncement(): Announcement | null {
   return {
     campaign_id: "demo-garantia", style: "black", bg_color: null, text_color: null,
     motion: "static", marquee_speed: 36, rotate_interval_seconds: 5, repeat: false,

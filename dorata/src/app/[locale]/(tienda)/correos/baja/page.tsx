@@ -30,22 +30,22 @@ export default async function UnsubscribePage({ params, searchParams }: { params
         </span>
         {failed ? (
           <>
-            <h1 className="rise rise-1 mt-6 font-display text-[28px] leading-[1.15]">No pudimos cargar tu suscripción</h1>
+            <h1 className="rise rise-1 mt-6 font-display text-h2">No pudimos cargar tu suscripción</h1>
             <p className="mt-3 text-[15px] text-ink-2">Inténtalo de nuevo en unos minutos desde el enlace del correo.</p>
           </>
         ) : !sub ? (
           <>
-            <h1 className="rise rise-1 mt-6 font-display text-[28px] leading-[1.15]">Enlace no válido</h1>
+            <h1 className="rise rise-1 mt-6 font-display text-h2">Enlace no válido</h1>
             <p className="mt-3 text-[15px] leading-[1.55] text-ink-2">Usa el enlace «Dejar de recibir» que aparece al final de cualquier correo de novedades de Maxlo.</p>
           </>
         ) : out ? (
           <>
-            <h1 className="rise rise-1 mt-6 font-display text-[28px] leading-[1.15]">Listo, ya no recibirás novedades</h1>
+            <h1 className="rise rise-1 mt-6 font-display text-h2">Listo, ya no recibirás novedades</h1>
             <p className="mt-3 text-[15px] leading-[1.55] text-ink-2">{sub.email} quedó fuera de la lista. Seguirás recibiendo solo los correos de tus pedidos (confirmación, envío y garantía).</p>
           </>
         ) : (
           <>
-            <h1 className="rise rise-1 mt-6 font-display text-[28px] leading-[1.15]">¿Dejar de recibir novedades?</h1>
+            <h1 className="rise rise-1 mt-6 font-display text-h2">¿Dejar de recibir novedades?</h1>
             <p className="mt-3 text-[15px] leading-[1.55] text-ink-2">Dejaremos de enviar lanzamientos y ofertas a <strong className="text-ink">{sub.email}</strong>. Los correos de tus pedidos seguirán llegando.</p>
             <form action={unsubscribe} className="mt-8 w-full">
               <input type="hidden" name="t" value={t} />

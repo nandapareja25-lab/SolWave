@@ -1,7 +1,7 @@
 import "server-only";
 import { callSecretRpc } from "@/server/supabase/rpc";
 import { formatUSD } from "@/lib/money";
-import { BRAND } from "@/lib/brand";
+import { BRAND, EMAIL_FONTS as F } from "@/lib/brand";
 import { configuredSiteUrl } from "@/lib/site";
 
 /**
@@ -28,21 +28,21 @@ function logo(): string {
   const site = configuredSiteUrl();
   return site
     ? `<img src="${esc(site)}/brand/maxlo-logo-email.png" width="150" alt="Maxlo · Oro laminado 18K" style="display:inline-block;width:150px;height:auto;border:0">`
-    : `<span style="font-size:26px;color:${C.ink}">Maxlo</span><br><span style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:${C.gold}">Oro laminado 18K</span>`;
+    : `<span style="font-family:${F.display};font-weight:600;font-size:26px;color:${C.ink}">Maxlo</span><br><span style="font-family:${F.text};font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:${C.gold}">Oro laminado 18K</span>`;
 }
 
 function layout(title: string, intro: string, body: string, o: OrderEmail): string {
   const help = [o.store.whatsapp && `WhatsApp ${esc(o.store.whatsapp)}`, o.store.contact_email && esc(o.store.contact_email)].filter(Boolean).join(" · ");
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title></head>
-<body style="margin:0;background:${C.bg};font-family:Georgia,'Times New Roman',serif;color:${C.ink}">
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title><link href="${F.link}" rel="stylesheet"></head>
+<body style="margin:0;background:${C.bg};font-family:${F.text};color:${C.ink}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.bg};padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:${C.card};border:1px solid ${C.line};border-radius:20px;overflow:hidden">
 <tr><td style="height:6px;background:${C.pink};font-size:0;line-height:0">&nbsp;</td></tr>
 <tr><td style="padding:24px 24px 4px;text-align:center">${logo()}</td></tr>
-<tr><td style="padding:24px 24px 8px;font-size:22px">${esc(title)}</td></tr>
-<tr><td style="padding:0 24px 16px;font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:${C.ink}">${intro}</td></tr>
+<tr><td style="padding:24px 24px 8px;font-family:${F.display};font-weight:600;font-size:24px;line-height:1.2">${esc(title)}</td></tr>
+<tr><td style="padding:0 24px 16px;font-family:${F.text};font-size:15px;line-height:1.55;color:${C.ink}">${intro}</td></tr>
 ${body}
-<tr><td style="padding:20px 24px 28px;font-family:Arial,sans-serif;font-size:13px;line-height:1.5;color:${C.soft}">
+<tr><td style="padding:20px 24px 28px;font-family:${F.text};font-size:13px;line-height:1.5;color:${C.soft}">
 ¿Alguna pregunta? Responde este correo${help ? ` o escríbenos: ${help}` : ""}.<br>${esc(o.store.legal_name ?? "Maxlo")}</td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -53,7 +53,7 @@ function itemsTable(o: OrderEmail): string {
   const lines = o.items.map((i) => row(`${esc(i.name)}${i.variant ? ` · ${esc(i.variant)}` : ""} × ${i.quantity}`
     + (i.warranty_months > 0 ? `<br><span style="font-size:12px;color:${C.soft}">Garantía de color: ${i.warranty_months % 12 === 0 ? `${i.warranty_months / 12} año${i.warranty_months === 12 ? "" : "s"}` : `${i.warranty_months} meses`}</span>` : ""),
     formatUSD(i.total_cents))).join("");
-  return `<tr><td style="padding:0 24px"><table role="presentation" width="100%" style="font-family:Arial,sans-serif;font-size:14px;color:${C.ink};border-top:1px solid ${C.line};border-bottom:1px solid ${C.line};padding:8px 0">
+  return `<tr><td style="padding:0 24px"><table role="presentation" width="100%" style="font-family:${F.text};font-size:14px;color:${C.ink};border-top:1px solid ${C.line};border-bottom:1px solid ${C.line};padding:8px 0">
 ${lines}
 ${row("Subtotal", formatUSD(o.subtotal_cents))}
 ${o.discount_cents > 0 ? row("Descuento", `−${formatUSD(o.discount_cents)}`) : ""}
@@ -66,7 +66,7 @@ ${row("Total", formatUSD(o.total_cents), true)}
 export function orderConfirmationEmail(o: OrderEmail) {
   const a = o.shipping_address;
   const addr = a ? [a.name, a.line1, a.line2, [a.city, a.state, a.postal_code].filter(Boolean).join(", ")].filter(Boolean).map(esc).join("<br>") : "";
-  const body = itemsTable(o) + (addr ? `<tr><td style="padding:16px 24px 0;font-family:Arial,sans-serif;font-size:14px;line-height:1.5"><b>Enviamos a:</b><br>${addr}</td></tr>` : "");
+  const body = itemsTable(o) + (addr ? `<tr><td style="padding:16px 24px 0;font-family:${F.text};font-size:14px;line-height:1.5"><b>Enviamos a:</b><br>${addr}</td></tr>` : "");
   return {
     subject: `Recibimos tu pedido #${o.order_number}`,
     html: layout(`¡Gracias${o.name ? `, ${o.name.split(" ")[0]}` : ""}!`,
@@ -77,7 +77,7 @@ export function orderConfirmationEmail(o: OrderEmail) {
 export function orderShippedEmail(o: OrderEmail) {
   const s = o.shipment;
   const track = s?.tracking_url
-    ? `<tr><td style="padding:0 24px 8px"><a href="${esc(s.tracking_url)}" style="display:inline-block;background:${C.ink};color:${C.onInk};text-decoration:none;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;padding:14px 24px;border-radius:999px">Seguir mi pedido</a></td></tr>`
+    ? `<tr><td style="padding:0 24px 8px"><a href="${esc(s.tracking_url)}" style="display:inline-block;background:${C.ink};color:${C.onInk};text-decoration:none;font-family:${F.text};font-size:15px;font-weight:bold;padding:14px 24px;border-radius:999px">Seguir mi pedido</a></td></tr>`
     : "";
   const info = s && (s.carrier || s.tracking_number) ? `Va con ${esc([s.carrier, s.tracking_number && `guía ${s.tracking_number}`].filter(Boolean).join(", "))}.` : "";
   return {

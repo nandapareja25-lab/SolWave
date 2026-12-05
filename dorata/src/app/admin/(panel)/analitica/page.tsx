@@ -134,7 +134,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         <section className="rise filete-doble rounded-[4px] border border-line bg-surface p-6 md:p-8">
           <div className="max-w-xl">
             <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Visitas</p>
-            <h2 className="mt-2 font-display text-[28px] leading-[1.15]">Todavía no hay visitas que mostrar</h2>
+            <h2 className="mt-2 font-display text-h2">Todavía no hay visitas que mostrar</h2>
             <p className="mt-3 text-[15px] leading-[1.55] text-ink-2">
               Las visitas se cuentan cuando la tienda está en <strong className="text-ink">Catálogo</strong> o <strong className="text-ink">Venta activa</strong> y alguien entra aceptando la medición.
               Hoy la tienda está en <strong className="text-ink">{storeMode}</strong>.

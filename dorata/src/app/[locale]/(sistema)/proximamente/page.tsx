@@ -36,7 +36,7 @@ export default async function ComingSoonPage({ params }: { params: Promise<{ loc
       <div className="flex-1 bg-surface px-4 pb-12 pt-8">
         <div className="mx-auto flex max-w-lg flex-col items-center text-center">
           <p className="rise rise-2 text-[12px] font-semibold uppercase tracking-[.2em] text-ink-2">{t("eyebrow")}</p>
-          <h1 className="rise rise-2 mt-2 font-display text-[32px] leading-[1.1]">{t("title")}</h1>
+          <h1 className="rise rise-2 mt-2 font-display text-h1">{t("title")}</h1>
           <p className="rise rise-3 mt-3 text-[15px] leading-[1.55] text-ink-2">{t("body")}</p>
           {/* Lista de espera: solo con el interruptor "novedades por correo" encendido en Configuración (hoy apagada por decisión de la dueña). */}
           {settings.newsletterEnabled && (

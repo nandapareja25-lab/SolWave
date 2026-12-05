@@ -5,7 +5,7 @@
 - Mezcla aprobada: elegancia de B (serif de alto contraste, mucho blanco, foto protagonista) + detalles rosados de C (ondas, píldora rosa, corazón).
 - **Paleta fijada por la dueña (colores reales de las tarjetas):** blanco `#FFFFFF` (fondo predominante) · rosa pastel `#F9BBD5` (color de marca) · rosa claro `#FDE7EF` (superficies suaves) · dorado `#D99B12` (SOLO detalles discretos) · negro `#111111` (texto).
 - Derivados: línea `#F2D6E2` · rosa medio `#FBD6E5` / `#F2C6D8` · texto 2.º `#3D383B` · 3.º `#5A5458` · dorado legible como texto `#8A5F05` · error `#B3261E`.
-- Tipografía: **Bodoni Moda** (títulos, sin mayúsculas forzadas) + **Manrope** (texto, precios, botones). Igual en tienda y panel.
+- Tipografía OFICIAL (aprobada 5-dic-2026, reemplaza Bodoni Moda + Manrope): **Shantell Sans** (títulos, encabezados, categorías, colecciones, banners, promociones, nombres de productos; grosor 600, tipo oración) + **Nunito** (descripciones, precios, botones, menús, formularios, textos informativos). Igual en tienda, panel, correos y en español/inglés. Gratuitas (OFL). Carga única: `src/lib/fonts.ts`; escala en `globals.css` (`text-hero/h1/h2/title/body/small/label`). Referencia del logo: BFC Autumn Harvest (Blush Fonts) — de pago, no se usa en web. Manual: `docs/marca/MANUAL-IDENTIDAD.md`.
 - Botón principal: negro `#111111` con texto blanco (`.btn-gold` conserva el nombre en código). Sin degradados dorados.
 - Radios: 16px tarjetas · 20px bloques destacados · píldora en botones/chips/inputs · **arco** (999px arriba, 20px abajo) para la foto del inicio.
 - Dispositivos de las tarjetas (con medida, no en todas partes):

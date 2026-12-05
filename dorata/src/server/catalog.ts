@@ -126,7 +126,7 @@ export async function getLegalSlugs(): Promise<string[]> {
 
 /** Banner vigente. Supabase cuando está configurado (revalida cada 60 s); si no, demostración. */
 export async function getAnnouncement(locale = "es"): Promise<Announcement | null> {
-  if (!supabasePublicConfig()) return demoAnnouncement(Date.now());
+  if (!supabasePublicConfig()) return demoAnnouncement();
   try {
     const raw = await callPublicRpc<unknown>("current_announcement", { p_locale: locale }, { revalidate: 60 });
     if (raw === null) return null;

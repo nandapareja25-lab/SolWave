@@ -1,0 +1,11 @@
+import { Nunito, Shantell_Sans } from "next/font/google";
+
+/**
+ * Tipografía oficial MAXLO (aprobada por la dueña el 5-dic-2026). ÚNICO lugar donde se cargan las fuentes.
+ * - Shantell Sans → títulos, encabezados, categorías, colecciones, banners, promociones y nombres de productos (clase `font-display`).
+ * - Nunito        → descripciones, precios, botones, menús, formularios y textos informativos (fuente base del sitio).
+ * Ambas gratuitas (SIL Open Font License). Tamaños y grosores: tokens en src/app/globals.css (@theme). Correos: src/lib/brand.ts.
+ */
+export const fontDisplay = Shantell_Sans({ subsets: ["latin"], variable: "--font-shantell", display: "swap" });
+export const fontSans = Nunito({ subsets: ["latin"], variable: "--font-nunito", display: "swap" });
+export const fontVariables = `${fontDisplay.variable} ${fontSans.variable}`;

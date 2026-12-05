@@ -38,7 +38,7 @@ export default async function VerifyPage({ params, searchParams }: { params: Pro
     <div className="bg-surface px-4 pb-16 pt-8">
       <div className="mx-auto flex max-w-md flex-col items-center text-center">
         <p className="rise text-[12px] font-semibold uppercase tracking-[.2em] text-ink-2">Autenticidad</p>
-        <h1 className="rise rise-1 mt-2 font-display text-[32px] leading-[1.1]">Verificar certificado</h1>
+        <h1 className="rise rise-1 mt-2 font-display text-h1">Verificar certificado</h1>
         <p className="rise rise-1 mt-3 text-[15px] leading-[1.55] text-ink-2">Escribe el código que aparece en tu tarjeta. Empieza por MX.</p>
 
         <form method="get" action="/verificar" className="rise rise-2 mt-6 flex w-full gap-2">

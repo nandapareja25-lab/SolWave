@@ -53,7 +53,7 @@ export async function CategoryView({ category, basePath, search, collection = fa
           </span>
           <div className="min-w-0">
             <nav aria-label="Ruta" className="text-[12px] text-on-dark-2"><Link href="/" className="underline-offset-2 hover:underline">Inicio</Link> <span aria-hidden="true">/</span> {title}</nav>
-            <h1 className="mt-1 font-display text-[32px] leading-[1.1]">{title}</h1>
+            <h1 className="mt-1 font-display text-h1">{title}</h1>
             <p className="text-[13px] text-on-dark-2" aria-live="polite">{t("count", { count: products.length })}</p>
           </div>
         </div>

@@ -91,8 +91,18 @@
   --color-danger-on-dark: var(--danger-on-dark);
   --color-warning: var(--warning);
 
-  --font-display: var(--font-bodoni), "Bodoni Moda", Georgia, serif;
-  --font-sans: var(--font-manrope), "Manrope", ui-sans-serif, sans-serif;
+  /* Tipografía oficial MAXLO (5-dic-2026): Shantell Sans (display) + Nunito (texto). Carga: src/lib/fonts.ts */
+  --font-display: var(--font-shantell), "Shantell Sans", "Trebuchet MS", ui-sans-serif, sans-serif;
+  --font-sans: var(--font-nunito), "Nunito", "Segoe UI", ui-sans-serif, sans-serif;
+
+  /* Escala tipográfica (usar estas clases, no tamaños sueltos): text-hero · text-h1 · text-h2 · text-title · text-body · text-small · text-label */
+  --text-hero: 32px;   --text-hero--line-height: 1.25;
+  --text-h1: 30px;     --text-h1--line-height: 1.15;
+  --text-h2: 26px;     --text-h2--line-height: 1.15;
+  --text-title: 19px;  --text-title--line-height: 1.25;
+  --text-body: 15px;   --text-body--line-height: 1.55;
+  --text-small: 13px;  --text-small--line-height: 1.45;
+  --text-label: 12px;  --text-label--line-height: 1.3;
 
   --ease-out-soft: var(--ease-out);
   --radius-card: 16px;
@@ -133,9 +143,11 @@ h1, h2, h3 { text-wrap: balance; }
 /* CTA principal (nombre heredado): negro con texto blanco (estilo B) */
 .btn-gold { background: var(--ink); color: var(--on-ink); }
 .btn-gold:hover { background: #2A2628; }
-/* Tienda: títulos Bodoni en tipo oración (estilo B) */
-.tienda .font-display { font-weight: 500; }
-.tienda .font-display em { font-style: normal; }
+/* Títulos en Shantell Sans: grosor 600 (femenino y legible; el 800 se ve pesado), tipo oración, sin cursiva falsa */
+@layer base {
+  .font-display { font-weight: 600; letter-spacing: -.005em; }
+  .font-display em, .marca { font-style: normal; }
+}
 
 /* ---------- detalles de las tarjetas MAXLO (usar con mesura: hero, garantía, pie y correos) ---------- */
 /* Ondas rosadas con línea dorada en dos esquinas */
@@ -161,7 +173,7 @@ h1, h2, h3 { text-wrap: balance; }
 .rail::-webkit-scrollbar { display: none; }
 .rail > * { scroll-snap-align: start; flex: none; }
 
-/* Prefijo de moneda: dentro de títulos Bodoni va en Manrope, pequeño y alto (el "$" didone se confunde con una S) */
+/* Prefijo de moneda: dentro de títulos va en Nunito, pequeño y alto */
 .font-display .cur { font-family: var(--font-sans); font-weight: 600; font-size: .46em; letter-spacing: .02em; vertical-align: .62em; margin-right: .14em; }
 
 /* Números que cambian */
@@ -239,7 +251,7 @@ dialog.sheet-right[open] { transform: none; }
   @media (prefers-reduced-motion: reduce) { details.group::details-content { transition: none; } }
 }
 
-/* Cifras en Bodoni: proporcionales (sin el hueco del "1" de ancho fijo) */
+/* Cifras en títulos: proporcionales (sin el hueco del "1" de ancho fijo) */
 .font-display { font-variant-numeric: proportional-nums lining-nums; }
 
 /* Portada clara: marfil con un brillo dorado muy suave (profundidad sin oscurecer) */

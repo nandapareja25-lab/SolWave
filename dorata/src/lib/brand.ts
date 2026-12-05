@@ -15,3 +15,13 @@ export const BRAND = {
   goldText: "#8A5F05",
   line: "#F2D6E2",
 } as const;
+
+/**
+ * Tipografía oficial para correos. Apple Mail/iOS cargan Shantell Sans y Nunito; Gmail y Outlook no cargan fuentes web
+ * y usan las alternativas compatibles de la lista (Trebuchet MS / Segoe UI / Arial), que conservan el estilo redondeado.
+ */
+export const EMAIL_FONTS = {
+  link: "https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Shantell+Sans:wght@600&display=swap",
+  display: "'Shantell Sans','Trebuchet MS',Verdana,Arial,sans-serif",
+  text: "Nunito,'Segoe UI',Helvetica,Arial,sans-serif",
+} as const;

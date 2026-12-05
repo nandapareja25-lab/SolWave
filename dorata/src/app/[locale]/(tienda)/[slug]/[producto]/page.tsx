@@ -87,7 +87,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             <Link href="/" className="inline-block py-2 hover:underline">{t("home")}</Link> <span aria-hidden="true">/</span>{" "}
             <Link href={`/${p.categorySlug}`} className="inline-block py-2 hover:underline">{p.categoryName}</Link>
           </nav>
-          <h1 className="rise rise-1 mt-2 font-display text-[32px] leading-[1.1]">{p.name}</h1>
+          <h1 className="rise rise-1 mt-2 font-display text-h1">{p.name}</h1>
           {p.shortDescription && <p className="rise rise-2 mt-3 text-[15px] leading-[1.55] text-ink-2">{p.shortDescription}</p>}
 
           <div className="rise rise-3 mt-6">

@@ -16,7 +16,7 @@ export async function LegalView({ page }: { page: LegalPage }) {
 
   return (
     <article className="mx-auto max-w-2xl px-4 pb-16 pt-8">
-      <h1 className="font-display text-[32px] leading-[1.1]">{page.title}</h1>
+      <h1 className="font-display text-h1">{page.title}</h1>
       <p className="mt-2 text-[13px] text-ink-3">
         {page.versionLabel && <>{t("version", { version: page.versionLabel })} · </>}
         {date && t("updated", { date })}

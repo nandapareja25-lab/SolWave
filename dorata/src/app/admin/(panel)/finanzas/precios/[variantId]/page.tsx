@@ -65,7 +65,7 @@ export default async function PriceDetailPage({ params }: { params: Promise<{ va
     <div className="grid grid-cols-1 gap-6">
       <div>
         <Link href="/admin/finanzas/precios" className="mb-2 inline-flex h-11 items-center gap-2 text-[14px] text-ink-2"><ArrowLeft aria-hidden="true" size={16} />Todas las piezas</Link>
-        <h2 className="font-display text-[32px] leading-[1.1]">{row.name}{row.variantsInProduct > 1 ? ` · ${row.variantTitle}` : ""}</h2>
+        <h2 className="font-display text-h1">{row.name}{row.variantsInProduct > 1 ? ` · ${row.variantTitle}` : ""}</h2>
         <p className="mt-1 text-[14px] text-ink-2">
           <span className="tabular">SKU <strong className="text-ink">{row.sku}</strong> · código interno {row.internalCode}</span>{row.status === "draft" ? " · borrador, no publicada" : ""}
         </p>

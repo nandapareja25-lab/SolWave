@@ -24,7 +24,7 @@ export async function ProductCard({ product, priority }: { product: Card; priori
             {!product.available && <span className="rounded-[16px] bg-surface px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em] text-ink-2">{t("soldOut")}</span>}
           </div>
         </div>
-        <div className="px-3 pb-3"><h3 className="mt-3 line-clamp-2 min-h-[2.7em] text-[15px] leading-[1.35] group-hover:underline group-hover:decoration-gold group-hover:underline-offset-4">{product.name}</h3>
+        <div className="px-3 pb-3"><h3 className="mt-3 line-clamp-2 min-h-[2.7em] font-display text-[16px] font-medium leading-[1.35] group-hover:underline group-hover:decoration-gold group-hover:underline-offset-4">{product.name}</h3>
         <p className="tabular mt-1 text-[15px] font-semibold">
           {formatUSD(product.priceCents)}
           {product.compareAtCents && <s className="ml-2 text-[13px] font-normal text-ink-3">{formatUSD(product.compareAtCents)}</s>}

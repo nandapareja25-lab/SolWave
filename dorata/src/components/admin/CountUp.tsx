@@ -30,7 +30,7 @@ export function CountUp({ value, suffix = "", format = "plain" }: { value: numbe
   return <>{format === "int" ? int.format(shown) : shown}{suffix}</>;
 }
 
-/** Monto fijo con el prefijo "US$" separado: en títulos con letra Bodoni el "$" se lee mal, así que va en Manrope y más pequeño. */
+/** Monto fijo con el prefijo "US$" separado: en títulos con letra de título el "$" se lee mal, así que va en Nunito y más pequeño. */
 export function Usd({ cents }: { cents: number }) {
   return <><span className="cur">US$</span>{usd.format(cents / 100).replace("$", "")}</>;
 }

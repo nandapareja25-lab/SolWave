@@ -36,7 +36,7 @@ export default async function PurchasePage({ params }: { params: Promise<{ id: s
     return (
       <div>
         {back}
-        <h2 className="mb-4 font-display text-[28px] leading-[1.15]">Compra {p.reference} <span className="ml-1 inline-flex h-6 items-center rounded-[4px] bg-cream px-2.5 align-middle font-sans text-[12px] font-semibold text-ink-2">Borrador</span></h2>
+        <h2 className="mb-4 font-display text-h2">Compra {p.reference} <span className="ml-1 inline-flex h-6 items-center rounded-[4px] bg-cream px-2.5 align-middle font-sans text-[12px] font-semibold text-ink-2">Borrador</span></h2>
         <PurchaseEditor {...opts} initial={{
           id: p.id, supplier_id: p.supplier_id ?? "", reference: p.reference, purchased_at: p.purchased_at, currency: p.currency,
           fx: p.fx_cop_per_usd != null ? String(Number(p.fx_cop_per_usd)) : "", fx_note: p.fx_note ?? "", allocation_method: p.allocation_method, notes: p.notes ?? "",
@@ -53,7 +53,7 @@ export default async function PurchasePage({ params }: { params: Promise<{ id: s
     <div className="grid grid-cols-1 gap-6">
       <div>
         {back}
-        <h2 className="font-display text-[28px] leading-[1.15]">Compra {p.reference}</h2>
+        <h2 className="font-display text-h2">Compra {p.reference}</h2>
         <p className="mt-1 flex flex-wrap items-center gap-2 text-[14px] text-ink-2"><Lock aria-hidden="true" size={14} />Confirmada el {new Date(p.confirmed_at!).toLocaleDateString("es-US", { day: "numeric", month: "short", year: "numeric" })} · los costos quedaron fijos</p>
       </div>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
