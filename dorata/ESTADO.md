@@ -22,6 +22,16 @@
   Onda decorativa ya no toca el logo. También quedan publicados /contacto, Mensajes y Contabilidad.
   Validado: crawl iPhone local y prod sin 404; clics de menú, pie, filtros y redirecciones OK.
   PENDIENTE: dueña debe clasificar las 2 pulseras reales (tipo / artesanal / oro laminado). Inglés: no activado (falta en.json).
+▶ 5-dic (madrugada 6) — PUBLICADO (build 94f8fa0b, commit f743b7a): textos nuevos ES (Brilla a tu manera, Encuentra tu estilo,
+  Belleza que inspira confianza, La experiencia MAXLO, Un mundo de inspiración y brillo), sección Regalos y Pulseras
+  artesanales en el inicio; explicación del oro laminado movida a Preguntas frecuentes (BORRADOR en prod, sin publicar).
+  Bolsa de regalo MAXLO-GIFT-BAG: migración 34 en prod y pruebas (store_addons, order_addons, checkouts/orders.addons_cents,
+  checkout_start/complete, finanzas COGS, order_email_data). $2.99, máx. 1 por joya, nunca preseleccionada, vinculada al
+  material «Bolsa rosada de regalo» (50 u, factura Amazon 112-1738553-9525053 → NO se duplicó la inversión).
+  ⚠ Costo: la factura dice $25.23 ($0.5046/u); la dueña dijo $38 ($0.76/u) → preguntar si hubo otra compra (lazos).
+  Inglés: src/messages/en.json completo (gold-layered, nunca "gold-filled"), NO activado: productos y garantías solo
+  existen en español en la base → saldría mezclado. Activar /en cuando haya traducciones aprobadas.
+  Falta: panel de la bolsa (precio/foto/costo/stock), bolsas en correos y detalle de pedido, contabilidad doble partida.
 ▶ TIPOGRAFÍA OFICIAL APROBADA (5-dic): Shantell Sans 600 (títulos, categorías, banners, nombres de producto) + Nunito
   (texto, precios 800, botones, menús, formularios). src/lib/fonts.ts · tokens en globals.css (escala hero/h1/h2/title/body/small/label)
   · correos: EMAIL_FONTS en lib/brand.ts · manual docs/marca/MANUAL-IDENTIDAD.md. Reglas: nunca font-medium sobre font-display
