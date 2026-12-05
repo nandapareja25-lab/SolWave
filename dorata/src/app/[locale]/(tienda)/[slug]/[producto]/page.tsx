@@ -73,9 +73,9 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
       <TrackProductView productId={p.id} />
       <VariantProvider variants={p.variants}>
       <div className="mx-auto max-w-6xl md:grid md:grid-cols-2 md:gap-12 md:px-8 md:pt-8">
-        {/* Galería: deslizar en móvil */}
+        {/* Galería: carrusel con miniaturas, flechas, deslizar y vista ampliada */}
         <div className="relative">
-          <ProductGallery images={p.images} label={t("photos")} />
+          <ProductGallery images={p.images} labels={{ photos: t("photos"), prev: t("prevPhoto"), next: t("nextPhoto"), zoom: t("zoomPhoto"), close: t("closeZoom"), photoN: t.raw("photoN") as string, zoomHint: t("zoomHint") }} />
           <div className="absolute left-4 top-4 z-[2] flex gap-1">
             {p.isNew && <span className="rounded-full bg-surface px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em]">{t("new")}</span>}
             {p.tags?.includes("artesanal") && <span className="rounded-full bg-pink px-2 py-1 text-[12px] font-semibold text-ink">{t("handmade")}</span>}

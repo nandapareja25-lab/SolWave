@@ -166,7 +166,7 @@ const SWATCH_HINTS: [RegExp, string][] = [
 ];
 const swatchFor = (title: string) => SWATCH_HINTS.find(([re]) => re.test(title))?.[1] ?? null;
 
-function mediaUrl(m: ProductRow["product_media"][number], size: "800" | "1600"): string | null {
+function mediaUrl(m: ProductRow["product_media"][number], size: "400" | "800" | "1600"): string | null {
   return publicStorageUrl("product-media", m.variants?.[size] ?? m.variants?.["800"] ?? m.storage_path);
 }
 
@@ -196,7 +196,7 @@ export async function sbProducts(): Promise<ProductDetail[]> {
     const media = [...r.product_media].filter((m) => m.kind === "image").sort((a, b) => a.position - b.position);
     const illustration = fallbackFor(ct.slug);
     const images: ImageRef[] = media.length
-      ? media.map((m) => ({ url: mediaUrl(m, "1600"), illustration, alt: m.alt?.[l] || m.alt?.es || t.name }))
+      ? media.map((m) => ({ url: mediaUrl(m, "1600"), thumb: mediaUrl(m, "400"), illustration, alt: m.alt?.[l] || m.alt?.es || t.name }))
       : [{ url: null, illustration, alt: t.name }];
     const cardImage: ImageRef = media[0] ? { url: mediaUrl(media[0], "800"), illustration, alt: media[0].alt?.[l] || media[0].alt?.es || t.name } : images[0]!;
 
