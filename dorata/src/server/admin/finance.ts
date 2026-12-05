@@ -52,6 +52,7 @@ export const COST_COLUMNS = "id,variant_id,source,original_currency,original_amo
 
 export const COST_SOURCE: Record<string, string> = {
   purchase: "Compra", fabrication: "Receta de fabricación", adjustment: "Corrección", legacy: "De la factura, en pesos", manual: "Registro manual", assembly: "Suma de sus piezas",
+  estimate: "PROVISIONAL · estimado, sin confirmar",
 };
 
 /** Referencias del mercado que aplican a una pieza: las de la pieza y las de su categoría. */
