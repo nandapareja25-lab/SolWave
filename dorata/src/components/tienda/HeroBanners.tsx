@@ -56,7 +56,7 @@ export function HeroBanners({ banners, labels }: { banners: HomeBanner[]; labels
           return (
             <li key={b.id} aria-roledescription="diapositiva" aria-label={`${i + 1} / ${banners.length}`} aria-hidden={many && i !== active ? true : undefined}
               className="relative w-full shrink-0 snap-start">
-              <Link href={b.href} className="group relative block overflow-hidden" tabIndex={many && i !== active ? -1 : 0}
+              <Link href={b.href} className="group relative block overflow-hidden bg-pink-soft" tabIndex={many && i !== active ? -1 : 0}
                 aria-label={text ? undefined : b.title || labels.slide}>
                 <picture>
                   <source media="(min-width: 768px)" srcSet={b.imageDesktop} />
@@ -99,7 +99,7 @@ export function HeroBanners({ banners, labels }: { banners: HomeBanner[]; labels
             className="press absolute right-4 top-1/2 hidden size-11 -translate-y-1/2 place-items-center rounded-full border border-surface/60 bg-surface/20 text-surface backdrop-blur-sm transition-colors hover:bg-surface hover:text-ink md:grid">
             <ChevronRight aria-hidden="true" size={20} strokeWidth={1.5} />
           </button>
-          <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center rounded-full bg-ink/25 px-1 backdrop-blur-[2px] md:bottom-5 md:left-12 md:translate-x-0">
+          <div className="absolute bottom-3 left-4 flex items-center rounded-full bg-ink/25 px-1 backdrop-blur-[2px] md:bottom-5 md:left-12">
             {banners.map((b, i) => (
               <button key={b.id} type="button" onClick={() => go(i)} aria-label={`${i + 1} / ${banners.length}`} aria-current={i === active}
                 className="grid h-7 w-7 place-items-center">

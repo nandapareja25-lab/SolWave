@@ -1,5 +1,10 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
 Última actualización: 2026-12-05 (noche) | Fase actual: rediseño + catálogo real PUBLICADOS en maxlojewelry.com (modo Catálogo, sin cobros) · siguiente: claves de servidor en Cloudflare → abrir venta
+▶ 5-dic (sesión 5) — BANNER DE PORTADA nuevo (publicado): foto panorámica a todo el ancho, texto sobre la imagen con velo,
+  título en Cormorant Garamond (excepción documentada en FICHA-ARTE), botón fino, filete dorado doble, carrusel con contador.
+  · Migr. 45 (show_text, text_position, text_position_mobile) en prod y pruebas. Panel › Portada: tipo «con texto» o «solo imagen».
+  · 2 banners activos con fotos reales de UNA pieza (IMG_4606 Singapur y IMG_4594 Caracol sostenidas): «Brilla a tu manera» y
+    «Lista para regalar». Revisor visual: 31/40 · 14/20 (no llega al gate solo con el componente; sugiere evaluar la portada completa).
 ▶ 5-dic (sesión 4) — fotos de sets + galería carrusel (orden de la dueña, publicado directo):
   · 12 sets con foto de cadena real intercalada (dije→cadena→dije→cadena): Singapur 6401 = IMG_4605/06/07 ·
     Caracol 6403 = IMG_4593/94/95 · Cubanita 6419 = IMG_4599/4600/01 (subidas por el panel, orden por position).
