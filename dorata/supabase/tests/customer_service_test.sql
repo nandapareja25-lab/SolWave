@@ -44,15 +44,22 @@ end $$;
 reset role;
 
 -- ---------- S2: verificación y consulta públicas (anon) ----------
-set local role anon;
 do $$
-declare v jsonb; e text; i integer;
+declare v jsonb;
 begin
   v := public.public_verify_certificate(lower(current_setting('t.code')));
   assert v ->> 'holder' = 'M. F. P.', 'solo iniciales: ' || coalesce(v ->> 'holder', 'null');
   assert (v ->> 'valid')::boolean and jsonb_array_length(v -> 'items') = 3, 'tarjeta 1 con 3 joyas';
   assert not (v::text like '%price%' or v::text like '%mafe%'), 'sin precio ni correo';
   assert public.public_verify_certificate('MX-AAAA-AAAA') is null and public.public_verify_certificate('x') is null, 'código falso';
+end $$;
+set local role anon;
+do $$
+declare v jsonb; e text; i integer;
+begin
+  begin perform public.public_verify_certificate(current_setting('t.code')); exception when others then e := sqlerrm; end;
+  assert e is not null, 'verificación pública cerrada (certificados solo físicos)';
+  e := null;
   begin perform count(*) from public.authenticity_certificates; exception when others then e := sqlerrm; end;
   assert e is not null or (select count(*) from public.authenticity_certificates) = 0, 'anon no lee la tabla';
 
@@ -61,7 +68,7 @@ begin
   assert v ->> 'status' = 'paid' and jsonb_array_length(v -> 'items') = 1 and jsonb_array_length(v -> 'certificates') = 2, 'pedido visible: ' || coalesce(v::text, 'null');
   assert not (v::text like '%shipping_address%' or v::text like '%phone%' or v::text like '%Paz%'), 'sin datos personales';
   perform set_config('t.item', v -> 'items' -> 0 ->> 'id', true);
-  raise notice 'OK S2 — verificación con iniciales y consulta por número + correo sin datos personales';
+  raise notice 'OK S2 — verificación interna con iniciales (pública cerrada) y consulta por número + correo sin datos personales';
 end $$;
 
 -- ---------- S3: reclamo web, fotos y freno de abuso ----------

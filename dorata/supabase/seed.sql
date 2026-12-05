@@ -34,9 +34,9 @@ Según corresponda, también puede cubrir:
 Las joyas incompletas no se reciben para evaluación de garantía.$md$
 from p;
 
--- Hilo/neopreno y armado de pulseras artesanales: SIN duración hasta que la dueña la defina (configurable).
+-- Hilo y neopreno: 30 días por defectos (decisión de la dueña, 5-dic).
 with p as (
-  insert into public.warranty_policies (code, duration_months, sort_order) values ('wear_components', null, 3) returning id
+  insert into public.warranty_policies (code, duration_months, duration_days, sort_order) values ('wear_components', null, 30, 3) returning id
 )
 insert into public.warranty_policy_translations (warranty_policy_id, locale, name, summary, coverage_md, exclusions_md)
 select p.id, 'es', 'Hilo, neopreno y armado',
