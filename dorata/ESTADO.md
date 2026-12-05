@@ -23,7 +23,13 @@ PAGOS REALES APAGADOS (can_sell=false, sin carrito) hasta Stripe (F3) + legales 
 ⚠ La tienda muestra 0 piezas: los 51 productos están en borrador sin fotos ni precio de venta. La dueña los activa
 desde Panel › Productos (precios propuestos en Finanzas necesitan su aprobación; no se inventan).
 Planes gratuitos se mantienen; avisar antes de contratar cualquier cosa. Radar: se mantiene, comisión por verificar.
-Siguiente acción exacta: entorno de pruebas aislado (sin tocar la base real) + Fase 2 (10 páginas legales ES/EN, §4.1).
+FASE 2 EN CURSO (5-dic): 10 borradores ES en docs/legales/es y cargados en Panel › Configuración › Legal SIN publicar
+(página nueva «promocion-instagram», kind other, fuera del pie). Para que se vean: publicar versión con estado «Aprobado»
+(si no, siguen ocultas). Pendientes de la dueña: dirección registrada (en el panel), regalo y garantía, dirección de
+devolución, WhatsApp, vigencia de cupones IG. Inglés: se traduce del texto aprobado.
+Entorno de pruebas: crear un 2.º proyecto Supabase gratis («maxlo-pruebas») fue BLOQUEADO por permisos → la dueña debe
+autorizarlo (o crearlo ella). Siguiente acción: con su OK, crear proyecto, migraciones + datos falsos, app local apuntando
+ahí, pruebas de los 8 puntos y capturas llenas → revisor-visual hasta 36/40 y 16/20.
 Pendiente visual: pantallas llenas del panel posventa solo se pueden ver con el primer pedido real/de prueba
 (la base real está vacía y no se cargan datos falsos). Filtros/orden en Clientas cuando haya >10.
 
