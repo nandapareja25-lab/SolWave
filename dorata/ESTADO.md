@@ -1,5 +1,11 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
 Última actualización: 2026-12-05 (noche) | Fase actual: rediseño + catálogo real PUBLICADOS en maxlojewelry.com (modo Catálogo, sin cobros) · siguiente: claves de servidor en Cloudflare → abrir venta
+▶ 5-dic (sesión 7) — AUDITORÍA DE GALERÍAS (97 fotos, 26 productos, revisadas una por una) — corregido en producción:
+  · 7287 trébol Clover: quitadas 2 fotos de una flor de 6 cristales con centro abierto → movidas a 7266 «flor cristal rondel 0,6 cm»
+    (borrador, sin publicar; foto en docs/capturas/fotos/7266-flor-cristal-rondel.jpg, falta OK de la dueña para publicarlo).
+  · 6419-7477 cruz verde: quitada 1 foto de una cruz de cristal BLANCO (otro modelo, sin referencia en facturas;
+    docs/capturas/fotos/cruz-cristal-blanco-sin-referencia.jpg, archivo sigue en Storage 0aadb157…/4093a48a…) y 2 duplicados exactos.
+  · Resto de galerías: correctas (diseño, forma, color y tamaño coinciden).
 ▶ 5-dic (sesión 6) — CONTROLES DE SELECCIÓN Y FILTROS rediseñados (orden de la dueña, publicado directo):
   · Nuevo ShopToolbar: computadora = filtros compactos en una fila + «Ordenar por» desplegable; celular = botón «Filtrar»
     (hoja inferior) + menú «Ordenar por». Opciones radio 6px, borde fino, activa en rosado suave (nunca negro). ES/EN.
