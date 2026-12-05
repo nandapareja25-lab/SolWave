@@ -78,6 +78,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           <ProductGallery images={p.images} label={t("photos")} />
           <div className="absolute left-4 top-4 z-[2] flex gap-1">
             {p.isNew && <span className="rounded-full bg-surface px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em]">{t("new")}</span>}
+            {p.tags?.includes("artesanal") && <span className="rounded-full bg-pink px-2 py-1 text-[12px] font-semibold text-ink">{t("handmade")}</span>}
             {pct && <span className="rounded-full bg-ink px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em] text-on-ink">{t("save", { percent: pct })}</span>}
           </div>
         </div>

@@ -153,6 +153,8 @@ h1, h2, h3 { text-wrap: balance; }
 /* Ondas rosadas con línea dorada en dos esquinas */
 .ondas { background-image: var(--wave-tl), var(--wave-br); background-position: left top, right bottom; background-repeat: no-repeat; background-size: min(38%, 240px) auto; }
 .ondas-sm { background-size: min(30%, 120px) auto; }
+/* Solo la onda inferior: la superior chocaba con el logo del encabezado. */
+.ondas-br { background-image: var(--wave-br); background-position: right bottom; background-repeat: no-repeat; background-size: min(34%, 200px) auto; }
 /* Píldora rosa detrás de palabras clave (como «Autenticidad y Garantía») */
 .marca { background: var(--pink); color: var(--ink); padding: 0 .28em .04em; border-radius: 999px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 /* Separador dorado con corazón: <div class="hr-corazon"><span></span><svg…/><span></span></div> */

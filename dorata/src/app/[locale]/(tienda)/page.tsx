@@ -46,7 +46,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     <>
       <Reveal />
       {/* ───────── 1 · HERO (identidad rosa B+C: joya en arco rosa, título Shantell Sans con píldora, ondas de las tarjetas) ───────── */}
-      <section aria-labelledby="hero-title" className="ondas bg-surface px-4 pb-10 pt-6 md:px-8 md:py-16">
+      <section aria-labelledby="hero-title" className="ondas-br bg-surface px-4 pb-10 pt-6 md:px-8 md:py-16">
         <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-[1.05fr_.95fr] md:items-center md:gap-16">
           <div className="rise arco bg-pink p-2 pb-0 md:order-last">
             {hero ? (

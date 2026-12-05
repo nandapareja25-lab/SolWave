@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { CookieLabels } from "./CookieConsent";
 import type { CartLabels } from "./CartDrawer";
 import type { NewsletterLabels } from "./NewsletterForm";
+import { getLegalPages } from "@/server/catalog";
 
 export async function cookieLabels(): Promise<CookieLabels> {
   const t = await getTranslations("cookies");
@@ -23,8 +24,10 @@ export async function cartLabels(): Promise<CartLabels> {
 }
 
 export async function newsletterLabels(waitlist = false): Promise<NewsletterLabels> {
-  const t = await getTranslations("newsletter");
+  const [t, legal] = await Promise.all([getTranslations("newsletter"), getLegalPages()]);
+  const privacy = legal.find((p) => p.kind === "privacy");
   return {
+    privacyHref: privacy ? `/${privacy.slug}` : null,
     label: t("label"), placeholder: t("placeholder"), submit: waitlist ? t("waitlistSubmit") : t("submit"), submitting: t("submitting"),
     success: waitlist ? t("waitlistSuccess") : t("success"), invalid: t("invalid"), unavailable: t("unavailable"), legal: t("legal"), offline: t("offline"),
   };

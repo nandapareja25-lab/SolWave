@@ -9,7 +9,7 @@
     "cart": "Carrito",
     "cartWithCount": "Carrito, {count, plural, one {# pieza} other {# piezas}}",
     "home": "Inicio",
-    "shop": "Ver toda la tienda",
+    "shop": "Todas las joyas",
     "categories": "Categorías",
     "help": "Ayuda",
     "skip": "Saltar al contenido",
@@ -116,7 +116,8 @@
     "metalColor": "Color del metal",
     "optionLabel": "Color del hilo",
     "components": "Garantía por componente",
-    "componentPending": "No entra en la garantía de los balines. Te confirmamos sus condiciones antes de comprar."
+    "componentPending": "No entra en la garantía de los balines. Te confirmamos sus condiciones antes de comprar.",
+    "handmade": "Artesanal"
   },
   "category": {
     "count": "{count, plural, one {# pieza} other {# piezas}}",
@@ -133,14 +134,24 @@
     "emptyBody": "Estamos preparando esta colección. Mira lo más elegido mientras tanto.",
     "emptyCta": "Ver destacados",
     "clearFilters": "Quitar filtros",
-    "allProducts": "Toda la tienda",
+    "allProducts": "Todas las joyas",
     "resultsFor": "Resultados para «{query}»",
     "searchLabel": "Buscar piezas",
     "searchPlaceholder": "Busca: cadena, aretes, dije…",
     "searchSubmit": "Buscar",
     "searchClear": "Borrar búsqueda",
     "searchEmptyTitle": "No encontramos esa pieza",
-    "searchEmptyBody": "Prueba con otra palabra o con menos palabras, o mira toda la tienda."
+    "searchEmptyBody": "Prueba con otra palabra o con menos palabras, o mira toda la tienda.",
+    "typeFilter": "Tipo",
+    "allTypes": "Todos los tipos",
+    "types": {
+      "tejida": "Tejidas",
+      "neopreno": "Neopreno",
+      "balineria": "Balinería",
+      "oro-laminado": "Oro laminado",
+      "topitos": "Topitos",
+      "artesanal": "Artesanales"
+    }
   },
   "cart": {
     "title": "Tu carrito",
@@ -171,8 +182,21 @@
     "help": "Ayuda",
     "legal": "Legal",
     "privacyPrefs": "Preferencias de privacidad",
-    "rights": "© {year} Maxlo. Todos los derechos reservados.",
-    "demo": "Vista de demostración: catálogo y precios de ejemplo."
+    "rights": "© {year} MAFER STUDIO LLC. Todos los derechos reservados.",
+    "demo": "Vista de demostración: catálogo y precios de ejemplo.",
+    "social": "Redes sociales",
+    "allJewelry": "Todas las joyas",
+    "myOrder": "Mi pedido",
+    "contact": "Contacto",
+    "faq": "Preguntas frecuentes",
+    "warranty": "Autenticidad y garantías",
+    "shipping": "Envíos y entregas",
+    "returns": "Cambios y devoluciones",
+    "care": "Cuidado de las joyas",
+    "terms": "Términos y condiciones",
+    "privacy": "Política de privacidad",
+    "cookies": "Política de cookies",
+    "operator": "MAXLO Jewelry es una marca operada por MAFER STUDIO LLC, New Jersey, Estados Unidos."
   },
   "cookies": {
     "title": "Tu privacidad",

@@ -116,7 +116,7 @@ begin
   begin perform public.admin_upsert_category('{"name":"X","slug":"x"}'); raise exception 'debió fallar';
   exception when insufficient_privilege then null; end;
   l := public.public_legal_pages();
-  assert jsonb_array_length(l) = 9, 'lista de políticas visible';
+  assert jsonb_array_length(l) = 11, 'lista de políticas visible (9 legales + preguntas frecuentes + cuidado)';
   assert (public.public_legal_page('privacidad') ->> 'body_md') is null, 'sin versión publicada: no se expone el borrador';
   assert public.public_legal_page('privacidad') ->> 'title' = 'Política de Privacidad';
   raise notice 'OK C6 — anon no administra; políticas listadas sin exponer borradores';

@@ -14,11 +14,11 @@ const tracking = ["https://www.googletagmanager.com", "https://www.google-analyt
 const devEval = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${devEval} https://challenges.cloudflare.com ${tracking.slice(0, 2).join(" ")} https://connect.facebook.net https://analytics.tiktok.com`,
+  `script-src 'self' 'unsafe-inline'${devEval} https://challenges.cloudflare.com https://static.cloudflareinsights.com ${tracking.slice(0, 2).join(" ")} https://connect.facebook.net https://analytics.tiktok.com`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabase} ${tracking.join(" ")}`,
   "font-src 'self' data:",
-  `connect-src 'self' ${supabase} ${supabase.replace("https://", "wss://")} https://challenges.cloudflare.com ${tracking.join(" ")}`,
+  `connect-src 'self' ${supabase} ${supabase.replace("https://", "wss://")} https://challenges.cloudflare.com https://cloudflareinsights.com ${tracking.join(" ")}`,
   "frame-src https://challenges.cloudflare.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
@@ -55,6 +55,15 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
+  },
+  // Estructura nueva del catálogo (5-dic): las direcciones antiguas llevan a su lugar actual (no 404 para enlaces viejos).
+  async redirects() {
+    const to = (source: string, destination: string) => ({ source, destination, permanent: true });
+    return [
+      to("/sets", "/collares-con-dije"), to("/cadenas", "/collares-con-dije"), to("/dijes", "/collares-con-dije"),
+      to("/religiosos", "/collares-con-dije"), to("/treboles", "/collares-con-dije"),
+      to("/topitos", "/aretes?tipo=topitos"), to("/balineria", "/pulseras?tipo=balineria"), to("/pulseras-de-hilo", "/pulseras?tipo=tejida"),
+    ];
   },
 };
 

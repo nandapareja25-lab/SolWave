@@ -5,7 +5,7 @@ import { Turnstile } from "@/components/security/Turnstile";
 import { ArrowRight, Check, Loader2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 
-export type NewsletterLabels = Record<"label" | "placeholder" | "submit" | "submitting" | "success" | "invalid" | "unavailable" | "legal" | "offline", string>;
+export type NewsletterLabels = Record<"label" | "placeholder" | "submit" | "submitting" | "success" | "invalid" | "unavailable" | "legal" | "offline", string> & { privacyHref?: string | null };
 
 type Status = "idle" | "submitting" | "success" | "error";
 
@@ -69,7 +69,7 @@ export function NewsletterForm({ labels, source, tone = "light" }: { labels: New
       {email.length > 3 && <div className="mt-2"><Turnstile theme={dark ? "dark" : "light"} onToken={setTurnstileToken} /></div>}
       <p id={`nl-${source}-msg`} role={status === "error" ? "alert" : undefined}
         className={`mt-2 text-[13px] leading-[1.45] ${status === "error" ? (dark ? "text-danger-on-dark" : "text-danger") : dark ? "text-on-dark-2" : "text-ink-3"}`}>
-        {status === "error" && error ? error : <>{labels.legal.replace(" Ver Privacidad.", "")} <Link href="/privacidad" className="underline underline-offset-2">Privacidad</Link>.</>}
+        {status === "error" && error ? error : <>{labels.legal.replace(" Ver Privacidad.", "")}{labels.privacyHref && <> <Link href={labels.privacyHref} className="underline underline-offset-2">Privacidad</Link>.</>}</>}
       </p>
     </form>
   );

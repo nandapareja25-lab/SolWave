@@ -21,6 +21,7 @@ export async function ProductCard({ product, priority }: { product: Card; priori
           <div className="absolute left-2 top-2 z-[2] flex flex-col items-start gap-1">
             {product.isNew && <span className="rounded-full bg-surface px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em]">{t("new")}</span>}
             {pct && <span className="rounded-full bg-ink px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em] text-on-ink">−{pct}%</span>}
+            {product.tags?.includes("artesanal") && <span className="rounded-full bg-pink px-2 py-1 text-[12px] font-semibold text-ink">{t("handmade")}</span>}
             {!product.available && <span className="rounded-full bg-surface px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em] text-ink-2">{t("soldOut")}</span>}
           </div>
         </div>

@@ -11,7 +11,7 @@ begin;
 -- Marca del entorno (correo de contacto también ficticio)
 update public.store_settings
    set store_name = 'Maxlo PRUEBAS', contact_email = 'pruebas@example.com', store_mode = 'catalog',
-       social_links = '{"instagram":"https://www.instagram.com/mariafer_joyeria"}'::jsonb;
+       social_links = '{"instagram":"https://www.instagram.com/maxlojewelry","tiktok":"https://www.tiktok.com/@maxlojewelry"}'::jsonb;
 
 do $$ begin
   if (select store_name from public.store_settings limit 1) <> 'Maxlo PRUEBAS' then
@@ -34,14 +34,14 @@ declare
   p record;
 begin
   for p in select * from (values
-    ('cadenas', 'PRUEBA Cadena Singapur 45 cm', 'prueba-cadena-singapur', 'PR-CAD-01', 8900),
-    ('cadenas', 'PRUEBA Cadena cartier 50 cm', 'prueba-cadena-cartier', 'PR-CAD-02', 7400),
+    ('collares-con-dije', 'PRUEBA Collar Singapur + dije trébol', 'prueba-cadena-singapur', 'PR-CAD-01', 8900),
+    ('collares-con-dije', 'PRUEBA Collar cartier + dije corazón', 'prueba-cadena-cartier', 'PR-CAD-02', 7400),
     ('dijes', 'PRUEBA Dije trébol', 'prueba-dije-trebol', 'PR-DIJ-01', 3600),
     ('aretes', 'PRUEBA Aretes argolla mediana', 'prueba-aretes-argolla', 'PR-ARE-01', 4200),
-    ('topitos', 'PRUEBA Topitos esfera 6 mm', 'prueba-topitos-esfera', 'PR-TOP-01', 2800),
+    ('aretes', 'PRUEBA Topitos esfera 6 mm', 'prueba-topitos-esfera', 'PR-TOP-01', 2800),
     ('pulseras', 'PRUEBA Pulsera eslabón', 'prueba-pulsera-eslabon', 'PR-PUL-01', 5200),
-    ('balineria', 'PRUEBA Pulsera balinería 4 mm', 'prueba-balineria-4mm', 'PR-BAL-01', 6400),
-    ('pulseras-de-hilo', 'PRUEBA Pulsera de hilo con balines', 'prueba-hilo-balines', 'PR-HIL-01', 2400)
+    ('pulseras', 'PRUEBA Pulsera balinería 4 mm', 'prueba-balineria-4mm', 'PR-BAL-01', 6400),
+    ('pulseras', 'PRUEBA Pulsera de hilo con balines', 'prueba-hilo-balines', 'PR-HIL-01', 2400)
   ) as t(cat, name, slug, sku, price)
   loop
     perform public.admin_upsert_product(jsonb_build_object('status', 'draft', 'category_slug', p.cat,
@@ -54,6 +54,14 @@ reset role;
 
 update public.products set status = 'active'
  where id in (select product_id from public.product_variants where sku like 'PR-%');
+-- Cadenas y dijes no se venden sueltos: el dije de prueba queda como borrador (solo componente)
+update public.products set status = 'draft'
+ where id in (select product_id from public.product_variants where sku = 'PR-DIJ-01');
+-- Tipos dentro de cada categoría (filtros «tipo»)
+update public.products p set tags = t.tags
+  from (values ('PR-TOP-01', array['topitos']), ('PR-BAL-01', array['balineria']),
+               ('PR-HIL-01', array['tejida', 'artesanal']), ('PR-PUL-01', array['oro-laminado'])) as t(sku, tags)
+ where p.id = (select product_id from public.product_variants where sku = t.sku);
 update public.inventory_levels set on_hand = 12
  where variant_id in (select id from public.product_variants where sku like 'PR-%');
 insert into public.variant_costs (variant_id, original_currency, original_amount, is_current)
@@ -139,6 +147,6 @@ select public.public_submit_warranty_claim(
 update public.announcement_campaigns set is_active = false;
 update public.store_settings set newsletter_enabled = true;
 update public.products set is_featured = true
- where id in (select product_id from public.product_variants where sku in ('PR-CAD-01', 'PR-ARE-01', 'PR-BAL-01', 'PR-DIJ-01'));
+ where id in (select product_id from public.product_variants where sku in ('PR-CAD-01', 'PR-ARE-01', 'PR-BAL-01', 'PR-HIL-01'));
 
 commit;

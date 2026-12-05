@@ -60,6 +60,8 @@ export type ProductCard = {
   isOnSale: boolean;
   isFeatured: boolean;
   isSet: boolean;
+  /** Etiquetas del panel: tipo de pulsera (tejida, neopreno, balineria, oro-laminado), «artesanal», «topitos»… */
+  tags: string[];
   warrantyName: string | null;
   /** Toda la pieza tiene garantía con duración definida (parcial o pendiente → false). */
   hasWarranty: boolean;
@@ -119,6 +121,8 @@ export type ProductQuery = {
   categorySlug?: string;
   collectionSlug?: string;
   filter?: "new" | "sale";
+  /** Tipo dentro de la categoría (etiqueta del producto), p. ej. «balineria». */
+  type?: string;
   sort?: "featured" | "new" | "price-asc" | "price-desc";
   /** Texto del buscador (ya limpio con cleanQuery). */
   search?: string;

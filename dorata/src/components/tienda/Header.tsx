@@ -6,8 +6,11 @@ import { CartButton, MenuButton } from "./HeaderActions";
 import { getLegalPages, getNavCategories, getStoreSettings } from "@/server/catalog";
 
 export async function Header({ canSell }: { canSell: boolean }) {
-  const [t, categories, settings, legal] = await Promise.all([getTranslations("nav"), getNavCategories(), getStoreSettings(), getLegalPages()]);
-  const help = legal.filter((p) => ["warranty", "shipping", "returns", "contact"].includes(p.kind));
+  const [t, f, categories, settings, legal] = await Promise.all([getTranslations("nav"), getTranslations("footer"), getNavCategories(), getStoreSettings(), getLegalPages()]);
+  // Mismas entradas de Ayuda que el pie; las páginas solo aparecen cuando están publicadas.
+  const HELP: [string, string][] = [["faq", "faq"], ["warranty", "warranty"], ["shipping", "shipping"], ["returns", "returns"], ["care", "care"]];
+  const help = [{ slug: "mi-pedido", title: f("myOrder") }, { slug: "contacto", title: f("contact") },
+    ...HELP.flatMap(([kind, key]) => { const p = legal.find((x) => x.kind === kind); return p ? [{ slug: p.slug, title: f(key) }] : []; })];
   const labels = {
     menu: t("menu"), close: t("close"), categories: t("categories"), help: t("help"), shop: t("shop"), home: t("home"),
     cart: t("cart"), search: t("search"), cartWithCount: t("cartWithCount", { count: 999 }).replace("999", "#"),

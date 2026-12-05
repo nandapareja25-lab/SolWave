@@ -7,7 +7,10 @@ import { cleanQuery, SEARCH_MAX } from "@/lib/search";
 import { Search as SearchIcon, X } from "lucide-react";
 import type { Category, ProductQuery } from "@/server/types";
 
-type Search = { filtro?: string; orden?: string; buscar?: string };
+type Search = { filtro?: string; orden?: string; buscar?: string; tipo?: string };
+
+/** Tipos que se filtran dentro de una categoría (etiquetas del producto). Solo se muestran los que tienen piezas. */
+export const TYPE_TAGS = ["tejida", "neopreno", "balineria", "oro-laminado", "topitos", "artesanal"] as const;
 
 export function parseQuery(sp: Search): Pick<ProductQuery, "filter" | "sort"> {
   const filter = sp.filtro === "nuevos" ? "new" : sp.filtro === "oferta" ? "sale" : undefined;
@@ -22,7 +25,11 @@ export async function CategoryView({ category, basePath, search, collection = fa
   // El buscador vive solo en "Toda la tienda" (sin categoría): busca en todo el catálogo publicado.
   const searchable = !category && !collection;
   const query = searchable ? cleanQuery(search.buscar) : null;
-  const products = await listProducts(collection ? { collectionSlug: category?.slug, filter, sort } : { categorySlug: category?.slug, filter, sort, search: query ?? undefined });
+  const tipo = (TYPE_TAGS as readonly string[]).includes(search.tipo ?? "") ? search.tipo : undefined;
+  const base = collection ? { collectionSlug: category?.slug, filter, sort } : { categorySlug: category?.slug, filter, sort, search: query ?? undefined };
+  const products = await listProducts({ ...base, type: tipo });
+  const present = category && !collection ? new Set((await listProducts({ categorySlug: category.slug })).flatMap((p) => p.tags)) : new Set<string>();
+  const types = TYPE_TAGS.filter((k) => present.has(k));
   const title = query ? t("resultsFor", { query }) : category?.name ?? t("allProducts");
   const qs = (next: Partial<Search>) => {
     const merged = { ...search, ...next };
@@ -76,6 +83,14 @@ export async function CategoryView({ category, basePath, search, collection = fa
           </form>
         )}
         <nav aria-label={t("filters")} className="pt-4">
+          {types.length > 0 && (
+            <ul className="rail mb-3" aria-label={t("typeFilter")}>
+              <li><Link href={qs({ tipo: undefined })} aria-current={!tipo ? "true" : undefined} className={chip(!tipo)}>{t("allTypes")}</Link></li>
+              {types.map((k) => (
+                <li key={k}><Link href={qs({ tipo: k })} aria-current={tipo === k ? "true" : undefined} className={chip(tipo === k)}>{t(`types.${k}`)}</Link></li>
+              ))}
+            </ul>
+          )}
           <ul className="rail">
             {filters.map((f) => (
               <li key={f.label}><Link href={qs({ filtro: f.key })} aria-current={search.filtro === f.key || (!search.filtro && !f.key) ? "true" : undefined} className={chip(search.filtro === f.key || (!search.filtro && !f.key))}>{f.label}</Link></li>
@@ -95,7 +110,7 @@ export async function CategoryView({ category, basePath, search, collection = fa
             <h2 className="mt-6 font-display text-[20px]">{query ? t("searchEmptyTitle") : t("emptyTitle")}</h2>
             <p className="mt-2 max-w-xs text-[15px] text-ink-2">{query ? t("searchEmptyBody") : t("emptyBody")}</p>
             <div className="mt-6 flex flex-col gap-2">
-              {(search.filtro || search.orden || query) && <Link href={basePath} className="press flex h-12 items-center justify-center rounded-full border border-ink px-6 text-[15px] font-semibold">{query ? t("searchClear") : t("clearFilters")}</Link>}
+              {(search.filtro || search.orden || search.tipo || query) && <Link href={basePath} className="press flex h-12 items-center justify-center rounded-full border border-ink px-6 text-[15px] font-semibold">{query ? t("searchClear") : t("clearFilters")}</Link>}
               <Link href="/tienda" className="press flex h-12 items-center justify-center rounded-full bg-ink px-6 text-[15px] font-semibold text-on-ink">{t("emptyCta")}</Link>
             </div>
           </div>

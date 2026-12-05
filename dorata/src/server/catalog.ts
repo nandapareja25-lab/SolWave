@@ -54,7 +54,7 @@ const loadProducts = cache(async (): Promise<ProductDetail[]> => (live() ? sbPro
 function toCard(p: ProductDetail): ProductCard {
   return {
     id: p.id, slug: p.slug, categorySlug: p.categorySlug, name: p.name, priceCents: p.priceCents, compareAtCents: p.compareAtCents,
-    isNew: p.isNew, isOnSale: p.isOnSale, isFeatured: p.isFeatured, isSet: p.isSet, warrantyName: p.warrantyName, hasWarranty: p.hasWarranty, image: p.image,
+    isNew: p.isNew, isOnSale: p.isOnSale, isFeatured: p.isFeatured, isSet: p.isSet, tags: p.tags ?? [], warrantyName: p.warrantyName, hasWarranty: p.hasWarranty, image: p.image,
     defaultVariantId: p.defaultVariantId, variantCount: p.variantCount, available: p.available, publishedAt: p.publishedAt,
   };
 }
@@ -70,6 +70,7 @@ export async function listProducts(q: ProductQuery = {}): Promise<ProductCard[]>
   if (q.collectionSlug) list = list.filter((p) => p.collectionSlugs?.includes(q.collectionSlug!));
   if (q.filter === "new") list = list.filter((p) => p.isNew);
   if (q.filter === "sale") list = list.filter((p) => p.isOnSale);
+  if (q.type) list = list.filter((p) => p.tags?.includes(q.type!));
   if (q.search) {
     const term = q.search;
     list = list.filter((p) => matchesSearch(term, [p.name, p.categoryName, p.material, p.color, p.shortDescription, p.warrantyName, ...p.variants.flatMap((v) => [v.title, v.sku])]));

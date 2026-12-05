@@ -254,6 +254,26 @@ export function ProductEditor({ initial, data }: { initial: ProductInput; data: 
             <label className={labelCls}>Medidas<input maxLength={120} value={d.measurements} onChange={(e) => set("measurements", e.target.value)} placeholder="Ej: 45 cm · 3 mm" className={inputCls} /></label>
             <label className={labelCls}>Color o tono<input maxLength={60} value={d.color} onChange={(e) => set("color", e.target.value)} placeholder="Ej: Dorado" className={inputCls} /></label>
             <label className={labelCls}>Peso en gramos (para envíos)<input inputMode="decimal" value={d.weight_grams} onChange={(e) => set("weight_grams", e.target.value)} placeholder="Ej: 6" className={inputCls} /></label>
+            {d.category_slug === "pulseras" && (() => {
+              const list = d.tags.split(",").map((x) => x.trim()).filter(Boolean);
+              const TYPES: [string, string][] = [["tejida", "Tejida"], ["neopreno", "Neopreno"], ["balineria", "Balinería"], ["oro-laminado", "Oro laminado"]];
+              const current = TYPES.find(([k]) => list.includes(k))?.[0] ?? "";
+              const write = (next: string[]) => set("tags", next.join(", "));
+              return (
+                <>
+                  <label className={labelCls}>Tipo de pulsera (filtro en la tienda)
+                    <select value={current} onChange={(e) => write([...list.filter((x) => !TYPES.some(([k]) => k === x)), ...(e.target.value ? [e.target.value] : [])])} className={inputCls}>
+                      <option value="">Sin tipo</option>
+                      {TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                    </select>
+                  </label>
+                  <label className="flex min-h-11 items-center gap-2 self-end text-[14px]">
+                    <input type="checkbox" checked={list.includes("artesanal")} onChange={(e) => write(e.target.checked ? [...list, "artesanal"] : list.filter((x) => x !== "artesanal"))} className="size-5 accent-[var(--color-ink)]" />
+                    Hecha por mí (se muestra «Artesanal»)
+                  </label>
+                </>
+              );
+            })()}
             <label className={`${labelCls} sm:col-span-2`}>Palabras para encontrarlo (separadas por coma)<input maxLength={300} value={d.tags} onChange={(e) => set("tags", e.target.value)} placeholder="Ej: regalo, mamá, minimalista" className={inputCls} /></label>
           </div>
         </Card>

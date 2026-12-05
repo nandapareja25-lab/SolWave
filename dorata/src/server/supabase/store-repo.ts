@@ -34,7 +34,7 @@ export function publicStorageUrl(bucket: string, path: string | null | undefined
 
 /** Ilustración de respaldo según la categoría mientras la pieza no tenga foto. */
 const FALLBACK: Record<string, JewelKind> = {
-  cadenas: "chain", dijes: "clover", aretes: "hoops", topitos: "studs", pulseras: "links", "pulseras-de-hilo": "thread",
+  cadenas: "chain", dijes: "clover", "collares-con-dije": "set", aretes: "hoops", topitos: "studs", pulseras: "links", "pulseras-de-hilo": "thread",
   balineria: "beads", sets: "set", religiosos: "medal", treboles: "clover", nuevos: "studs", ofertas: "hoops",
 };
 const fallbackFor = (slug: string): JewelKind => FALLBACK[slug] ?? "chain";
@@ -121,7 +121,7 @@ export async function sbWarranties(): Promise<WarrantyPolicy[]> {
 type ProductRow = {
   id: string; is_featured: boolean; is_new: boolean; is_on_sale: boolean; published_at: string | null; created_at: string;
   material: string | null; measurements: string | null; color: string | null; shipping_notes: string | null;
-  warranty_policy_id: string | null;
+  warranty_policy_id: string | null; tags: string[] | null;
   product_translations: { locale: string; name: string; slug: string; short_description: string | null; description_md: string | null }[];
   product_variants: { id: string; sku: string; title: string; price_cents: number; compare_at_cents: number | null; is_default: boolean;
     is_active: boolean; position: number; options: Record<string, string> }[];
@@ -133,7 +133,7 @@ type ProductRow = {
 };
 
 const PRODUCT_SELECT = [
-  "id,is_featured,is_new,is_on_sale,published_at,created_at,material,measurements,color,shipping_notes,warranty_policy_id",
+  "id,is_featured,is_new,is_on_sale,published_at,created_at,material,measurements,color,shipping_notes,warranty_policy_id,tags",
   "product_translations(locale,name,slug,short_description,description_md)",
   "product_variants(id,sku,title,price_cents,compare_at_cents,is_default,is_active,position,options)",
   "product_media(storage_path,variants,alt,position,kind)",
@@ -197,7 +197,8 @@ export async function sbProducts(): Promise<ProductDetail[]> {
       id: r.id, slug: t.slug, categorySlug: ct.slug, categoryName: ct.name, name: t.name,
       priceCents: def.price_cents, compareAtCents: def.compare_at_cents,
       isNew: r.is_new, isOnSale: r.is_on_sale, isFeatured: r.is_featured,
-      isSet: ct.slug === "sets" || r.product_collections.some((pc) => pc.collections?.is_set),
+      tags: r.tags ?? [],
+      isSet: ct.slug === "sets" || ct.slug === "collares-con-dije" || r.product_collections.some((pc) => pc.collections?.is_set),
       extraCategorySlugs: r.product_categories.flatMap((pc) => (pc.categories?.is_visible ? pc.categories.category_translations.filter((x) => x.locale === "es").map((x) => x.slug) : [])),
       collectionSlugs: r.product_collections.flatMap((pc) => (pc.collections?.is_visible ? pc.collections.collection_translations.filter((x) => x.locale === "es").map((x) => x.slug) : [])),
       warrantyName, hasWarranty, image: cardImage, images,
