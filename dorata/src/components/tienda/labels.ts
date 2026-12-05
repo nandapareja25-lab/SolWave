@@ -7,7 +7,7 @@ import { getLegalPages } from "@/server/catalog";
 
 export async function cookieLabels(): Promise<CookieLabels> {
   const t = await getTranslations("cookies");
-  const keys = ["title", "body", "policy", "acceptAll", "rejectAll", "configure", "save", "saved", "essential", "essentialBody", "analytics", "analyticsBody", "marketing", "marketingBody", "personalization", "personalizationBody", "gpc"] as const;
+  const keys = ["title", "body", "policy", "acceptAll", "rejectAll", "configure", "close", "current", "save", "saved", "essential", "essentialBody", "analytics", "analyticsBody", "marketing", "marketingBody", "personalization", "personalizationBody", "gpc"] as const;
   return Object.fromEntries(keys.map((k) => [k, t(k)])) as CookieLabels;
 }
 
