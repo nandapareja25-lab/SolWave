@@ -153,7 +153,7 @@ export function CategoryEditor({ initial, parents, warranties, storageBase, canD
             {d.id ? (
               <>
                 <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic" className="sr-only" id="cat-photo" onChange={(e) => onFile(e.target.files?.[0])} />
-                <label htmlFor="cat-photo" className={`press inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-ink px-5 text-[14px] font-semibold ${uploading ? "pointer-events-none opacity-60" : ""}`}>
+                <label htmlFor="cat-photo" className={`press inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[8px] btn-secondary px-5 text-[14px] font-semibold ${uploading ? "pointer-events-none opacity-60" : ""}`}>
                   {uploading ? <Loader2 aria-hidden="true" size={16} className="animate-spin motion-reduce:animate-none" /> : <ImagePlus aria-hidden="true" size={16} />}
                   {uploading ? "Subiendo…" : imageUrl ? "Cambiar foto" : "Subir foto"}
                 </label>

@@ -111,7 +111,7 @@ export function ProductPhotos({ productId, storageBase, items, variants, product
                           </select>
                         </label>
                       )}
-                      <button type="button" onClick={(e) => { const f = collectFields(e.currentTarget.parentElement); saveMeta(m.id, f.alt ?? "", f.variant ?? m.variantId); }} className="press h-10 rounded-full border border-ink text-[13px] font-semibold">Guardar foto</button>
+                      <button type="button" onClick={(e) => { const f = collectFields(e.currentTarget.parentElement); saveMeta(m.id, f.alt ?? "", f.variant ?? m.variantId); }} className="press h-10 rounded-[8px] btn-secondary text-[13px] font-semibold">Guardar foto</button>
                     </div>
                   </details>
                 </li>

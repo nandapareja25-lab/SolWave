@@ -74,7 +74,7 @@ export function RetryButton() {
   const [pending, start] = useTransition();
   return (
     <button type="button" disabled={pending} onClick={() => start(() => router.refresh())}
-      className="press mt-4 inline-flex h-11 items-center gap-2 rounded-full border border-ink px-5 text-[14px] font-semibold disabled:opacity-60">
+      className="press mt-4 inline-flex h-11 items-center gap-2 rounded-[8px] btn-secondary px-5 text-[14px] font-semibold disabled:opacity-60">
       {pending && <Loader2 size={16} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />}
       {pending ? "Intentando…" : "Volver a intentar"}
     </button>

@@ -44,7 +44,7 @@ export default async function VerifyPage({ params, searchParams }: { params: Pro
         <form method="get" action="/verificar" className="rise rise-2 mt-6 flex w-full gap-2">
           <label htmlFor="codigo" className="sr-only">Código del certificado</label>
           <input id="codigo" name="codigo" defaultValue={r.kind === "found" ? r.cert.code : codigo ?? ""} placeholder="MX-0000-0000" autoComplete="off" autoCapitalize="characters"
-            maxLength={14} required className="tabular h-12 min-w-0 flex-1 rounded-full border border-line bg-surface px-4 text-[16px] uppercase tracking-[.08em] outline-none placeholder:text-ink-3 focus:border-ink" />
+            maxLength={14} required className="tabular h-11 min-w-0 flex-1 rounded-[8px] border border-line bg-surface px-4 text-[16px] uppercase tracking-[.08em] outline-none placeholder:text-ink-3 focus:border-ink" />
           <button type="submit" className="press h-11 shrink-0 rounded-[8px] btn-primary px-5 text-[14px] font-semibold">Verificar</button>
         </form>
 

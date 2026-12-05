@@ -19,7 +19,7 @@ export function LoginForm() {
       </label>
       <Turnstile />
       {state.error && <p role="alert" className="text-[14px] text-danger">{state.error}</p>}
-      <button type="submit" disabled={pending} className="press flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-on-ink disabled:opacity-70">
+      <button type="submit" disabled={pending} className="press flex h-12 items-center justify-center gap-2 rounded-[8px] btn-primary text-[14px] font-semibold disabled:opacity-70">
         {pending ? <Loader2 aria-hidden="true" size={18} className="animate-spin motion-reduce:animate-none" /> : <LogIn aria-hidden="true" size={18} />}
         Entrar
       </button>

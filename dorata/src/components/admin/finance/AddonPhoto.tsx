@@ -39,7 +39,7 @@ export function AddonPhoto({ id, url, name }: { id: string; url: string | null; 
         : <span className="grid size-[88px] shrink-0 place-items-center rounded-[12px] border border-dashed border-line text-[12px] text-ink-2">Sin foto</span>}
       <div className="grid min-w-0 gap-1">
         <button type="button" disabled={busy} onClick={() => ref.current?.click()}
-          className="press inline-flex h-11 w-fit items-center gap-2 rounded-full border border-ink px-4 text-[14px] font-semibold disabled:opacity-60">
+          className="press inline-flex h-11 w-fit items-center gap-2 rounded-[8px] btn-secondary px-4 text-[14px] font-semibold disabled:opacity-60">
           {busy ? <Loader2 aria-hidden="true" size={16} className="animate-spin motion-reduce:animate-none" /> : <ImagePlus aria-hidden="true" size={16} />}
           {busy ? "Subiendo…" : url ? "Cambiar foto" : "Subir foto"}
         </button>

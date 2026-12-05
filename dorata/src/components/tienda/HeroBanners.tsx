@@ -74,7 +74,7 @@ export function HeroBanners({ banners, labels }: { banners: HomeBanner[]; labels
                         {b.subtitle && <p className={`mt-2 max-w-[28rem] text-[15px] font-medium leading-[1.45] [text-wrap:balance] md:mt-3 md:text-[18px] ${light ? "text-surface [text-shadow:0_1px_12px_rgba(17,17,17,.45)]" : "text-ink-2"}`}>{b.subtitle}</p>}
                         {b.ctaLabel && <span aria-hidden="true" className="mt-4 block h-[5px] w-[72px] border-y border-gold md:mt-5" />}
                         {b.ctaLabel && (
-                          <span className={`mt-4 inline-flex h-11 md:mt-5 items-center rounded-full border px-7 text-[12px] font-semibold uppercase tracking-[.18em] backdrop-blur-[2px] transition-colors duration-200 ${light
+                          <span className={`mt-4 inline-flex h-10 md:mt-5 items-center rounded-[6px] border px-6 text-[12px] font-semibold uppercase tracking-[.18em] backdrop-blur-[2px] transition-colors duration-200 ${light
                             ? "border-surface/80 bg-surface/10 text-surface group-hover:bg-surface group-hover:text-ink group-active:bg-surface/40"
                             : "border-ink/80 bg-surface/30 text-ink group-hover:bg-ink group-hover:text-on-ink group-active:bg-ink/20"}`}>
                             {b.ctaLabel}

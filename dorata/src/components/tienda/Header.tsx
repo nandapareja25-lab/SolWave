@@ -26,9 +26,9 @@ export async function Header({ canSell }: { canSell: boolean }) {
         </Link>
         <nav aria-label={labels.categories} className="hidden justify-center md:flex">
           <ul className="flex items-center gap-1">
-            <li><Link href="/tienda" className="inline-flex h-11 items-center rounded-full px-4 text-[15px] font-semibold hover:bg-pink-soft">{labels.shop}</Link></li>
+            <li><Link href="/tienda" className="inline-flex h-11 items-center rounded-[8px] px-4 text-[15px] font-semibold hover:bg-pink-soft">{labels.shop}</Link></li>
             {nav.map((c) => (
-              <li key={c.slug}><Link href={`/${c.slug}`} className="inline-flex h-11 items-center rounded-full px-4 text-[15px] font-semibold hover:bg-pink-soft">{c.name}</Link></li>
+              <li key={c.slug}><Link href={`/${c.slug}`} className="inline-flex h-11 items-center rounded-[8px] px-4 text-[15px] font-semibold hover:bg-pink-soft">{c.name}</Link></li>
             ))}
           </ul>
         </nav>

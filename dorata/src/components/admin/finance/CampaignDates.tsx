@@ -14,7 +14,7 @@ export function CampaignDates({ today }: { today: string }) {
       {hasEnd ? (
         <label className={labelCls}><span>Termina <button type="button" onClick={() => setHasEnd(false)} className={`${helpCls} underline underline-offset-4`}>quitar</button></span><input name="ends_on" type="date" required autoFocus min={start || undefined} defaultValue={start} className={`${inputCls} min-w-0`} /></label>
       ) : (
-        <div className={labelCls}><span>Termina</span><span className="flex h-11 items-center text-[14px] font-normal text-ink-2">Sin fecha de fin</span><button type="button" onClick={() => setHasEnd(true)} className="press inline-flex h-10 items-center self-start rounded-full border border-ink/30 px-3 text-[13px] font-semibold">+ Fecha de fin</button></div>
+        <div className={labelCls}><span>Termina</span><span className="flex h-11 items-center text-[14px] font-normal text-ink-2">Sin fecha de fin</span><button type="button" onClick={() => setHasEnd(true)} className="press inline-flex h-10 items-center self-start rounded-[8px] btn-secondary px-3 text-[13px] font-semibold">+ Fecha de fin</button></div>
       )}
     </div>
   );

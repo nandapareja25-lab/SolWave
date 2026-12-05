@@ -139,7 +139,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
               Las visitas se cuentan cuando la tienda está en <strong className="text-ink">Catálogo</strong> o <strong className="text-ink">Venta activa</strong> y alguien entra aceptando la medición.
               Hoy la tienda está en <strong className="text-ink">{storeMode}</strong>.
             </p>
-            <Link href="/admin/configuracion" className="press mt-5 inline-flex h-11 items-center rounded-full bg-ink px-5 text-[14px] font-semibold text-on-ink">Ver estado de la tienda</Link>
+            <Link href="/admin/configuracion" className="press mt-5 inline-flex h-11 items-center rounded-[8px] btn-primary px-5 text-[14px] font-semibold">Ver estado de la tienda</Link>
           </div>
           <div className="mt-8 border-t border-line pt-6">
             <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Cuando lleguen visitas verás aquí</p>

@@ -19,6 +19,12 @@ Dueña:
     Sin foto de cadena: 6411-7248, 6411-7358, 6410-6323.
 Agente (cuando 1–3 estén): verificar secretos por nombre, correr sincronización desde el servidor, cambiar modo tienda a venta,
  revisar /pedido/gracias con el primer pedido real. Sin Sandbox ni compras de prueba (orden de la dueña).
+▶ 5-dic (sesión 10): últimos botones ovalados → 8px (contacto, verificar, banner CTA 6px, menú; panel: btnPrimary/btnSecondary
+  rosado/contorno en todo el admin). Amazon 28-nov YA estaban (112-2721188 $47.61 · 112-1738553 $91.69): no se duplicaron.
+  Pedido 2 tiene 24 cajas blancas $26.55 + 50 bolsas rosadas $25.23 (= «pendientes de clasificación» $51.79 ±1¢) y
+  rosado $5.35 vs $5.34 (redondeo 1¢). Hilos: unidad = hilo de 1 pulsera, estimado $0.20 (rendimiento editable en
+  Finanzas › Materiales). Papel Koala: $0.179/hoja. Receta ART-7347 guardada: costo $21.70. Falta: Fabricar 1 + fotos + publicar.
+  Sets sin foto de cadena: 6411-7248 Cartier+trébol nácar negro · 6411-7358 Cartier+Clover mini negro · 6410-6323 cadena+avión.
 ▶ 5-dic (sesión 9) — PULSERAS ARTESANALES (módulo de recetas existente, sin duplicar):
   · ART-7347 (borrador existente) → «Pulsera corona con balines y neopreno negro» (se quitó «Rolex»: marca registrada).
     Precio $69.99 (historial guardado) · garantía ball_beads_4y · fichas ES/EN. Deploy de botones/bolsa verificado en vivo.

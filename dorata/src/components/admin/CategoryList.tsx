@@ -57,7 +57,7 @@ export function CategoryList({ items }: { items: CategoryItem[] }) {
       <div className="filete-doble rounded-[4px] border border-line bg-surface p-6 text-center">
         <p className="font-display text-[22px]">Aún no hay categorías</p>
         <p className="mx-auto mt-2 max-w-md text-[14px] text-ink-2">Las categorías ordenan tu catálogo y forman los círculos de la portada.</p>
-        <Link href="/admin/categorias/nueva" className="press mt-4 inline-flex h-11 items-center rounded-full bg-ink px-5 text-[14px] font-semibold text-on-ink">Crear la primera categoría</Link>
+        <Link href="/admin/categorias/nueva" className="press mt-4 inline-flex h-11 items-center rounded-[8px] btn-primary px-5 text-[14px] font-semibold">Crear la primera categoría</Link>
       </div>
     );
   }
@@ -67,7 +67,7 @@ export function CategoryList({ items }: { items: CategoryItem[] }) {
       {sorting ? (
         <div className="fade-in mb-4 flex items-center gap-3 rounded-[4px] border border-gold/50 bg-gold/10 p-3">
           <p className="flex-1 text-[14px]">Mueve cada categoría con las flechas. El orden se guarda solo.</p>
-          <button type="button" onClick={() => setSorting(false)} className="press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 text-[14px] font-semibold text-on-ink"><Check aria-hidden="true" size={15} />Listo</button>
+          <button type="button" onClick={() => setSorting(false)} className="press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[8px] btn-primary px-4 text-[14px] font-semibold"><Check aria-hidden="true" size={15} />Listo</button>
         </div>
       ) : (
         <div className="mb-4 flex flex-wrap items-center gap-2">

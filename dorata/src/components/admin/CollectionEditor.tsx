@@ -112,7 +112,7 @@ export function CollectionEditor({ initial, timezone, products, storageBase, can
             {d.id ? (
               <>
                 <input id="col-photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic" className="sr-only" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
-                <label htmlFor="col-photo" className={`press inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-ink px-5 text-[14px] font-semibold ${uploading ? "pointer-events-none opacity-60" : ""}`}>
+                <label htmlFor="col-photo" className={`press inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[8px] btn-secondary px-5 text-[14px] font-semibold ${uploading ? "pointer-events-none opacity-60" : ""}`}>
                   {uploading ? <Loader2 aria-hidden="true" size={16} className="animate-spin motion-reduce:animate-none" /> : <ImagePlus aria-hidden="true" size={16} />}{imageUrl ? "Cambiar foto" : "Subir foto"}
                 </label>
                 {photoMsg ? <StatusText ok={photoMsg.ok}>{photoMsg.text}</StatusText> : <p className={helpCls}>Horizontal (3:2). Se optimiza sola.</p>}

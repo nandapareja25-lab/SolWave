@@ -116,7 +116,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
                   <p className="text-[13px] font-semibold text-ink-2">Registra el primero:</p>
                   <ul className="mt-2 grid grid-cols-2 gap-2">
                     {categories.slice(0, 4).map((c) => (
-                      <li key={c.id}><Link href={`/admin/finanzas/gastos?cat=${c.code}#nuevo-gasto`} className="press flex h-10 min-w-0 items-center justify-center gap-1 rounded-full border border-ink/30 bg-surface px-3 text-[13px] font-semibold"><Plus aria-hidden="true" size={14} className="shrink-0" /><span className="truncate">{c.name}</span></Link></li>
+                      <li key={c.id}><Link href={`/admin/finanzas/gastos?cat=${c.code}#nuevo-gasto`} className="press flex h-10 min-w-0 items-center justify-center gap-1 rounded-[8px] border border-ink/30 bg-surface px-3 text-[13px] font-semibold"><Plus aria-hidden="true" size={14} className="shrink-0" /><span className="truncate">{c.name}</span></Link></li>
                     ))}
                   </ul>
                 </div>

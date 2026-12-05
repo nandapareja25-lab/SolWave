@@ -72,7 +72,7 @@ async function CashBook({ sb, month, from, to }: { sb: Sb; month: string; from: 
           ))}
         </dl>
         {s.pendingFx > 0 && <p className="mt-3 rounded-[12px] bg-gold/15 px-3 py-2 text-[13px] text-gold-deep">{s.pendingFx} {s.pendingFx === 1 ? "compra no tiene" : "compras no tienen"} tasa de cambio: no se suman hasta que la escribas en Compras.</p>}
-        <a href={`/admin/finanzas/contabilidad/exportar?mes=${month}`} className="press mt-4 flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-on-ink">
+        <a href={`/admin/finanzas/contabilidad/exportar?mes=${month}`} className="press mt-4 flex h-12 items-center justify-center gap-2 rounded-[8px] btn-primary text-[14px] font-semibold">
           <Download aria-hidden="true" size={18} /> Descargar para tu contadora (CSV)
         </a>
         <p className="mt-2 text-[12px] leading-[1.45] text-ink-3">Resumen de caja para tu contabilidad. No es una declaración de impuestos: tu contadora decide cómo reportarlo.</p>

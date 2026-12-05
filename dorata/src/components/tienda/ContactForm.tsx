@@ -62,7 +62,7 @@ export function ContactForm({ labels }: { labels: ContactLabels }) {
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] size-px opacity-0" />
       {touched && <Turnstile onToken={setToken} />}
       {status === "error" && error && <p role="alert" className="text-[14px] text-danger">{error}</p>}
-      <button type="submit" disabled={status === "submitting"} className="press btn-gold flex h-[52px] items-center justify-center gap-2 rounded-full px-8 text-[15px] font-semibold disabled:opacity-70">
+      <button type="submit" disabled={status === "submitting"} className="press btn-primary flex h-11 items-center justify-center gap-2 rounded-[8px] px-6 text-[14px] font-semibold disabled:opacity-70">
         {status === "submitting" ? <Loader2 aria-hidden="true" size={18} className="animate-spin motion-reduce:animate-none" /> : <Send aria-hidden="true" size={18} />}
         {status === "submitting" ? labels.submitting : labels.submit}
       </button>

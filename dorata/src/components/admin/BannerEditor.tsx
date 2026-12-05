@@ -50,7 +50,7 @@ function PhotoSlot({ id, which, path, base, title, hint, Icon, ratio }: {
         {path ? <img src={base + path} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <span className="absolute inset-0 grid place-items-center text-[13px] text-ink-2">Sin foto</span>}
       </div>
       <span className={helpCls}>{hint}</span>
-      <button type="button" disabled={busy} onClick={() => ref.current?.click()} className="press inline-flex h-11 w-fit items-center gap-2 rounded-full border border-ink px-4 text-[14px] font-semibold disabled:opacity-60">
+      <button type="button" disabled={busy} onClick={() => ref.current?.click()} className="press inline-flex h-11 w-fit items-center gap-2 rounded-[8px] btn-secondary px-4 text-[14px] font-semibold disabled:opacity-60">
         {busy ? <Loader2 aria-hidden="true" size={16} className="animate-spin motion-reduce:animate-none" /> : <ImagePlus aria-hidden="true" size={16} />}{busy ? "Subiendo…" : path ? "Cambiar foto" : "Subir foto"}
       </button>
       <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => onFile(e.target.files?.[0])} />

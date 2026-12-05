@@ -83,7 +83,7 @@ export function StockRow({ r, single = false }: { r: R; single?: boolean }) {
           {k.reason && <label className={labelCls}>Motivo<input maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={kind === "count" ? "Ej: conteo de fin de mes" : "Ej: el broche llegó roto"} className={inputCls} /></label>}
           {preview !== null && <p className={`text-[13px] ${preview < r.reserved || preview < 0 ? "text-danger" : "text-ink-2"}`}>Pasarás de <strong className="tabular">{r.onHand}</strong> a <strong className="tabular">{preview}</strong> unidades.</p>}
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={save} disabled={pending || qty === ""} className="press inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[14px] font-semibold text-on-ink disabled:bg-line disabled:text-ink-3">
+            <button type="button" onClick={save} disabled={pending || qty === ""} className="press inline-flex h-11 items-center gap-2 rounded-[8px] btn-primary px-5 text-[14px] font-semibold disabled:bg-line disabled:text-ink-3">
               {pending && <Loader2 aria-hidden="true" size={16} className="animate-spin motion-reduce:animate-none" />}Guardar ajuste
             </button>
             <button type="button" onClick={() => { setOpen(false); setMsg(null); }} className="press h-11 rounded-full border border-line px-4 text-[14px]">Cancelar</button>

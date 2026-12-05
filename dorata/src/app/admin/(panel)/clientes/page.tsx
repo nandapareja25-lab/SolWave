@@ -34,7 +34,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
           <Search aria-hidden="true" size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-3" />
           <input name="q" defaultValue={q} maxLength={80} placeholder="Nombre, correo o @" className={`${inputCls} pl-10`} />
         </label>
-        <button type="submit" className="press inline-flex h-11 items-center rounded-full bg-ink px-5 text-[14px] font-semibold text-on-ink">Buscar</button>
+        <button type="submit" className="press inline-flex h-11 items-center rounded-[8px] btn-primary px-5 text-[14px] font-semibold">Buscar</button>
       </form>
 
       {error ? (

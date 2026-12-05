@@ -52,7 +52,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
               <p className="mt-1 text-[13px] text-ink-2">{TOPIC[r.topic] ?? r.topic}{r.order_number ? <> · <Link href={`/admin/pedidos?q=${r.order_number}`} className="underline underline-offset-2">pedido #{r.order_number}</Link></> : null}</p>
               <p className="mt-3 whitespace-pre-line break-words text-[14px] leading-[1.55]">{r.message}</p>
               <div className="mt-4 flex flex-wrap gap-2">
-                <a href={`mailto:${r.email}?subject=${encodeURIComponent(`Tu mensaje a Maxlo #${r.message_number}`)}`} className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-[13px] font-semibold text-on-ink">
+                <a href={`mailto:${r.email}?subject=${encodeURIComponent(`Tu mensaje a Maxlo #${r.message_number}`)}`} className="press inline-flex h-10 items-center gap-1.5 rounded-[8px] btn-primary px-4 text-[13px] font-semibold">
                   <Mail aria-hidden="true" size={16} /> Responder a {r.email}
                 </a>
                 {(r.status === "new" ? [["answered", "Marcar respondido", Check], ["archived", "Archivar", Archive]] : [["new", "Volver a por responder", RotateCcw]] as const).map(([s, label, Icon]) => (
