@@ -1,5 +1,5 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
-Última actualización: 2026-12-05 | Fase actual: Fase 1 del plan aprobado (docs/09) — construida, falta publicar
+Última actualización: 2026-12-05 | Fase actual: tienda ABIERTA en Catálogo (sin pagos) · Fase 1 publicada · siguiente: Fase 2 legales + entorno de pruebas
 
 Plan aprobado el 5-dic: todas las decisiones están en **docs/09-DECISIONES-Y-PLAN-5DIC.md** (cosa juzgada, no volver a preguntar).
 FASE 1 HECHA (5-dic) — migraciones 29 y 30 aplicadas en Supabase; 82 pruebas SQL + 93 unitarias:
@@ -15,10 +15,15 @@ FASE 1 HECHA (5-dic) — migraciones 29 y 30 aplicadas en Supabase; 82 pruebas S
   clienta opcional, vencimiento opcional, entregado/usado, activar/desactivar, copiar código/mensaje, resultados de
   campaña (admin_campaign_stats). Los códigos de campaña no salen en la lista general.
 - Hilo y neopreno: 30 días (warranty_policies.duration_days) visibles en la ficha de producto.
-⛔ REGLA (5-dic, revisión 2 de docs/09): NO publicar en producción ni activar ventas sin autorización expresa de la dueña.
-El build de Cloudflare cc5552d3 (commit df4ed04) se CANCELÓ antes de terminar: producción sigue con la versión anterior.
-Planes gratuitos se mantienen; avisar antes de contratar cualquier cosa. Radar: costo por verificar en su cuenta Stripe.
-Siguiente acción exacta: pedir autorización para publicar la Fase 1 → Fase 2 (10 páginas legales ES/EN, ver docs/09 §4.1).
+⛔ DECISIÓN VIGENTE (5-dic, cambio de la dueña, docs/09 «Lanzamiento y publicación»): la tienda está ABIERTA en modo
+«Catálogo» en maxlojewelry.com (Fase 1 publicada, build Cloudflare a77566ba, commit 24a2cb3). «MUY PRONTO» NO SE VUELVE
+A ACTIVAR (opción retirada del panel y rechazada en el servidor; banner de lanzamiento desactivado). Google indexa;
+/admin privado (login+MFA, noindex). Legales en borrador = 404 y sin enlaces hasta que la dueña apruebe cada texto ES.
+PAGOS REALES APAGADOS (can_sell=false, sin carrito) hasta Stripe (F3) + legales aprobados (F2) + contabilidad 4A.
+⚠ La tienda muestra 0 piezas: los 51 productos están en borrador sin fotos ni precio de venta. La dueña los activa
+desde Panel › Productos (precios propuestos en Finanzas necesitan su aprobación; no se inventan).
+Planes gratuitos se mantienen; avisar antes de contratar cualquier cosa. Radar: se mantiene, comisión por verificar.
+Siguiente acción exacta: entorno de pruebas aislado (sin tocar la base real) + Fase 2 (10 páginas legales ES/EN, §4.1).
 Pendiente visual: pantallas llenas del panel posventa solo se pueden ver con el primer pedido real/de prueba
 (la base real está vacía y no se cargan datos falsos). Filtros/orden en Clientas cuando haya >10.
 
@@ -30,7 +35,7 @@ Stack: Next.js 15 en Cloudflare Workers (OpenNext) · Supabase · Stripe Checkou
 ## Infraestructura real
 - Supabase: proyecto "dorata" (ref rsjbhvlfqlpqethplawp, us-east-1, org Quotronex). Migraciones 1–10 aplicadas
   vía MCP; seed aplicado; newsletter_enabled=true; redes @dorata18k (⚠ confirmar que existen las cuentas).
-- Modo actual en la base: coming_soon. Banner de lanzamiento activo (countdown 2-dic 00:00 NY → "ya disponible").
+- Modo actual en la base: catalog (5-dic). Banner de lanzamiento desactivado. «Muy pronto» retirado.
 - Entorno de trabajo "dorata" (cloud) con acceso a rsjbhvlfqlpqethplawp.supabase.co. Node necesita
   NODE_USE_ENV_PROXY=1 en este entorno (solo desarrollo).
 - ⚠ En el entorno "Default" quedó guardada una credencial inválida para api.supabase.com (no era token sbp_):

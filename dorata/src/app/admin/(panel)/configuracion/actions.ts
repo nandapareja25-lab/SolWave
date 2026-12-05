@@ -25,13 +25,15 @@ const modeSchema = z.object({
 export async function saveStoreMode(_p: ActionResult, form: FormData): Promise<ActionResult> {
   const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
   const d = modeSchema.safeParse(Object.fromEntries(form)); if (!d.success) return fail("Revisa los datos del formulario.");
+  // Decisión de la dueña (5-dic, docs/09): la tienda ya no vuelve a «Muy pronto».
+  if (d.data.store_mode === "coming_soon") return fail("«Muy pronto» está retirado por decisión tuya. Elige Catálogo, Venta activa o Mantenimiento.");
   const { data: s } = await auth.sb.from("store_settings").select("timezone").eq("id", 1).single();
   const tz = s?.timezone ?? "America/New_York";
   const liveAt = d.data.live_at ? wallTimeToUtc(d.data.live_at, tz) : null;
   if (d.data.live_at && !liveAt) return fail("La fecha anunciada no es válida.");
   const { error } = await auth.sb.from("store_settings").update({
     // live_at = fecha anunciada (solo informativa). La tienda no se abre sola.
-    store_mode: d.data.store_mode, live_at: d.data.store_mode === "coming_soon" || d.data.store_mode === "catalog" ? liveAt : null,
+    store_mode: d.data.store_mode, live_at: d.data.store_mode === "catalog" ? liveAt : null,
     maintenance_message: d.data.maintenance_message ? { es: d.data.maintenance_message } : {},
   }).eq("id", 1);
   if (error) {

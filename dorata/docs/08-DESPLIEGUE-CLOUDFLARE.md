@@ -1,5 +1,8 @@
 # D'ORATA — Publicar "Próximamente" (y luego la tienda) en Cloudflare
 
+> ⛔ **Actualización 5-dic-2026:** el modo «Próximamente / Muy pronto» quedó RETIRADO por decisión de la dueña. La tienda está abierta en modo «Catálogo» (sin pagos). Lo que este documento diga sobre Próximamente es histórico; la decisión vigente está en `docs/09-DECISIONES-Y-PLAN-5DIC.md`.
+
+
 Estado: **preparado y verificado** (26-nov-2026). Falta solo lo que requiere TUS cuentas.
 
 ## Qué ya está listo

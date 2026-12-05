@@ -9,7 +9,7 @@ import { helpCls, inputCls, labelCls } from "./ui";
 export type ReadinessCheck = { key: string; label: string; ok: boolean };
 
 const MODES = [
-  { value: "coming_soon", label: "Próximamente", help: "Toda la tienda muestra la página de lanzamiento con la lista de espera. Las políticas siguen visibles." },
+  { value: "coming_soon", label: "Muy pronto (retirado)", help: "Retirado por decisión de la dueña: ya no se puede volver a elegir." },
   { value: "catalog", label: "Catálogo", help: "Se ven todas las piezas y precios, pero todavía no se puede comprar." },
   { value: "live", label: "Venta activa", help: "La tienda completa queda abierta y se puede comprar." },
   { value: "maintenance", label: "Mantenimiento", help: "Toda la tienda muestra un aviso de “volvemos en un momento”. Úsalo si necesitas cerrar temporalmente." },
@@ -39,7 +39,7 @@ export function StoreModeFields({ mode, liveAt, maintenance, timezone, readiness
     <>
       <fieldset className="grid gap-2">
         <legend className="sr-only">Estado</legend>
-        {MODES.map((x) => {
+        {MODES.filter((x) => x.value !== "coming_soon" || mode === "coming_soon").map((x) => {
           const locked = x.value === "live" && !ready && mode !== "live";
           return (
             <label key={x.value} className={`flex gap-3 rounded-[4px] border border-line p-3 transition-colors has-[:checked]:border-ink has-[:checked]:bg-ivory ${locked ? "cursor-not-allowed opacity-80" : "cursor-pointer"}`}>
@@ -88,7 +88,7 @@ export function StoreModeFields({ mode, liveAt, maintenance, timezone, readiness
         );
       })()}
 
-      {(m === "coming_soon" || m === "catalog") && (
+      {m === "catalog" && (
         <div className="fade-in grid gap-1">
           <DateTimeField label="Fecha anunciada del lanzamiento (opcional)" name="live_at" defaultValue={liveAt} timezone={timezone}
             emptyText="Vacío: no se muestra ninguna fecha. La tienda no se abre sola en ningún caso." />
@@ -103,7 +103,7 @@ export function StoreModeFields({ mode, liveAt, maintenance, timezone, readiness
       )}
       {m !== "maintenance" && <input type="hidden" name="maintenance_message" value={maintenance} />}
       <p className="text-[13px] text-ink-2">
-        Mientras la tienda está cerrada, tú puedes verla completa con tu enlace privado.
+        En Mantenimiento, tú puedes ver la tienda completa con tu enlace privado.
       </p>
     </>
   );

@@ -1,5 +1,8 @@
 # D'ORATA — Fase 1: base, diseño, navegación y estructura
 
+> ⛔ **Actualización 5-dic-2026:** el modo «Próximamente / Muy pronto» quedó RETIRADO por decisión de la dueña. La tienda está abierta en modo «Catálogo» (sin pagos). Lo que este documento diga sobre Próximamente es histórico; la decisión vigente está en `docs/09-DECISIONES-Y-PLAN-5DIC.md`.
+
+
 Estado: **construida y verificada** (25-nov-2026). Código en `dorata/src/`.
 
 ## Qué incluye

@@ -5,7 +5,7 @@ import { Card, PageHeader } from "@/components/admin/ui";
 
 export const metadata = { title: "Inicio" };
 
-const MODE_LABEL = { coming_soon: "Próximamente", live: "Tienda activa", maintenance: "Mantenimiento" } as const;
+const MODE_LABEL = { coming_soon: "Muy pronto (retirado)", catalog: "Catálogo (sin pagos)", live: "Venta activa", maintenance: "Mantenimiento" } as const;
 
 export default async function DashboardPage() {
   const { sb, role } = await requireAdmin("staff");
@@ -16,7 +16,7 @@ export default async function DashboardPage() {
     role === "staff" ? Promise.resolve({ count: null }) : sb.from("marketing_subscriptions").select("id", { count: "exact", head: true }).eq("status", "subscribed"),
   ]);
   const byStatus = (s: string) => (products.data ?? []).filter((p) => p.status === s).length;
-  const m = (mode.data as { mode: keyof typeof MODE_LABEL } | null)?.mode ?? "coming_soon";
+  const m = (mode.data as { mode: keyof typeof MODE_LABEL } | null)?.mode ?? "catalog";
 
   const stats = [
     { icon: Store, label: "Estado de la tienda", value: MODE_LABEL[m], href: "/admin/configuracion" },

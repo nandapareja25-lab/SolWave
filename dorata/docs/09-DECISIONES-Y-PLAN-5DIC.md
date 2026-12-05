@@ -58,9 +58,16 @@ Métodos: tarjetas, Apple Pay, Google Pay, Amazon Pay, Cash App Pay, Link, Klarn
 ### Infraestructura
 Se **mantienen los planes gratuitos actuales** (Supabase Free, Cloudflare Workers Free, Resend Free) mientras sean suficientes. Antes de contratar o subir de plan CUALQUIER servicio se informa a la dueña con el costo y el motivo, y se espera su autorización. **NO contratar sin autorización:** Supabase Pro, buzones pagados, Shippo, EasyPost ni otros servicios.
 
-### Lanzamiento y publicación
-Coming Soon y compras reales desactivadas. El **29-dic es fecha tentativa, no obligatoria**: no se abre con funciones pendientes.
-**No se activan ventas reales ni se publican cambios en producción (maxlojewelry.com) sin autorización expresa de la dueña.** Cada publicación se pide por separado; el trabajo se guarda en la rama de GitHub mientras tanto.
+### Lanzamiento y publicación — DECISIÓN VIGENTE (5-dic-2026, cambio de la dueña)
+- **La tienda está ABIERTA al público en modo «Catálogo»** (`store_settings.store_mode = 'catalog'`), publicada en maxlojewelry.com junto con la Fase 1.
+- **⛔ «Muy pronto» (coming_soon) NO se vuelve a activar.** Ni el modo, ni la pantalla, ni el banner de lanzamiento. Esta decisión reemplaza todo lo anterior que hable de Coming Soon / Próximamente (docs/07, docs/08, ESTADO). Solo la dueña puede revertirla, por escrito.
+- Público: inicio, catálogo, categorías, colecciones, buscador (/tienda) y fichas de producto. Google puede indexar (robots permite `/`, bloquea `/admin` y `/api/`; sitemap activo).
+- Un producto aparece solo cuando la dueña lo activa con **fotos, precio y características** (no se inventan precios: los propuestos de Finanzas requieren su aprobación).
+- Panel `/admin` privado: login + MFA, `noindex`.
+- **Políticas legales en borrador NO se publican** hasta que la dueña apruebe cada texto en español (devuelven 404 y no se enlazan).
+- **Pagos reales APAGADOS** (`can_sell = false`, sin carrito) hasta completar: configuración de Stripe (Fase 3), documentos legales aprobados (Fase 2) y contabilidad esencial (Fase 4A). Activar ventas requiere otra autorización expresa.
+- El 29-dic sigue siendo fecha tentativa para **vender**, no obligatoria.
+- Futuras publicaciones de cambios: se guardan en GitHub y se publican cuando la dueña lo autoriza.
 
 ### Pagos — decisión
 Se CONSERVA Stripe Checkout Sessions (sin reconstruir el checkout), con los métodos habilitados, Stripe Tax Basic, Radar Standard y transferencias semanales.
@@ -77,9 +84,9 @@ Lista de espera completa (formulario oculto), compra de prueba Stripe hasta nuev
 | Comisión Stripe | Se guarda la comisión total del cargo (`fee_cents`) | Falta: desglose por tipo (procesamiento, Tax, Radar, disputa) desde las balance transactions |
 | Impuestos | Modo `stripe_tax` en Configuración; impuesto se guarda en `orders.tax_cents` | Falta: pasivo contable, reporte trimestral NJ, ajuste en reembolsos |
 | Pedidos / reembolsos | Completo (manuales + web, reembolso Stripe idempotente) + **cambios/devoluciones con 14 días y reembolso en 5 días hábiles (Fase 1)** | — |
-| Mi pedido · reclamo web | Hecho (BD + pantallas + pruebas SQL) | Sin publicar (espera autorización) |
-| Buscador | Hecho | Sin publicar (espera autorización) |
-| Baja de correos | Hecho (página con confirmación + registro) | Sin publicar (espera autorización) |
+| Mi pedido · reclamo web | Hecho (BD + pantallas + pruebas SQL) | Publicado (5-dic) |
+| Buscador | Hecho | Publicado (5-dic) |
+| Baja de correos | Hecho (página con confirmación + registro) | Publicado (5-dic) |
 | Certificados | Solo físicos: registro de tarjetas entregadas en el pedido (Fase 1); verificación pública oculta | — |
 | Clientas / Garantías (panel) | Hechos en Fase 1 | Revisión visual con datos: con el primer pedido de prueba |
 | Finanzas | Compras, materiales, recetas, empaques, gastos, inversión inicial/adicional, resumen | No es partida doble → Fase 4A (antes de vender) y 4B (después) |
@@ -106,7 +113,7 @@ La 4A va después de la 3 porque los asientos de comisiones, impuestos y transfe
 
 | Fase | Contenido | Archivos / tablas | Horas | Estado |
 |---|---|---|---|---|
-| **1 · Cerrar Etapa 2** | Panel Clientas (lista, ficha, pedidos, notas, borrar datos personales) · Panel Garantías (bandeja, fotos, decisión, historial, plazos 2 y 15 días hábiles) · certificado físico entregado (registro en el pedido) · cambios/devoluciones (14 días, excluidos, reembolso en 5 días hábiles) reutilizando pedidos/reembolsos · hilo/neopreno 30 días · **promoción Instagram** en Descuentos existente | `admin/(panel)/clientes`, `garantias`, `descuentos/instagram`, `pedidos/[id]`; migraciones 29–30 (`return_requests`, columnas de campaña en `discounts`, `duration_days`, `piece_received_on`) | 10–12 | **Construida y probada** (5-dic). Falta: autorización para publicar · revisión visual con datos de prueba |
+| **1 · Cerrar Etapa 2** | Panel Clientas (lista, ficha, pedidos, notas, borrar datos personales) · Panel Garantías (bandeja, fotos, decisión, historial, plazos 2 y 15 días hábiles) · certificado físico entregado (registro en el pedido) · cambios/devoluciones (14 días, excluidos, reembolso en 5 días hábiles) reutilizando pedidos/reembolsos · hilo/neopreno 30 días · **promoción Instagram** en Descuentos existente | `admin/(panel)/clientes`, `garantias`, `descuentos/instagram`, `pedidos/[id]`; migraciones 29–30 (`return_requests`, columnas de campaña en `discounts`, `duration_days`, `piece_received_on`) | 10–12 | **Construida y probada** (5-dic). **Publicada** (5-dic). Falta: revisión visual con datos de prueba (36/40 y 16/20) |
 | **2 · Legales ES/EN** | Las 9 páginas legales + la página de contacto comercial (ver 4.1), con la dirección registrada de la LLC; enlaces en ficha de producto y checkout | `pages`, `page_translations`, `page_versions`, `business_settings` | 5–6 | Siguiente |
 | **3 · Stripe nueva + impuestos + correos** | Cuenta de MAFER STUDIO LLC (claves de prueba, webhook) · Stripe Tax · mensaje oficial de financiación · comisiones reales desglosadas (procesamiento, Tax, Radar, disputa) · correos (pago fallido, cancelación, reembolso, garantía, devolución, disputa) sin duplicar los de Stripe · Resend + SPF/DKIM/DMARC · Email Routing · «Enviar como» gratis · Google Analytics con consentimiento · plan de pruebas en modo prueba | `server/stripe.ts`, webhook, `server/email.ts`, `orders`, nueva `stripe_balance_transactions` | 8–10 | Pendiente |
 | **4A · Contabilidad esencial — OBLIGATORIA antes de vender** | **Plan de cuentas** · **registros de partida doble esenciales** (asientos automáticos) · **inversión inicial** · **gastos de constitución de la LLC** (y de organización: comisiones gubernamentales, DBA, reportes anuales, licencias, legal/contable, dominio, hosting, software, IA en % de uso empresarial; equipos como la Cricut US$244,17 del 16-oct-2026) · **aportes de la propietaria** (gastos pagados con dinero personal como aporte o cuenta por reembolsar, sin duplicar; retiros) · **inventario y costo de mercancía vendida** (compras antes/después de la LLC con tasa histórica) · **ventas, descuentos, impuestos (pasivo) y comisiones** · **reembolsos** · **saldo y transferencias de Stripe** (saldo pendiente/disponible → transferencia semanal a Bluevine) · libro diario + balance de comprobación para comprobar que todo cuadra | reutiliza `purchases`, `expenses`, `orders`, `refunds`, inversión; nuevas `ledger_accounts`, `journal_entries`, `journal_lines`, `owner_equity_events`, `stripe_payouts` | 14–18 | Pendiente |
