@@ -1,5 +1,17 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
 Última actualización: 2026-12-05 | Fase actual: tienda ABIERTA en Catálogo (sin pagos) · Fase 1 publicada · siguiente: Fase 2 legales + entorno de pruebas
+▶ 5-dic (cierre) — PUBLICADO (build 6422cfb6, commit ae5d2a2), verificado en maxlojewelry.com iPhone+escritorio, 0 errores:
+  · Contabilidad doble partida (migr. 36-37): Finanzas › Contabilidad con pestañas Estados (resultados, balance «Cuadra»,
+    comprobación) · Diario · Asientos manuales (plantillas aporte/retiro/LLC/Stripe/impuesto) · Conciliación · Regalos
+    (personal/promocional, nunca venta) · Con qué pagué · Libro de caja (se mantiene, no sustituye la contabilidad).
+  · Aviso de cookies compacto: X = cierra sin opcionales, Aceptar todas / Solo esenciales iguales, Personalizar abre
+    interruptores (apagados), selección guardada visible al reabrir, sin rastreadores antes del consentimiento.
+  · Tienda bilingüe: ES predeterminado, EN en /en (selector ES/EN en pie y menú móvil). Catálogo, carrito, pago, Mi pedido,
+    baja de correos y correos (migr. 38 locale) en inglés. Legales y políticas de garantía siguen solo en ES (sin cambios
+    legales). Productos: textos EN por producto en Panel › Productos › «En inglés» (migr. 39); sin traducción sale ES.
+  · Correos listan la bolsa de regalo. Admin QA solo en base de PRUEBAS (qa-admin@dorata.test, secretos en scratchpad).
+  Siguiente: panel de la bolsa de regalo (precio/foto/costo/stock) + bolsas en detalle de pedido; hreflang /en.
+  Bloqueantes: ZIP de fotos · clave Stripe sk_test (Sandbox) · aprobación de legales · textos EN de cada producto.
 ▶ IDENTIDAD ROSA B+C APLICADA EN LOCAL (5-dic) — NO PUBLICADA: espera revisión de la dueña. Commits 29e5c89 + 8e6b723.
   Logo oficial nuevo (public/brand, original docs/marca) · tokens globals.css · src/lib/brand.ts (correos) · logo PNG para correos.
   Capturas: docs/capturas/rosa-aplicado/. Revisor-visual ronda 3: inicio 31/40·15/20 (copy 15/20), ficha 31/40·15/20 — NO llega

@@ -258,6 +258,6 @@ export async function sbAddons(): Promise<StoreAddon[]> {
   return rows.map((r) => ({
     code: r.code, name: r.name?.[locale] ?? r.name?.es ?? r.code, description: r.description?.[locale] ?? r.description?.es ?? "",
     priceCents: r.price_cents, maxPerItem: r.max_per_item, available: Math.max(0, Math.floor(r.available)),
-    imageUrl: r.image_path ? (r.image_path.startsWith("/") ? r.image_path : publicStorageUrl("brand", r.image_path)) : null,
+    imageUrl: r.image_path ? (r.image_path.startsWith("/") ? r.image_path : publicStorageUrl(r.image_path.startsWith("addons/") ? "category-media" : "brand", r.image_path)) : null,
   }));
 }

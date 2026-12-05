@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, ArrowLeft, Award, CheckCircle2, ExternalLink, RotateCcw, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Award, CheckCircle2, ExternalLink, Gift, RotateCcw, ShieldCheck } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
 import { Card, PageHeader, areaCls, helpCls, inputCls, labelCls } from "@/components/admin/ui";
 import { ActionForm } from "@/components/admin/forms";
@@ -33,7 +33,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const { id } = await params;
   const { nuevo } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const [{ data: o }, { data: items }, { data: events }, { data: ships }, { data: types }, { data: certs }, { data: rets }, { data: refunds }] = await Promise.all([
+  const [{ data: o }, { data: items }, { data: events }, { data: ships }, { data: types }, { data: certs }, { data: rets }, { data: refunds }, { data: adds }] = await Promise.all([
     sb.from("orders").select("id,order_number,channel,status,payment_status,customer_name,email,phone_e164,shipping_address,subtotal_cents,discount_cents,shipping_cents,tax_cents,total_cents,refunded_cents,discount_code,shipping_method_name,payment_provider,payment_method_label,customer_note,needs_attention,attention_reason,placed_at,packaged_at,warranty_reserve_cents,restocked_at,delivered_at").eq("id", id).maybeSingle(),
     sb.from("order_items").select("id,product_name,variant_title,sku,quantity,unit_price_cents,discount_cents,line_total_cents,warranty_months,warranty_ends_on").eq("order_id", id).order("created_at"),
     sb.from("order_events").select("id,type,message,created_at,to_status").eq("order_id", id).order("created_at", { ascending: false }),
@@ -42,12 +42,14 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     sb.from("authenticity_certificates").select("id,sequence,public_code,issued_on,certificate_items(id)").eq("order_id", id).order("sequence"),
     sb.from("return_requests").select("id,request_number,order_item_id,kind,cause,reason,status,within_window,excluded_item,customer_pays_return,decision_notes,refund_due_on,created_at").eq("order_id", id).order("created_at", { ascending: false }),
     sb.from("refunds").select("id,amount_cents,created_at").eq("order_id", id).order("created_at", { ascending: false }),
+    sb.from("order_addons").select("id,sku,name,quantity,unit_price_cents,line_total_cents").eq("order_id", id).order("created_at"),
   ]);
   if (!o) notFound();
   const order = o as Order;
   const can = orderActions(order);
   const admin = role !== "staff";
   const lines = (items ?? []) as Item[];
+  const addons = (adds ?? []) as { id: string; sku: string; name: string; quantity: number; unit_price_cents: number; line_total_cents: number }[];
   const hidden = <input type="hidden" name="order_id" value={order.id} />;
   const paid = order.payment_status === "paid" || order.payment_status === "partially_refunded";
   const returns = (rets ?? []) as Ret[];
@@ -80,9 +82,19 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
                   <span className="tabular shrink-0 text-[15px] font-semibold">{formatUSD(l.line_total_cents)}</span>
                 </li>
               ))}
+              {addons.map((a) => (
+                <li key={a.id} className="flex items-start justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1.5 text-[15px] font-medium"><Gift aria-hidden="true" size={15} className="text-ink-2" />{a.name}</p>
+                    <p className="text-[13px] text-ink-2">{a.sku} · {a.quantity} × {formatUSD(a.unit_price_cents)} · empácala con la joya</p>
+                  </div>
+                  <span className="tabular shrink-0 text-[15px] font-semibold">{formatUSD(a.line_total_cents)}</span>
+                </li>
+              ))}
             </ul>
             <dl className="mt-2 grid gap-1 border-t border-line pt-3 text-[14px]">
               <div className="flex justify-between"><dt className="text-ink-2">Subtotal</dt><dd className="tabular">{formatUSD(order.subtotal_cents)}</dd></div>
+              {addons.length > 0 && <div className="flex justify-between"><dt className="text-ink-2">Bolsas de regalo</dt><dd className="tabular">{formatUSD(addons.reduce((t, a) => t + a.line_total_cents, 0))}</dd></div>}
               {order.discount_cents > 0 && <div className="flex justify-between"><dt className="text-ink-2">Descuento{order.discount_code ? ` (${order.discount_code})` : ""}</dt><dd className="tabular">−{formatUSD(order.discount_cents)}</dd></div>}
               <div className="flex justify-between"><dt className="text-ink-2">Envío{order.shipping_method_name ? ` · ${order.shipping_method_name}` : ""}</dt><dd className="tabular">{formatUSD(order.shipping_cents)}</dd></div>
               {order.tax_cents > 0 && <div className="flex justify-between"><dt className="text-ink-2">Sales tax</dt><dd className="tabular">{formatUSD(order.tax_cents)}</dd></div>}

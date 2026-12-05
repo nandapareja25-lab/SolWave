@@ -9,6 +9,7 @@ import { formatUSDTagged } from "@/lib/money";
 import { packagingCost } from "@/lib/profit";
 import { assignPackaging, deletePackagingType, savePackagingItem, savePackagingItems, savePackagingType } from "../packaging-actions";
 import { prepareOrders } from "../materials-actions";
+import { GiftBags } from "./GiftBags";
 
 export const metadata = { title: "Empaques" };
 
@@ -46,6 +47,7 @@ export default async function PackagingPage() {
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
+      <GiftBags sb={sb} />
       <div className="grid grid-cols-1 gap-6">
         <Card step={1} className="filete-doble p-6!">
           <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Insumos de empaque con costo</p>
