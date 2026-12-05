@@ -1,19 +1,51 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Download, FileText } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { AccountingViews } from "./views";
+type Sb = SupabaseClient;
 import { loadLedger } from "@/server/admin/ledger";
 import { KIND_LABEL, monthRange, summarize } from "@/lib/ledger";
 import { formatUSDTagged } from "@/lib/money";
 
 export const metadata = { title: "Contabilidad" };
 
+const VIEWS = [["estados", "Estados"], ["diario", "Diario"], ["asientos", "Asientos"], ["banco", "Conciliación"], ["regalos", "Regalos"], ["pagos", "Con qué pagué"], ["caja", "Libro de caja"]] as const;
+type View = (typeof VIEWS)[number][0];
+
+export default async function AccountingPage({ searchParams }: { searchParams: Promise<{ mes?: string; vista?: string }> }) {
+  const { sb } = await requireAdmin("admin");
+  const sp = await searchParams;
+  const { month, from, to } = monthRange(sp.mes);
+  const current = monthRange(undefined).month;
+  const view: View = (VIEWS.find(([k]) => k === sp.vista)?.[0]) ?? "estados";
+  const href = (m: string, v: View) => `/admin/finanzas/contabilidad?mes=${m}${v === "estados" ? "" : `&vista=${v}`}`;
+  return (
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
+      <nav aria-label="Vistas de contabilidad" className="-mx-4 sm:mx-0">
+        <ul className="flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
+          {VIEWS.map(([k, l]) => (
+            <li key={k} className="shrink-0"><Link href={href(month, k)} aria-current={view === k ? "page" : undefined}
+              className={`press flex h-10 items-center whitespace-nowrap rounded-full px-4 text-[14px] ${view === k ? "bg-pink-soft font-semibold text-ink" : "text-ink-2 hover:bg-cream"}`}>{l}</Link></li>
+          ))}
+        </ul>
+      </nav>
+      <div className="flex items-center justify-between gap-2 rounded-[16px] border border-line bg-surface p-2">
+        <Link href={href(shift(month, -1), view)} aria-label="Mes anterior" className="press grid size-11 place-items-center rounded-full hover:bg-cream"><ChevronLeft size={20} aria-hidden="true" /></Link>
+        <p className="text-[16px] font-semibold">{label(month)}</p>
+        {month < current
+          ? <Link href={href(shift(month, 1), view)} aria-label="Mes siguiente" className="press grid size-11 place-items-center rounded-full hover:bg-cream"><ChevronRight size={20} aria-hidden="true" /></Link>
+          : <span className="size-11" aria-hidden="true" />}
+      </div>
+      {view === "caja" ? <CashBook sb={sb} month={month} from={from} to={to} /> : <AccountingViews sb={sb} view={view} from={from} to={to} monthLabel={label(month)} />}
+    </div>
+  );
+}
+
 const shift = (m: string, d: number) => { const [y, mo] = m.split("-").map(Number) as [number, number]; const t = y * 12 + (mo - 1) + d; return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`; };
 const label = (m: string) => { const t = new Intl.DateTimeFormat("es-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${m}-15T12:00:00Z`)); return t.charAt(0).toUpperCase() + t.slice(1); };
 
-export default async function AccountingPage({ searchParams }: { searchParams: Promise<{ mes?: string }> }) {
-  const { sb } = await requireAdmin("admin");
-  const { month, from, to } = monthRange((await searchParams).mes);
-  const current = monthRange(undefined).month;
+async function CashBook({ sb, month, from, to }: { sb: Sb; month: string; from: string; to: string }) {
   const { rows, error } = await loadLedger(sb, from, to);
   const s = summarize(rows);
   const lines: [string, number, string?][] = [
@@ -25,14 +57,6 @@ export default async function AccountingPage({ searchParams }: { searchParams: P
   const lbl = "text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2";
   return (
     <div className="grid gap-4">
-      <div className="flex items-center justify-between gap-2 rounded-[16px] border border-line bg-surface p-2">
-        <Link href={`/admin/finanzas/contabilidad?mes=${shift(month, -1)}`} aria-label="Mes anterior" className="press grid size-11 place-items-center rounded-full hover:bg-cream"><ChevronLeft size={20} aria-hidden="true" /></Link>
-        <p className="text-[16px] font-semibold">{label(month)}</p>
-        {month < current
-          ? <Link href={`/admin/finanzas/contabilidad?mes=${shift(month, 1)}`} aria-label="Mes siguiente" className="press grid size-11 place-items-center rounded-full hover:bg-cream"><ChevronRight size={20} aria-hidden="true" /></Link>
-          : <span className="size-11" aria-hidden="true" />}
-      </div>
-
       {error && <p role="alert" className="text-[14px] text-danger">No pudimos cargar todos los movimientos. Recarga la página.</p>}
 
       <section aria-labelledby="caja" className="rounded-[16px] border border-line bg-surface p-5">
