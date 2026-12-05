@@ -1,0 +1,123 @@
+<title>Tipografías MAXLO</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@500;700&family=Shantell+Sans:wght@500;700&family=Grandstander:wght@500;700&family=Patrick+Hand&family=Kalam:wght@400;700&family=Balsamiq+Sans:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE occasion, hushed: a jewellery shop choosing its lettering
+   IDEA a row of phones, the same MAXLO page set in each candidate, next to the real logo
+   PICTURE the six store mock-ups themselves, full height, side by side
+   COLOUR white ground, pastel pink #F9BBD5, soft pink #FDE7EF, ink #111, gold #D99B12 only as detail
+   TYPE each candidate for headings + Nunito for text (fallback monospace so a failed load shows)
+   LAYOUT logo + verdict on top; horizontal snap row of phones; phone: one phone per screen */
+:root{color-scheme:light;--bg:#fff;--ink:#111;--ink2:#3D383B;--pink:#F9BBD5;--soft:#FDE7EF;--line:#F2D6E2;--gold:#D99B12;--goldt:#8A5F05}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito",monospace;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);align-items:center;max-width:1240px;margin:0 auto}
+@media(min-width:860px){.top{grid-template-columns:300px minmax(0,1fr)}}
+.ref{background:var(--soft);border-radius:20px;padding:20px;text-align:center}
+.ref img{width:220px;height:auto}
+.ref p{margin:8px 0 0;font-size:13px;color:var(--ink2)}
+h1{font:800 clamp(28px,4vw,40px)/1.1 "Nunito",monospace;margin:0 0 12px;letter-spacing:-.01em}
+.verdict{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:12px}
+.verdict b{font-weight:800}
+.lead{margin:0;color:var(--ink2);max-width:62ch}
+.rowwrap{position:relative}
+.row{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px max(5vw,16px) 24px;scroll-padding-inline:max(5vw,16px)}
+.opt{flex:0 0 340px;scroll-snap-align:start}
+.tag{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.tag h2{font:800 17px/1.2 "Nunito",monospace;margin:0}
+.tag small{display:block;font-size:13px;color:var(--ink2);font-weight:600}
+.badge{flex:none;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--pink);color:var(--ink)}
+.badge.no{background:#eee;color:#555}
+.phone{border:1.5px solid var(--line);border-radius:28px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(17,17,17,.06)}
+.ann{background:var(--ink);color:#fff;text-align:center;font-size:13px;padding:7px 10px}
+.hdr{display:flex;justify-content:center;padding:10px;border-bottom:1px solid var(--line)}
+.hdr img{width:96px;height:auto}
+.hero{padding:18px 18px 8px;background:radial-gradient(120px 90px at 0 0,var(--soft),transparent 70%),radial-gradient(140px 90px at 100% 100%,var(--soft),transparent 70%)}
+.ey{font-size:12px;font-weight:700;color:var(--ink2);letter-spacing:.08em}
+.disp{margin:6px 0 10px;line-height:1.15}
+.hl{background:var(--pink);border-radius:999px;padding:0 .3em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sub{font-size:15px;color:var(--ink2);margin:0 0 14px}
+.btn{display:flex;align-items:center;justify-content:center;height:48px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:15px}
+.cats{display:flex;gap:8px;padding:14px 18px;overflow:hidden}
+.cat{flex:none;border:1.5px solid var(--pink);border-radius:999px;padding:6px 14px}
+.promo{margin:4px 18px 14px;background:var(--soft);border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.promo .code{white-space:nowrap;flex:none;background:#fff;border:1.5px dashed var(--gold);border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px}
+.card{margin:0 18px 14px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.card .img{background:linear-gradient(160deg,var(--soft),#fff)}
+.card .img svg{width:100%;height:100%;display:block}
+.card .t{padding:10px 10px 10px 0}
+.pname{margin:0 0 2px;line-height:1.2}
+.price{font-weight:800;font-size:15px}
+.desc{font-size:13px;color:var(--ink2);margin:4px 0 0;line-height:1.45}
+.war{margin:0 18px 18px;border:1.5px solid var(--gold);border-radius:20px;padding:16px;text-align:center}
+.war .years{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.war .y{background:var(--soft);border-radius:16px;padding:10px 6px}
+.war .y b{display:block;font-size:24px;font-weight:800;line-height:1}
+.war .y span{font-size:12px;color:var(--ink2)}
+.mail{margin:0 18px 18px;border-top:1px solid var(--line);padding-top:14px}
+.mail .lbl{font-size:12px;font-weight:700;color:var(--ink2)}
+.mail .subj{margin:4px 0 2px;line-height:1.2}
+.note{max-width:1240px;margin:0 auto;font-size:13px;color:var(--ink2)}
+.ctrl{display:flex;gap:8px;justify-content:flex-end;max-width:1240px;margin:0 auto 6px}
+.ctrl button{height:44px;min-width:44px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;font:700 15px "Nunito",monospace;padding:0 16px;cursor:pointer}
+.ctrl button:focus-visible{outline:2px solid var(--goldt);outline-offset:2px}
+@media(max-width:600px){.opt{flex-basis:calc(100vw - 48px)}}
+</style>
+
+<section class="band">
+  <div class="top">
+    <div class="ref"><img src="logo.webp" alt="Logo oficial Maxlo · Oro laminado 18K"><p>Logo oficial (sin modificar): letras redondeadas, trazo grueso y uniforme, aire manuscrito.</p></div>
+    <div>
+      <h1>Seis combinaciones para la letra de MAXLO</h1>
+      <p class="lead">La misma página de la tienda con tus colores aprobados. Cambia solo la letra de títulos, categorías, promociones y asuntos de correo; el texto, los precios y los botones van en Nunito en todas.</p>
+      <div class="verdict"><b>BFC Autumn Harvest:</b> es una letra de pago de Blush Fonts. En Cricut solo se puede usar dentro de Design Space y su licencia comercial publicada no incluye incrustarla en una web. No está disponible gratis para la tienda; por eso aquí van las alternativas gratuitas más parecidas. No se compró nada.</div>
+    </div>
+  </div>
+</section>
+
+<div class="ctrl band" style="padding-block:0"><button type="button" id="prev" aria-label="Opción anterior">←</button><button type="button" id="next" aria-label="Opción siguiente">→</button></div>
+<div class="rowwrap"><div class="row" id="row" tabindex="0" aria-label="Combinaciones tipográficas"></div></div>
+
+<section class="band"><p class="note">Todas son gratuitas (licencia SIL Open Font License, de Google Fonts): se pueden usar en la tienda, correos, tarjetas, empaques y redes sin pagar. Los productos y precios de la muestra son de ejemplo.</p></section>
+
+<script>
+{
+  const opts = [
+    { k: "A", f: "Playpen Sans", w: 700, size: 32, why: "Trazo redondeado y uniforme como las letras del logo. Se lee bien en títulos y queda delicada.", badge: "Más fiel al logo" },
+    { k: "B", f: "Shantell Sans", w: 700, size: 32, why: "Marcador manuscrito con aire profesional; un poco más irregular que el logo.", badge: "Alternativa 2" },
+    { k: "C", f: "Grandstander", w: 700, size: 32, why: "La más gruesa y redonda, cercana al peso del logo; algo más juguetona.", badge: "Alternativa 3" },
+    { k: "D", f: "Patrick Hand", w: 400, size: 34, why: "Manuscrita fina y ligera; pierde el trazo grueso del logo.", badge: "" },
+    { k: "E", f: "Kalam", w: 700, size: 32, why: "Pluma inclinada; más caligráfica que redondeada.", badge: "" },
+    { k: "F", f: "Balsamiq Sans", w: 700, size: 30, why: "Tipo cómic; riesgo de verse infantil.", badge: "Se ve infantil", no: true },
+  ];
+  const ring = '<svg viewBox="0 0 96 110" aria-hidden="true"><g fill="none" stroke="#D99B12" stroke-width="5"><circle cx="40" cy="58" r="18"/><circle cx="58" cy="58" r="18"/></g><ellipse cx="49" cy="92" rx="26" ry="3" fill="#111" opacity=".08"/></svg>';
+  const row = document.getElementById("row");
+  row.innerHTML = opts.map(o => {
+    const d = `font-family:'${o.f}',monospace;font-weight:${o.w}`;
+    return `<article class="opt" aria-label="Opción ${o.k}: ${o.f} con Nunito">
+      <div class="tag"><h2>${o.k} · ${o.f} + Nunito<small>${o.why}</small></h2>${o.badge ? `<span class="badge${o.no ? " no" : ""}">${o.badge}</span>` : ""}</div>
+      <div class="phone">
+        <div class="ann" style="${d};font-size:15px">Garantía de color: 1 año · 4 años en balinería</div>
+        <div class="hdr"><img src="logo.webp" alt=""></div>
+        <div class="hero">
+          <div class="ey">ORO LAMINADO 18K</div>
+          <h3 class="disp" style="${d};font-size:${o.size}px">Hecha para lucirse. <span class="hl">Garantizada para durar.</span></h3>
+          <p class="sub">Joyas que no se ponen negras: 1 año de garantía de color en piezas terminadas.</p>
+          <div class="btn">Avísame cuando abra</div>
+        </div>
+        <div class="cats" style="${d};font-size:17px"><span class="cat">Cadenas</span><span class="cat">Aretes</span><span class="cat">Sets</span></div>
+        <div class="promo"><span style="${d};font-size:19px">10 % por seguirnos en Instagram</span><span class="code">IG-XXXX</span></div>
+        <div class="card"><div class="img">${ring}</div><div class="t"><h4 class="pname" style="${d};font-size:20px">Aretes argolla</h4><div class="price">$42.00</div><p class="desc">Argolla mediana en oro laminado 18K. Ligera, para usar todos los días.</p></div></div>
+        <div class="war"><div style="${d};font-size:24px"><span class="hl">Tu color, protegido</span></div><div class="years"><div class="y"><b>1 año</b><span>Piezas terminadas</span></div><div class="y"><b>4 años</b><span>Balinería</span></div></div></div>
+        <div class="mail"><div class="lbl">Asunto del correo</div><div class="subj" style="${d};font-size:21px">¡Gracias, Ana! Recibimos tu pedido</div><p class="desc">Ya estamos preparando tu pedido #1024 y te avisaremos cuando salga.</p></div>
+      </div>
+    </article>`;
+  }).join("");
+  const step = () => (row.querySelector(".opt")?.getBoundingClientRect().width || 340) + 20;
+  document.getElementById("prev").addEventListener("click", () => row.scrollBy({ left: -step(), behavior: "smooth" }));
+  document.getElementById("next").addEventListener("click", () => row.scrollBy({ left: step(), behavior: "smooth" }));
+  row.addEventListener("keydown", e => { if (e.key === "ArrowRight") { e.preventDefault(); row.scrollBy({ left: step() }); } if (e.key === "ArrowLeft") { e.preventDefault(); row.scrollBy({ left: -step() }); } });
+}
+</script>
