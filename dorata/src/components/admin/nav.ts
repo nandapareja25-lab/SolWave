@@ -12,6 +12,7 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/pedidos", label: "Pedidos", icon: "ShoppingBag", min: "staff" },
   { href: "/admin/clientes", label: "Clientas", icon: "Users", min: "staff" },
   { href: "/admin/garantias", label: "Garantías", icon: "ShieldCheck", min: "staff" },
+  { href: "/admin/mensajes", label: "Mensajes", icon: "Mail", min: "staff" },
   { href: "/admin/descuentos", label: "Descuentos", icon: "Percent", min: "admin" },
   { href: "/admin/finanzas", label: "Finanzas", icon: "Wallet", min: "admin" },
   { href: "/admin/analitica", label: "Analítica", icon: "LineChart", min: "admin" },

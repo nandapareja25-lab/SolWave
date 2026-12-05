@@ -8,6 +8,7 @@
 - **Pedidos y envíos:** pedidos@maxlojewelry.com
 - **Garantías:** garantias@maxlojewelry.com
 - **Instagram:** @maxlojewelry
-- **WhatsApp:** ⚠ PENDIENTE (confirmar el número que se publica)
+- **WhatsApp:** +1 (862) 202-0454
+- **Formulario de contacto:** https://maxlojewelry.com/contacto
 
 Respondemos en días hábiles.

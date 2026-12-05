@@ -256,5 +256,33 @@
     "unknownTitle": "No encontramos este pago",
     "unknownBody": "Si pagaste y no ves tu pedido, escríbenos y lo revisamos de inmediato. No se cobra dos veces.",
     "keepShopping": "Seguir viendo la tienda"
+  },
+  "contact": {
+    "metaTitle": "Contacto",
+    "title": "Escríbenos",
+    "intro": "Cuéntanos qué necesitas sobre tu pedido, una garantía o una pieza. Te respondemos por correo en días hábiles.",
+    "name": "Tu nombre",
+    "email": "Tu correo",
+    "topic": "¿Sobre qué es?",
+    "order": "Número de pedido (opcional)",
+    "orderHelp": "Lo encuentras en el correo de confirmación, por ejemplo 1003.",
+    "message": "Tu mensaje",
+    "submit": "Enviar mensaje",
+    "submitting": "Enviando…",
+    "success": "¡Recibimos tu mensaje! Te responderemos por correo en días hábiles.",
+    "invalid": "Revisa tu nombre, tu correo y que el mensaje tenga al menos 10 caracteres.",
+    "tooMany": "Ya recibimos varios mensajes tuyos hoy. Te responderemos pronto.",
+    "unavailable": "No pudimos enviar tu mensaje. Inténtalo de nuevo en unos minutos.",
+    "offline": "Parece que no tienes conexión. Revisa tu internet e inténtalo otra vez.",
+    "privacy": "Usamos tus datos solo para responderte.",
+    "instagram": "También nos encuentras en Instagram",
+    "topics": {
+      "pedido": "Mi pedido o envío",
+      "garantia": "Garantía",
+      "cambio": "Cambios y devoluciones",
+      "producto": "Una pieza o disponibilidad",
+      "privacidad": "Mis datos personales",
+      "otro": "Otro tema"
+    }
   }
 }

@@ -20,5 +20,5 @@ Reglas de redacción (docs/09):
 | 6 | Cambios y Devoluciones | es/06-cambios-y-devoluciones.md | dirección de devolución |
 | 7 | Reembolsos | es/07-reembolsos.md | — |
 | 8 | Garantía limitada | es/08-garantia.md | regalo (¿quién tiene la garantía?) |
-| 9 | Contacto comercial | es/09-contacto.md | dirección, WhatsApp |
+| 9 | Contacto comercial | es/09-contacto.md | dirección |
 | 10 | Condiciones de la promoción Instagram | es/10-promocion-instagram.md | vigencia del código |

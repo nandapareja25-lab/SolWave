@@ -8,7 +8,7 @@ import { callPublicRpc, supabasePublicConfig } from "@/server/supabase/rpc";
  *  3) Si tampoco hay base: memoria del proceso (solo útil en desarrollo).
  * Las claves son huellas (SHA-256) del ámbito + IP: nunca se guarda la IP.
  */
-export type Scope = "login" | "newsletter" | "consent" | "track" | "cart" | "verify" | "checkout" | "lookup";
+export type Scope = "login" | "newsletter" | "consent" | "track" | "cart" | "verify" | "checkout" | "lookup" | "contact";
 
 type Policy = { binding: "RL_AUTH" | "RL_FORM" | "RL_API"; limit: number; windowSeconds: 60;
   /** Segunda ventana larga, contada en la base (p. ej. login: 10 intentos cada 15 min). */
@@ -17,6 +17,7 @@ type Policy = { binding: "RL_AUTH" | "RL_FORM" | "RL_API"; limit: number; window
 export const POLICIES: Record<Scope, Policy> = {
   login: { binding: "RL_AUTH", limit: 5, windowSeconds: 60, long: { limit: 10, windowSeconds: 900 } },
   newsletter: { binding: "RL_FORM", limit: 6, windowSeconds: 60 },
+  contact: { binding: "RL_FORM", limit: 6, windowSeconds: 60 },
   consent: { binding: "RL_FORM", limit: 6, windowSeconds: 60 },
   verify: { binding: "RL_FORM", limit: 6, windowSeconds: 60 },
   track: { binding: "RL_API", limit: 60, windowSeconds: 60 },
