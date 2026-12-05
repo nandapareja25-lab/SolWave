@@ -10,9 +10,11 @@ import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 const supabase = (() => { try { return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").origin; } catch { return "https://*.supabase.co"; } })();
 const tracking = ["https://www.googletagmanager.com", "https://www.google-analytics.com", "https://*.google-analytics.com",
   "https://connect.facebook.net", "https://www.facebook.com", "https://analytics.tiktok.com", "https://*.tiktok.com"];
+// En desarrollo React usa eval() para depurar; sin esto los formularios no responden en local. Producción no lo lleva.
+const devEval = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com ${tracking.slice(0, 2).join(" ")} https://connect.facebook.net https://analytics.tiktok.com`,
+  `script-src 'self' 'unsafe-inline'${devEval} https://challenges.cloudflare.com ${tracking.slice(0, 2).join(" ")} https://connect.facebook.net https://analytics.tiktok.com`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabase} ${tracking.join(" ")}`,
   "font-src 'self' data:",

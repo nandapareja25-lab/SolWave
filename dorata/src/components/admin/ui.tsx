@@ -5,7 +5,6 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: st
       <div className="min-w-0">
         {eyebrow && <p className="mb-1 text-[12px] font-semibold uppercase tracking-[.14em] text-gold-deep">{eyebrow}</p>}
         <h1 className="font-display text-h1">{title.split(" + ").map((part, i) => <span key={i}>{i > 0 && <span className="font-sans font-medium"> + </span>}{part}</span>)}</h1>
-        <span aria-hidden="true" className="mt-3 block h-[5px] w-16 border-y border-gold/70" />
         {description && <p className="mt-3 max-w-2xl text-[14px] text-ink-2">{description}</p>}
       </div>
       {actions && <div className="flex w-full flex-wrap gap-2 sm:w-auto">{actions}</div>}

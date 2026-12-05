@@ -79,7 +79,9 @@ export default async function FinanceSummaryPage() {
       <Card step={1} className={`filete-doble p-6! md:p-8! lg:col-span-2 ${recoveredPct > 0 ? "shine" : ""}`}>
         <p className={lbl}>Recuperado de tu inversión inicial</p>
         <p className="mt-3 font-display text-[48px] leading-none tabular"><CountUp value={Math.max(o.recovered_cents ?? 0, 0)} format="usd-tag" /></p>
-        <p className="mt-2 text-[14px] text-ink-2">{(o.pending_recovery_cents ?? 0) > 0
+        <p className="mt-2 text-[14px] text-ink-2">{(o.initial_cents ?? 0) <= 0
+          ? <>Aún no hay inversión inicial registrada: registra tus compras para ver cuánto has recuperado.</>
+          : (o.pending_recovery_cents ?? 0) > 0
           ? <>Te falta <strong className="tabular text-ink">{formatUSDTagged(o.pending_recovery_cents ?? 0)}</strong> para recuperar lo que invertiste.</>
           : <>Recuperaste toda tu inversión inicial.</>}</p>
         <div className="mt-4 h-2 overflow-hidden rounded-[2px] bg-cream" role="img" aria-label={`${recoveredPct} % recuperado`}>

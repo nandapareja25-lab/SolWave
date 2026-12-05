@@ -122,8 +122,8 @@ begin
     'return', 'change_of_mind', 'Prueba: no era el largo que esperaba');
 
   -- Cupones de la promoción Instagram (10 %)
-  perform public.admin_create_campaign_coupon('instagram_prueba', 10, '@bea_prueba', null, now() + interval '30 days');
-  perform public.admin_create_campaign_coupon('instagram_prueba', 10, '@caro_prueba', null, null);
+  perform public.admin_create_campaign_coupon('instagram_ugc', 10, '@bea_prueba', null, now() + interval '30 days');
+  perform public.admin_create_campaign_coupon('instagram_ugc', 10, '@caro_prueba', null, null);
 end $$;
 reset role;
 

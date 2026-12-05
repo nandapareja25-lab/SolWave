@@ -15,7 +15,10 @@
   docs/capturas/tipografia-shantell/. NO PUBLICADO: espera revisión de la dueña. BFC Autumn Harvest descartada (licencia).
 ▶ ENTORNO DE PRUEBAS LISTO: maxlo-pruebas (dedxtahpsnpdttvumnww) con 30 migraciones + seed + supabase/test-env/seed-pruebas.sql
   (ficticio). Separación documentada en supabase/test-env/README.md. Tienda local apuntando a pruebas: OK (NODE_USE_ENV_PROXY=1).
-  Siguiente: cuenta admin de pruebas con MFA para recorrer el panel (pedidos, garantías, devoluciones, cupones, finanzas) con capturas.
+  Admin de pruebas admin-pruebas@example.com (clave y secreto MFA solo en el scratchpad de la sesión; datos ficticios).
+  Recorrido del panel OK: docs/capturas/pruebas-panel/ (inicio, pedidos, garantías, clientas, cupones IG, finanzas,
+  inventario). Arreglos: CSP con 'unsafe-eval' SOLO en desarrollo (sin eso los formularios no funcionaban en local),
+  mensaje de Finanzas con inversión inicial 0, sin adorno dorado bajo títulos del panel, seed con campaña instagram_ugc.
 
 Plan aprobado el 5-dic: todas las decisiones están en **docs/09-DECISIONES-Y-PLAN-5DIC.md** (cosa juzgada, no volver a preguntar).
 FASE 1 HECHA (5-dic) — migraciones 29 y 30 aplicadas en Supabase; 82 pruebas SQL + 93 unitarias:
