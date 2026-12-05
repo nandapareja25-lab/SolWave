@@ -64,3 +64,22 @@ export async function callSecretRpc<T>(fn: string, args: Record<string, unknown>
   const text = await res.text();
   return (text ? JSON.parse(text) : null) as T;
 }
+
+/** Función pública (clave publishable) que devuelve el código de error de la base (p. ej. TOO_MANY) en RpcError. */
+export async function callPublicRpcCoded<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+  const cfg = supabasePublicConfig();
+  if (!cfg) throw new RpcError("SUPABASE_NOT_CONFIGURED", null, 503);
+  const res = await fetch(`${cfg.url}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}`, "Content-Type": "application/json" },
+    body: JSON.stringify(args),
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    let body: { message?: string; details?: string | null } = {};
+    try { body = await res.json(); } catch { /* sin cuerpo */ }
+    throw new RpcError(body.message ?? `RPC_${fn}_${res.status}`, body.details ?? null, res.status);
+  }
+  const text = await res.text();
+  return (text ? JSON.parse(text) : null) as T;
+}

@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { announcementSchema, type Announcement } from "@/lib/announcement";
+import { matchesSearch } from "@/lib/search";
 import { callPublicRpc, supabasePublicConfig } from "@/server/supabase/rpc";
 import { sbCategories, sbLegalPage, sbLegalPages, sbProducts, sbSettings, sbWarranties, sbCollections } from "@/server/supabase/store-repo";
 import { DEMO_CATEGORIES, DEMO_LEGAL, DEMO_PRODUCTS, DEMO_SETTINGS, DEMO_WARRANTIES, demoAnnouncement } from "@/server/demo/catalog";
@@ -69,6 +70,10 @@ export async function listProducts(q: ProductQuery = {}): Promise<ProductCard[]>
   if (q.collectionSlug) list = list.filter((p) => p.collectionSlugs?.includes(q.collectionSlug!));
   if (q.filter === "new") list = list.filter((p) => p.isNew);
   if (q.filter === "sale") list = list.filter((p) => p.isOnSale);
+  if (q.search) {
+    const term = q.search;
+    list = list.filter((p) => matchesSearch(term, [p.name, p.categoryName, p.material, p.color, p.shortDescription, p.warrantyName, ...p.variants.flatMap((v) => [v.title, v.sku])]));
+  }
   const byNew = (a: ProductDetail, b: ProductDetail) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
   switch (q.sort) {
     case "new": list.sort(byNew); break;

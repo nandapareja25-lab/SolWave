@@ -13,7 +13,8 @@
     "categories": "Categorías",
     "help": "Ayuda",
     "skip": "Saltar al contenido",
-    "mainNav": "Navegación principal"
+    "mainNav": "Navegación principal",
+    "search": "Buscar piezas"
   },
   "announcement": {
     "region": "Anuncios",
@@ -127,7 +128,14 @@
     "emptyBody": "Estamos preparando esta colección. Mira lo más elegido mientras tanto.",
     "emptyCta": "Ver destacados",
     "clearFilters": "Quitar filtros",
-    "allProducts": "Toda la tienda"
+    "allProducts": "Toda la tienda",
+    "resultsFor": "Resultados para «{query}»",
+    "searchLabel": "Buscar piezas",
+    "searchPlaceholder": "Busca: cadena, aretes, dije…",
+    "searchSubmit": "Buscar",
+    "searchClear": "Borrar búsqueda",
+    "searchEmptyTitle": "No encontramos esa pieza",
+    "searchEmptyBody": "Prueba con otra palabra o con menos palabras, o mira toda la tienda."
   },
   "cart": {
     "title": "Tu carrito",

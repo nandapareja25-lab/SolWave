@@ -118,6 +118,8 @@ export type ProductQuery = {
   collectionSlug?: string;
   filter?: "new" | "sale";
   sort?: "featured" | "new" | "price-asc" | "price-desc";
+  /** Texto del buscador (ya limpio con cleanQuery). */
+  search?: string;
 };
 
 export type { Announcement };

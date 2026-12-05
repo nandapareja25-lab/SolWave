@@ -47,6 +47,8 @@ export async function Footer() {
           <nav aria-label={t("help")}>
             <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-gold-deep">{t("help")}</p>
             <ul className="mt-3">
+              <li><Link href="/mi-pedido" className="flex min-h-9 items-center text-[14px] text-on-dark-2 hover:text-on-dark">Mi pedido</Link></li>
+              <li><Link href="/verificar" className="flex min-h-9 items-center text-[14px] text-on-dark-2 hover:text-on-dark">Verificar certificado</Link></li>
               {help.map((p) => (
                 <li key={p.slug}><Link href={`/${p.slug}`} className="flex min-h-9 items-center text-[14px] text-on-dark-2 hover:text-on-dark">{short(p.title)}</Link></li>
               ))}

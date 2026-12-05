@@ -3,9 +3,11 @@ import { Link } from "@/i18n/navigation";
 import { ProductCard } from "@/components/tienda/ProductCard";
 import { ProductImage } from "@/components/tienda/ProductImage";
 import { listProducts } from "@/server/catalog";
+import { cleanQuery, SEARCH_MAX } from "@/lib/search";
+import { Search as SearchIcon, X } from "lucide-react";
 import type { Category, ProductQuery } from "@/server/types";
 
-type Search = { filtro?: string; orden?: string };
+type Search = { filtro?: string; orden?: string; buscar?: string };
 
 export function parseQuery(sp: Search): Pick<ProductQuery, "filter" | "sort"> {
   const filter = sp.filtro === "nuevos" ? "new" : sp.filtro === "oferta" ? "sale" : undefined;
@@ -17,8 +19,11 @@ export function parseQuery(sp: Search): Pick<ProductQuery, "filter" | "sort"> {
 export async function CategoryView({ category, basePath, search, collection = false }: { category: Category | null; basePath: string; search: Search; collection?: boolean }) {
   const t = await getTranslations("category");
   const { filter, sort } = parseQuery(search);
-  const products = await listProducts(collection ? { collectionSlug: category?.slug, filter, sort } : { categorySlug: category?.slug, filter, sort });
-  const title = category?.name ?? t("allProducts");
+  // El buscador vive solo en "Toda la tienda" (sin categoría): busca en todo el catálogo publicado.
+  const searchable = !category && !collection;
+  const query = searchable ? cleanQuery(search.buscar) : null;
+  const products = await listProducts(collection ? { collectionSlug: category?.slug, filter, sort } : { categorySlug: category?.slug, filter, sort, search: query ?? undefined });
+  const title = query ? t("resultsFor", { query }) : category?.name ?? t("allProducts");
   const qs = (next: Partial<Search>) => {
     const merged = { ...search, ...next };
     const params = new URLSearchParams(Object.entries(merged).filter(([, v]) => v) as [string, string][]);
@@ -56,6 +61,20 @@ export async function CategoryView({ category, basePath, search, collection = fa
       </header>
 
       <div className="mx-auto max-w-6xl">
+        {searchable && (
+          <form role="search" action={basePath} method="get" className="px-4 pt-4">
+            {search.filtro && <input type="hidden" name="filtro" value={search.filtro} />}
+            {search.orden && <input type="hidden" name="orden" value={search.orden} />}
+            <label htmlFor="buscar" className="sr-only">{t("searchLabel")}</label>
+            <div className="flex h-12 items-center gap-2 rounded-full border border-line bg-surface pl-4 pr-1 focus-within:border-ink">
+              <SearchIcon aria-hidden="true" size={18} strokeWidth={1.5} className="shrink-0 text-ink-3" />
+              <input id="buscar" name="buscar" type="search" defaultValue={query ?? ""} maxLength={SEARCH_MAX} enterKeyHint="search" autoComplete="off"
+                placeholder={t("searchPlaceholder")} className="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-ink-3" />
+              {query && <Link href={qs({ buscar: undefined })} aria-label={t("searchClear")} className="press grid size-10 shrink-0 place-items-center rounded-full text-ink-2"><X aria-hidden="true" size={18} strokeWidth={1.5} /></Link>}
+              <button type="submit" className="press h-10 shrink-0 rounded-full bg-ink px-4 text-[14px] font-semibold text-on-ink">{t("searchSubmit")}</button>
+            </div>
+          </form>
+        )}
         <nav aria-label={t("filters")} className="pt-4">
           <ul className="rail">
             {filters.map((f) => (
@@ -73,10 +92,10 @@ export async function CategoryView({ category, basePath, search, collection = fa
         {products.length === 0 ? (
           <div className="mx-4 mt-8 flex flex-col items-center rounded-[4px] border border-line bg-surface px-6 py-12 text-center">
             <div className="filete-doble grid size-24 place-items-center rounded-full bg-cream"><ProductImage image={{ url: null, illustration: "clover", alt: "" }} className="size-16 rounded-full" /></div>
-            <h2 className="mt-6 font-display text-[20px]">{t("emptyTitle")}</h2>
-            <p className="mt-2 max-w-xs text-[15px] text-ink-2">{t("emptyBody")}</p>
+            <h2 className="mt-6 font-display text-[20px]">{query ? t("searchEmptyTitle") : t("emptyTitle")}</h2>
+            <p className="mt-2 max-w-xs text-[15px] text-ink-2">{query ? t("searchEmptyBody") : t("emptyBody")}</p>
             <div className="mt-6 flex flex-col gap-2">
-              {(search.filtro || search.orden) && <Link href={basePath} className="press flex h-12 items-center justify-center rounded-full border border-ink px-6 text-[15px] font-semibold">{t("clearFilters")}</Link>}
+              {(search.filtro || search.orden || query) && <Link href={basePath} className="press flex h-12 items-center justify-center rounded-full border border-ink px-6 text-[15px] font-semibold">{query ? t("searchClear") : t("clearFilters")}</Link>}
               <Link href="/tienda" className="press flex h-12 items-center justify-center rounded-full bg-ink px-6 text-[15px] font-semibold text-on-ink">{t("emptyCta")}</Link>
             </div>
           </div>
