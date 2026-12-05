@@ -1,7 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ProductCard } from "@/components/tienda/ProductCard";
-import { ProductImage } from "@/components/tienda/ProductImage";
 import { listProducts } from "@/server/catalog";
 import { cleanQuery, SEARCH_MAX } from "@/lib/search";
 import { Search as SearchIcon, X } from "lucide-react";
@@ -49,25 +48,19 @@ export async function CategoryView({ category, basePath, search, collection = fa
     { key: "precio-desc", label: t("sortPriceDesc") },
   ];
   const chip = (active: boolean) =>
-    `press flex h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[14px] ${active ? "border-ink bg-ink font-semibold text-on-ink" : "border-line bg-surface text-ink hover:border-ink-3"}`;
+    `press flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[13.5px] ${active ? "border-ink bg-ink font-semibold text-on-ink" : "border-line bg-surface text-ink hover:bg-pink-soft"}`;
 
   return (
     <>
-      <header className="velvet">
-        <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-6">
-          <span className="grid size-16 shrink-0 place-items-center rounded-full p-[3px] ring-1 ring-gold">
-            <ProductImage image={category?.image ?? { url: null, illustration: "set", alt: "" }} className="size-full rounded-full" />
-          </span>
-          <div className="min-w-0">
-            <nav aria-label={t("breadcrumb")} className="text-[12px] text-on-dark-2"><Link href="/" className="underline-offset-2 hover:underline">{t("home")}</Link> <span aria-hidden="true">/</span> {title}</nav>
-            <h1 className="mt-1 font-display text-h1">{title}</h1>
-            <p className="text-[13px] text-on-dark-2" aria-live="polite">{t("count", { count: products.length })}</p>
-          </div>
+      <header className="mx-auto max-w-7xl px-4 pt-5 md:px-6 md:pt-8">
+        <nav aria-label={t("breadcrumb")} className="text-[12px] text-ink-2"><Link href="/" className="underline-offset-2 hover:underline">{t("home")}</Link> <span aria-hidden="true">/</span> {title}</nav>
+        <div className="mt-1 flex items-end justify-between gap-3">
+          <h1 className="font-display text-[26px] leading-tight md:text-[34px]">{title}</h1>
+          <p className="shrink-0 pb-1 text-[13px] text-ink-2" aria-live="polite">{t("count", { count: products.length })}</p>
         </div>
-        <div className="hairline-gold" />
       </header>
 
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-7xl md:px-2">
         {searchable && (
           <form role="search" action={basePath} method="get" className="px-4 pt-4">
             {search.filtro && <input type="hidden" name="filtro" value={search.filtro} />}
@@ -96,8 +89,7 @@ export async function CategoryView({ category, basePath, search, collection = fa
               <li key={f.label}><Link href={qs({ filtro: f.key })} aria-current={search.filtro === f.key || (!search.filtro && !f.key) ? "true" : undefined} className={chip(search.filtro === f.key || (!search.filtro && !f.key))}>{f.label}</Link></li>
             ))}
           </ul>
-          <p className="mt-4 px-4 text-[12px] font-semibold uppercase tracking-[.14em] text-ink-3">{t("sort")}</p>
-          <ul className="rail mt-2">
+          <ul className="rail mt-2" aria-label={t("sort")}>
             {sorts.map((s) => (
               <li key={s.label}><Link href={qs({ orden: s.key })} aria-current={search.orden === s.key || (!search.orden && !s.key) ? "true" : undefined} className={chip(search.orden === s.key || (!search.orden && !s.key))}>{s.label}</Link></li>
             ))}
@@ -106,7 +98,7 @@ export async function CategoryView({ category, basePath, search, collection = fa
 
         {products.length === 0 ? (
           <div className="mx-4 mt-8 flex flex-col items-center rounded-[16px] border border-line bg-surface px-6 py-12 text-center">
-            <div className="grid size-24 place-items-center rounded-full bg-cream"><ProductImage image={{ url: null, illustration: "clover", alt: "" }} className="size-16 rounded-full" /></div>
+            <div className="grid size-16 place-items-center rounded-full bg-pink-soft"><SearchIcon aria-hidden="true" size={24} strokeWidth={1.5} /></div>
             <h2 className="mt-6 font-display text-[20px]">{query ? t("searchEmptyTitle") : t("emptyTitle")}</h2>
             <p className="mt-2 max-w-xs text-[15px] text-ink-2">{query ? t("searchEmptyBody") : t("emptyBody")}</p>
             <div className="mt-6 flex flex-col gap-2">
@@ -115,7 +107,7 @@ export async function CategoryView({ category, basePath, search, collection = fa
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-x-3 gap-y-8 px-4 pb-16 pt-6 md:grid-cols-4 md:gap-x-6">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-6 px-4 pb-16 pt-5 md:grid-cols-4 md:gap-x-5 md:gap-y-8">
             {products.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 2} />)}
           </div>
         )}

@@ -132,3 +132,6 @@ export type { Announcement };
 
 /** Extra opcional del carrito (p. ej. bolsa de regalo). Precio y existencias los confirma la base al pagar. */
 export type StoreAddon = { code: string; name: string; description: string; priceCents: number; maxPerItem: number; available: number; imageUrl: string | null };
+
+/** Banner de portada (Panel › Configuración › Portada): foto para computadora y para celular. */
+export type HomeBanner = { id: string; title: string; subtitle: string; ctaLabel: string; href: string; imageDesktop: string; imageMobile: string; textTone: "dark" | "light" };

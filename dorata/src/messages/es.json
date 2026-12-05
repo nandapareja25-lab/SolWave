@@ -15,7 +15,8 @@
     "skip": "Saltar al contenido",
     "mainNav": "Navegación principal",
     "search": "Buscar joyas",
-    "language": "Idioma"
+    "language": "Idioma",
+    "favorites": "Favoritos"
   },
   "announcement": {
     "region": "Anuncios",
@@ -81,7 +82,20 @@
     "setsSub": "Cadena y dije que ya lucen juntos. Listos para estrenar o regalar.",
     "setsCta": "Descubrir",
     "yearOne": " año",
-    "yearMany": " años"
+    "yearMany": " años",
+    "shopByCategory": "Compra por categoría",
+    "bestTitle": "Más vendidos",
+    "giftBagLine": "Bolsa de regalo opcional · {price}",
+    "giftBoxIncluded": "Cajita MAXLO incluida en cada joya",
+    "benefitBoxTitle": "Cajita incluida",
+    "benefitBoxBody": "Cada joya llega lista para regalar.",
+    "benefitWarrantyShort": "Garantía de color",
+    "heroFallbackTitle": "Brilla a tu manera",
+    "heroFallbackSub": "Joyas en oro laminado 18K para tu día a día y tus momentos especiales.",
+    "viewCategory": "Ver",
+    "favoritesTitle": "Tus favoritos",
+    "favoritesEmpty": "Aún no guardas joyas. Toca el corazón de las que te encanten.",
+    "favoritesCta": "Ver todas las joyas"
   },
   "product": {
     "new": "Nuevo",
@@ -123,7 +137,14 @@
     "components": "Garantía por componente",
     "componentPending": "No entra en la garantía de los balines. Te confirmamos sus condiciones antes de comprar.",
     "handmade": "Artesanal",
-    "giftReady": "Llega en su cajita, lista para regalar."
+    "giftReady": "Llega en su cajita, lista para regalar.",
+    "favAdd": "Guardar en favoritos",
+    "favRemove": "Quitar de favoritos",
+    "quickView": "Vista rápida",
+    "close": "Cerrar",
+    "viewDetails": "Ver detalles",
+    "inStock": "Disponible",
+    "noPhoto": "Foto muy pronto"
   },
   "category": {
     "count": "{count, plural, one {# pieza} other {# piezas}}",

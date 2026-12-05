@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 const TABS = [
   { href: "/admin/configuracion", label: "Tienda" },
+  { href: "/admin/configuracion/portada", label: "Portada (banners)" },
   { href: "/admin/configuracion/banner", label: "Barra de anuncios" },
   { href: "/admin/configuracion/envios", label: "Envíos" },
   { href: "/admin/configuracion/garantias", label: "Garantías" },

@@ -15,7 +15,8 @@
     "skip": "Skip to content",
     "mainNav": "Main navigation",
     "search": "Search jewelry",
-    "language": "Language"
+    "language": "Language",
+    "favorites": "Favorites"
   },
   "announcement": {
     "region": "Announcements",
@@ -81,7 +82,20 @@
     "setsSub": "Chain and pendant, already perfectly paired. Ready to wear or to give.",
     "setsCta": "Discover",
     "yearOne": " year",
-    "yearMany": " years"
+    "yearMany": " years",
+    "shopByCategory": "Shop by category",
+    "bestTitle": "Best sellers",
+    "giftBagLine": "Optional gift bag · {price}",
+    "giftBoxIncluded": "MAXLO jewelry box included with every piece",
+    "benefitBoxTitle": "Box included",
+    "benefitBoxBody": "Every piece arrives ready to gift.",
+    "benefitWarrantyShort": "Color warranty",
+    "heroFallbackTitle": "Shine your way",
+    "heroFallbackSub": "18K gold-layered jewelry for every day and your special moments.",
+    "viewCategory": "Shop",
+    "favoritesTitle": "Your favorites",
+    "favoritesEmpty": "No saved pieces yet. Tap the heart on the ones you love.",
+    "favoritesCta": "See all jewelry"
   },
   "product": {
     "new": "New",
@@ -123,7 +137,14 @@
     "components": "Warranty by component",
     "componentPending": "Not covered by the bead warranty. We'll confirm its terms before you buy.",
     "handmade": "Handmade",
-    "giftReady": "Arrives in its own jewelry box, ready to give."
+    "giftReady": "Arrives in its own jewelry box, ready to give.",
+    "favAdd": "Save to favorites",
+    "favRemove": "Remove from favorites",
+    "quickView": "Quick view",
+    "close": "Close",
+    "viewDetails": "View details",
+    "inStock": "In stock",
+    "noPhoto": "Photo coming soon"
   },
   "category": {
     "count": "{count, plural, one {# piece} other {# pieces}}",

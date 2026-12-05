@@ -2,7 +2,7 @@ import "server-only";
 import { supabasePublicConfig } from "@/server/supabase/rpc";
 import { getLocale } from "next-intl/server";
 import { hasDuration } from "@/lib/warranty";
-import type {
+import type { HomeBanner,
   StoreAddon, Category, ImageRef, JewelKind, LegalPage, LegalPageSummary, ProductDetail, StoreSettings, Variant, WarrantyComponent, WarrantyPolicy,
 } from "@/server/types";
 
@@ -260,4 +260,20 @@ export async function sbAddons(): Promise<StoreAddon[]> {
     priceCents: r.price_cents, maxPerItem: r.max_per_item, available: Math.max(0, Math.floor(r.available)),
     imageUrl: r.image_path ? (r.image_path.startsWith("/") ? r.image_path : publicStorageUrl(r.image_path.startsWith("addons/") ? "category-media" : "brand", r.image_path)) : null,
   }));
+}
+
+// ---------- portada: banners y más vendidos ----------
+type BannerRow = { id: string; title: Record<string, string>; subtitle: Record<string, string>; cta_label: Record<string, string>; href: string;
+  image_desktop: string; image_mobile: string; text_tone: "dark" | "light" };
+
+export async function sbBanners(): Promise<HomeBanner[]> {
+  const [rows, locale] = await Promise.all([rest<BannerRow[]>("rpc/public_home_banners", { method: "POST", body: {} }), lang()]);
+  const tx = (o: Record<string, string> | null) => o?.[locale] || o?.es || "";
+  return rows.map((r) => ({ id: r.id, title: tx(r.title), subtitle: tx(r.subtitle), ctaLabel: tx(r.cta_label), href: r.href, textTone: r.text_tone,
+    imageDesktop: publicStorageUrl("category-media", r.image_desktop) ?? "", imageMobile: publicStorageUrl("category-media", r.image_mobile) ?? "" }));
+}
+
+/** Ids de productos con ventas pagadas reales, de más a menos vendidos. */
+export async function sbBestSellerIds(): Promise<string[]> {
+  return rest<string[]>("rpc/public_best_sellers", { method: "POST", body: { p_limit: 8 } });
 }

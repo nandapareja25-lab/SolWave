@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { Search } from "lucide-react";
+import { Heart, Search } from "lucide-react";
+import { FavoritesCount } from "./Favorites";
 import { Link } from "@/i18n/navigation";
 import { Logo } from "@/components/brand/Logo";
 import { CartButton, MenuButton } from "./HeaderActions";
@@ -18,7 +19,7 @@ export async function Header({ canSell }: { canSell: boolean }) {
   const nav = categories.map(({ slug, name }) => ({ slug, name }));
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface/95 text-ink backdrop-blur supports-[backdrop-filter]:bg-surface/90">
-      <div className="mx-auto grid h-[68px] max-w-7xl grid-cols-[96px_1fr_96px] items-center px-2 md:h-[96px] md:grid-cols-[auto_1fr_auto] md:gap-8 md:px-6">
+      <div className="mx-auto grid h-[68px] max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-2 md:h-[96px] md:grid-cols-[auto_1fr_auto] md:gap-8 md:px-6">
         <div className="md:hidden"><MenuButton categories={nav} help={help} settings={settings} labels={labels} /></div>
         <Link href="/" aria-label={t("home")} className="justify-self-center md:justify-self-start">
           <Logo logoUrl={settings.logoUrl} tone="dark" size="header" />
@@ -34,6 +35,9 @@ export async function Header({ canSell }: { canSell: boolean }) {
         <div className="flex items-center justify-self-end">
           <Link href="/tienda#buscar" aria-label={labels.search} className="press grid size-11 place-items-center rounded-full hover:bg-pink-soft">
             <Search aria-hidden="true" size={21} strokeWidth={1.5} />
+          </Link>
+          <Link href="/favoritos" aria-label={t("favorites")} className="press relative grid size-11 place-items-center rounded-full hover:bg-pink-soft">
+            <Heart aria-hidden="true" size={21} strokeWidth={1.5} /><FavoritesCount />
           </Link>
           {canSell && <CartButton labels={labels} />}
           <div className="hidden md:block"><MenuButton categories={nav} help={help} settings={settings} labels={labels} /></div>

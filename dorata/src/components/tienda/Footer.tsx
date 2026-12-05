@@ -35,8 +35,8 @@ export async function Footer() {
   );
 
   return (
-    <footer className="border-t border-line bg-surface bg-no-repeat px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-8 [background-image:var(--wave-br)] [background-position:right_bottom] [background-size:min(28%,160px)_auto]">
-      <div className="mx-auto max-w-6xl">
+    <footer className="bg-pink-soft px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-10 md:px-6">
+      <div className="mx-auto max-w-7xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Logo logoUrl={settings.logoUrl} tone="dark" size="sm" />
           <Suspense fallback={null}><LanguageSwitcher label={tPg("language")} /></Suspense>
@@ -66,7 +66,7 @@ export async function Footer() {
             </nav>
           )}
         </div>
-        <div className="hairline-gold mt-6" />
+        <div className="mt-8 h-px bg-pink" />
         <p className="mt-4 text-[12px] leading-[1.5] text-ink-2">{t("operator")}</p>
         <p className="mt-1 text-[12px] text-ink-2">{t("rights", { year })}</p>
         {settings.isDemo && <p className="mt-1 text-[12px] text-ink-3">{t("demo")}</p>}

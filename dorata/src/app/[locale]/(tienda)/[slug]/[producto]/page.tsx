@@ -137,7 +137,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           ) : p.warranty ? (
             <div className="rise rise-4 bg-pink-soft mt-6 rounded-[16px] p-5">
               <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2"><ShieldCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {t("warranty")}</p>
-              <p className="mt-3 font-display text-[22px] leading-[1.3]"><span className="marca">{p.warranty.name}</span></p>
+              <p className="mt-3 font-display text-[22px] leading-[1.3]">{p.warranty.name}</p>
               <p className="mt-1 text-[15px] leading-[1.5] text-on-dark-2">{p.warranty.summary}</p>
               {warrantyPage && <Link href="/garantia" className="mt-3 inline-flex min-h-11 items-center text-[15px] font-semibold text-ink underline decoration-pink decoration-2 underline-offset-4">{t("warrantyLink")}</Link>}
             </div>

@@ -1,54 +1,48 @@
 import { getTranslations } from "next-intl/server";
-import { ChevronRight } from "lucide-react";
-import { Link } from "@/i18n/navigation";
 import { discountPercent, formatUSD } from "@/lib/money";
 import { ProductImage } from "./ProductImage";
-import { QuickAdd } from "./QuickAdd";
+import { FavoriteButton } from "./Favorites";
+import { QuickView } from "./QuickView";
 import type { ProductCard as Card } from "@/server/types";
 import { getStoreModeInfo } from "@/server/catalog";
+import { Link } from "@/i18n/navigation";
 
+/** Tarjeta de producto: foto grande protagonista, nombre, precio, disponibilidad, favoritos y vista rápida. */
 export async function ProductCard({ product, priority }: { product: Card; priority?: boolean }) {
   const [t, mode] = await Promise.all([getTranslations("product"), getStoreModeInfo()]);
-  /* Sin venta abierta no se muestra "+" (prometería carrito): todas las tarjetas llevan la misma flecha a la ficha. */
-  const quickAdd = mode.canSell && product.available && product.variantCount === 1;
   const href = `/${product.categorySlug}/${product.slug}`;
   const pct = discountPercent(product.priceCents, product.compareAtCents);
+  const badges = [product.isNew && t("new"), pct && `−${pct}%`, product.tags?.includes("artesanal") && t("handmade")].filter(Boolean) as string[];
+  const canQuickBuy = mode.canSell && product.available && product.variantCount === 1;
   return (
-    <article className="relative min-w-0 overflow-hidden rounded-[16px] border border-line bg-surface shadow-[0_1px_2px_rgba(17,17,17,.04)]">
-      <Link href={href} className="group block">
-        <div className="relative">
-          <ProductImage image={product.image} className="aspect-[4/5]" priority={priority} />
-          <div className="absolute left-2 top-2 z-[2] flex flex-col items-start gap-1">
-            {product.isNew && <span className="rounded-full bg-surface px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em]">{t("new")}</span>}
-            {pct && <span className="rounded-full bg-ink px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em] text-on-ink">−{pct}%</span>}
-            {product.tags?.includes("artesanal") && <span className="rounded-full bg-pink px-2 py-1 text-[12px] font-semibold text-ink">{t("handmade")}</span>}
-            {!product.available && <span className="rounded-full bg-surface px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em] text-ink-2">{t("soldOut")}</span>}
+    <article className="group relative min-w-0">
+      <div className="relative overflow-hidden rounded-[14px] bg-pink-soft">
+        <Link href={href} tabIndex={-1} aria-hidden="true" className="block">
+          <ProductImage image={product.image} className="aspect-[4/5] transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none" priority={priority} />
+        </Link>
+        {badges.length > 0 && (
+          <div className="pointer-events-none absolute left-2 top-2 z-[2] flex flex-col items-start gap-1">
+            {badges.map((b, i) => <span key={b} className={`rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-[.06em] ${i === 0 && product.isNew ? "bg-surface text-ink" : "bg-pink text-ink"}`}>{b}</span>)}
           </div>
-        </div>
-        <div className="px-3 pb-3"><h3 className="mt-3 line-clamp-2 min-h-[2.7em] font-display text-[16px] leading-[1.35] group-hover:underline group-hover:decoration-gold group-hover:underline-offset-4">{product.name}</h3>
-        <p className="tabular mt-1 text-[15px] font-semibold">
+        )}
+        <FavoriteButton id={product.id} name={product.name} addLabel={t("favAdd")} removeLabel={t("favRemove")} />
+        <QuickView
+          data={{
+            name: product.name, href, price: formatUSD(product.priceCents), compare: product.compareAtCents ? formatUSD(product.compareAtCents) : null,
+            imageUrl: product.image.url, imageAlt: product.image.alt, available: product.available, warranty: product.warrantyName, badges,
+            line: canQuickBuy ? { variantId: product.defaultVariantId, productSlug: product.slug, categorySlug: product.categorySlug, name: product.name, variantTitle: null, priceCents: product.priceCents, image: product.image, hasWarranty: product.hasWarranty } : null,
+          }}
+          labels={{ open: t("quickView"), close: t("close"), details: t("viewDetails"), add: t("addToCart"), added: t("added"), available: t("inStock"), soldOut: t("soldOut"), noPhoto: t("noPhoto"), giftReady: t("giftReady") }}
+        />
+      </div>
+      <Link href={href} className="mt-2.5 block px-0.5">
+        <h3 className="line-clamp-2 text-[14px] font-semibold leading-[1.35] text-ink group-hover:underline group-hover:decoration-pink group-hover:decoration-2 group-hover:underline-offset-4 md:text-[15px]">{product.name}</h3>
+        <p className="tabular mt-1 text-[15px] font-extrabold">
           {formatUSD(product.priceCents)}
           {product.compareAtCents && <s className="ml-2 text-[13px] font-normal text-ink-3">{formatUSD(product.compareAtCents)}</s>}
         </p>
-        <p className="mt-1 min-h-[1.4em] text-[12px] font-medium text-ink-2">{product.warrantyName ?? ""}</p></div>
+        <p className={`mt-0.5 text-[12px] font-semibold ${product.available ? "text-ink-2" : "text-ink-3"}`}>{product.available ? t("inStock") : t("soldOut")}</p>
       </Link>
-      {quickAdd && (
-        <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[4/5] [&>*]:pointer-events-auto">
-          <QuickAdd
-            label={t("quickAdd", { name: product.name })}
-            addedLabel={t("added")}
-            line={{ variantId: product.defaultVariantId, productSlug: product.slug, categorySlug: product.categorySlug, name: product.name, variantTitle: null, priceCents: product.priceCents, image: product.image, hasWarranty: product.hasWarranty }}
-          />
-        </div>
-      )}
-      {!quickAdd && (product.available || !mode.canSell) && (
-        <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[4/5] [&>*]:pointer-events-auto">
-          <Link href={href} aria-label={`${mode.canSell ? t("chooseOption") : t("viewPiece")}: ${product.name}`}
-            className="press absolute bottom-2 right-2 z-[2] grid size-11 place-items-center rounded-full bg-surface text-ink shadow-[0_2px_8px_rgba(40,30,15,.14)]">
-            <ChevronRight aria-hidden="true" size={18} strokeWidth={1.75} />
-          </Link>
-        </div>
-      )}
     </article>
   );
 }

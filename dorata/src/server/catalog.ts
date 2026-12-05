@@ -3,9 +3,9 @@ import { cache } from "react";
 import { announcementSchema, type Announcement } from "@/lib/announcement";
 import { matchesSearch } from "@/lib/search";
 import { callPublicRpc, supabasePublicConfig } from "@/server/supabase/rpc";
-import { sbAddons, sbCategories, sbLegalPage, sbLegalPages, sbProducts, sbSettings, sbWarranties, sbCollections } from "@/server/supabase/store-repo";
+import { sbAddons, sbBanners, sbBestSellerIds, sbCategories, sbLegalPage, sbLegalPages, sbProducts, sbSettings, sbWarranties, sbCollections } from "@/server/supabase/store-repo";
 import { DEMO_CATEGORIES, DEMO_LEGAL, DEMO_PRODUCTS, DEMO_SETTINGS, DEMO_WARRANTIES, demoAnnouncement } from "@/server/demo/catalog";
-import type { StoreAddon, Category, LegalPage, LegalPageSummary, ProductCard, ProductDetail, ProductQuery, StoreSettings, WarrantyPolicy } from "@/server/types";
+import type { HomeBanner, StoreAddon, Category, LegalPage, LegalPageSummary, ProductCard, ProductDetail, ProductQuery, StoreSettings, WarrantyPolicy } from "@/server/types";
 
 /**
  * Repositorio de la tienda. Con Supabase configurado (NEXT_PUBLIC_SUPABASE_URL + clave publicable)
@@ -91,11 +91,18 @@ export async function listProducts(q: ProductQuery = {}): Promise<ProductCard[]>
   return list.map(toCard);
 }
 
+export const getBanners = cache(async (): Promise<HomeBanner[]> => (live() ? degrade("banners", sbBanners, []) : []));
+
 export async function getHome() {
   const all = await listProducts();
+  // Más vendidos: solo con ventas pagadas reales; sin ventas la sección no aparece.
+  const bestIds = live() ? await degrade("best_sellers", sbBestSellerIds, []) : [];
+  const byId = new Map(all.map((p) => [p.id, p]));
   return {
-    featured: all.filter((p) => p.isFeatured).slice(0, 4),
+    featured: all.filter((p) => p.isFeatured).slice(0, 8),
     newArrivals: (await listProducts({ filter: "new", sort: "new" })).slice(0, 8),
+    bestSellers: bestIds.map((id) => byId.get(id)).filter((p): p is ProductCard => !!p).slice(0, 8),
+    latest: all.slice().sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, 8),
     setProduct: all.find((p) => p.isSet) ?? null,
   };
 }
