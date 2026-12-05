@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { adminAction } from "@/server/admin/auth";
 import { refreshStore } from "@/server/admin/result";
+import { syncProductAfterSave } from "@/server/stripe-catalog";
 import { financeError, loadFinanceSettings, loadMarketRefs, loadPricingRows, rowPricingParams } from "@/server/admin/finance";
 import type { ActionResult } from "@/components/admin/forms";
 import { priceTiers, summarizeMarket, type TierKey } from "@/lib/pricing";
@@ -221,7 +222,7 @@ export async function recordPrice(variantId: string, choice: TierKey | "custom" 
   } });
   if (error) return fail(financeError(error.message));
   refresh(); revalidatePath("/admin/productos", "layout");
-  if (apply != null) refreshStore();
+  if (apply != null) { refreshStore(); await syncProductAfterSave(auth.sb, row.productId); }
   return { ok: true, message: apply != null
     ? `Precio aplicado: $${(apply / 100).toFixed(2)}.${apply < minimum ? " ⚠ Está por debajo de tu precio mínimo." : ""}`
     : "Cálculo guardado en el historial (el precio no cambió)." };

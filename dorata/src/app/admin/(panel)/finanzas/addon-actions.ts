@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { adminAction } from "@/server/admin/auth";
+import { syncAddonAfterSave } from "@/server/stripe-catalog";
 import type { ActionResult } from "@/components/admin/forms";
 
 const fail = (message: string, field?: string): ActionResult => ({ ok: false, message, field });
@@ -34,6 +35,7 @@ export async function saveAddon(_p: ActionResult, form: FormData): Promise<Actio
   } });
   if (error) return fail(error.message.includes("NOT_FOUND") ? "Ese extra ya no existe. Recarga la página." : "No se pudo guardar. Intenta de nuevo.");
   refresh();
+  await syncAddonAfterSave(auth.sb, d.id);
   return { ok: true, message: form.get("is_active") === "on" ? "Guardado. Ya se ofrece en el carrito." : "Guardado. Quedó oculta en el carrito." };
 }
 
@@ -48,6 +50,7 @@ export async function saveAddonPhoto(id: string, path: string): Promise<ActionRe
   const old = cur.image_path as string | null;
   if (old?.startsWith(`addons/${id}/`)) await auth.sb.storage.from("category-media").remove([old]);
   refresh();
+  await syncAddonAfterSave(auth.sb, id);
   return { ok: true, message: "Foto guardada." };
 }
 

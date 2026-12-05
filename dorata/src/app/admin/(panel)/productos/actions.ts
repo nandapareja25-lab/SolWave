@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { adminAction } from "@/server/admin/auth";
 import { refreshStore, toCents } from "@/server/admin/result";
+import { syncProductAfterSave } from "@/server/stripe-catalog";
 import { isValidSlug } from "@/lib/slug";
 
 export type ProductResult = { ok: boolean; message: string; id?: string } | null;
@@ -112,6 +113,7 @@ export async function saveProduct(input: ProductInput): Promise<ProductResult> {
     }
   }
   refreshStore(); revalidatePath("/admin/productos");
+  await syncProductAfterSave(auth.sb, id as string); // nombre, descripción, foto y precio → Stripe (si falla, queda para reintentar)
   const msg = d.status === "active" ? "Guardado y publicado. Se ve en la tienda en menos de un minuto." : d.status === "draft" ? "Guardado como borrador (no se ve en la tienda)." : "Guardado como archivado (no se ve en la tienda).";
   return { ok: true, message: msg, id: id as string };
 }
@@ -145,6 +147,7 @@ export async function registerMedia(input: z.infer<typeof mediaSchema>): Promise
   const { data, error } = await auth.sb.rpc("admin_register_media", { p: { ...p.data, width: String(p.data.width), height: String(p.data.height) } });
   if (error) return fail("No se pudo registrar la foto.");
   refreshStore();
+  await syncProductAfterSave(auth.sb, p.data.product_id);
   return { ok: true, message: "Foto agregada.", id: data as string };
 }
 
@@ -154,6 +157,7 @@ export async function reorderMedia(productId: string, ids: string[]): Promise<Pr
   const { error } = await auth.sb.rpc("admin_reorder_media", { p_product_id: productId, p_ids: ids });
   if (error) return fail("No se pudo cambiar el orden. Recarga la página.");
   refreshStore();
+  await syncProductAfterSave(auth.sb, productId); // la primera foto es la que se ve en Stripe
   return { ok: true, message: "Orden guardado." };
 }
 
@@ -175,5 +179,7 @@ export async function deleteMedia(id: string): Promise<ProductResult> {
   const paths = [...new Set([r.storage_path, ...Object.values(r.variants ?? {})])];
   await auth.sb.storage.from("product-media").remove(paths);
   refreshStore();
+  const owner = r.storage_path.split("/")[0] ?? "";
+  if (uuid.safeParse(owner).success) await syncProductAfterSave(auth.sb, owner);
   return { ok: true, message: "Foto eliminada." };
 }

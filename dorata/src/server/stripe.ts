@@ -16,7 +16,7 @@ export class StripeError extends Error {
   constructor(message: string, public status: number, public code: string | null) { super(message); }
 }
 
-async function stripe<T>(method: "GET" | "POST", path: string, params?: Record<string, unknown>, idempotencyKey?: string): Promise<T> {
+export async function stripe<T>(method: "GET" | "POST", path: string, params?: Record<string, unknown>, idempotencyKey?: string): Promise<T> {
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) throw new StripeError("STRIPE_NOT_CONFIGURED", 503, null);
   const body = params ? stripeForm(params) : undefined;

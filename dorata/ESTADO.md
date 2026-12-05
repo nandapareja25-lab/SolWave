@@ -1,5 +1,24 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
-Última actualización: 2026-12-05 | Fase actual: tienda ABIERTA en Catálogo (sin pagos) · Fase 1 publicada · siguiente: Fase 2 legales + entorno de pruebas
+Última actualización: 2026-12-05 (noche) | Fase actual: catálogo real publicado en modo Catálogo (sin cobros) · Stripe producción sincronizado · siguiente: aprobación del rediseño → publicar código
+▶ 5-dic (noche, sesión 2) — CATÁLOGO REAL EN PRODUCCIÓN (datos en Supabase; código nuevo SIN publicar en Cloudflare):
+  · Precios aprobados (MAXLO_precios_revisados.xlsx, columna Recomendado) en 31 SKU + historial (migr. 42 variant_price_history).
+  · 4 sets recombinados (6411-7358, 6419-6452, 6419-6443, 6410-6323) con costo = suma de piezas; 7358 venía del viejo 6419-7358.
+    ⚠ División provisional del set comprado 6410-6443: cadena 6410 = 40.000 COP, dije 6443 = 9.999,99 COP (confirmar con D'Lujo).
+  · 7 pulseras artesanales como BORRADOR con receta pendiente, existencias 0, garantía 4 años (ball_beads_4y).
+  · Fotos reales: 61 fotos en 26 productos (principal + secundarias, WebP 400/800/1600) por el flujo real del panel.
+    Dudosas para la dueña: docs/capturas/fotos/fotos-dudosas.jpg (7262/7137, 7272/7273, verde redondo, trébol y San Benito puestos).
+    Sin foto: 7266 (flor cristal rondel), 7262, 7137, 7272, 7273 → siguen en borrador.
+  · Publicadas 26 piezas (15 cadenas con dije + 10 aretes + denario 7279), garantía 1 año. Tienda sigue en modo Catálogo: can_sell=false.
+    No publicados: 7286 (dije reservado para regalar), 7280 (archivada), cadenas/dijes sueltos, pulseras artesanales.
+  · Stripe PRODUCCIÓN (acct MAFER STUDIO LLC, livemode=true, la clave del formulario seguro es LIVE): migr. 43 stripe_products +
+    stripe_prices; src/server/stripe-catalog.ts (id fijo maxlo_<uuid>, lookup_key por variante, precio nuevo + desactivar el viejo,
+    archivar si se despublica, solo corre contra la base de producción). Panel › Configuración › Stripe (estado, IDs, último sync,
+    error, Reintentar, Sincronizar todo). Autosync al guardar producto/fotos/precio/bolsa. 27 productos + 27 precios creados,
+    2.ª corrida 27 «al día», 0 duplicados. Bolsa de regalo sin foto (la anterior tenía logo viejo). Cero cargos.
+  · NO PUBLICADO el código (rediseño 7e0857a + panel Stripe + historial) porque el rediseño espera aprobación de capturas
+    (docs/capturas/rediseno/). Antes de publicar: aplicar migr. 41 en prod.
+  Bloqueantes de cobro real: impuestos (tax_mode=undecided → decisión de la dueña), legales sin aprobar, envíos (shipping_ready=false),
+  modo tienda Catálogo. Cambio de precio en vivo aún no probado contra Stripe (no se alteraron precios aprobados; cubierto por pruebas).
 ▶ 5-dic (cierre) — PUBLICADO (build 6422cfb6, commit ae5d2a2), verificado en maxlojewelry.com iPhone+escritorio, 0 errores:
   · Contabilidad doble partida (migr. 36-37): Finanzas › Contabilidad con pestañas Estados (resultados, balance «Cuadra»,
     comprobación) · Diario · Asientos manuales (plantillas aporte/retiro/LLC/Stripe/impuesto) · Conciliación · Regalos

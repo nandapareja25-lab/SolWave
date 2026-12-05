@@ -9,6 +9,7 @@ const TABS = [
   { href: "/admin/configuracion/banner", label: "Barra de anuncios" },
   { href: "/admin/configuracion/envios", label: "Envíos" },
   { href: "/admin/configuracion/garantias", label: "Garantías" },
+  { href: "/admin/configuracion/stripe", label: "Stripe" },
   { href: "/admin/configuracion/legal", label: "Legal y privacidad" },
 ];
 
