@@ -19,6 +19,14 @@ Dueña:
     Sin foto de cadena: 6411-7248, 6411-7358, 6410-6323.
 Agente (cuando 1–3 estén): verificar secretos por nombre, correr sincronización desde el servidor, cambiar modo tienda a venta,
  revisar /pedido/gracias con el primer pedido real. Sin Sandbox ni compras de prueba (orden de la dueña).
+▶ 5-dic (sesión 9) — PULSERAS ARTESANALES (módulo de recetas existente, sin duplicar):
+  · ART-7347 (borrador existente) → «Pulsera corona con balines y neopreno negro» (se quitó «Rolex»: marca registrada).
+    Precio $69.99 (historial guardado) · garantía ball_beads_4y · fichas ES/EN. Deploy de botones/bolsa verificado en vivo.
+  · Costos registrados: herraje 7347 $11.6176 (stock 1) · 16×balín liso 4 mm 6370 $0.35294 · 8×diamantado 5 mm 7494
+    $0.485294 · 8×neopreno negro 6 mm 6628 $0.044118 → $21.50 sin hilo. Hilo nylon negro: rollo $5.30 SIN rendimiento
+    (cm por rollo) → la receta no se puede guardar (MATERIAL_YIELD_PENDING). Falta de la dueña: cm por pulsera y cm por rollo.
+  · Después: guardar receta → Fabricar 1 (solo hay 1 herraje) → fotos → publicar (sincroniza Stripe si STRIPE_SECRET_KEY
+    está en Cloudflare; si no, el agente sincroniza). Pulsera rosada Guadalupe: esperar materiales y precio.
 ▶ 5-dic (sesión 7) — AUDITORÍA DE GALERÍAS (97 fotos, 26 productos, revisadas una por una) — corregido en producción:
   · 7287 trébol Clover: quitadas 2 fotos de una flor de 6 cristales con centro abierto → movidas a 7266 «flor cristal rondel 0,6 cm»
     (borrador, sin publicar; foto en docs/capturas/fotos/7266-flor-cristal-rondel.jpg, falta OK de la dueña para publicarlo).
