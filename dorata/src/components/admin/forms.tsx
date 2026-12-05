@@ -62,7 +62,7 @@ export function ActionForm({ action, children, submitLabel = "Guardar", classNam
           {submitLabel}
         </button>
         {shown ? (
-          <p ref={msgRef} tabIndex={-1} role={shown.ok ? "status" : "alert"} className={`fade-in text-[14px] outline-none ${shown.ok ? "text-success" : "text-danger"}`}>
+          <p ref={msgRef} tabIndex={-1} role={shown.ok ? "status" : "alert"} className={`fade-in text-[14px] outline-none ${shown.ok ? "shine text-success" : "text-danger"}`}>
             {shown.message}
           </p>
         ) : dirty && <span className="fade-in text-[13px] text-gold-deep">Cambios sin guardar</span>}
