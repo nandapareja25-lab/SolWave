@@ -161,3 +161,55 @@ export async function addNote(_p: ActionResult, form: FormData): Promise<ActionR
   if (error) return fail("Escribe la nota (máximo 1000 caracteres).");
   refresh(o.data); return done("Nota guardada.");
 }
+
+// ---------- Certificados físicos (registro de entrega) ----------
+export async function issueCertificates(_p: ActionResult, form: FormData): Promise<ActionResult> {
+  const auth = await adminAction("staff"); if (!auth.ok) return fail(auth.error);
+  const id = z.string().uuid().safeParse(form.get("order_id"));
+  if (!id.success) return fail("Pedido no válido.");
+  const { data, error } = await auth.sb.rpc("issue_certificates", { p_order_id: id.data });
+  if (error) return fail(error.message.includes("ALREADY_ISSUED") ? "Los certificados de este pedido ya están registrados." : error.message.includes("NOT_PAID") ? "Solo se registran certificados de pedidos pagados." : msg(error));
+  refresh(id.data);
+  return done(`${data === 1 ? "1 tarjeta registrada" : `${data} tarjetas registradas`}. Escribe el código de cada una en la tarjeta física.`);
+}
+
+// ---------- Cambios y devoluciones ----------
+const RETURN_ERR: Record<string, string> = {
+  NOT_PAID: "Solo pedidos pagados pueden tener cambios o devoluciones.",
+  NOT_FOUND: "No encontramos esa pieza en el pedido.",
+  INVALID_TRANSITION: "Ese paso ya no aplica a la solicitud. Recarga la página.",
+  REASON_REQUIRED: "Escribe el motivo del rechazo.",
+};
+const returnMsg = (e: { message: string }) => { const k = Object.keys(RETURN_ERR).find((c) => e.message.includes(c)); return k ? RETURN_ERR[k]! : msg(e); };
+
+export async function createReturn(_p: ActionResult, form: FormData): Promise<ActionResult> {
+  const auth = await adminAction("staff"); if (!auth.ok) return fail(auth.error);
+  const d = z.object({
+    order_id: z.string().uuid(),
+    order_item_id: z.string().uuid().or(z.literal("")),
+    kind: z.enum(["exchange", "return"]),
+    cause: z.enum(["change_of_mind", "store_error", "defective"]),
+    reason: z.string().trim().min(3, "Escribe qué pidió la clienta.").max(1000),
+  }).safeParse({ order_item_id: "", ...Object.fromEntries(form) });
+  if (!d.success) return fail(d.error.issues[0]?.message ?? "Revisa los datos.");
+  const { error } = await auth.sb.rpc("admin_create_return", {
+    p_order_id: d.data.order_id, p_order_item_id: d.data.order_item_id || null, p_kind: d.data.kind, p_cause: d.data.cause, p_reason: d.data.reason,
+  });
+  if (error) return fail(returnMsg(error));
+  refresh(d.data.order_id);
+  return done("Solicitud registrada. Revisa abajo si está dentro de los 14 días y si la pieza aplica.");
+}
+
+export async function updateReturn(_p: ActionResult, form: FormData): Promise<ActionResult> {
+  const auth = await adminAction("staff"); if (!auth.ok) return fail(auth.error);
+  const d = z.object({
+    order_id: z.string().uuid(), return_id: z.string().uuid(),
+    status: z.enum(["approved", "rejected", "received", "refunded", "exchanged", "closed"]),
+    notes: z.string().trim().max(1000), refund_id: z.string().uuid().or(z.literal("")),
+  }).safeParse({ notes: "", refund_id: "", ...Object.fromEntries(form) });
+  if (!d.success) return fail("Elige el siguiente paso.");
+  const { error } = await auth.sb.rpc("admin_update_return", { p_id: d.data.return_id, p_status: d.data.status, p_notes: d.data.notes, p_refund_id: d.data.refund_id || null });
+  if (error) return fail(returnMsg(error));
+  refresh(d.data.order_id);
+  return done("Solicitud actualizada.");
+}

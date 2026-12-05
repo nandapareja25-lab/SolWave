@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Plus } from "lucide-react";
+import { ChevronRight, Camera, Plus } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
 import { PageHeader, btnPrimary } from "@/components/admin/ui";
 import { formatUSD } from "@/lib/money";
@@ -10,7 +10,7 @@ export const metadata = { title: "Descuentos" };
 export default async function DiscountsPage() {
   const { sb } = await requireAdmin("admin");
   const [{ data: rows }, { data: s }] = await Promise.all([
-    sb.from("discounts").select("id,code,description,type,percent_off,amount_off_cents,scope,min_subtotal_cents,starts_at,ends_at,usage_limit,times_used,first_order_only,is_active").order("created_at", { ascending: false }),
+    sb.from("discounts").select("id,code,description,type,percent_off,amount_off_cents,scope,min_subtotal_cents,starts_at,ends_at,usage_limit,times_used,first_order_only,is_active").is("campaign", null).order("created_at", { ascending: false }),
     sb.from("store_settings").select("timezone").eq("id", 1).single(),
   ]);
   const tz = s?.timezone ?? "America/New_York";
@@ -30,7 +30,15 @@ export default async function DiscountsPage() {
     <div>
       <PageHeader title="Descuentos" description="Códigos que tus clientas escriben al pagar. Empiezan inactivos: actívalos cuando quieras usarlos."
         actions={<Link href="/admin/descuentos/nuevo" className={`${btnPrimary} w-full sm:w-auto`}><Plus aria-hidden="true" size={16} />Nuevo código</Link>} />
-      <div role="note" className="mb-4 rounded-[4px] border border-gold/50 bg-gold/10 p-3 text-[13px]">Los códigos se aplicarán en el pago cuando conectemos Stripe (siguiente fase). Puedes dejarlos preparados desde ya.</div>
+      <Link href="/admin/descuentos/instagram" className="rise mb-4 flex items-center gap-3 rounded-[4px] border border-line bg-surface p-3 hover:bg-ivory">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-gold/15 text-gold-deep"><Camera aria-hidden="true" size={20} /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold">Promoción Instagram</span>
+          <span className="block truncate text-[13px] text-ink-2">Códigos individuales del 10 % por publicar con MAXLO · resultados de la campaña</span>
+        </span>
+        <ChevronRight aria-hidden="true" size={18} className="shrink-0 text-ink-3" />
+      </Link>
+      <p role="note" className="mb-4 text-[13px] text-ink-2">Los códigos se aplican en el pago con Stripe cuando abras la tienda. Uno por compra: no se acumulan.</p>
       {list.length === 0 ? (
         <div className="filete-doble rounded-[4px] border border-line bg-surface p-6 text-center">
           <p className="font-display text-[22px]">Sin códigos de descuento</p>

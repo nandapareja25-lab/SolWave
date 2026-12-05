@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, ArrowLeft, CheckCircle2, ExternalLink, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Award, CheckCircle2, ExternalLink, RotateCcw, ShieldCheck } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
-import { Card, PageHeader, helpCls, inputCls, labelCls } from "@/components/admin/ui";
+import { Card, PageHeader, areaCls, helpCls, inputCls, labelCls } from "@/components/admin/ui";
 import { ActionForm } from "@/components/admin/forms";
 import { formatUSD } from "@/lib/money";
 import { CHANNEL_LABEL, PAYMENT_LABEL, STATUS_LABEL, orderActions, type Channel, type OrderStatus, type PaymentStatus } from "@/lib/orders";
-import { addNote, cancelOrder, markPaid, packOrder, refundOrder, setStatus, shipOrder } from "../actions";
+import { RETURN_CAUSE_LABEL, RETURN_KIND_LABEL, RETURN_STATUS_LABEL, fmtDay, returnNextSteps, type ReturnCause, type ReturnKind, type ReturnStatus } from "@/lib/after-sale";
+import { addNote, cancelOrder, createReturn, issueCertificates, markPaid, packOrder, refundOrder, setStatus, shipOrder, updateReturn } from "../actions";
 
 export const metadata = { title: "Pedido" };
 
@@ -16,8 +17,10 @@ type Order = {
   discount_cents: number; shipping_cents: number; tax_cents: number; total_cents: number; refunded_cents: number; discount_code: string | null;
   shipping_method_name: string | null; payment_provider: "stripe" | "manual"; payment_method_label: string | null; customer_note: string | null;
   needs_attention: boolean; attention_reason: string | null; placed_at: string; packaged_at: string | null; warranty_reserve_cents: number;
-  restocked_at: string | null;
+  restocked_at: string | null; delivered_at: string | null;
 };
+type Ret = { id: string; request_number: number; order_item_id: string | null; kind: ReturnKind; cause: ReturnCause; reason: string; status: ReturnStatus;
+  within_window: boolean | null; excluded_item: boolean; customer_pays_return: boolean; decision_notes: string | null; refund_due_on: string | null; created_at: string };
 type Item = { id: string; product_name: string; variant_title: string | null; sku: string; quantity: number; unit_price_cents: number;
   discount_cents: number; line_total_cents: number; warranty_months: number; warranty_ends_on: string | null };
 type Event = { id: number; type: string; message: string | null; created_at: string; to_status: OrderStatus | null };
@@ -30,12 +33,15 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const { id } = await params;
   const { nuevo } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const [{ data: o }, { data: items }, { data: events }, { data: ships }, { data: types }] = await Promise.all([
-    sb.from("orders").select("id,order_number,channel,status,payment_status,customer_name,email,phone_e164,shipping_address,subtotal_cents,discount_cents,shipping_cents,tax_cents,total_cents,refunded_cents,discount_code,shipping_method_name,payment_provider,payment_method_label,customer_note,needs_attention,attention_reason,placed_at,packaged_at,warranty_reserve_cents,restocked_at").eq("id", id).maybeSingle(),
+  const [{ data: o }, { data: items }, { data: events }, { data: ships }, { data: types }, { data: certs }, { data: rets }, { data: refunds }] = await Promise.all([
+    sb.from("orders").select("id,order_number,channel,status,payment_status,customer_name,email,phone_e164,shipping_address,subtotal_cents,discount_cents,shipping_cents,tax_cents,total_cents,refunded_cents,discount_code,shipping_method_name,payment_provider,payment_method_label,customer_note,needs_attention,attention_reason,placed_at,packaged_at,warranty_reserve_cents,restocked_at,delivered_at").eq("id", id).maybeSingle(),
     sb.from("order_items").select("id,product_name,variant_title,sku,quantity,unit_price_cents,discount_cents,line_total_cents,warranty_months,warranty_ends_on").eq("order_id", id).order("created_at"),
     sb.from("order_events").select("id,type,message,created_at,to_status").eq("order_id", id).order("created_at", { ascending: false }),
     sb.from("shipments").select("carrier,tracking_number,tracking_url,label_cost_cents,shipped_at").eq("order_id", id),
     sb.from("packaging_types").select("id,name").order("name"),
+    sb.from("authenticity_certificates").select("id,sequence,public_code,issued_on,certificate_items(id)").eq("order_id", id).order("sequence"),
+    sb.from("return_requests").select("id,request_number,order_item_id,kind,cause,reason,status,within_window,excluded_item,customer_pays_return,decision_notes,refund_due_on,created_at").eq("order_id", id).order("created_at", { ascending: false }),
+    sb.from("refunds").select("id,amount_cents,created_at").eq("order_id", id).order("created_at", { ascending: false }),
   ]);
   if (!o) notFound();
   const order = o as Order;
@@ -43,6 +49,9 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const admin = role !== "staff";
   const lines = (items ?? []) as Item[];
   const hidden = <input type="hidden" name="order_id" value={order.id} />;
+  const paid = order.payment_status === "paid" || order.payment_status === "partially_refunded";
+  const returns = (rets ?? []) as Ret[];
+  const itemName = (iid: string | null) => { const l = lines.find((x) => x.id === iid); return l ? `${l.product_name}${l.variant_title ? ` · ${l.variant_title}` : ""}` : "Todo el pedido"; };
 
   return (
     <>
@@ -186,6 +195,86 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
                   )}
                 </ActionForm>
               )}
+            </Card>
+          )}
+
+          {paid && (
+            <Card title="Certificados físicos" collapsible defaultOpen={(certs ?? []).length === 0}
+              summary={(certs ?? []).length ? `${(certs ?? []).length} ${(certs ?? []).length === 1 ? "tarjeta registrada" : "tarjetas registradas"}` : "Aún sin registrar"}>
+              {(certs ?? []).length === 0 ? (
+                <ActionForm action={issueCertificates} submitLabel="Registrar certificados entregados">
+                  {hidden}
+                  <p className="text-[14px]">Registra las tarjetas que van en la caja (hasta 3 joyas por tarjeta). Cada una recibe un código para escribirlo en la tarjeta física. Se hace una sola vez.</p>
+                </ActionForm>
+              ) : (
+                <ul className="grid gap-2">
+                  {(certs ?? []).map((c) => (
+                    <li key={c.id} className="flex items-center justify-between gap-3 rounded-[4px] border border-line px-3 py-2">
+                      <span className="flex items-center gap-2 text-[14px] font-semibold tracking-[.06em] tabular"><Award aria-hidden="true" size={16} className="text-gold-deep" />{c.public_code}</span>
+                      <span className="text-[12px] text-ink-2">{c.certificate_items.length} {c.certificate_items.length === 1 ? "joya" : "joyas"} · {fmtDay(c.issued_on)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          )}
+
+          {paid && (
+            <Card title="Cambios y devoluciones" collapsible defaultOpen={returns.some((r) => returnNextSteps(r).length > 0)}
+              summary={returns.length ? `${returns.length} ${returns.length === 1 ? "solicitud" : "solicitudes"}` : "14 días desde que la clienta recibe el pedido"}>
+              <div className="grid gap-4">
+                {returns.map((r) => {
+                  const next = returnNextSteps(r);
+                  return (
+                    <div key={r.id} className="rounded-[4px] border border-line p-3">
+                      <p className="flex items-center gap-2 text-[15px] font-semibold"><RotateCcw aria-hidden="true" size={16} className="text-gold-deep" /> {RETURN_KIND_LABEL[r.kind]} #{r.request_number} · {RETURN_STATUS_LABEL[r.status]}</p>
+                      <p className="mt-1 text-[13px] text-ink-2">{itemName(r.order_item_id)} · {RETURN_CAUSE_LABEL[r.cause]} · {fmtDay(r.created_at)}</p>
+                      <p className="mt-1 text-[14px]">{r.reason}</p>
+                      <ul className="mt-2 grid gap-1 text-[13px]">
+                        <li className={r.within_window === false ? "text-danger" : "text-ink-2"}>{r.within_window === null ? "Sin fecha de entrega registrada: revisa a mano los 14 días." : r.within_window ? "Dentro de los 14 días." : "Fuera de los 14 días."}</li>
+                        {r.excluded_item && r.cause === "change_of_mind" && <li className="text-danger">Aretes/topitos: no aplica por cambio de opinión (solo por defecto o error).</li>}
+                        <li className="text-ink-2">Envío de devolución: {r.customer_pays_return ? "lo paga la clienta" : "lo paga MAXLO"}.</li>
+                        {r.refund_due_on && <li className="font-semibold">Reembolsar a más tardar el {fmtDay(r.refund_due_on)}.</li>}
+                        {r.decision_notes && <li>Nota: {r.decision_notes}</li>}
+                      </ul>
+                      {next.length > 0 && (
+                        <div className="mt-3 border-t border-line pt-3">
+                          <ActionForm action={updateReturn} submitLabel="Actualizar">
+                            {hidden}<input type="hidden" name="return_id" value={r.id} />
+                            <label className={labelCls}>Siguiente paso
+                              <select name="status" className={inputCls}>{next.map((s) => <option key={s} value={s}>{RETURN_STATUS_LABEL[s]}</option>)}</select>
+                            </label>
+                            {next.includes("refunded") && (refunds ?? []).length > 0 && (
+                              <label className={labelCls}>Reembolso hecho (en «Reembolsar»)
+                                <select name="refund_id" className={inputCls}><option value="">Elegir…</option>{(refunds ?? []).map((f) => <option key={f.id} value={f.id}>{formatUSD(f.amount_cents)} · {fmtDay(f.created_at)}</option>)}</select>
+                              </label>
+                            )}
+                            {next.includes("refunded") && <p className={helpCls}>Primero haz el reembolso con «Reembolsar» y luego márcala como reembolsada.</p>}
+                            <label className={labelCls}>Nota (obligatoria si se rechaza)<input name="notes" maxLength={1000} className={inputCls} /></label>
+                          </ActionForm>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+                <details className="group">
+                  <summary className="press inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-[14px] font-semibold underline underline-offset-4 [&::-webkit-details-marker]:hidden">Registrar una solicitud</summary>
+                  <div className="mt-3">
+                    <ActionForm action={createReturn} submitLabel="Registrar solicitud">
+                      {hidden}
+                      {!order.delivered_at && <p className={helpCls}>El pedido no está marcado como entregado: los 14 días se cuentan desde la entrega.</p>}
+                      <label className={labelCls}>Pieza
+                        <select name="order_item_id" className={inputCls}><option value="">Todo el pedido</option>{lines.map((l) => <option key={l.id} value={l.id}>{l.product_name}{l.variant_title ? ` · ${l.variant_title}` : ""}</option>)}</select>
+                      </label>
+                      <div className="grid grid-cols-2 gap-3">
+                        <label className={labelCls}>Tipo<select name="kind" className={inputCls}><option value="exchange">Cambio</option><option value="return">Devolución</option></select></label>
+                        <label className={labelCls}>Causa<select name="cause" className={inputCls}>{(Object.keys(RETURN_CAUSE_LABEL) as ReturnCause[]).map((c) => <option key={c} value={c}>{RETURN_CAUSE_LABEL[c]}</option>)}</select></label>
+                      </div>
+                      <label className={labelCls}>Qué pidió la clienta<textarea name="reason" rows={2} maxLength={1000} required className={areaCls} /></label>
+                    </ActionForm>
+                  </div>
+                </details>
+              </div>
             </Card>
           )}
         </div>

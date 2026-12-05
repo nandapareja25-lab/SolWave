@@ -24,6 +24,11 @@ export function addBusinessDays(from: string, days: number): string {
 export const CLAIM_RESPONSE_DAYS = 2;
 export const CLAIM_RESOLUTION_DAYS = 15;
 
+/** Estados como los ve el equipo (la clienta ve CLAIM_STATUS_LABEL). */
+export const ADMIN_CLAIM_STATUS: Record<ClaimStatus, string> = {
+  submitted: "Nuevo", in_review: "En revisión", approved: "Aprobado", rejected: "Rechazado", resolved: "Resuelto",
+};
+
 export type DeadlineTone = "ok" | "soon" | "late" | "done";
 export type Deadline = { label: string; due: string; tone: DeadlineTone };
 
