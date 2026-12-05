@@ -143,3 +143,17 @@ Ninguna página se borra ni se fusiona.
 - Resend: gratis hasta 3.000 correos/mes (100/día). Email Routing y Google Analytics: gratis.
 - Etiquetas USPS: costo por envío. Comprarlas en USPS Click-N-Ship no tiene costo extra; integrarlas automáticamente (Shippo/EasyPost) sí cobra por etiqueta → no se hace sin tu permiso.
 - Responder como hola@: opción gratuita elegida (Gmail «Enviar como» + SMTP de Resend). Buzones pagados: no.
+
+
+## Identidad visual rosa B+C — DECISIÓN VIGENTE (5-dic-2026, aprobada por la dueña)
+- Reemplaza a B2 «Noche dorada». Detalle completo en `FICHA-ARTE.md` (sección superior).
+- Blanco predominante, rosa pastel #F9BBD5 como color de marca, rosa claro #FDE7EF en superficies, negro #111111 en textos y
+  botón principal, dorado #D99B12 SOLO en detalles. Un único marco dorado (bloque de garantía). Ondas y corazones con medida.
+- Logo oficial nuevo, usado tal cual (sin redibujar ni recolorear). El logo dorado anterior se eliminó.
+- Panel: misma paleta, limpio y sin adornos. Correos: misma paleta + logo. Stripe: colores en la configuración de la cuenta (F3).
+- Aplica a español e inglés (inglés aún no activado: se verá igual al activarlo).
+- NO se publica en producción hasta que la dueña revise el resultado final.
+
+## Entorno de pruebas — DECISIÓN VIGENTE (5-dic-2026)
+- Proyecto Supabase gratuito independiente «maxlo-pruebas» con datos ficticios. Nada de pruebas en producción.
+- Sin claves reales de Stripe (solo modo prueba) ni de correo; direcciones @example.com. Ver `supabase/test-env/README.md`.

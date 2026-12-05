@@ -1,9 +1,15 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
 Última actualización: 2026-12-05 | Fase actual: tienda ABIERTA en Catálogo (sin pagos) · Fase 1 publicada · siguiente: Fase 2 legales + entorno de pruebas
-▶ CHECKPOINT (5-dic, tarde): aplicando identidad ROSA B+C aprobada (FICHA-ARTE.md) — SOLO EN LOCAL, NO publicar hasta
-que la dueña revise. Logo nuevo oficial en public/brand (original en docs/marca). Tokens en globals.css. Inicio/tienda listos;
-faltan ficha de producto, carrito, mi pedido, correos (lib/brand.ts), Stripe branding, panel, revisor-visual. Proyecto de
-pruebas CREADO: maxlo-pruebas (Supabase dedxtahpsnpdttvumnww, gratis, vacío) → siguiente: migraciones + datos ficticios.
+▶ IDENTIDAD ROSA B+C APLICADA EN LOCAL (5-dic) — NO PUBLICADA: espera revisión de la dueña. Commits 29e5c89 + 8e6b723.
+  Logo oficial nuevo (public/brand, original docs/marca) · tokens globals.css · src/lib/brand.ts (correos) · logo PNG para correos.
+  Capturas: docs/capturas/rosa-aplicado/. Revisor-visual ronda 3: inicio 31/40·15/20 (copy 15/20), ficha 31/40·15/20 — NO llega
+  al umbral 36/16. ⚠ Techo: faltan FOTOS REALES (ilustraciones de demo), WhatsApp de la dueña y certificado físico.
+  Stripe Checkout: la API usada (2024-06-20) no permite colores por sesión → se configura en Stripe › Settings › Branding de la
+  cuenta nueva (F3): fondo #FFFFFF, botón #111111, acento #F9BBD5, logo maxlo-logo-720.webp.
+  Panel: misma paleta, sin adornos; .filete-doble retirado en todo el sitio.
+▶ ENTORNO DE PRUEBAS LISTO: maxlo-pruebas (dedxtahpsnpdttvumnww) con 30 migraciones + seed + supabase/test-env/seed-pruebas.sql
+  (ficticio). Separación documentada en supabase/test-env/README.md. Tienda local apuntando a pruebas: OK (NODE_USE_ENV_PROXY=1).
+  Siguiente: cuenta admin de pruebas con MFA para recorrer el panel (pedidos, garantías, devoluciones, cupones, finanzas) con capturas.
 
 Plan aprobado el 5-dic: todas las decisiones están en **docs/09-DECISIONES-Y-PLAN-5DIC.md** (cosa juzgada, no volver a preguntar).
 FASE 1 HECHA (5-dic) — migraciones 29 y 30 aplicadas en Supabase; 82 pruebas SQL + 93 unitarias:
