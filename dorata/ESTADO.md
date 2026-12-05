@@ -19,6 +19,14 @@ Dueña:
     Sin foto de cadena: 6411-7248, 6411-7358, 6410-6323.
 Agente (cuando 1–3 estén): verificar secretos por nombre, correr sincronización desde el servidor, cambiar modo tienda a venta,
  revisar /pedido/gracias con el primer pedido real. Sin Sandbox ni compras de prueba (orden de la dueña).
+▶ 5-dic (sesión 11): ART-7347 FABRICADA ×1 (admin_fabricate, materiales descontados: herraje 7347 queda 0; stock pulsera 1;
+  receta conservada). Sigue borrador hasta fotos. Webhook live we_1UjQ… habilitado + STRIPE_WEBHOOK_SECRET en Cloudflare ✓.
+  Claves: guiar a la dueña UNA POR UNA en Cloudflare (orden: STRIPE_SECRET_KEY → SUPABASE_SECRET_KEY → RESEND_API_KEY+EMAIL_FROM).
+  Dueña: SIN Sandbox ni compras de prueba (definitivo). Envíos: USPS Ground Advantage CALCULADO (no tarifa fija) + gratis ≥$100
+  tras descuentos + recogida local → requiere API gratuita de USPS (developers.usps.com) + ZIP de origen + peso del paquete;
+  recogida local: tipo nuevo (no existe). Legales: nombre MAFER STUDIO LLC / marca MAXLO e IG 10% próxima compra ya en borradores;
+  faltan dirección registrada, dirección de devoluciones, garantía al regalo, vigencia del código IG, correo hola@ existe?
+  Guadalupe rosada tejida = borrador ART-7472 ($89.99 NO aprobado; solo herraje mini 7472 en receta): faltan materiales y precio.
 ▶ 5-dic (sesión 10): últimos botones ovalados → 8px (contacto, verificar, banner CTA 6px, menú; panel: btnPrimary/btnSecondary
   rosado/contorno en todo el admin). Amazon 28-nov YA estaban (112-2721188 $47.61 · 112-1738553 $91.69): no se duplicaron.
   Pedido 2 tiene 24 cajas blancas $26.55 + 50 bolsas rosadas $25.23 (= «pendientes de clasificación» $51.79 ±1¢) y
