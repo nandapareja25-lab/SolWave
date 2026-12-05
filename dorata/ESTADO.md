@@ -10,7 +10,9 @@
     baja de correos y correos (migr. 38 locale) en inglés. Legales y políticas de garantía siguen solo en ES (sin cambios
     legales). Productos: textos EN por producto en Panel › Productos › «En inglés» (migr. 39); sin traducción sale ES.
   · Correos listan la bolsa de regalo. Admin QA solo en base de PRUEBAS (qa-admin@dorata.test, secretos en scratchpad).
-  Siguiente: panel de la bolsa de regalo (precio/foto/costo/stock) + bolsas en detalle de pedido; hreflang /en.
+  · Panel de la bolsa (Finanzas › Empaques, build 6af2c85c): precio, foto, textos ES/EN, ofrecer sí/no, costo $0.76,
+    existencias (48–50 u), ganancia por bolsa y vendidas; bolsas visibles en el detalle del pedido.
+  Siguiente: hreflang /en y sitemap en inglés; pulido de textos.
   Bloqueantes: ZIP de fotos · clave Stripe sk_test (Sandbox) · aprobación de legales · textos EN de cada producto.
 ▶ IDENTIDAD ROSA B+C APLICADA EN LOCAL (5-dic) — NO PUBLICADA: espera revisión de la dueña. Commits 29e5c89 + 8e6b723.
   Logo oficial nuevo (public/brand, original docs/marca) · tokens globals.css · src/lib/brand.ts (correos) · logo PNG para correos.
