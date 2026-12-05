@@ -48,7 +48,7 @@ export function AddToCart({ product, labels, canSell }: {
         </fieldset>
       )}
 
-      <p className="tabular mt-6 text-[24px] font-semibold">
+      <p className="tabular mt-6 text-[24px] font-extrabold">
         {formatUSD(v.priceCents)}
         {v.compareAtCents && <s className="ml-2 text-[15px] font-normal text-ink-3">{formatUSD(v.compareAtCents)}</s>}
       </p>

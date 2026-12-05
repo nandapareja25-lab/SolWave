@@ -77,8 +77,8 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
         <div className="relative">
           <ProductGallery images={p.images} label={t("photos")} />
           <div className="absolute left-4 top-4 z-[2] flex gap-1">
-            {p.isNew && <span className="rounded-[16px] bg-surface px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em]">{t("new")}</span>}
-            {pct && <span className="rounded-[16px] bg-ink px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em] text-on-ink">{t("save", { percent: pct })}</span>}
+            {p.isNew && <span className="rounded-full bg-surface px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em]">{t("new")}</span>}
+            {pct && <span className="rounded-full bg-ink px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em] text-on-ink">{t("save", { percent: pct })}</span>}
           </div>
         </div>
 
@@ -111,7 +111,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             </a>
           )}
           {ask && (
-            <a href={ask} target="_blank" rel="noopener noreferrer" className="press mt-3 flex h-12 items-center justify-center gap-2 rounded-full border border-ink text-[15px] font-semibold">
+            <a href={ask} target="_blank" rel="noopener noreferrer" className="press mt-3 flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-ink text-[15px] font-semibold">
               <MessageCircle aria-hidden="true" size={18} strokeWidth={1.5} /> {t("askWhatsapp")}
             </a>
           )}

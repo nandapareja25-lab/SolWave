@@ -74,7 +74,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     {t("heroCtaSoon")} <ArrowRight aria-hidden="true" size={18} />
                   </a>
                   {home.featured.length > 0 && (
-                    <Link href="/tienda" className="press flex h-[52px] items-center justify-center rounded-full border-[1.5px] border-pink px-8 text-[15px] font-semibold text-ink hover:bg-pink-soft">
+                    <Link href="/tienda" className="press flex h-[52px] items-center justify-center rounded-full border-[1.5px] border-ink px-8 text-[15px] font-semibold text-ink hover:bg-pink-soft">
                       {t("heroCtaBrowse")}
                     </Link>
                   )}
@@ -100,7 +100,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <span className="grid size-[76px] place-items-center rounded-full p-[3px] ring-[1.5px] ring-pink transition-[box-shadow] duration-200 [box-shadow:0_0_0_4px_var(--ivory),0_0_0_5px_var(--line)] group-hover:[box-shadow:0_0_0_4px_var(--ivory),0_0_0_5px_var(--pink)]">
                   <ProductImage image={c.image} className="size-full rounded-full" />
                 </span>
-                <span className="line-clamp-2 font-display text-[13px] font-medium leading-[1.3] text-ink-2 group-hover:text-ink">{c.name}</span>
+                <span className="line-clamp-2 font-display text-[14px] leading-[1.3] text-ink">{c.name}</span>
               </Link>
             </li>
           ))}
@@ -219,12 +219,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <p className="mt-2 text-[14px] text-ink-2">{t("socialBody")}{settings.socialHandle ? <> <strong className="font-semibold text-ink">{settings.socialHandle}</strong></> : null}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-2">
               {settings.social.instagram && (
-                <a href={settings.social.instagram} target="_blank" rel="noopener noreferrer" className="press flex h-12 items-center justify-center gap-2 rounded-full border border-ink px-6 text-[14px] font-semibold text-ink hover:bg-ink hover:text-on-ink">
+                <a href={settings.social.instagram} target="_blank" rel="noopener noreferrer" className="press flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-ink px-6 text-[14px] font-semibold text-ink hover:bg-ink hover:text-on-ink">
                   <Instagram aria-hidden="true" size={18} strokeWidth={1.5} /> Instagram
                 </a>
               )}
               {settings.social.tiktok && (
-                <a href={settings.social.tiktok} target="_blank" rel="noopener noreferrer" className="press flex h-12 items-center justify-center gap-2 rounded-full border border-ink px-6 text-[14px] font-semibold text-ink hover:bg-ink hover:text-on-ink">
+                <a href={settings.social.tiktok} target="_blank" rel="noopener noreferrer" className="press flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-ink px-6 text-[14px] font-semibold text-ink hover:bg-ink hover:text-on-ink">
                   <Music2 aria-hidden="true" size={18} strokeWidth={1.5} /> TikTok
                 </a>
               )}
@@ -235,7 +235,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* ───────── 10 · NOVEDADES (crema) ───────── */}
       {settings.newsletterEnabled && (
-        <section id="novedades" aria-labelledby="news-title" className="scroll-mt-20 bg-cream px-4 py-12">
+        <section id="novedades" aria-labelledby="news-title" className="scroll-mt-20 mt-16 bg-cream px-4 py-12">
           <div className="mx-auto max-w-md text-center">
             <h2 id="news-title" className="font-display text-h2">{t(waitlist ? "waitlistTitle" : "newsletterTitle")}</h2>
             <p className="mb-6 mt-2 text-[15px] text-ink-2">{t(waitlist ? "waitlistBody" : "newsletterBody")}</p>

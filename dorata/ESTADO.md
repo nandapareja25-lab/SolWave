@@ -7,11 +7,12 @@
   Stripe Checkout: la API usada (2024-06-20) no permite colores por sesión → se configura en Stripe › Settings › Branding de la
   cuenta nueva (F3): fondo #FFFFFF, botón #111111, acento #F9BBD5, logo maxlo-logo-720.webp.
   Panel: misma paleta, sin adornos; .filete-doble retirado en todo el sitio.
-▶ TIPOGRAFÍA EN ELECCIÓN (5-dic): la dueña pidió quitar Bodoni Moda. BFC Autumn Harvest (Blush Fonts) = de pago, licencia
-  Cricut solo Design Space y la comercial publicada no cubre web → NO usable gratis (no se compró nada). Comparativa de 6
-  combinaciones gratuitas (OFL) + Nunito: docs/marca/tipografias-comparativa.html (artifact «Tipografías MAXLO»). Recomendada
-  A Playpen Sans 700; alternativas Shantell Sans y Grandstander. Al elegir: cambiar --font-display en layout/globals,
-  correos (lib/brand.ts) y FICHA-ARTE. Nada aplicado aún.
+▶ TIPOGRAFÍA OFICIAL APROBADA (5-dic): Shantell Sans 600 (títulos, categorías, banners, nombres de producto) + Nunito
+  (texto, precios 800, botones, menús, formularios). src/lib/fonts.ts · tokens en globals.css (escala hero/h1/h2/title/body/small/label)
+  · correos: EMAIL_FONTS en lib/brand.ts · manual docs/marca/MANUAL-IDENTIDAD.md. Reglas: nunca font-medium sobre font-display
+  (queda 500), nunca MAYÚSCULAS en Shantell, ejes INFM/BNCE en 0. Arreglos del revisor aplicados (grosor 600, categorías 14px
+  ink, botones secundarios borde ink 1.5px, chips píldora, onda del pie, aire antes de novedades). Capturas:
+  docs/capturas/tipografia-shantell/. NO PUBLICADO: espera revisión de la dueña. BFC Autumn Harvest descartada (licencia).
 ▶ ENTORNO DE PRUEBAS LISTO: maxlo-pruebas (dedxtahpsnpdttvumnww) con 30 migraciones + seed + supabase/test-env/seed-pruebas.sql
   (ficticio). Separación documentada en supabase/test-env/README.md. Tienda local apuntando a pruebas: OK (NODE_USE_ENV_PROXY=1).
   Siguiente: cuenta admin de pruebas con MFA para recorrer el panel (pedidos, garantías, devoluciones, cupones, finanzas) con capturas.

@@ -19,7 +19,7 @@ export async function Footer() {
   ].filter((s): s is { href: string; label: string; Icon: typeof Instagram } => !!s.href);
 
   return (
-    <footer className="ondas border-t border-line bg-surface px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-8">
+    <footer className="ondas border-t border-line bg-surface px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-8 [background-position:left_top,right_calc(100%+48px)]">
       <div className="mx-auto max-w-6xl">
         <div className="flex items-center justify-between gap-4">
           <Logo logoUrl={settings.logoUrl} tone="dark" size="sm" />

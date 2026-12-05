@@ -19,12 +19,12 @@ export async function ProductCard({ product, priority }: { product: Card; priori
         <div className="relative">
           <ProductImage image={product.image} className="aspect-[4/5]" priority={priority} />
           <div className="absolute left-2 top-2 z-[2] flex flex-col items-start gap-1">
-            {product.isNew && <span className="rounded-[16px] bg-surface px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em]">{t("new")}</span>}
-            {pct && <span className="rounded-[16px] bg-ink px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em] text-on-ink">−{pct}%</span>}
-            {!product.available && <span className="rounded-[16px] bg-surface px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em] text-ink-2">{t("soldOut")}</span>}
+            {product.isNew && <span className="rounded-full bg-surface px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em]">{t("new")}</span>}
+            {pct && <span className="rounded-full bg-ink px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em] text-on-ink">−{pct}%</span>}
+            {!product.available && <span className="rounded-full bg-surface px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em] text-ink-2">{t("soldOut")}</span>}
           </div>
         </div>
-        <div className="px-3 pb-3"><h3 className="mt-3 line-clamp-2 min-h-[2.7em] font-display text-[16px] font-medium leading-[1.35] group-hover:underline group-hover:decoration-gold group-hover:underline-offset-4">{product.name}</h3>
+        <div className="px-3 pb-3"><h3 className="mt-3 line-clamp-2 min-h-[2.7em] font-display text-[16px] leading-[1.35] group-hover:underline group-hover:decoration-gold group-hover:underline-offset-4">{product.name}</h3>
         <p className="tabular mt-1 text-[15px] font-semibold">
           {formatUSD(product.priceCents)}
           {product.compareAtCents && <s className="ml-2 text-[13px] font-normal text-ink-3">{formatUSD(product.compareAtCents)}</s>}
