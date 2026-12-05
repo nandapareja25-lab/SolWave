@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { AlertCircle, BadgeCheck, ShieldCheck, XCircle } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
@@ -26,6 +27,8 @@ async function check(raw: string | undefined): Promise<Result> {
 }
 
 export default async function VerifyPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ codigo?: string }> }) {
+  // APLAZADO (5-dic): la dueña decidió certificados solo físicos, sin verificación pública. Código conservado.
+  if (process.env.CERT_PUBLIC_VERIFY !== "on") notFound();
   const { locale } = await params;
   setRequestLocale(locale);
   const { codigo } = await searchParams;

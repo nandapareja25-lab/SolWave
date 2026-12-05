@@ -16,7 +16,7 @@ export default async function MyOrderPage({ params }: { params: Promise<{ locale
   const perks = [
     { icon: Truck, text: "Estado y rastreo del envío" },
     { icon: ShieldCheck, text: "Garantía de cada pieza" },
-    { icon: PackageSearch, text: "Certificado de autenticidad" },
+    { icon: PackageSearch, text: "Reclamo de garantía" },
   ];
   return (
     <div className="bg-surface px-4 pb-16 pt-8">

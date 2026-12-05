@@ -2,7 +2,6 @@
 
 import { useActionState, useState } from "react";
 import { AlertCircle, ArrowRight, Camera, Check, ExternalLink, Loader2, Package, ShieldCheck, Truck, X } from "lucide-react";
-import { Link } from "@/i18n/navigation";
 import { formatUSD } from "@/lib/money";
 import { formatWarranty } from "@/lib/warranty";
 import { CLAIM_REASONS, CLAIM_RESOLUTION_LABEL, CLAIM_STATUS_LABEL, canClaim, formatDay, orderSteps, type LookupItem, type OrderLookup as Order } from "@/lib/customer-service";
@@ -151,21 +150,7 @@ export function OrderView({ order, keyData, contactHref, onBack, onClaimed }: {
         })}
       </ul>
 
-      {order.certificates.length > 0 && (
-        <>
-          <h3 className="mt-8 text-[12px] font-semibold uppercase tracking-[.14em] text-ink-3">Certificado de autenticidad</h3>
-          <ul className="mt-2 grid gap-2">
-            {order.certificates.map((c) => (
-              <li key={c.code}>
-                <Link href={`/verificar?codigo=${c.code}`} className="press flex min-h-12 items-center justify-between rounded-[6px] border border-line bg-surface px-4">
-                  <span className="text-[15px]">Tarjeta {c.card} · <span className="tabular font-semibold">{c.code}</span></span>
-                  <ArrowRight aria-hidden="true" size={18} className="text-gold-deep" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      {/* Certificados: solo físicos, dentro del empaque (decisión de la dueña 5-dic). El registro sigue en el panel. */}
       {contactHref && <p className="mt-8 text-center text-[13px] text-ink-2">¿Algo no está bien? <a href={contactHref} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">Escríbenos</a></p>}
     </div>
   );

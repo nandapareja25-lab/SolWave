@@ -35,7 +35,7 @@ const ALWAYS_PUBLIC = new Set([
   "/privacidad", "/privacidad/solicitud", "/cookies", "/terminos-y-condiciones", "/terminos-de-uso",
   "/envios", "/cambios-y-devoluciones", "/reembolsos", "/garantia", "/contacto",
   // Atención a clientas: también hay ventas por Instagram/WhatsApp antes de abrir la web.
-  "/mi-pedido", "/verificar", "/correos/baja",
+  "/mi-pedido", "/correos/baja",
 ]);
 export const isAlwaysPublic = (path: string) => ALWAYS_PUBLIC.has(path);
 

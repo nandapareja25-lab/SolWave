@@ -1,11 +1,14 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
-Última actualización: 2026-11-26 | Fase actual: 3 — Panel administrativo (casi completo)
+Última actualización: 2026-12-05 | Fase actual: Etapa 2 (indispensables) — esperando aprobación del plan consolidado
 
-⏸️ CHECKPOINT — Última acción: factura DLJ-1202 importada (41 piezas en borrador con costo real), sets cadena+dije
-asignables desde el panel, ronda 6 de ajustes visuales del panel, Worker de Cloudflare alineado (mafer-studio, sin D1).
-Siguiente acción exacta: cerrar revisión visual → despliegue Cloudflare (falta token válido o 2 ajustes de la dueña en el
-panel de Cloudflare) → Fase 4 (Stripe, impuestos, envíos).
-Decisión de la dueña: no agregar funciones fuera del alcance hasta cerrar estas tareas.
+⏸️ CHECKPOINT (5-dic) — La dueña definió empresa (MAFER STUDIO LLC), políticas, garantías, Stripe nuevo, Stripe Tax,
+contabilidad y lanzamiento previsto 29-dic. TODAS sus decisiones + diagnóstico + revisión legal EE. UU./NJ + plan por fases
++ costos están en **docs/09-DECISIONES-Y-PLAN-5DIC.md** (cosa juzgada: no volver a preguntarlas).
+Siguiente acción exacta: esperar su OK al plan (fases 1–5) → Fase 1 (panel Clientas, panel Garantías, certificado físico
+entregado, cambios/devoluciones) → publicar en Cloudflare (build manual por API, trigger c73fbbb3).
+Hecho 5-dic, sin publicar: buscador (/tienda?buscar=), «Mi pedido» (número+correo, freno 8 fallos/h, reclamo con fotos),
+baja de correos (/correos/baja?t=), migración 28 aplicada (77 pruebas SQL). Lista de espera COMPLETA aplazada (formulario
+oculto; newsletter_enabled=false). Certificados SOLO físicos: /verificar oculto (404 salvo CERT_PUBLIC_VERIFY=on), código conservado.
 
 ## Qué es (3 líneas)
 Tienda online propia de accesorios en oro laminado 18K, marca D'ORATA (empresa legal futura: Mafer Studio LLC).
