@@ -12,7 +12,7 @@ export default async function SystemLayout({ children }: { children: React.React
   return (
     <div className="flex min-h-dvh flex-col bg-ivory text-ink">
       <main id="contenido" className="flex flex-1 flex-col">{children}</main>
-      <footer className="velvet border-t border-velvet-line px-4 py-6 text-center text-[12px] text-on-dark-2">
+      <footer className="border-t border-line bg-surface px-4 py-6 text-center text-[12px] text-on-dark-2">
         <ul className="flex flex-wrap justify-center gap-x-4">
           {links.map((p) => <li key={p.slug}><Link href={`/${p.slug}`} className="inline-flex min-h-11 items-center hover:text-on-dark">{p.title.replace(/^Política de /, "").replace("Información de contacto comercial", "Contacto")}</Link></li>)}
           <li><PrivacyPreferencesButton label={t("privacyPrefs")} plain /></li>

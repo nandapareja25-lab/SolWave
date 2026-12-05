@@ -1,5 +1,9 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
 Última actualización: 2026-12-05 | Fase actual: tienda ABIERTA en Catálogo (sin pagos) · Fase 1 publicada · siguiente: Fase 2 legales + entorno de pruebas
+▶ CHECKPOINT (5-dic, tarde): aplicando identidad ROSA B+C aprobada (FICHA-ARTE.md) — SOLO EN LOCAL, NO publicar hasta
+que la dueña revise. Logo nuevo oficial en public/brand (original en docs/marca). Tokens en globals.css. Inicio/tienda listos;
+faltan ficha de producto, carrito, mi pedido, correos (lib/brand.ts), Stripe branding, panel, revisor-visual. Proyecto de
+pruebas CREADO: maxlo-pruebas (Supabase dedxtahpsnpdttvumnww, gratis, vacío) → siguiente: migraciones + datos ficticios.
 
 Plan aprobado el 5-dic: todas las decisiones están en **docs/09-DECISIONES-Y-PLAN-5DIC.md** (cosa juzgada, no volver a preguntar).
 FASE 1 HECHA (5-dic) — migraciones 29 y 30 aplicadas en Supabase; 82 pruebas SQL + 93 unitarias:
@@ -27,8 +31,8 @@ FASE 2 EN CURSO (5-dic): 10 borradores ES en docs/legales/es y cargados en Panel
 (página nueva «promocion-instagram», kind other, fuera del pie). Para que se vean: publicar versión con estado «Aprobado»
 (si no, siguen ocultas). Pendientes de la dueña: dirección registrada (en el panel), regalo y garantía, dirección de
 devolución, WhatsApp, vigencia de cupones IG. Inglés: se traduce del texto aprobado.
-Entorno de pruebas: crear un 2.º proyecto Supabase gratis («maxlo-pruebas») fue BLOQUEADO por permisos → la dueña debe
-autorizarlo (o crearlo ella). Siguiente acción: con su OK, crear proyecto, migraciones + datos falsos, app local apuntando
+Entorno de pruebas: proyecto Supabase gratis «maxlo-pruebas» CREADO con autorización de la dueña (ref dedxtahpsnpdttvumnww).
+Siguiente acción: migraciones + datos falsos, app local apuntando
 ahí, pruebas de los 8 puntos y capturas llenas → revisor-visual hasta 36/40 y 16/20.
 Pendiente visual: pantallas llenas del panel posventa solo se pueden ver con el primer pedido real/de prueba
 (la base real está vacía y no se cargan datos falsos). Filtros/orden en Clientas cuando haya >10.

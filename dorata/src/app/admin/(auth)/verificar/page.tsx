@@ -15,7 +15,7 @@ export default async function VerifyPage() {
   return (
     <main className="velvet flex min-h-dvh flex-col items-center justify-center px-4 py-12">
       <Logo tone="dark" size="lg" />
-      <div className="filete-doble mt-8 w-full max-w-sm rounded-[4px] bg-surface p-6 text-ink">
+      <div className="mt-8 w-full max-w-sm rounded-[16px] border border-line bg-surface p-6 text-ink">
         <MfaForm hasFactor={aal?.nextLevel === "aal2"} />
       </div>
     </main>

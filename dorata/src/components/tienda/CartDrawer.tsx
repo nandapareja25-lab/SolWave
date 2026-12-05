@@ -61,9 +61,9 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
   }, [lastRemoved, clearRemoved]);
 
   const undoToast = lastRemoved && (
-    <div role="status" className="rise mx-4 mb-3 flex items-center justify-between gap-3 rounded-[4px] bg-ink px-4 py-2 text-[14px] text-on-ink">
+    <div role="status" className="rise mx-4 mb-3 flex items-center justify-between gap-3 rounded-[16px] bg-ink px-4 py-2 text-[14px] text-on-ink">
       <span className="line-clamp-2">{labels.removed.replace("{name}", lastRemoved.line.name)}</span>
-      <button type="button" onClick={undoRemove} className="press min-h-11 shrink-0 font-semibold text-gold-deep underline underline-offset-4">{labels.undo}</button>
+      <button type="button" onClick={undoRemove} className="press min-h-11 shrink-0 font-semibold text-ink underline decoration-pink decoration-2 underline-offset-4">{labels.undo}</button>
     </div>
   );
 
@@ -80,25 +80,25 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
           <div className="grid gap-3 pb-1 pt-2">
             <label className="grid gap-1 text-[13px] font-medium">{labels.discountLabel}
               <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={40} autoCapitalize="characters" autoComplete="off"
-                className="h-11 rounded-[4px] border border-line bg-ivory px-3 text-[15px] uppercase tracking-wide" />
+                className="h-11 rounded-[16px] border border-line bg-ivory px-3 text-[15px] uppercase tracking-wide" />
             </label>
             <label className="grid gap-1 text-[13px] font-medium">{labels.emailLabel}
               <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" inputMode="email" autoComplete="email" maxLength={254}
-                className="h-11 rounded-[4px] border border-line bg-ivory px-3 text-[15px]" />
+                className="h-11 rounded-[16px] border border-line bg-ivory px-3 text-[15px]" />
               <span className="font-normal text-ink-3">{labels.emailHelp}</span>
             </label>
           </div>
         </details>
       )}
-      {error && <p role="alert" className="mt-3 rounded-[4px] bg-danger/10 px-3 py-2 text-[14px] text-danger">{error}</p>}
+      {error && <p role="alert" className="mt-3 rounded-[16px] bg-danger/10 px-3 py-2 text-[14px] text-danger">{error}</p>}
       <button type="button" onClick={pay} disabled={!checkoutEnabled || busy} aria-busy={busy} aria-describedby={checkoutEnabled ? undefined : "checkout-soon"}
         className="press mt-4 flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-on-ink disabled:cursor-not-allowed disabled:bg-ink-3">
         {busy ? <><Loader2 aria-hidden="true" size={16} className="animate-spin motion-reduce:animate-none" /> {labels.opening}</>
               : <><Lock aria-hidden="true" size={16} /> {labels.checkout}</>}
       </button>
       {checkoutEnabled && <p className="mt-2 text-center text-[12px] text-ink-2">{labels.secureNote}</p>}
-      {preview && <p className="mt-2 rounded-[4px] bg-gold/15 px-3 py-2 text-center text-[12px] font-semibold text-gold-deep">{labels.previewNote}</p>}
-      {!checkoutEnabled && <p id="checkout-soon" className="mt-2 text-center text-[13px] text-gold-deep">{labels.checkoutSoon}</p>}
+      {preview && <p className="mt-2 rounded-[16px] bg-pink-soft px-3 py-2 text-center text-[12px] font-semibold text-ink">{labels.previewNote}</p>}
+      {!checkoutEnabled && <p id="checkout-soon" className="mt-2 text-center text-[13px] text-ink-2">{labels.checkoutSoon}</p>}
       <p className="mt-3 text-center text-[12px] leading-[1.5] text-ink-3">{labels.policies}</p>
     </div>
   );
@@ -108,7 +108,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
       {undoToast && <div className="pt-3">{undoToast}</div>}
       {lines.length === 0 ? (
         <div className="flex h-full flex-col items-center justify-center px-8 py-12 text-center">
-          <div className="filete-doble grid size-28 place-items-center rounded-full bg-surface">
+          <div className="grid size-28 place-items-center rounded-full bg-surface">
             <ProductImage image={{ url: null, illustration: "hoops", alt: "" }} className="size-20 rounded-full" />
           </div>
           <p className="mt-6 font-display text-[20px]">{labels.emptyTitle}</p>
@@ -120,7 +120,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
           {lines.map((l) => (
             <li key={l.variantId} className="flex gap-3 py-4">
               <Link href={`/${l.categorySlug}/${l.productSlug}`} onClick={close} className="shrink-0">
-                <ProductImage image={l.image} className="size-20 rounded-[4px]" />
+                <ProductImage image={l.image} className="size-20 rounded-[16px]" />
               </Link>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[15px] font-medium">{l.name}</p>
@@ -138,9 +138,9 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
             </li>
           ))}
           <li className="grid gap-2 py-4 text-[13px] leading-[1.45] text-ink-2">
-            {certificatesReady && <span className="flex items-start gap-2"><BadgeCheck aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-gold-deep" strokeWidth={1.5} />{labels.trustCert}</span>}
-            {packagingNote && <span className="flex items-start gap-2"><Gift aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-gold-deep" strokeWidth={1.5} />{packagingNote}</span>}
-            {lines.every((l) => l.hasWarranty) && <span className="flex items-start gap-2"><ShieldCheck aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-gold-deep" strokeWidth={1.5} />{labels.trustWarranty}</span>}
+            {certificatesReady && <span className="flex items-start gap-2"><BadgeCheck aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-gold" strokeWidth={1.5} />{labels.trustCert}</span>}
+            {packagingNote && <span className="flex items-start gap-2"><Gift aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-gold" strokeWidth={1.5} />{packagingNote}</span>}
+            {lines.every((l) => l.hasWarranty) && <span className="flex items-start gap-2"><ShieldCheck aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-gold" strokeWidth={1.5} />{labels.trustWarranty}</span>}
           </li>
         </ul>
       )}

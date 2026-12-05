@@ -40,8 +40,8 @@ export function NewsletterForm({ labels, source, tone = "light" }: { labels: New
 
   if (status === "success") {
     return (
-      <p role="status" className={`rise shine flex items-center justify-center gap-2 rounded-full px-4 py-3 text-[15px] ${dark ? "bg-velvet-2 text-on-dark" : "bg-surface text-ink"}`}>
-        <span className="grid size-6 place-items-center rounded-full bg-gold/20 text-gold-deep"><Check aria-hidden="true" size={14} strokeWidth={2.5} /></span>
+      <p role="status" className={`rise shine flex items-center justify-center gap-2 rounded-full px-4 py-3 text-[15px] ${dark ? "bg-pink-soft text-ink" : "bg-surface text-ink"}`}>
+        <span className="grid size-6 place-items-center rounded-full bg-pink-soft text-gold"><Check aria-hidden="true" size={14} strokeWidth={2.5} /></span>
         {labels.success}
       </p>
     );
@@ -55,12 +55,12 @@ export function NewsletterForm({ labels, source, tone = "light" }: { labels: New
           id={`nl-${source}`} type="email" inputMode="email" autoComplete="email" required
           value={email} onChange={(e) => { setEmail(e.target.value); if (status === "error") setStatus("idle"); }}
           placeholder={labels.placeholder} aria-invalid={status === "error" || undefined} aria-describedby={`nl-${source}-msg`}
-          className={`h-12 min-w-0 rounded-full border ${source === "waitlist" ? "w-full" : "flex-1"} px-4 text-[16px] outline-none transition-colors focus:border-gold-deep ${dark ? "border-velvet-line bg-velvet-2 text-on-dark placeholder:text-on-dark-2/70" : "border-line bg-surface text-ink placeholder:text-ink-3"}`}
+          className={`h-12 min-w-0 rounded-full border ${source === "waitlist" ? "w-full" : "flex-1"} px-4 text-[16px] outline-none transition-colors focus:border-ink ${dark ? "border-line bg-pink-soft text-ink placeholder:text-on-dark-2/70" : "border-line bg-surface text-ink placeholder:text-ink-3"}`}
         />
         {/* trampa para bots: invisible para personas */}
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] size-px opacity-0" />
         <button type="submit" disabled={status === "submitting"}
-          className={`press flex h-12 shrink-0 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold disabled:opacity-70 ${dark ? "bg-gold text-ink" : source === "waitlist" ? "btn-gold uppercase tracking-[.06em]" : "bg-ink text-on-ink"}`}>
+          className={`press flex h-12 shrink-0 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold disabled:opacity-70 ${dark ? "bg-gold text-ink" : source === "waitlist" ? "btn-gold" : "bg-ink text-on-ink"}`}>
           {status === "submitting" && <Loader2 aria-hidden="true" size={16} className="animate-spin motion-reduce:animate-none" />}
           {status === "submitting" ? labels.submitting : labels.submit}
           {source === "waitlist" && status !== "submitting" && <ArrowRight aria-hidden="true" size={18} />}

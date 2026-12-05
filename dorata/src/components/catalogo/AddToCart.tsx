@@ -55,7 +55,7 @@ export function AddToCart({ product, labels, canSell }: {
       {canSell && v.available && v.lowStock && <p className="mt-1 text-[13px] font-semibold text-warning">{labels.lowStock}</p>}
 
       {!canSell ? (
-        <p className="mt-4 rounded-[4px] border border-gold/50 bg-gold/10 p-3 text-[14px] text-ink">{labels.notForSale}</p>
+        <p className="mt-4 rounded-[16px] border border-pink bg-pink-soft p-3 text-[14px] text-ink">{labels.notForSale}</p>
       ) : (
       <div className="mt-4 flex gap-2">
         <div className="flex items-center rounded-full border border-line bg-surface" role="group" aria-label={labels.quantity}>

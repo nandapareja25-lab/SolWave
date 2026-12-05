@@ -11,6 +11,7 @@ import { getCategories, getHome, getStoreModeInfo, getStoreSettings, getWarranty
 import { formatUSD } from "@/lib/money";
 import { definedByDuration, formatWarranty as years } from "@/lib/warranty";
 import { Reveal } from "@/components/tienda/Reveal";
+import { HeartRule } from "@/components/brand/HeartRule";
 
 export const revalidate = 60;
 
@@ -43,38 +44,42 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <Reveal />
-      {/* ───────── 1 · HERO (marfil luminoso con dorado) ───────── */}
-      <section aria-labelledby="hero-title" className="bg-surface px-4 pb-8 pt-4 md:px-8 md:py-12">
-        {/* Estuche negro: el único bloque oscuro de la página (estilo B2 elegido por la dueña) */}
-        <div className="estuche mx-auto grid max-w-6xl overflow-hidden rounded-[6px] md:grid-cols-2 md:items-center md:gap-12 md:p-12">
-          {hero ? (
-            <Link href={`/${hero.categorySlug}/${hero.slug}`} className="rise block" aria-label={hero.name}>
-              <ProductImage image={hero.image} priority className="h-[200px] md:h-[440px] md:rounded-[4px]" />
-            </Link>
-          ) : (
-            <ProductImage image={{ url: null, illustration: "chain", alt: "Cadena en oro laminado 18K" }} surface="estuche" priority className="rise h-[180px] md:h-[400px] md:rounded-[4px]" />
-          )}
-          <div className="px-5 pb-6 pt-4 md:px-0 md:py-0">
-            <p className="rise rise-1 text-[12px] font-medium uppercase tracking-[.24em] text-gold-deep">{t("heroEyebrow")}</p>
-            <h1 id="hero-title" className="rise rise-2 mt-3 font-display text-[34px] leading-[1.08] md:text-[52px]">
-              {t("heroTitleA")} <em className="text-gold-deep">{t("heroTitleB")}</em> {t("heroTitleC")}
+      {/* ───────── 1 · HERO (identidad rosa B+C: joya en arco rosa, título Bodoni con píldora, ondas de las tarjetas) ───────── */}
+      <section aria-labelledby="hero-title" className="ondas bg-surface px-4 pb-10 pt-6 md:px-8 md:py-16">
+        <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-[1.05fr_.95fr] md:items-center md:gap-16">
+          <div className="rise arco bg-pink p-2 pb-0 md:order-last">
+            {hero ? (
+              <Link href={`/${hero.categorySlug}/${hero.slug}`} className="block" aria-label={hero.name}>
+                <ProductImage image={hero.image} priority className="arco h-[260px] md:h-[460px]" />
+              </Link>
+            ) : (
+              <ProductImage image={{ url: null, illustration: "chain", alt: "Cadena en oro laminado 18K" }} surface="estuche" priority className="arco h-[240px] md:h-[440px]" />
+            )}
+          </div>
+          <div>
+            <p className="rise rise-1 flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[.2em] text-ink">
+              <span aria-hidden="true" className="h-px w-6 bg-gold" />{t("heroEyebrow")}
+            </p>
+            <h1 id="hero-title" className="rise rise-2 mt-3 font-display text-[34px] leading-[1.3] md:text-[52px]">
+              {t("heroTitleA")} <em className="marca">{t("heroTitleB")} {t("heroTitleC")}</em>
             </h1>
-            <p className="rise rise-3 mt-4 max-w-md text-[15px] leading-[1.55] text-on-estuche-2">{shortW && longW ? t("heroSubWarranty", { short: years(shortW.months), long: years(longW.months) }) : t("heroSub")}</p>
+            <HeartRule className="rise rise-3 mt-4 max-w-md" />
+            <p className="rise rise-3 mt-4 max-w-md text-[15px] leading-[1.55] text-ink-2">{shortW && longW ? t("heroSubWarranty", { short: years(shortW.months), long: years(longW.months) }) : t("heroSub")}</p>
             <div className="rise rise-4 mt-6 flex flex-col gap-2 sm:flex-row">
               {/* Sin piezas publicadas no se manda a nadie a un catálogo vacío: el botón lleva al aviso de apertura. */}
               {home.featured.length > 0 || !settings.newsletterEnabled ? (
-                <Link href="/tienda" className="press btn-gold flex h-[52px] items-center justify-center gap-2 rounded-full px-8 text-[15px] font-semibold uppercase tracking-[.06em]">
+                <Link href="/tienda" className="press btn-gold flex h-[52px] items-center justify-center gap-2 rounded-full px-8 text-[15px] font-semibold">
                   {t("heroCta")} <ArrowRight aria-hidden="true" size={18} />
                 </Link>
               ) : (
-                <a href="#novedades" className="press btn-gold flex h-[52px] items-center justify-center gap-2 rounded-full px-8 text-[15px] font-semibold uppercase tracking-[.06em]">
+                <a href="#novedades" className="press btn-gold flex h-[52px] items-center justify-center gap-2 rounded-full px-8 text-[15px] font-semibold">
                   {t("heroCtaSoon")} <ArrowRight aria-hidden="true" size={18} />
                 </a>
               )}
             </div>
+            {trust.length >= 2 && <p className="mt-4 text-[12px] font-medium uppercase tracking-[.12em] text-ink-2">{trust.join(" · ")}</p>}
           </div>
         </div>
-        {trust.length >= 2 && <p className="mx-auto mt-4 max-w-6xl text-center text-[12px] font-medium uppercase tracking-[.12em] text-gold-deep">{trust.join(" · ")}</p>}
       </section>
 
       {/* ───────── 2 · CATEGORÍAS circulares (de la opción A) ───────── */}
@@ -84,7 +89,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           {stories.map((c) => (
             <li key={c.slug} className="w-[76px]">
               <Link href={`/${c.slug}`} className="group flex flex-col items-center gap-2 text-center">
-                <span className="grid size-[76px] place-items-center rounded-full p-[3px] ring-1 ring-gold transition-[box-shadow] duration-200 [box-shadow:0_0_0_4px_var(--ivory),0_0_0_5px_var(--gold-soft)] group-hover:[box-shadow:0_0_0_4px_var(--ivory),0_0_0_5px_var(--gold)]">
+                <span className="grid size-[76px] place-items-center rounded-full p-[3px] ring-[1.5px] ring-pink transition-[box-shadow] duration-200 [box-shadow:0_0_0_4px_var(--ivory),0_0_0_5px_var(--line)] group-hover:[box-shadow:0_0_0_4px_var(--ivory),0_0_0_5px_var(--pink)]">
                   <ProductImage image={c.image} className="size-full rounded-full" />
                 </span>
                 <span className="line-clamp-2 text-[12px] leading-[1.3] text-ink-2 group-hover:text-ink">{c.name}</span>
@@ -104,32 +109,32 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
       )}
 
-      {/* ───────── 4 · GARANTÍA 1 / 4 años (tarjeta champán con filete, "estuche") ───────── */}
+      {/* ───────── 4 · GARANTÍA 1 / 4 años (como la tarjeta de garantía: único marco dorado de la página) ───────── */}
       {shortW && longW && (
         <section aria-labelledby="warranty-title" className="mt-8 px-4 pb-8">
-          <div data-reveal className="filete-doble velvet mx-auto max-w-3xl rounded-[4px] border border-velvet-line px-6 py-8 md:px-12">
-            <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[.16em] text-gold-deep">
-              <ShieldCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {t("warrantyKicker")}
+          <div data-reveal className="ondas ondas-sm mx-auto max-w-3xl rounded-[20px] border-[1.5px] border-gold bg-surface px-6 py-8 text-center md:px-12">
+            <p className="flex items-center justify-center gap-2 text-[12px] font-semibold uppercase tracking-[.16em] text-ink">
+              <ShieldCheck aria-hidden="true" size={16} strokeWidth={1.75} className="text-gold" /> {t("warrantyKicker")}
             </p>
-            <h2 id="warranty-title" className="mt-2 font-display text-[28px] leading-[1.1]">{t("warrantyTitle")}</h2>
+            <h2 id="warranty-title" className="mt-3 font-display text-[28px] leading-[1.3]"><span className="marca">{t("warrantyTitle")}</span></h2>
             <div className="mt-6 grid grid-cols-2 gap-2">
               {([[shortW, t("warrantyShortScope")], [longW, t("warrantyLongScope")]] as const).map(([w, scope]) => (
-                <div key={w.code} className="rounded-[4px] bg-velvet-2 p-4">
-                  <p className="font-display text-[28px] leading-none text-gold-deep">{years(w.months)}</p>
-                  <p className="mt-2 text-[13px] leading-[1.4] text-on-dark-2">{scope}</p>
+                <div key={w.code} className="rounded-[20px] border-[1.5px] border-gold/70 bg-pink-soft p-4">
+                  <p className="font-display text-[28px] leading-none text-ink">{years(w.months)}</p>
+                  <p className="mt-2 text-[13px] leading-[1.4] text-ink-2">{scope}</p>
                 </div>
               ))}
             </div>
-            <ul className="mt-6 grid gap-2 text-[14px] text-on-dark">
+            <ul className="mt-6 grid text-left text-[14px] text-ink">
               {[t("warrantyCovers"), ...(mode.certificatesReady ? [t("warrantyCertificate")] : [])].map((line) => (
-                <li key={line} className="flex items-center gap-2">
-                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-gold/20 text-gold-deep"><Check aria-hidden="true" size={12} strokeWidth={2.5} /></span>
+                <li key={line} className="flex items-center gap-3 border-b border-pink py-3 last:border-b-0">
+                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-pink-soft text-gold"><Check aria-hidden="true" size={13} strokeWidth={2.5} /></span>
                   {line}
                 </li>
               ))}
             </ul>
             {(await hasLegalPage("garantia")) && (
-              <Link href="/garantia" className="press mt-6 inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold text-gold-deep underline decoration-gold/60 underline-offset-4">
+              <Link href="/garantia" className="press mt-4 inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold text-ink underline decoration-pink decoration-2 underline-offset-4">
                 {t("warrantyLink")} <ArrowRight aria-hidden="true" size={16} />
               </Link>
             )}
@@ -150,12 +155,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* ───────── 6 · SETS (tarjeta champán): solo si hay un set publicado; lleva a ese set ───────── */}
       {home.setProduct && (
       <section data-reveal aria-labelledby="sets-title" className="mx-auto max-w-6xl px-4 pt-16">
-        <Link href={`/${home.setProduct.categorySlug}/${home.setProduct.slug}`} className="group velvet block overflow-hidden rounded-[4px] md:grid md:grid-cols-2 md:items-center">
+        <Link href={`/${home.setProduct.categorySlug}/${home.setProduct.slug}`} className="group block overflow-hidden rounded-[20px] bg-pink-soft md:grid md:grid-cols-2 md:items-center">
           <ProductImage image={home.setProduct.image} surface="velvet" className="h-[240px] md:h-[360px]" />
           <div className="p-6 pt-2 text-on-dark md:p-12">
             <h2 id="sets-title" className="font-display text-[28px] leading-none">{t("setsTitle")}</h2>
             <p className="mt-2 max-w-xs text-[14px] text-on-dark-2">{t("setsSub")}</p>
-            <p className="mt-4 flex items-center gap-2 text-[14px] font-semibold text-gold-deep">
+            <p className="mt-4 flex items-center gap-2 text-[14px] font-semibold text-ink">
               <span className="tabular">{formatUSD(home.setProduct.priceCents)} ·</span>
               {t("setsCta")} <ArrowRight aria-hidden="true" size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
             </p>
@@ -167,11 +172,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* ───────── 7 · QUÉ ES EL ORO LAMINADO 18K (crema) ───────── */}
       <section data-reveal aria-labelledby="explain-title" className={`${home.setProduct || home.newArrivals.length > 0 ? "mt-16" : ""} bg-cream px-6 py-12 text-center`}>
         <div className="mx-auto max-w-xl">
-          <p className="text-[12px] font-semibold uppercase tracking-[.2em] text-gold-deep">{t("explainKicker")}</p>
+          <p className="text-[12px] font-semibold uppercase tracking-[.2em] text-ink-2">{t("explainKicker")}</p>
           <h2 id="explain-title" className="mt-3 font-display text-[28px] leading-[1.1]">{t("explainTitle")}</h2>
           <div aria-hidden="true" className="mx-auto my-8 grid w-56 gap-1">
-            <div className="grid h-8 place-items-center rounded-[4px] bg-gradient-to-r from-gold-soft via-gold to-gold-soft text-[12px] font-semibold uppercase tracking-[.12em] text-ink">{t("explainLayerGold")}</div>
-            <div className="grid h-11 place-items-center rounded-[4px] bg-line text-[12px] font-semibold uppercase tracking-[.12em] text-ink-2">{t("explainLayerBase")}</div>
+            <div className="grid h-8 place-items-center rounded-full bg-gradient-to-r from-gold-soft via-gold to-gold-soft text-[12px] font-semibold uppercase tracking-[.12em] text-ink">{t("explainLayerGold")}</div>
+            <div className="grid h-11 place-items-center rounded-full bg-surface text-[12px] font-semibold uppercase tracking-[.12em] text-ink-2">{t("explainLayerBase")}</div>
           </div>
           <p className="text-[15px] leading-[1.6] text-ink-2">{t("explainBody")}</p>
         </div>
@@ -183,8 +188,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <SectionHeading id="benefits-title" title={t("benefitsTitle")} />
         <ul className="grid gap-2 md:grid-cols-2">
           {benefits.map(({ Icon, title, body }) => (
-            <li key={title} className="flex items-center gap-4 rounded-[4px] border border-line bg-surface p-4">
-              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-gold/15 text-gold-deep"><Icon aria-hidden="true" size={20} strokeWidth={1.5} /></span>
+            <li key={title} className="flex items-center gap-4 rounded-[20px] border border-line bg-surface p-4">
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-pink-soft text-gold"><Icon aria-hidden="true" size={20} strokeWidth={1.5} /></span>
               <div><p className="text-[15px] font-semibold">{title}</p><p className="text-[14px] text-ink-2">{body}</p></div>
             </li>
           ))}

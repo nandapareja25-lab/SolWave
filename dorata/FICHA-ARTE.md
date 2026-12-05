@@ -1,6 +1,25 @@
 # FICHA DE DIRECCIÓN DE ARTE — Maxlo
 
-## ⚑ ESTILO B2 "NOCHE DORADA, ESTUCHE" — ELEGIDO POR LA DUEÑA (5-dic-2026) — MANDA SOBRE TODO LO DE ABAJO
+## ⚑ IDENTIDAD ROSA "B+C" — APROBADA POR LA DUEÑA (5-dic-2026) — MANDA SOBRE TODO LO DE ABAJO (reemplaza B2)
+- Origen: las tarjetas reales de la dueña (Certificado de Autenticidad y Garantía · Garantía Joyas 1 año · Garantía Balinería 4 años) + el logo oficial nuevo. Vista previa aprobada: artifact «direcciones-rosa» · capturas `docs/capturas/rosa-preview/`.
+- Mezcla aprobada: elegancia de B (serif de alto contraste, mucho blanco, foto protagonista) + detalles rosados de C (ondas, píldora rosa, corazón).
+- **Paleta fijada por la dueña (colores reales de las tarjetas):** blanco `#FFFFFF` (fondo predominante) · rosa pastel `#F9BBD5` (color de marca) · rosa claro `#FDE7EF` (superficies suaves) · dorado `#D99B12` (SOLO detalles discretos) · negro `#111111` (texto).
+- Derivados: línea `#F2D6E2` · rosa medio `#FBD6E5` / `#F2C6D8` · texto 2.º `#3D383B` · 3.º `#5A5458` · dorado legible como texto `#8A5F05` · error `#B3261E`.
+- Tipografía: **Bodoni Moda** (títulos, sin mayúsculas forzadas) + **Manrope** (texto, precios, botones). Igual en tienda y panel.
+- Botón principal: negro `#111111` con texto blanco (`.btn-gold` conserva el nombre en código). Sin degradados dorados.
+- Radios: 16px tarjetas · 20px bloques destacados · píldora en botones/chips/inputs · **arco** (999px arriba, 20px abajo) para la foto del inicio.
+- Dispositivos de las tarjetas (con medida, no en todas partes):
+  - Ondas rosas de esquina con línea dorada fina (`.ondas`, `.ondas-sm`): hero, pie y bloque de garantía.
+  - Resaltado en píldora rosa (`.marca`) en 1 frase clave por vista.
+  - Divisor dorado con corazón (`HeartRule`, `.hr-corazon`): máximo 1 por vista.
+  - Separadores de lista con línea rosa fina.
+  - **Marco dorado fino redondeado SOLO en el bloque de garantía** — "No coloques marcos dorados alrededor de todas las secciones".
+- Logo: archivo oficial nuevo (letras negras, corona y estrella doradas, sin círculo), recortado y redimensionado SIN redibujar ni recolorear: `public/brand/maxlo-logo-360.webp` / `-720.webp`; original en `docs/marca/maxlo-logo-original.png`. El logo dorado anterior se eliminó.
+- Panel privado: misma paleta, limpio y funcional, sin ondas ni corazones (`<html class="panel">` → superficies `#FBF4F7`).
+- Correos y Stripe Checkout: mismos colores (blanco, acento rosa, botón negro).
+- Idiomas: la identidad no depende del idioma; aplica a español y a inglés cuando se active.
+
+## (Histórico, reemplazado el 5-dic-2026 por la identidad rosa B+C) ESTILO B2 "NOCHE DORADA, ESTUCHE"
 - Motivo: "se ve pálido, no se ve de lujo, no me gusta el marrón, no se ven bien los tonos de los textos". Eligió B con menos negro → **B2**.
 - Comparativas: `direcciones-abc-v2.html`, `direcciones-b-ajuste.html` · capturas `docs/capturas/estilos-v2/` · aplicado: `docs/capturas/estilo-b2/`.
 - **Negro SOLO en 2 lugares**: barra del logo (header) y el recuadro "estuche" del inicio / Próximamente (`.estuche`, `#141210`, radio 6px, rodeado de blanco). Todo lo demás blanco.

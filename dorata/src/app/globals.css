@@ -3,46 +3,63 @@
 /* =============================================================================
    Maxlo — tokens (fuente: FICHA-ARTE.md). Ningún componente usa hex directo.
    ============================================================================= */
+/* ⚑ IDENTIDAD ROSA B+C (5-dic-2026, aprobada por la dueña; fuente: FICHA-ARTE.md + tarjetas de garantía).
+   Paleta oficial: blanco #FFFFFF · rosa pastel #F9BBD5 (marca) · rosa claro #FDE7EF · dorado #D99B12 (solo detalles) · negro #111111 (textos).
+   Para cambiar un color de toda la tienda, el panel y los correos: se cambia AQUÍ (y en src/lib/brand.ts para correos/Stripe). */
 :root {
-  /* B2 "Noche dorada, estuche" (5-dic-2026): base blanca, texto casi negro, negro SOLO en la barra del logo y el estuche del inicio */
-  --ivory: #FFFFFF;
-  --surface: #FFFFFF;
-  --cream: #F5F3EE;
-  --line: #E6E1D6;
-  /* superficie destacada clara (tarjetas de garantía, sets, menú, pie) */
-  --velvet: #F5F3EE;
-  --velvet-2: #ECE8DF;
-  --velvet-line: #DDD7CA;
-  /* estuche: el único negro de la tienda */
-  --estuche: #141210;
-  --estuche-2: #221F1A;
-  --estuche-line: #3A352D;
-  --on-estuche: #F3EEE3;
-  --on-estuche-2: #D9D4C8;
-  --gold-bright: #E3BD5B;
-  /* texto */
-  --ink: #141210;
-  --ink-2: #3A3732;
-  --ink-3: #55524C;
-  --on-dark: #141210;
-  --on-dark-2: #3A3732;
-  /* texto sobre botones rellenos (negro, rojo) */
-  --on-ink: #F3EEE3;
-  /* oro */
-  --gold: #C99A24;
-  --gold-deep: #8A6414;
-  --gold-soft: #F1E3B8;
+  /* paleta oficial */
+  --brand-white: #FFFFFF;
+  --brand-pink: #F9BBD5;
+  --brand-pink-soft: #FDE7EF;
+  --brand-gold: #D99B12;
+  --brand-black: #111111;
+
+  /* superficies */
+  --ivory: var(--brand-white);
+  --surface: var(--brand-white);
+  --cream: var(--brand-pink-soft);      /* superficie suave (antes crema) */
+  --line: #F2D6E2;                       /* líneas finas con tinte rosa */
+  --velvet: var(--brand-pink-soft);
+  --velvet-2: #FBD6E5;
+  --velvet-line: #F2C6D8;
+  --pink: var(--brand-pink);
+  --pink-soft: var(--brand-pink-soft);
+  /* "estuche" (nombre heredado): ahora es el bloque rosa claro destacado, ya no negro */
+  --estuche: var(--brand-pink-soft);
+  --estuche-2: var(--brand-white);
+  --estuche-line: #F2C6D8;
+  --on-estuche: var(--brand-black);
+  --on-estuche-2: #3D383B;
+  --gold-bright: #8A5F05;
+  /* texto: negro y grises con tinte rosado (todos ≥ 4.5:1 sobre blanco y sobre rosa claro) */
+  --ink: var(--brand-black);
+  --ink-2: #3D383B;
+  --ink-3: #5A5458;
+  --on-dark: var(--brand-black);
+  --on-dark-2: #3D383B;
+  --on-ink: var(--brand-white);
+  /* oro: decorativo #D99B12 (íconos, filetes, barras) · texto dorado #8A5F05 (5.6:1) · suave */
+  --gold: var(--brand-gold);
+  --gold-deep: #8A5F05;
+  --gold-soft: #F6E3B4;
   /* semánticos */
   --success: #2F6B45;
-  --danger: #A3392F;
-  --danger-on-dark: #A3392F;
+  --danger: #B3261E;
+  --danger-on-dark: #B3261E;
   --warning: #8A5C0A;
+
+  /* ondas rosadas con línea dorada (esquinas de las tarjetas) */
+  --wave-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cdefs%3E%3ClinearGradient id='p' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23F9BBD5'/%3E%3Cstop offset='1' stop-color='%23FDE7EF' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 0H160C120 10 95 30 70 55S20 100 0 120Z' fill='url(%23p)'/%3E%3Cpath d='M0 104C30 84 50 60 74 40S130 8 160 2' fill='none' stroke='%23D99B12' stroke-width='1.6'/%3E%3C/svg%3E");
+  --wave-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cdefs%3E%3ClinearGradient id='p' x1='1' y1='1' x2='0' y2='0'%3E%3Cstop offset='0' stop-color='%23F9BBD5'/%3E%3Cstop offset='1' stop-color='%23FDE7EF' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M160 120H0C40 110 65 90 90 65S140 20 160 0Z' fill='url(%23p)'/%3E%3Cpath d='M160 16C130 36 110 60 86 80S30 112 0 118' fill='none' stroke='%23D99B12' stroke-width='1.6'/%3E%3C/svg%3E");
 
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   --dur-tap: 120ms;
   --dur-base: 240ms;
   --gutter: 16px;
 }
+
+/* Panel privado: misma paleta, superficies más neutras (limpio y funcional, sin decoración) */
+.panel { --cream: #FBF4F7; --velvet: #FBF4F7; --velvet-2: #F7E8EF; --line: #EEDDE5; --velvet-line: #EAD2DE; }
 
 @theme inline {
   --color-ivory: var(--ivory);
@@ -52,6 +69,8 @@
   --color-velvet: var(--velvet);
   --color-velvet-2: var(--velvet-2);
   --color-velvet-line: var(--velvet-line);
+  --color-pink: var(--pink);
+  --color-pink-soft: var(--pink-soft);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
@@ -72,11 +91,11 @@
   --color-danger-on-dark: var(--danger-on-dark);
   --color-warning: var(--warning);
 
-  --font-display: var(--font-jost, var(--font-bodoni)), "Jost", Georgia, serif;
-  --font-sans: var(--font-jost, var(--font-manrope)), "Manrope", ui-sans-serif, sans-serif;
+  --font-display: var(--font-bodoni), "Bodoni Moda", Georgia, serif;
+  --font-sans: var(--font-manrope), "Manrope", ui-sans-serif, sans-serif;
 
   --ease-out-soft: var(--ease-out);
-  --radius-card: 4px;
+  --radius-card: 16px;
 }
 
 /* ---------- base ---------- */
@@ -93,7 +112,7 @@ body {
 h1, h2, h3 { text-wrap: balance; }
 :focus-visible { outline: 2px solid var(--gold-deep); outline-offset: 2px; }
 
-::selection { background: var(--gold-soft); color: var(--ink); }
+::selection { background: var(--pink); color: var(--ink); }
 
 /* ---------- superficies ---------- */
 .velvet {
@@ -110,21 +129,29 @@ h1, h2, h3 { text-wrap: balance; }
   --line: var(--estuche-line);
 }
 .estuche :focus-visible { outline-color: var(--gold-bright); }
-.estuche-photo { background: radial-gradient(closest-side, #2E281F 0%, transparent 100%); }
-/* Botón dorado (CTA del estuche) */
-.btn-gold { background: linear-gradient(90deg, #C99A24, #E9C46A); color: var(--estuche); }
-.btn-gold:hover { background: linear-gradient(90deg, #D4A63A, #EECF7E); }
-/* Tienda: títulos grandes en mayúsculas espaciadas (estilo B) */
-.tienda h1.font-display, .tienda h2.font-display { text-transform: uppercase; letter-spacing: .04em; font-weight: 500; }
+.estuche-photo { background: radial-gradient(closest-side, var(--surface) 0%, var(--pink-soft) 100%); }
+/* CTA principal (nombre heredado): negro con texto blanco (estilo B) */
+.btn-gold { background: var(--ink); color: var(--on-ink); }
+.btn-gold:hover { background: #2A2628; }
+/* Tienda: títulos Bodoni en tipo oración (estilo B) */
+.tienda .font-display { font-weight: 500; }
 .tienda .font-display em { font-style: normal; }
 
-/* Dispositivo ownable: filete dorado doble (marco de certificado) */
-.filete-doble { position: relative; }
-.filete-doble::before, .filete-doble::after {
-  content: ""; position: absolute; pointer-events: none; border-radius: inherit;
-}
-.filete-doble::before { inset: 6px; border: 1px solid color-mix(in oklab, var(--gold) 70%, transparent); }
-.filete-doble::after  { inset: 10px; border: 1px solid color-mix(in oklab, var(--gold) 28%, transparent); }
+/* ---------- detalles de las tarjetas MAXLO (usar con mesura: hero, garantía, pie y correos) ---------- */
+/* Ondas rosadas con línea dorada en dos esquinas */
+.ondas { background-image: var(--wave-tl), var(--wave-br); background-position: left top, right bottom; background-repeat: no-repeat; background-size: min(38%, 240px) auto; }
+.ondas-sm { background-size: min(30%, 120px) auto; }
+/* Píldora rosa detrás de palabras clave (como «Autenticidad y Garantía») */
+.marca { background: var(--pink); color: var(--ink); padding: 0 .28em .04em; border-radius: 999px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* Separador dorado con corazón: <div class="hr-corazon"><span></span><svg…/><span></span></div> */
+.hr-corazon { display: flex; align-items: center; gap: 8px; color: var(--gold); }
+.hr-corazon > span { flex: 1; height: 1px; background: var(--gold); opacity: .8; }
+.hr-corazon > svg { width: 16px; height: 16px; flex: none; }
+/* Marco de la foto en arco (estilo B) */
+.arco { border-radius: 999px 999px 20px 20px; }
+
+/* .filete-doble (marco dorado doble) RETIRADO con la identidad rosa B+C: "no marcos dorados en todas las secciones".
+   La clase queda sin efecto; el único marco dorado es el bloque de garantía del inicio. */
 
 /* Línea dorada fina separadora */
 .hairline-gold { height: 1px; background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent); opacity: .6; }
@@ -151,7 +178,7 @@ h1, h2, h3 { text-wrap: balance; }
 .slide-up { animation: dorata-slide-up 320ms var(--ease-out) both; }
 .rise-1 { animation-delay: 60ms; } .rise-2 { animation-delay: 120ms; } .rise-3 { animation-delay: 180ms; } .rise-4 { animation-delay: 240ms; }
 .shine { animation: dorata-shine 600ms var(--ease-out); }
-.skeleton { background: linear-gradient(90deg, var(--cream) 25%, #F7F1E6 50%, var(--cream) 75%); background-size: 200% 100%; animation: dorata-skeleton 1.4s linear infinite; }
+.skeleton { background: linear-gradient(90deg, var(--cream) 25%, var(--surface) 50%, var(--cream) 75%); background-size: 200% 100%; animation: dorata-skeleton 1.4s linear infinite; }
 
 .press { transition: transform var(--dur-tap) var(--ease-out), background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out); }
 .press:active { transform: scale(.97); }
@@ -175,7 +202,7 @@ h1, h2, h3 { text-wrap: balance; }
 .prose-legal strong { color: var(--ink); font-weight: 600; }
 
 /* ---------- paneles (<dialog>) ---------- */
-dialog.sheet::backdrop { background: rgb(22 19 15 / .5); }
+dialog.sheet::backdrop { background: rgb(17 17 17 / .45); }
 dialog.sheet { transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out), display var(--dur-base) allow-discrete, overlay var(--dur-base) allow-discrete; }
 dialog.sheet-left[open] { transform: none; }
 dialog.sheet-right[open] { transform: none; }
@@ -216,4 +243,4 @@ dialog.sheet-right[open] { transform: none; }
 .font-display { font-variant-numeric: proportional-nums lining-nums; }
 
 /* Portada clara: marfil con un brillo dorado muy suave (profundidad sin oscurecer) */
-.ivory-glow { background: radial-gradient(90% 70% at 85% 10%, color-mix(in oklab, var(--gold) 14%, transparent) 0%, transparent 60%), linear-gradient(180deg, var(--surface) 0%, var(--ivory) 100%); color: var(--ink); }
+.ivory-glow { background: radial-gradient(90% 70% at 85% 10%, color-mix(in oklab, var(--pink) 30%, transparent) 0%, transparent 60%), linear-gradient(180deg, var(--surface) 0%, var(--ivory) 100%); color: var(--ink); }

@@ -1,6 +1,8 @@
 import "server-only";
 import { callSecretRpc } from "@/server/supabase/rpc";
 import { formatUSD } from "@/lib/money";
+import { BRAND } from "@/lib/brand";
+import { configuredSiteUrl } from "@/lib/site";
 
 /**
  * Correos de pedido con Resend (API por fetch: funciona en Cloudflare y en Node).
@@ -19,16 +21,24 @@ type OrderEmail = {
 };
 
 const esc = (s: string | null | undefined) => (s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-const C = { ink: "#141210", soft: "#55524C", gold: "#8A6414", line: "#E6E1D6", bg: "#F5F3EE", card: "#FFFFFF" };
+const C = { ink: BRAND.black, soft: BRAND.ink3, gold: BRAND.goldText, line: BRAND.line, bg: BRAND.pinkSoft, card: BRAND.white, pink: BRAND.pink, onInk: BRAND.white };
+
+/** Logo oficial (PNG, compatible con todos los lectores de correo). Sin dominio configurado, el nombre en texto. */
+function logo(): string {
+  const site = configuredSiteUrl();
+  return site
+    ? `<img src="${esc(site)}/brand/maxlo-logo-email.png" width="150" alt="Maxlo · Oro laminado 18K" style="display:inline-block;width:150px;height:auto;border:0">`
+    : `<span style="font-size:26px;color:${C.ink}">Maxlo</span><br><span style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:${C.gold}">Oro laminado 18K</span>`;
+}
 
 function layout(title: string, intro: string, body: string, o: OrderEmail): string {
   const help = [o.store.whatsapp && `WhatsApp ${esc(o.store.whatsapp)}`, o.store.contact_email && esc(o.store.contact_email)].filter(Boolean).join(" · ");
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title></head>
 <body style="margin:0;background:${C.bg};font-family:Georgia,'Times New Roman',serif;color:${C.ink}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.bg};padding:24px 12px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:${C.card};border:1px solid ${C.line};border-radius:6px">
-<tr><td style="padding:28px 24px 8px;text-align:center;font-size:24px;letter-spacing:.04em;color:${C.ink}">Maxlo</td></tr>
-<tr><td style="padding:0 24px;text-align:center;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:${C.gold}">Oro laminado 18K</td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:${C.card};border:1px solid ${C.line};border-radius:20px;overflow:hidden">
+<tr><td style="height:6px;background:${C.pink};font-size:0;line-height:0">&nbsp;</td></tr>
+<tr><td style="padding:24px 24px 4px;text-align:center">${logo()}</td></tr>
 <tr><td style="padding:24px 24px 8px;font-size:22px">${esc(title)}</td></tr>
 <tr><td style="padding:0 24px 16px;font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:${C.ink}">${intro}</td></tr>
 ${body}
@@ -67,7 +77,7 @@ export function orderConfirmationEmail(o: OrderEmail) {
 export function orderShippedEmail(o: OrderEmail) {
   const s = o.shipment;
   const track = s?.tracking_url
-    ? `<tr><td style="padding:0 24px 8px"><a href="${esc(s.tracking_url)}" style="display:inline-block;background:${C.ink};color:#F3EEE3;text-decoration:none;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;padding:14px 24px;border-radius:999px">Seguir mi pedido</a></td></tr>`
+    ? `<tr><td style="padding:0 24px 8px"><a href="${esc(s.tracking_url)}" style="display:inline-block;background:${C.ink};color:${C.onInk};text-decoration:none;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;padding:14px 24px;border-radius:999px">Seguir mi pedido</a></td></tr>`
     : "";
   const info = s && (s.carrier || s.tracking_number) ? `Va con ${esc([s.carrier, s.tracking_number && `guía ${s.tracking_number}`].filter(Boolean).join(", "))}.` : "";
   return {

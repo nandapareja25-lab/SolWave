@@ -22,8 +22,8 @@ export async function LegalView({ page }: { page: LegalPage }) {
         {date && t("updated", { date })}
       </p>
       {page.inReview && (
-        <p className="mt-4 flex items-start gap-2 rounded-[4px] border border-gold-soft bg-cream px-4 py-3 text-[14px] text-ink-2">
-          <FileClock aria-hidden="true" size={18} className="mt-0.5 shrink-0 text-gold-deep" /> {t("inReview")}
+        <p className="mt-4 flex items-start gap-2 rounded-[16px] border border-pink bg-pink-soft px-4 py-3 text-[14px] text-ink-2">
+          <FileClock aria-hidden="true" size={18} className="mt-0.5 shrink-0 text-gold" /> {t("inReview")}
         </p>
       )}
 
@@ -32,9 +32,9 @@ export async function LegalView({ page }: { page: LegalPage }) {
           <p className="text-[15px] text-ink-2">{t("warrantyIntro")}</p>
           <div className="mt-4 grid grid-cols-2 gap-2">
             {warranties.map((w) => (
-              <div key={w.code} className="filete-doble velvet rounded-[4px] p-5">
-                <ShieldCheck aria-hidden="true" size={20} className="text-gold-deep" strokeWidth={1.5} />
-                <p className="mt-2 font-display text-[28px] leading-none text-gold-deep">{years(w.months)}</p>
+              <div key={w.code} className="bg-pink-soft rounded-[16px] p-5">
+                <ShieldCheck aria-hidden="true" size={20} className="text-gold" strokeWidth={1.5} />
+                <p className="mt-2 font-display text-[28px] leading-none text-ink">{years(w.months)}</p>
                 <p className="mt-2 text-[13px] leading-[1.4] text-on-dark-2">{w.categoryNames.map((n, i) => (i === 0 ? n : n.toLowerCase())).join(", ").replace(/, ([^,]*)$/, " y $1")}</p>
               </div>
             ))}

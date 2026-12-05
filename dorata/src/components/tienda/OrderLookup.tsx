@@ -7,7 +7,7 @@ import { formatWarranty } from "@/lib/warranty";
 import { CLAIM_REASONS, CLAIM_RESOLUTION_LABEL, CLAIM_STATUS_LABEL, canClaim, formatDay, orderSteps, type LookupItem, type OrderLookup as Order } from "@/lib/customer-service";
 import { attachClaimPhotos, lookupOrder, submitClaim, type LookupState } from "@/app/[locale]/(tienda)/mi-pedido/actions";
 
-const input = "h-12 w-full rounded-[4px] border border-line bg-surface px-4 text-[16px] text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-gold-deep";
+const input = "h-12 w-full rounded-[16px] border border-line bg-surface px-4 text-[16px] text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-ink";
 const label = "mb-2 block text-[13px] font-semibold text-ink";
 const MAX_PHOTOS = 4;
 
@@ -25,7 +25,7 @@ export function OrderLookup({ contactHref }: { contactHref: string | null }) {
 
   const err = state && !state.ok ? state : null;
   return (
-    <form action={action} className="rise rise-2 w-full rounded-[6px] text-left border border-line bg-surface p-4 shadow-[0_1px_0_var(--line)]">
+    <form action={action} className="rise rise-2 w-full rounded-[20px] text-left border border-line bg-surface p-4 shadow-[0_1px_0_var(--line)]">
       <div>
         <label htmlFor="ol-number" className={label}>Número de pedido</label>
         <input id="ol-number" name="number" inputMode="numeric" autoComplete="off" placeholder="Ej.: 1024" defaultValue={err?.number ?? ""}
@@ -38,11 +38,11 @@ export function OrderLookup({ contactHref }: { contactHref: string | null }) {
           required maxLength={254} className={input} />
       </div>
       {err && (
-        <p role="alert" className="mt-4 flex items-start gap-2 rounded-[4px] bg-danger/5 px-3 py-3 text-[14px] leading-[1.45] text-danger">
+        <p role="alert" className="mt-4 flex items-start gap-2 rounded-[16px] bg-danger/5 px-3 py-3 text-[14px] leading-[1.45] text-danger">
           <AlertCircle aria-hidden="true" size={18} className="mt-0.5 shrink-0" /> {err.message}
         </p>
       )}
-      <button type="submit" disabled={pending} className="btn-gold press mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold uppercase tracking-[.06em] disabled:opacity-70">
+      <button type="submit" disabled={pending} className="btn-gold press mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold disabled:opacity-70">
         {pending ? <Loader2 aria-hidden="true" size={18} className="animate-spin motion-reduce:animate-none" /> : null}
         {pending ? "Buscando…" : "Ver mi pedido"}
         {!pending && <ArrowRight aria-hidden="true" size={18} />}
@@ -64,7 +64,7 @@ export function OrderView({ order, keyData, contactHref, onBack, onClaimed }: {
     <div className="w-full text-left">
       <div className="rise flex items-center justify-between">
         <div>
-          <p className="text-[12px] font-semibold uppercase tracking-[.2em] text-gold-deep">Pedido</p>
+          <p className="text-[12px] font-semibold uppercase tracking-[.2em] text-ink-2">Pedido</p>
           <h2 className="tabular font-display text-[28px] leading-none">#{order.order_number}</h2>
         </div>
         <button type="button" onClick={onBack} className="press min-h-11 rounded-full border border-line px-4 text-[14px]">Consultar otro</button>
@@ -72,18 +72,18 @@ export function OrderView({ order, keyData, contactHref, onBack, onClaimed }: {
       <p className="mt-2 text-[14px] text-ink-2">Compra del {formatDay(order.placed_at)} · {formatUSD(order.total_cents)}</p>
 
       {done && (
-        <p role="status" className="rise mt-4 flex items-start gap-2 rounded-[4px] bg-success/10 px-3 py-3 text-[14px] leading-[1.45] text-success">
+        <p role="status" className="rise mt-4 flex items-start gap-2 rounded-[16px] bg-success/10 px-3 py-3 text-[14px] leading-[1.45] text-success">
           <Check aria-hidden="true" size={18} className="mt-0.5 shrink-0" />
           Recibimos tu reclamo #{done.number}{done.photos ? ` con ${done.photos} foto${done.photos > 1 ? "s" : ""}` : ""}. Lo revisamos y te escribimos al correo de la compra.
         </p>
       )}
 
       {steps ? (
-        <ol className="rise rise-1 mt-6 grid gap-0 rounded-[6px] border border-line bg-surface p-4" aria-label="Estado del pedido">
+        <ol className="rise rise-1 mt-6 grid gap-0 rounded-[20px] border border-line bg-surface p-4" aria-label="Estado del pedido">
           {steps.map((s, i) => (
             <li key={s.key} className="relative flex gap-3 pb-5 last:pb-0">
-              {i < steps.length - 1 && <span aria-hidden="true" className={`absolute left-[11px] top-6 h-[calc(100%-16px)] w-px ${steps[i + 1]!.done ? "bg-gold-deep" : "bg-line"}`} />}
-              <span aria-hidden="true" className={`relative z-[1] grid size-6 shrink-0 place-items-center rounded-full ${s.done ? "bg-gold-deep text-surface" : "border border-line bg-surface"}`}>
+              {i < steps.length - 1 && <span aria-hidden="true" className={`absolute left-[11px] top-6 h-[calc(100%-16px)] w-px ${steps[i + 1]!.done ? "bg-pink" : "bg-line"}`} />}
+              <span aria-hidden="true" className={`relative z-[1] grid size-6 shrink-0 place-items-center rounded-full ${s.done ? "bg-pink text-ink" : "border border-line bg-surface"}`}>
                 {s.done && <Check size={14} strokeWidth={2.5} />}
               </span>
               <div className="min-w-0">
@@ -96,14 +96,14 @@ export function OrderView({ order, keyData, contactHref, onBack, onClaimed }: {
           ))}
         </ol>
       ) : (
-        <p className="mt-6 rounded-[6px] border border-line bg-cream px-4 py-4 text-[15px]">
+        <p className="mt-6 rounded-[20px] border border-line bg-cream px-4 py-4 text-[15px]">
           Este pedido está <strong>{order.status === "refunded" ? "reembolsado" : "cancelado"}</strong>. Si tienes dudas, escríbenos.
         </p>
       )}
 
       {ship && (
-        <div className="rise rise-2 mt-4 flex items-center gap-3 rounded-[6px] border border-line bg-surface p-4">
-          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-gold-soft text-gold-deep"><Truck aria-hidden="true" size={20} strokeWidth={1.5} /></span>
+        <div className="rise rise-2 mt-4 flex items-center gap-3 rounded-[20px] border border-line bg-surface p-4">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-pink-soft text-gold"><Truck aria-hidden="true" size={20} strokeWidth={1.5} /></span>
           <div className="min-w-0 flex-1">
             <p className="text-[15px] font-semibold">{ship.carrier ?? "Envío"}</p>
             {ship.tracking_number && <p className="tabular truncate text-[13px] text-ink-2">Guía {ship.tracking_number}</p>}
@@ -121,14 +121,14 @@ export function OrderView({ order, keyData, contactHref, onBack, onClaimed }: {
         {order.items.map((it) => {
           const claim = order.claims.find((c) => c.order_item_id === it.id);
           return (
-            <li key={it.id} className="rounded-[6px] border border-line bg-surface p-4">
+            <li key={it.id} className="rounded-[20px] border border-line bg-surface p-4">
               <div className="flex items-start gap-3">
-                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-cream text-gold-deep"><Package aria-hidden="true" size={20} strokeWidth={1.5} /></span>
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-cream text-gold"><Package aria-hidden="true" size={20} strokeWidth={1.5} /></span>
                 <div className="min-w-0 flex-1">
                   <p className="text-[15px] font-semibold">{it.name}{it.quantity > 1 && <span className="font-normal text-ink-2"> × {it.quantity}</span>}</p>
                   {it.variant && <p className="text-[13px] text-ink-2">{it.variant}</p>}
                   <p className="mt-1 flex items-center gap-1 text-[13px] text-ink-2">
-                    <ShieldCheck aria-hidden="true" size={14} className="text-gold-deep" />
+                    <ShieldCheck aria-hidden="true" size={14} className="text-gold" />
                     {it.warranty_months ? `Garantía ${formatWarranty(it.warranty_months)}${it.warranty_ends_on ? ` · hasta ${formatDay(it.warranty_ends_on)}` : ""}` : "Garantía según política vigente"}
                   </p>
                   {claim && <p className="mt-1 text-[13px] font-semibold text-ink">Reclamo #{claim.number}: {CLAIM_STATUS_LABEL[claim.status]}{claim.resolution ? ` · ${CLAIM_RESOLUTION_LABEL[claim.resolution]}` : ""}</p>}

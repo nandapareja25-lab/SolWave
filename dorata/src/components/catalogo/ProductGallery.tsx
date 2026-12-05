@@ -11,7 +11,7 @@ export function ProductGallery({ images, label }: { images: ImageRef[]; label: s
     <ul className="rail !gap-0 !px-0 md:!grid md:!gap-2" aria-label={label}>
       {images.map((img, i) => (
         <li key={`${selected.id}-${i}`} className="fade-in w-full md:w-auto">
-          <ProductImage image={{ ...img, tint: tint ?? img.tint, alt: selected.title && images.length ? `${img.alt} · ${selected.title}` : img.alt }} priority={i === 0} className="aspect-square md:rounded-[4px]" />
+          <ProductImage image={{ ...img, tint: tint ?? img.tint, alt: selected.title && images.length ? `${img.alt} · ${selected.title}` : img.alt }} priority={i === 0} className="aspect-square md:rounded-[16px]" />
         </li>
       ))}
     </ul>

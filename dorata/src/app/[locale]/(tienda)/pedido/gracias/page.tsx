@@ -22,16 +22,16 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="mx-auto flex max-w-md flex-col items-center px-6 py-16 text-center">
-      <div className="filete-doble grid size-24 place-items-center rounded-full bg-surface">
-        {paid ? <CheckCircle2 aria-hidden="true" size={40} strokeWidth={1.5} className="text-gold-deep" />
-              : <Clock aria-hidden="true" size={40} strokeWidth={1.5} className="text-gold-deep" />}
+      <div className="grid size-24 place-items-center rounded-full bg-surface">
+        {paid ? <CheckCircle2 aria-hidden="true" size={40} strokeWidth={1.5} className="text-gold" />
+              : <Clock aria-hidden="true" size={40} strokeWidth={1.5} className="text-gold" />}
       </div>
       {paid ? (
         <>
           <ClearCartOnPaid />
           <h1 className="mt-6 font-display text-[28px]">{t("paidTitle")}</h1>
           <p className="mt-2 text-[15px] text-ink-2">{t("paidBody", { email: r!.email ?? "" })}</p>
-          <dl className="mt-6 grid w-full grid-cols-2 gap-3 rounded-[4px] border border-line bg-surface p-4 text-left">
+          <dl className="mt-6 grid w-full grid-cols-2 gap-3 rounded-[16px] border border-line bg-surface p-4 text-left">
             <div><dt className="text-[13px] text-ink-2">{t("number")}</dt><dd className="tabular text-[20px] font-semibold">#{r!.order_number}</dd></div>
             <div><dt className="text-[13px] text-ink-2">{t("total")}</dt><dd className="tabular text-[20px] font-semibold">{formatUSD(r!.total_cents ?? 0)}</dd></div>
           </dl>

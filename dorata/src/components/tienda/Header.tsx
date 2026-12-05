@@ -13,8 +13,8 @@ export async function Header({ canSell }: { canSell: boolean }) {
     cart: t("cart"), search: t("search"), cartWithCount: t("cartWithCount", { count: 999 }).replace("999", "#"),
   };
   return (
-    <header className="estuche sticky top-0 z-30 border-b border-estuche-line">
-      <div className="mx-auto grid h-16 max-w-6xl grid-cols-[96px_1fr_96px] items-center px-2">
+    <header className="sticky top-0 z-30 border-b border-line bg-surface/95 text-ink backdrop-blur supports-[backdrop-filter]:bg-surface/90">
+      <div className="mx-auto grid h-[68px] max-w-6xl grid-cols-[96px_1fr_96px] items-center px-2">
         <MenuButton categories={categories.map(({ slug, name }) => ({ slug, name }))} help={help} settings={settings} labels={labels} />
         <Link href="/" aria-label={t("home")} className="justify-self-center">
           <Logo logoUrl={settings.logoUrl} tone="dark" size="sm" />

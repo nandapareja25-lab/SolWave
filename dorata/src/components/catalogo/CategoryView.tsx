@@ -90,8 +90,8 @@ export async function CategoryView({ category, basePath, search, collection = fa
         </nav>
 
         {products.length === 0 ? (
-          <div className="mx-4 mt-8 flex flex-col items-center rounded-[4px] border border-line bg-surface px-6 py-12 text-center">
-            <div className="filete-doble grid size-24 place-items-center rounded-full bg-cream"><ProductImage image={{ url: null, illustration: "clover", alt: "" }} className="size-16 rounded-full" /></div>
+          <div className="mx-4 mt-8 flex flex-col items-center rounded-[16px] border border-line bg-surface px-6 py-12 text-center">
+            <div className="grid size-24 place-items-center rounded-full bg-cream"><ProductImage image={{ url: null, illustration: "clover", alt: "" }} className="size-16 rounded-full" /></div>
             <h2 className="mt-6 font-display text-[20px]">{query ? t("searchEmptyTitle") : t("emptyTitle")}</h2>
             <p className="mt-2 max-w-xs text-[15px] text-ink-2">{query ? t("searchEmptyBody") : t("emptyBody")}</p>
             <div className="mt-6 flex flex-col gap-2">

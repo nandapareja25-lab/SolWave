@@ -106,7 +106,7 @@ export function CookieConsent({ labels, policyVersion, integrations, policyHref 
 
   return (
     <div ref={boxRef} role="dialog" aria-modal="false" aria-labelledby="cookie-title"
-      className="slide-up fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto border-t border-line bg-surface px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-6px_24px_-14px_rgba(89,74,54,.35)] md:inset-x-auto md:bottom-4 md:right-4 md:max-w-md md:rounded-[4px] md:border">
+      className="slide-up fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto border-t border-line bg-surface px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-6px_24px_-14px_rgba(89,74,54,.35)] md:inset-x-auto md:bottom-4 md:right-4 md:max-w-md md:rounded-[16px] md:border">
       <div className="flex items-center justify-between gap-3">
         <h2 id="cookie-title" className="text-[14px] font-semibold">{labels.title}</h2>
         {!expanded && <button type="button" onClick={() => setExpanded(true)} className="min-h-11 shrink-0 text-[13px] font-semibold underline underline-offset-4">{labels.configure}</button>}
@@ -115,12 +115,12 @@ export function CookieConsent({ labels, policyVersion, integrations, policyHref 
         {labels.body}{" "}
         {policyHref && <Link href={policyHref} className="text-ink underline decoration-gold underline-offset-[3px]">{labels.policy}</Link>}
       </p>
-      {gpc && <p className="mt-2 rounded-[4px] bg-cream px-3 py-2 text-[13px] text-ink-2">{labels.gpc}</p>}
+      {gpc && <p className="mt-2 rounded-[16px] bg-cream px-3 py-2 text-[13px] text-ink-2">{labels.gpc}</p>}
       {expanded && (
         <div className="mt-3 border-t border-line">
           <div className="flex items-center gap-3 border-b border-line py-3">
             <div className="flex-1"><p className="text-[14px] font-semibold">{labels.essential}</p><p className="text-[13px] leading-[1.4] text-ink-2">{labels.essentialBody}</p></div>
-            <span role="switch" aria-checked="true" aria-disabled="true" aria-label={labels.essential} className="relative h-[26px] w-11 shrink-0 rounded-full bg-gold-deep opacity-70"><span aria-hidden="true" className="absolute left-[3px] top-[3px] size-5 translate-x-[18px] rounded-full bg-surface" /></span>
+            <span role="switch" aria-checked="true" aria-disabled="true" aria-label={labels.essential} className="relative h-[26px] w-11 shrink-0 rounded-full bg-ink opacity-70"><span aria-hidden="true" className="absolute left-[3px] top-[3px] size-5 translate-x-[18px] rounded-full bg-surface" /></span>
           </div>
           <Toggle k="analytics" label={labels.analytics} body={labels.analyticsBody} prefs={prefs} setPrefs={setPrefs} locked={false} />
           <Toggle k="marketing" label={labels.marketing} body={labels.marketingBody} prefs={prefs} setPrefs={setPrefs} locked={gpc} />
@@ -136,7 +136,7 @@ export function CookieConsent({ labels, policyVersion, integrations, policyHref 
           {labels.save}
         </button>
       )}
-      {saved && <p role="status" className="text-center text-[13px] text-gold-deep">{labels.saved}</p>}
+      {saved && <p role="status" className="text-center text-[13px] text-ink-2">{labels.saved}</p>}
     </div>
   );
 }
@@ -161,7 +161,7 @@ function Toggle({ k, label, body, prefs, setPrefs, locked }: {
 export function PrivacyPreferencesButton({ label, plain = false }: { label: string; plain?: boolean }) {
   return (
     <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_PRIVACY_EVENT))}
-      className={plain ? "inline-flex min-h-11 items-center text-left hover:text-on-dark" : "min-h-11 text-left text-[14px] text-gold-deep underline decoration-gold/60 underline-offset-[3px]"}>
+      className={plain ? "inline-flex min-h-11 items-center text-left hover:text-on-dark" : "min-h-11 text-left text-[14px] text-ink underline decoration-pink decoration-2 underline-offset-[3px]"}>
       {label}
     </button>
   );

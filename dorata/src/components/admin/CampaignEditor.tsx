@@ -13,8 +13,8 @@ import { saveCampaign, type CampaignInput } from "@/app/admin/(panel)/configurac
 import { Card, SaveBar, StatusText, areaCls, btnPrimary, helpCls, inputCls, labelCls } from "./ui";
 
 const STYLES = [
-  { value: "black", label: "Terciopelo oscuro" }, { value: "gold", label: "Dorado" },
-  { value: "cream", label: "Crema" }, { value: "white", label: "Blanco" }, { value: "custom", label: "Colores propios" },
+  { value: "black", label: "Negro" }, { value: "gold", label: "Rosa pastel" },
+  { value: "cream", label: "Rosa claro" }, { value: "white", label: "Blanco" }, { value: "custom", label: "Colores propios" },
 ] as const;
 const PRIORITIES = [
   { value: 0, label: "Baja (solo si no hay otra)" }, { value: 10, label: "Normal" },
@@ -230,8 +230,8 @@ export function CampaignEditor({ initial, pages }: { initial: CampaignInput; pag
             </div>
             {d.style === "custom" && (
               <div className="grid gap-4 sm:grid-cols-2">
-                <label className={labelCls}>Fondo<span className="flex gap-2"><input type="color" value={d.bg_color || "#1d1712"} onChange={(e) => set("bg_color", e.target.value)} className="h-11 w-14 rounded-[4px] border border-line" /><input value={d.bg_color} onChange={(e) => set("bg_color", e.target.value)} placeholder="#1D1712" className={inputCls} /></span></label>
-                <label className={labelCls}>Texto<span className="flex gap-2"><input type="color" value={d.text_color || "#f6efe3"} onChange={(e) => set("text_color", e.target.value)} className="h-11 w-14 rounded-[4px] border border-line" /><input value={d.text_color} onChange={(e) => set("text_color", e.target.value)} placeholder="#F6EFE3" className={inputCls} /></span></label>
+                <label className={labelCls}>Fondo<span className="flex gap-2"><input type="color" value={d.bg_color || "#111111"} onChange={(e) => set("bg_color", e.target.value)} className="h-11 w-14 rounded-[4px] border border-line" /><input value={d.bg_color} onChange={(e) => set("bg_color", e.target.value)} placeholder="#111111" className={inputCls} /></span></label>
+                <label className={labelCls}>Texto<span className="flex gap-2"><input type="color" value={d.text_color || "#ffffff"} onChange={(e) => set("text_color", e.target.value)} className="h-11 w-14 rounded-[4px] border border-line" /><input value={d.text_color} onChange={(e) => set("text_color", e.target.value)} placeholder="#FFFFFF" className={inputCls} /></span></label>
                 {lowContrast && <p role="alert" className="text-[13px] text-danger sm:col-span-2">Estos colores no se leen bien juntos. No se podrá guardar así.</p>}
               </div>
             )}

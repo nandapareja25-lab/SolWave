@@ -37,19 +37,19 @@ export default async function VerifyPage({ params, searchParams }: { params: Pro
   return (
     <div className="bg-surface px-4 pb-16 pt-8">
       <div className="mx-auto flex max-w-md flex-col items-center text-center">
-        <p className="rise text-[12px] font-semibold uppercase tracking-[.2em] text-gold-deep">Autenticidad</p>
+        <p className="rise text-[12px] font-semibold uppercase tracking-[.2em] text-ink-2">Autenticidad</p>
         <h1 className="rise rise-1 mt-2 font-display text-[32px] leading-[1.1]">Verificar certificado</h1>
         <p className="rise rise-1 mt-3 text-[15px] leading-[1.55] text-ink-2">Escribe el código que aparece en tu tarjeta. Empieza por MX.</p>
 
         <form method="get" action="/verificar" className="rise rise-2 mt-6 flex w-full gap-2">
           <label htmlFor="codigo" className="sr-only">Código del certificado</label>
           <input id="codigo" name="codigo" defaultValue={r.kind === "found" ? r.cert.code : codigo ?? ""} placeholder="MX-0000-0000" autoComplete="off" autoCapitalize="characters"
-            maxLength={14} required className="tabular h-12 min-w-0 flex-1 rounded-full border border-line bg-surface px-4 text-[16px] uppercase tracking-[.08em] outline-none placeholder:text-ink-3 focus:border-gold-deep" />
+            maxLength={14} required className="tabular h-12 min-w-0 flex-1 rounded-full border border-line bg-surface px-4 text-[16px] uppercase tracking-[.08em] outline-none placeholder:text-ink-3 focus:border-ink" />
           <button type="submit" className="press h-12 shrink-0 rounded-full bg-ink px-5 text-[15px] font-semibold text-on-ink">Verificar</button>
         </form>
 
         {r.kind === "found" && (
-          <section aria-labelledby="cert-title" className="rise rise-3 estuche mt-8 w-full rounded-[6px] p-6 text-left">
+          <section aria-labelledby="cert-title" className="rise rise-3 estuche mt-8 w-full rounded-[20px] p-6 text-left">
             <div className="flex items-center justify-between gap-3">
               <Logo logoUrl={settings.logoUrl} tone="dark" size="sm" />
               {r.cert.valid
@@ -78,7 +78,7 @@ export default async function VerifyPage({ params, searchParams }: { params: Pro
           </section>
         )}
         {(r.kind === "notfound" || r.kind === "invalid") && (
-          <p role="alert" className="rise mt-6 flex w-full items-start gap-2 rounded-[4px] bg-danger/5 px-3 py-3 text-left text-[14px] leading-[1.45] text-danger">
+          <p role="alert" className="rise mt-6 flex w-full items-start gap-2 rounded-[16px] bg-danger/5 px-3 py-3 text-left text-[14px] leading-[1.45] text-danger">
             <AlertCircle aria-hidden="true" size={18} className="mt-0.5 shrink-0" />
             {r.kind === "invalid" ? "El código tiene 8 letras y números después de MX (por ejemplo MX-7KQ2-H9TW)." : "No encontramos ese código. Revísalo letra por letra; si sigue sin aparecer, escríbenos: puede no ser una pieza Maxlo."}
           </p>
@@ -87,7 +87,7 @@ export default async function VerifyPage({ params, searchParams }: { params: Pro
           <p role="alert" className="mt-6 text-[14px] text-danger">{r.kind === "busy" ? "Hiciste muchas consultas seguidas. Espera un minuto." : "No pudimos verificar ahora. Inténtalo de nuevo en unos minutos."}</p>
         )}
         {r.kind === "none" && (
-          <div className="rise rise-3 mt-8 w-full rounded-[6px] border border-line bg-cream p-4 text-left">
+          <div className="rise rise-3 mt-8 w-full rounded-[20px] border border-line bg-cream p-4 text-left">
             <p className="text-[15px] font-semibold">¿Para qué sirve?</p>
             <p className="mt-1 text-[14px] leading-[1.5] text-ink-2">Cada pieza Maxlo trae un certificado con un código único. Aquí puedes comprobar que es original y hasta cuándo tiene garantía, también si la recibiste de regalo.</p>
           </div>

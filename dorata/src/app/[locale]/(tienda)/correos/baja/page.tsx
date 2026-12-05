@@ -25,7 +25,7 @@ export default async function UnsubscribePage({ params, searchParams }: { params
   return (
     <div className="bg-surface px-4 pb-16 pt-12">
       <div className="mx-auto flex max-w-md flex-col items-center text-center">
-        <span className="rise grid size-20 place-items-center rounded-full bg-cream text-gold-deep">
+        <span className="rise grid size-20 place-items-center rounded-full bg-cream text-gold">
           {out ? <CheckCircle2 aria-hidden="true" size={34} strokeWidth={1.5} /> : <MailX aria-hidden="true" size={34} strokeWidth={1.5} />}
         </span>
         {failed ? (
