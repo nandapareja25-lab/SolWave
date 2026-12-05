@@ -7,6 +7,13 @@
   Stripe Checkout: la API usada (2024-06-20) no permite colores por sesión → se configura en Stripe › Settings › Branding de la
   cuenta nueva (F3): fondo #FFFFFF, botón #111111, acento #F9BBD5, logo maxlo-logo-720.webp.
   Panel: misma paleta, sin adornos; .filete-doble retirado en todo el sitio.
+▶ 5-dic (tarde) — PUBLICADO en producción el diseño rosa + Shantell/Nunito (build db7458bf, commit 2db9311). Verificado en maxlojewelry.com.
+  HECHO SIN PUBLICAR (falta autorización de publicar): formulario /contacto + panel › Mensajes (migración 31 YA aplicada en prod y
+  pruebas), Finanzas › Contabilidad (libro de caja mensual + CSV), enlace Contacto en el pie. Commits 229e57a, 5c976da.
+  WhatsApp de la tienda +18622020454 guardado en store_settings (prod y pruebas) por pedido de la dueña.
+  ⚠ STRIPE: la clave guardada en el formulario seguro (api.stripe.com, cuenta acct_1Uj5V5PMXM3Oxzdv MAFER STUDIO LLC) es LIVE.
+  NO usarla. Falta clave de un Sandbox (sk_test_). Fotos D'Lujo: en la Mac (~/Downloads/maxlo) → sin carpeta compartida aún.
+  Legales: paquete para aprobar en docs/legales/REVISION-DUENA.md.
 ▶ TIPOGRAFÍA OFICIAL APROBADA (5-dic): Shantell Sans 600 (títulos, categorías, banners, nombres de producto) + Nunito
   (texto, precios 800, botones, menús, formularios). src/lib/fonts.ts · tokens en globals.css (escala hero/h1/h2/title/body/small/label)
   · correos: EMAIL_FONTS en lib/brand.ts · manual docs/marca/MANUAL-IDENTIDAD.md. Reglas: nunca font-medium sobre font-display
