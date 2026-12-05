@@ -1,5 +1,18 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
-Última actualización: 2026-12-05 (noche) | Fase actual: catálogo real publicado en modo Catálogo (sin cobros) · Stripe producción sincronizado · siguiente: aprobación del rediseño → publicar código
+Última actualización: 2026-12-05 (noche) | Fase actual: rediseño + catálogo real PUBLICADOS en maxlojewelry.com (modo Catálogo, sin cobros) · siguiente: claves de servidor en Cloudflare → abrir venta
+▶ 5-dic (noche, sesión 3) — PUBLICADO (build be7cfec3, commit HEAD de la rama) por orden directa de la dueña: rediseño, panel
+  Configuración › Stripe, historial de precios, costos provisionales. Migr. 41 (banners) y 44 (source 'estimate') aplicadas en prod.
+  · Verificado en vivo: inicio, cadenas con dije (15), aretes (10), pulseras (1), /en, vista rápida; fotos de categoría subidas.
+  · Stripe Tax: activo en la cuenta (pago por uso), registro NJ desde 29-dic → tax_mode = stripe_tax en la base.
+  · Envío estándar: gratis desde $100, 3–8 días hábiles (1–3 preparación + 2–5 transporte). INACTIVO: falta la tarifa fija <$100
+    (cálculo en tiempo real exige Shippo/EasyPost = servicio no autorizado). Recogida local: no existe tipo «pickup» en el sistema.
+  · Webhook Stripe producción we_1UjQjHPMXM3OxzdvRjA9e3e7 creado; su secreto se guardó directo en Cloudflare (STRIPE_WEBHOOK_SECRET).
+  · ⚠ Cloudflare NO tiene STRIPE_SECRET_KEY, SUPABASE_SECRET_KEY ni RESEND_API_KEY (solo STORE_PREVIEW_TOKEN): la
+    sincronización automática y el pago no pueden correr en el servidor real hasta que la dueña las cargue (formulario de Cloudflare).
+  · Costos 6410/6443: fila nueva source='estimate' «PROVISIONAL»; total 49.999,99 COP conservado; historial intacto.
+  · Legales: faltan 3 decisiones concretas (dirección de devolución, garantía transferible a quien recibe el regalo, vigencia del
+    código Instagram) + datos de negocio en Panel › Configuración (nombre legal, correo de contacto y de privacidad, dirección).
+  · React #418 (hidratación) en escritorio: no rompe nada; pendiente de revisar.
 ▶ 5-dic (noche, sesión 2) — CATÁLOGO REAL EN PRODUCCIÓN (datos en Supabase; código nuevo SIN publicar en Cloudflare):
   · Precios aprobados (MAXLO_precios_revisados.xlsx, columna Recomendado) en 31 SKU + historial (migr. 42 variant_price_history).
   · 4 sets recombinados (6411-7358, 6419-6452, 6419-6443, 6410-6323) con costo = suma de piezas; 7358 venía del viejo 6419-7358.
