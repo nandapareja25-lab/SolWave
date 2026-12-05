@@ -155,6 +155,11 @@
   "category": {
     "count": "{count, plural, one {# piece} other {# pieces}}",
     "filters": "Filter & sort",
+    "filterBtn": "Filter",
+    "sortBy": "Sort by",
+    "showProducts": "{count, plural, one {See # piece} other {See # pieces}}",
+    "show": "Show",
+    "closeFilters": "Close filters",
     "all": "All",
     "onlyNew": "New",
     "onlySale": "On sale",

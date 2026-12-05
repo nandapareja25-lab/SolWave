@@ -140,7 +140,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
                 {l.variantTitle && <p className="text-[13px] text-ink-2">{l.variantTitle}</p>}
                 <p className="tabular mt-1 text-[15px] font-semibold">{formatUSD(l.priceCents)}</p>
                 <div className="mt-2 flex items-center justify-between">
-                  <div className="flex items-center rounded-full border border-line bg-surface" role="group" aria-label={labels.quantity}>
+                  <div className="flex items-center rounded-[6px] border border-line bg-surface" role="group" aria-label={labels.quantity}>
                     <button type="button" onClick={() => setQty(l.variantId, l.qty - 1)} disabled={l.qty <= 1} aria-label={labels.decrease} className="press grid size-11 place-items-center disabled:opacity-40"><Minus aria-hidden="true" size={16} /></button>
                     <span className="tabular w-6 text-center text-[15px]" aria-live="polite">{l.qty}</span>
                     <button type="button" onClick={() => setQty(l.variantId, l.qty + 1)} disabled={l.qty >= MAX_QTY} aria-label={labels.increase} className="press grid size-11 place-items-center disabled:opacity-40"><Plus aria-hidden="true" size={16} /></button>
@@ -163,7 +163,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
                 <div className="mt-3 flex items-center justify-between gap-3">
                   <p className="text-[14px]"><span className="tabular font-semibold">{formatUSD(giftBag.priceCents)}</span> <span className="text-ink-2">{labels.giftEach}</span></p>
                   {bagMax > 0 ? (
-                    <div className="flex items-center rounded-full border border-line bg-surface" role="group" aria-label={`${giftBag.name}: ${labels.quantity}`}>
+                    <div className="flex items-center rounded-[6px] border border-line bg-surface" role="group" aria-label={`${giftBag.name}: ${labels.quantity}`}>
                       <button type="button" onClick={() => setGiftBags(bags - 1)} disabled={bags <= 0} aria-label={`${labels.decrease}: ${giftBag.name}`} className="press grid size-11 place-items-center disabled:opacity-40"><Minus aria-hidden="true" size={16} /></button>
                       <span className="tabular w-6 text-center text-[15px]" aria-live="polite">{bags}</span>
                       <button type="button" onClick={() => setGiftBags(bags + 1)} disabled={bags >= bagMax} aria-label={`${labels.increase}: ${giftBag.name}`} className="press grid size-11 place-items-center disabled:opacity-40"><Plus aria-hidden="true" size={16} /></button>

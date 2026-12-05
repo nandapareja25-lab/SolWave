@@ -34,10 +34,10 @@ export function AddToCart({ product, labels, canSell }: {
     <div>
       {many && (
         <fieldset>
-          <legend className="text-[13px] font-semibold uppercase tracking-[.12em] text-ink-2">{labels.variant}: <span className="normal-case tracking-normal text-ink">{v.title}</span></legend>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <legend className="text-[11px] font-semibold uppercase tracking-[.14em] text-ink-3">{labels.variant}: <span className="normal-case tracking-normal text-ink">{v.title}</span></legend>
+          <div className="mt-2 flex flex-wrap gap-1.5">
             {variants.map((x) => (
-              <label key={x.id} className={`press relative flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-[14px] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-deep ${x.id === selected ? "border-ink bg-surface font-semibold" : "border-line bg-surface"} ${!isAvail(x) ? "cursor-not-allowed text-ink-3 opacity-70" : ""}`}>
+              <label key={x.id} className={`press relative flex min-h-10 cursor-pointer items-center gap-2 rounded-[6px] border px-3 text-[13px] transition-colors duration-150 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-deep ${x.id === selected ? "border-pink bg-pink-soft font-semibold text-ink" : "border-line bg-surface text-ink-2 hover:border-ink-3 hover:text-ink"} ${!isAvail(x) ? "cursor-not-allowed text-ink-3 opacity-70" : ""}`}>
                 <input type="radio" name="variant" value={x.id} checked={x.id === selected} disabled={!isAvail(x)} onChange={() => { select(x.id); setQty(1); }} className="sr-only" />
                 {x.swatch && <span aria-hidden="true" className="size-4 rounded-full ring-1 ring-line" style={{ backgroundColor: x.swatch }} />}
                 {x.title}
@@ -58,10 +58,10 @@ export function AddToCart({ product, labels, canSell }: {
         <p className="mt-4 text-[14px] leading-[1.5] text-ink-2">{labels.notForSale}</p>
       ) : (
       <div className="mt-4 flex gap-2">
-        <div className="flex items-center rounded-full border border-line bg-surface" role="group" aria-label={labels.quantity}>
-          <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1 || !v.available} aria-label={labels.decrease} className="press grid size-12 place-items-center disabled:opacity-40"><Minus aria-hidden="true" size={16} /></button>
+        <div className="flex items-center rounded-[6px] border border-line bg-surface" role="group" aria-label={labels.quantity}>
+          <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1 || !v.available} aria-label={labels.decrease} className="press grid h-12 w-10 place-items-center text-ink-2 disabled:opacity-40"><Minus aria-hidden="true" size={16} /></button>
           <span className="tabular w-6 text-center text-[15px]" aria-live="polite">{qty}</span>
-          <button type="button" onClick={() => setQty((q) => Math.min(MAX_QTY, q + 1))} disabled={qty >= MAX_QTY || !v.available} aria-label={labels.increase} className="press grid size-12 place-items-center disabled:opacity-40"><Plus aria-hidden="true" size={16} /></button>
+          <button type="button" onClick={() => setQty((q) => Math.min(MAX_QTY, q + 1))} disabled={qty >= MAX_QTY || !v.available} aria-label={labels.increase} className="press grid h-12 w-10 place-items-center text-ink-2 disabled:opacity-40"><Plus aria-hidden="true" size={16} /></button>
         </div>
         <button type="button" onClick={onAdd} disabled={!v.available}
           className={`press flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-[15px] font-semibold disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-3 ${added ? "shine bg-ink text-on-ink" : "bg-ink text-on-ink"}`}>

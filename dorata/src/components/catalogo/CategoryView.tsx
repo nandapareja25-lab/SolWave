@@ -4,6 +4,7 @@ import { ProductCard } from "@/components/tienda/ProductCard";
 import { listProducts } from "@/server/catalog";
 import { cleanQuery, SEARCH_MAX } from "@/lib/search";
 import { Search as SearchIcon, X } from "lucide-react";
+import { ShopToolbar } from "./ShopToolbar";
 import type { Category, ProductQuery } from "@/server/types";
 
 type Search = { filtro?: string; orden?: string; buscar?: string; tipo?: string };
@@ -47,8 +48,6 @@ export async function CategoryView({ category, basePath, search, collection = fa
     { key: "precio-asc", label: t("sortPriceAsc") },
     { key: "precio-desc", label: t("sortPriceDesc") },
   ];
-  const chip = (active: boolean) =>
-    `press flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[13.5px] ${active ? "border-ink bg-ink font-semibold text-on-ink" : "border-line bg-surface text-ink hover:bg-pink-soft"}`;
 
   return (
     <>
@@ -66,35 +65,26 @@ export async function CategoryView({ category, basePath, search, collection = fa
             {search.filtro && <input type="hidden" name="filtro" value={search.filtro} />}
             {search.orden && <input type="hidden" name="orden" value={search.orden} />}
             <label htmlFor="buscar" className="sr-only">{t("searchLabel")}</label>
-            <div className="flex h-12 items-center gap-2 rounded-full border border-line bg-surface pl-4 pr-1 focus-within:border-ink">
+            <div className="flex h-11 items-center gap-2 rounded-[8px] border border-line bg-surface pl-3 pr-1 focus-within:border-ink-3">
               <SearchIcon aria-hidden="true" size={18} strokeWidth={1.5} className="shrink-0 text-ink-3" />
               <input id="buscar" name="buscar" type="search" defaultValue={query ?? ""} maxLength={SEARCH_MAX} enterKeyHint="search" autoComplete="off"
                 placeholder={t("searchPlaceholder")} className="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-ink-3" />
-              {query && <Link href={qs({ buscar: undefined })} aria-label={t("searchClear")} className="press grid size-10 shrink-0 place-items-center rounded-full text-ink-2"><X aria-hidden="true" size={18} strokeWidth={1.5} /></Link>}
-              <button type="submit" className="press h-10 shrink-0 rounded-full bg-ink px-4 text-[14px] font-semibold text-on-ink">{t("searchSubmit")}</button>
+              {query && <Link href={qs({ buscar: undefined })} aria-label={t("searchClear")} className="press grid size-9 shrink-0 place-items-center rounded-[6px] text-ink-2"><X aria-hidden="true" size={18} strokeWidth={1.5} /></Link>}
+              <button type="submit" className="press h-9 shrink-0 rounded-[6px] bg-pink-soft px-4 text-[13px] font-semibold text-ink hover:bg-pink">{t("searchSubmit")}</button>
             </div>
           </form>
         )}
-        <nav aria-label={t("filters")} className="pt-4">
-          {types.length > 0 && (
-            <ul className="rail mb-3" aria-label={t("typeFilter")}>
-              <li><Link href={qs({ tipo: undefined })} aria-current={!tipo ? "true" : undefined} className={chip(!tipo)}>{t("allTypes")}</Link></li>
-              {types.map((k) => (
-                <li key={k}><Link href={qs({ tipo: k })} aria-current={tipo === k ? "true" : undefined} className={chip(tipo === k)}>{t(`types.${k}`)}</Link></li>
-              ))}
-            </ul>
-          )}
-          <ul className="rail">
-            {filters.map((f) => (
-              <li key={f.label}><Link href={qs({ filtro: f.key })} aria-current={search.filtro === f.key || (!search.filtro && !f.key) ? "true" : undefined} className={chip(search.filtro === f.key || (!search.filtro && !f.key))}>{f.label}</Link></li>
-            ))}
-          </ul>
-          <ul className="rail mt-2" aria-label={t("sort")}>
-            {sorts.map((s) => (
-              <li key={s.label}><Link href={qs({ orden: s.key })} aria-current={search.orden === s.key || (!search.orden && !s.key) ? "true" : undefined} className={chip(search.orden === s.key || (!search.orden && !s.key))}>{s.label}</Link></li>
-            ))}
-          </ul>
-        </nav>
+        <ShopToolbar
+          groups={[
+            ...(types.length > 0 ? [{ label: t("typeFilter"), options: [{ label: t("allTypes"), href: qs({ tipo: undefined }), active: !tipo },
+              ...types.map((k) => ({ label: t(`types.${k}`), href: qs({ tipo: k }), active: tipo === k }))] }] : []),
+            { label: t("show"), options: filters.map((f) => ({ label: f.label, href: qs({ filtro: f.key }), active: search.filtro === f.key || (!search.filtro && !f.key) })) },
+          ]}
+          sort={sorts.map((o) => ({ label: o.label, href: qs({ orden: o.key }), active: search.orden === o.key || (!search.orden && !o.key) }))}
+          activeCount={(tipo ? 1 : 0) + (filter ? 1 : 0)}
+          clearHref={qs({ tipo: undefined, filtro: undefined })}
+          labels={{ filter: t("filterBtn"), sortBy: t("sortBy"), close: t("closeFilters"), clear: t("clearFilters"), showProducts: t("showProducts", { count: products.length }), filters: t("filters") }}
+        />
 
         {products.length === 0 ? (
           <div className="mx-4 mt-8 flex flex-col items-center rounded-[16px] border border-line bg-surface px-6 py-12 text-center">

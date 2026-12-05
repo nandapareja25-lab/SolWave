@@ -213,7 +213,7 @@ function ClaimForm({ item, keyData, onCancel, onDone }: {
     onDone(r.number, photos);
   }
 
-  const radio = (active: boolean) => `press flex min-h-11 items-center rounded-full border px-4 text-[14px] ${active ? "border-ink bg-ink font-semibold text-on-ink" : "border-line bg-surface"}`;
+  const radio = (active: boolean) => `press flex min-h-10 items-center rounded-[6px] border px-3 text-[13px] transition-colors duration-150 ${active ? "border-pink bg-pink-soft font-semibold text-ink" : "border-line bg-surface text-ink-2 hover:border-ink-3"}`;
   return (
     <form onSubmit={send} className="mt-4 border-t border-line pt-4" aria-label={t("claimForm", { name: item.name })}>
       <fieldset>
