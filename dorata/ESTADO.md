@@ -4,7 +4,7 @@
 ⏸️ CHECKPOINT (5-dic) — La dueña definió empresa (MAFER STUDIO LLC), políticas, garantías, Stripe nuevo, Stripe Tax,
 contabilidad y lanzamiento previsto 29-dic. TODAS sus decisiones + diagnóstico + revisión legal EE. UU./NJ + plan por fases
 + costos están en **docs/09-DECISIONES-Y-PLAN-5DIC.md** (cosa juzgada: no volver a preguntarlas).
-Siguiente acción exacta: esperar su OK al plan (fases 1–5) → Fase 1 (panel Clientas, panel Garantías, certificado físico
+Siguiente acción exacta: PLAN APROBADO (5-dic, con ajustes: contabilidad esencial ANTES de vender, cupones Instagram, correo gratis, dirección registrada de la LLC) → Fase 1 en curso (panel Clientas, panel Garantías, certificado físico
 entregado, cambios/devoluciones) → publicar en Cloudflare (build manual por API, trigger c73fbbb3).
 Hecho 5-dic, sin publicar: buscador (/tienda?buscar=), «Mi pedido» (número+correo, freno 8 fallos/h, reclamo con fotos),
 baja de correos (/correos/baja?t=), migración 28 aplicada (77 pruebas SQL). Lista de espera COMPLETA aplazada (formulario
