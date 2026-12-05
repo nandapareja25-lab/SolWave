@@ -15,18 +15,28 @@ export async function Header({ canSell }: { canSell: boolean }) {
     menu: t("menu"), close: t("close"), language: t("language"), categories: t("categories"), help: t("help"), shop: t("shop"), home: t("home"),
     cart: t("cart"), search: t("search"), cartWithCount: t("cartWithCount", { count: 999 }).replace("999", "#"),
   };
+  const nav = categories.map(({ slug, name }) => ({ slug, name }));
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface/95 text-ink backdrop-blur supports-[backdrop-filter]:bg-surface/90">
-      <div className="mx-auto grid h-[68px] max-w-6xl grid-cols-[96px_1fr_96px] items-center px-2">
-        <MenuButton categories={categories.map(({ slug, name }) => ({ slug, name }))} help={help} settings={settings} labels={labels} />
-        <Link href="/" aria-label={t("home")} className="justify-self-center">
-          <Logo logoUrl={settings.logoUrl} tone="dark" size="sm" />
+      <div className="mx-auto grid h-[68px] max-w-7xl grid-cols-[96px_1fr_96px] items-center px-2 md:h-[96px] md:grid-cols-[auto_1fr_auto] md:gap-8 md:px-6">
+        <div className="md:hidden"><MenuButton categories={nav} help={help} settings={settings} labels={labels} /></div>
+        <Link href="/" aria-label={t("home")} className="justify-self-center md:justify-self-start">
+          <Logo logoUrl={settings.logoUrl} tone="dark" size="header" />
         </Link>
+        <nav aria-label={labels.categories} className="hidden justify-center md:flex">
+          <ul className="flex items-center gap-1">
+            <li><Link href="/tienda" className="inline-flex h-11 items-center rounded-full px-4 text-[15px] font-semibold hover:bg-pink-soft">{labels.shop}</Link></li>
+            {nav.map((c) => (
+              <li key={c.slug}><Link href={`/${c.slug}`} className="inline-flex h-11 items-center rounded-full px-4 text-[15px] font-semibold hover:bg-pink-soft">{c.name}</Link></li>
+            ))}
+          </ul>
+        </nav>
         <div className="flex items-center justify-self-end">
-          <Link href="/tienda#buscar" aria-label={labels.search} className="press grid size-11 place-items-center rounded-full">
+          <Link href="/tienda#buscar" aria-label={labels.search} className="press grid size-11 place-items-center rounded-full hover:bg-pink-soft">
             <Search aria-hidden="true" size={21} strokeWidth={1.5} />
           </Link>
           {canSell && <CartButton labels={labels} />}
+          <div className="hidden md:block"><MenuButton categories={nav} help={help} settings={settings} labels={labels} /></div>
         </div>
       </div>
     </header>

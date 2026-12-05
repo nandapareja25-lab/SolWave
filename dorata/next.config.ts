@@ -60,8 +60,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     const to = (source: string, destination: string) => ({ source, destination, permanent: true });
     return [
-      to("/sets", "/collares-con-dije"), to("/cadenas", "/collares-con-dije"), to("/dijes", "/collares-con-dije"),
-      to("/religiosos", "/collares-con-dije"), to("/treboles", "/collares-con-dije"),
+      to("/sets", "/cadenas-con-dije"), to("/cadenas", "/cadenas-con-dije"), to("/dijes", "/cadenas-con-dije"),
+      to("/religiosos", "/cadenas-con-dije"), to("/treboles", "/cadenas-con-dije"),
+      to("/collares-con-dije", "/cadenas-con-dije"), to("/en/collares-con-dije", "/en/cadenas-con-dije"),
       to("/topitos", "/aretes?tipo=topitos"), to("/balineria", "/pulseras?tipo=balineria"), to("/pulseras-de-hilo", "/pulseras?tipo=tejida"),
     ];
   },

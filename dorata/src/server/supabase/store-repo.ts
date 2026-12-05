@@ -51,7 +51,7 @@ export function publicStorageUrl(bucket: string, path: string | null | undefined
 
 /** Ilustración de respaldo según la categoría mientras la pieza no tenga foto. */
 const FALLBACK: Record<string, JewelKind> = {
-  cadenas: "chain", dijes: "clover", "collares-con-dije": "set", aretes: "hoops", topitos: "studs", pulseras: "links", "pulseras-de-hilo": "thread",
+  cadenas: "chain", dijes: "clover", "collares-con-dije": "set", "cadenas-con-dije": "set", aretes: "hoops", topitos: "studs", pulseras: "links", "pulseras-de-hilo": "thread",
   balineria: "beads", sets: "set", religiosos: "medal", treboles: "clover", nuevos: "studs", ofertas: "hoops",
 };
 const fallbackFor = (slug: string): JewelKind => FALLBACK[slug] ?? "chain";
@@ -215,7 +215,7 @@ export async function sbProducts(): Promise<ProductDetail[]> {
       priceCents: def.price_cents, compareAtCents: def.compare_at_cents,
       isNew: r.is_new, isOnSale: r.is_on_sale, isFeatured: r.is_featured,
       tags: r.tags ?? [],
-      isSet: ct.slug === "sets" || ct.slug === "collares-con-dije" || r.product_collections.some((pc) => pc.collections?.is_set),
+      isSet: ct.slug === "sets" || ct.slug === "collares-con-dije" || ct.slug === "cadenas-con-dije" || r.product_collections.some((pc) => pc.collections?.is_set),
       extraCategorySlugs: r.product_categories.flatMap((pc) => (pc.categories?.is_visible ? pc.categories.category_translations.filter((x) => x.locale === "es").map((x) => x.slug) : [])),
       collectionSlugs: r.product_collections.flatMap((pc) => (pc.collections?.is_visible ? pc.collections.collection_translations.filter((x) => x.locale === "es").map((x) => x.slug) : [])),
       warrantyName, hasWarranty, image: cardImage, images,

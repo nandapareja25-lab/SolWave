@@ -50,90 +50,82 @@ function loadIntegrations(list: TrackingIntegration[], c: ConsentCategories) {
   }
 }
 
+const LS_KEY = "maxlo_consent";
+/** Cookie primero; copia en localStorage por si el navegador interno (Instagram/TikTok) descarta la cookie. */
+function readStored() {
+  const fromCookie = parseConsent(readCookie(CONSENT_COOKIE));
+  if (fromCookie) return fromCookie;
+  try { return parseConsent(localStorage.getItem(LS_KEY)); } catch { return null; }
+}
+
 export function CookieConsent({ labels, policyVersion, integrations, policyHref = "/cookies" }: { labels: CookieLabels; policyVersion: string; integrations: TrackingIntegration[]; /** null mientras la política de cookies no esté publicada. */ policyHref?: string | null }) {
   const [visible, setVisible] = useState(false);
-  const boxRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
-  const [saved, setSaved] = useState(false);
   const [gpc, setGpc] = useState(false);
   const [hasPrior, setHasPrior] = useState(false);
   const [prefs, setPrefs] = useState<ConsentCategories>({ analytics: false, marketing: false, personalization: false });
+  const sheetRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const signal = (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
     setGpc(signal);
-    const current = parseConsent(readCookie(CONSENT_COOKIE));
-    if (current) setPrefs(applyGpc({ analytics: current.a, marketing: current.m, personalization: current.p }, signal));
-    if (needsPrompt(current, policyVersion)) setVisible(true);
-    else if (current) {
+    const current = readStored();
+    if (current) {
       const cats = applyGpc({ analytics: current.a, marketing: current.m, personalization: current.p }, signal);
-      setPrefs(cats);
-      loadIntegrations(integrations, cats);
+      setPrefs(cats); setHasPrior(true);
+      if (!needsPrompt(current, policyVersion)) loadIntegrations(integrations, cats);
     }
+    if (needsPrompt(current, policyVersion)) setVisible(true);
     const reopen = () => {
-      const now = parseConsent(readCookie(CONSENT_COOKIE));
+      const now = readStored();
       setHasPrior(!!now);
       if (now) setPrefs(applyGpc({ analytics: now.a, marketing: now.m, personalization: now.p }, signal));
-      setSaved(false); setExpanded(true); setVisible(true);
+      setExpanded(true); setVisible(true);
     };
     window.addEventListener(OPEN_PRIVACY_EVENT, reopen);
     return () => window.removeEventListener(OPEN_PRIVACY_EVENT, reopen);
   }, [policyVersion, integrations]);
 
+  useEffect(() => { if (expanded) sheetRef.current?.focus(); }, [expanded]);
+
   const persist = useCallback((action: ConsentAction, chosen: ConsentCategories) => {
     const cats = applyGpc(chosen, gpc);
-    const prev = parseConsent(readCookie(CONSENT_COOKIE));
+    const prev = readStored();
     const id = prev?.id ?? crypto.randomUUID();
+    const value = serializeConsent({ v: policyVersion, id, a: cats.analytics, m: cats.marketing, p: cats.personalization, t: Date.now() });
     const secure = location.protocol === "https:" ? "; Secure" : "";
-    document.cookie = `${CONSENT_COOKIE}=${serializeConsent({ v: policyVersion, id, a: cats.analytics, m: cats.marketing, p: cats.personalization, t: Date.now() })}; Max-Age=${CONSENT_MAX_AGE_SECONDS}; Path=/; SameSite=Lax${secure}`;
+    document.cookie = `${CONSENT_COOKIE}=${value}; Max-Age=${CONSENT_MAX_AGE_SECONDS}; Path=/; SameSite=Lax${secure}`;
+    try { localStorage.setItem(LS_KEY, value); } catch { /* modo privado: queda la cookie */ }
     const finalAction: ConsentAction = gpc && action === "accept_all" ? "custom" : action;
     void fetch("/api/consent", {
       method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ subject_id: id, action: finalAction, ...cats, gpc, policy_version: policyVersion }),
     }).catch(() => { /* el registro es best-effort; la preferencia ya quedó guardada en el navegador */ });
-    setPrefs(cats);
+    setPrefs(cats); setHasPrior(true);
     loadIntegrations(integrations, cats);
     window.dispatchEvent(new Event(CONSENT_CHANGED_EVENT)); // la analítica propia empieza o se detiene al instante
-    // Si retiró un permiso, los scripts ya cargados solo se van recargando la página.
-    if (prev && ((prev.a && !cats.analytics) || (prev.m && !cats.marketing))) setTimeout(() => location.reload(), 900);
-    setSaved(true);
-    setTimeout(() => { setVisible(false); setExpanded(false); }, 900);
+    // Se cierra en el acto. Si retiró un permiso, los scripts ya cargados solo se van recargando la página.
+    setVisible(false); setExpanded(false);
+    if (prev && ((prev.a && !cats.analytics) || (prev.m && !cats.marketing))) setTimeout(() => location.reload(), 300);
   }, [gpc, policyVersion, integrations]);
-
-  // Mientras el aviso está abierto, la página reserva su alto abajo: así nunca tapa el final de un formulario.
-  useEffect(() => {
-    const el = boxRef.current;
-    if (!visible || !el) return;
-    const apply = () => { document.body.style.paddingBottom = `${el.offsetHeight}px`; };
-    apply();
-    const ro = new ResizeObserver(apply); ro.observe(el);
-    return () => { ro.disconnect(); document.body.style.paddingBottom = ""; };
-  }, [visible, expanded]);
 
   if (!visible) return null;
 
   // La X cierra sin aceptar nada opcional: si nunca había elegido, queda "solo esenciales"; si ya había elegido, se respeta su selección.
   const close = () => { if (hasPrior) { setVisible(false); setExpanded(false); } else persist("reject_all", categoriesFor("reject_all")); };
-  const choice = "press h-11 rounded-full border border-ink bg-surface text-[14px] font-semibold text-ink hover:bg-pink-soft";
+  const choice = "press h-10 rounded-full border border-ink bg-surface px-4 text-[13px] font-semibold text-ink hover:bg-pink-soft";
+  const policy = policyHref && <Link href={policyHref} className="whitespace-nowrap text-ink underline decoration-pink decoration-2 underline-offset-[3px]">{labels.policy}</Link>;
 
-  return (
-    <div ref={boxRef} role="dialog" aria-modal="false" aria-labelledby="cookie-title" aria-describedby="cookie-body"
-      onKeyDown={(e) => { if (e.key === "Escape") close(); }}
-      className="slide-up fixed inset-x-3 bottom-3 z-50 max-h-[80dvh] overflow-y-auto rounded-[20px] border border-line bg-surface px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3 shadow-[0_10px_32px_-14px_rgba(17,17,17,.28)] md:inset-x-auto md:bottom-5 md:right-5 md:w-[400px]">
-      <div className="flex items-start justify-between gap-2">
-        <h2 id="cookie-title" className="flex items-center gap-2 pt-2 font-display text-[17px] font-semibold leading-tight">
-          <span aria-hidden="true" className="size-2 rounded-full bg-pink" />{labels.title}
-        </h2>
-        <button type="button" onClick={close} aria-label={labels.close} className="press -mr-2 grid size-11 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-pink-soft hover:text-ink">
-          <X aria-hidden="true" size={18} />
-        </button>
-      </div>
-      <p id="cookie-body" className="mt-0.5 text-[13px] leading-[1.5] text-ink-2">
-        {labels.body}{" "}
-        {policyHref && <Link href={policyHref} className="whitespace-nowrap text-ink underline decoration-pink decoration-2 underline-offset-[3px]">{labels.policy}</Link>}
-      </p>
-      {gpc && <p className="mt-2 rounded-[12px] bg-pink-soft px-3 py-2 text-[13px] text-ink-2">{labels.gpc}</p>}
-      {expanded && (
+  if (expanded) return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/30 p-3 md:items-center" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
+      <div ref={sheetRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="cookie-title" onKeyDown={(e) => { if (e.key === "Escape") close(); }}
+        className="slide-up max-h-[85dvh] w-full max-w-[440px] overflow-y-auto rounded-[20px] bg-surface px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-2 shadow-[0_10px_32px_-14px_rgba(17,17,17,.35)] outline-none">
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="cookie-title" className="flex items-center gap-2 font-display text-[17px] font-semibold"><span aria-hidden="true" className="size-2 rounded-full bg-pink" />{labels.title}</h2>
+          <button type="button" onClick={close} aria-label={labels.close} className="press -mr-2 grid size-11 place-items-center rounded-full text-ink-2 hover:bg-pink-soft hover:text-ink"><X aria-hidden="true" size={18} /></button>
+        </div>
+        <p className="text-[13px] leading-[1.5] text-ink-2">{labels.body} {policy}</p>
+        {gpc && <p className="mt-2 rounded-[12px] bg-pink-soft px-3 py-2 text-[13px] text-ink-2">{labels.gpc}</p>}
         <div className="mt-3 rounded-[16px] bg-pink-soft/60 px-3">
           {hasPrior && <p className="pt-3 text-[12px] text-ink-2">{labels.current}</p>}
           <div className="flex items-center gap-3 border-b border-line py-3">
@@ -144,17 +136,31 @@ export function CookieConsent({ labels, policyVersion, integrations, policyHref 
           <Toggle k="marketing" label={labels.marketing} body={labels.marketingBody} prefs={prefs} setPrefs={setPrefs} locked={gpc} />
           <Toggle k="personalization" label={labels.personalization} body={labels.personalizationBody} prefs={prefs} setPrefs={setPrefs} locked={false} last />
         </div>
-      )}
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => persist("reject_all", categoriesFor("reject_all"))} className={choice}>{labels.rejectAll}</button>
-        <button type="button" onClick={() => persist("accept_all", categoriesFor("accept_all"))} className={choice}>{labels.acceptAll}</button>
-      </div>
-      {expanded ? (
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <button type="button" onClick={() => persist("reject_all", categoriesFor("reject_all"))} className={choice}>{labels.rejectAll}</button>
+          <button type="button" onClick={() => persist("accept_all", categoriesFor("accept_all"))} className={choice}>{labels.acceptAll}</button>
+        </div>
         <button type="button" onClick={() => persist("custom", prefs)} className="press mt-2 h-11 w-full rounded-full bg-ink text-[14px] font-semibold text-on-ink">{labels.save}</button>
-      ) : (
-        <button type="button" onClick={() => setExpanded(true)} aria-expanded="false" className="press mt-1 flex h-11 w-full items-center justify-center text-[14px] font-semibold text-ink underline decoration-pink decoration-2 underline-offset-4">{labels.configure}</button>
-      )}
-      {saved && <p role="status" className="mt-1 text-center text-[13px] text-ink-2">{labels.saved}</p>}
+      </div>
+    </div>
+  );
+
+  // Franja pequeña y discreta: no bloquea la tienda ni reserva espacio.
+  return (
+    <div role="region" aria-label={labels.title} onKeyDown={(e) => { if (e.key === "Escape") close(); }}
+      className="slide-up fixed inset-x-2 bottom-2 z-50 rounded-[16px] border border-line bg-surface/95 py-2 pl-3 pr-1 shadow-[0_8px_24px_-14px_rgba(17,17,17,.3)] backdrop-blur md:inset-x-auto md:bottom-4 md:left-4 md:max-w-[560px]"
+      style={{ paddingBottom: "max(8px, env(safe-area-inset-bottom))" }}>
+      <div className="flex items-start gap-1">
+        <p className="flex-1 pt-1.5 text-[12.5px] leading-[1.4] text-ink-2">{labels.body} {policy}</p>
+        <button type="button" onClick={close} aria-label={labels.close} className="press grid size-9 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-pink-soft hover:text-ink"><X aria-hidden="true" size={16} /></button>
+      </div>
+      <div className="mt-1.5 flex flex-wrap items-center gap-2 pr-2">
+        <button type="button" onClick={() => setExpanded(true)} aria-haspopup="dialog" className="press h-10 px-1 text-[13px] font-semibold text-ink underline decoration-pink decoration-2 underline-offset-4">{labels.configure}</button>
+        <span className="ml-auto flex gap-2">
+          <button type="button" onClick={() => persist("reject_all", categoriesFor("reject_all"))} className={choice}>{labels.rejectAll}</button>
+          <button type="button" onClick={() => persist("accept_all", categoriesFor("accept_all"))} className={choice}>{labels.acceptAll}</button>
+        </span>
+      </div>
     </div>
   );
 }

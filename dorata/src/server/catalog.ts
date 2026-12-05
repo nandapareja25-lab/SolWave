@@ -34,7 +34,7 @@ export const getStoreSettings = cache(async (): Promise<StoreSettings> =>
 export const getStoreAddons = cache(async (): Promise<StoreAddon[]> =>
   (live() ? degrade("addons", () => sbAddons(), []) : [{ code: "gift_bag", name: "Bolsa de regalo MAXLO",
     description: "Complementa tu joya con nuestra bolsa de regalo, decorada con un delicado lazo de satén rosa.",
-    priceCents: 299, maxPerItem: 1, available: 50, imageUrl: "/brand/gift-bag.webp" }]));
+    priceCents: 299, maxPerItem: 1, available: 50, imageUrl: null }]));
 
 export const getCategories = cache(async (): Promise<Category[]> =>
   (live() ? degrade("categories", sbCategories, []) : DEMO_CATEGORIES));

@@ -4,7 +4,7 @@
  * redibuja ni se recolorea). Va sobre fondos claros (blanco / rosa claro). Siempre completo, sin recortes.
  * Si la dueña sube otro archivo en Configuración, `logoUrl` lo reemplaza sin tocar código.
  */
-type Props = { logoUrl?: string | null; tone?: "dark" | "light"; size?: "sm" | "md" | "lg"; className?: string };
+type Props = { logoUrl?: string | null; tone?: "dark" | "light"; size?: "sm" | "md" | "lg" | "header"; className?: string };
 
 const ALT = "Maxlo · Oro laminado 18K";
 const VARIANTS = {
@@ -12,12 +12,21 @@ const VARIANTS = {
   sm: { src: "/brand/maxlo-logo-360.webp", src2x: "/brand/maxlo-logo-720.webp", w: 100, h: 48 },
   md: { src: "/brand/maxlo-logo-360.webp", src2x: "/brand/maxlo-logo-720.webp", w: 166, h: 80 },
   lg: { src: "/brand/maxlo-logo-360.webp", src2x: "/brand/maxlo-logo-720.webp", w: 228, h: 110 },
+  // encabezado: 50 px de alto en el celular, 72 px en computadora (más grande, pedido de la dueña)
+  header: { src: "/brand/maxlo-logo-360.webp", src2x: "/brand/maxlo-logo-720.webp", w: 150, h: 72 },
 } as const;
+/** Única fuente del logo en todo el sitio: no hay otras versiones activas (los correos usan su PNG del mismo archivo oficial). */
+export const LOGO_SRC = VARIANTS.md.src2x;
 
 export function Logo({ logoUrl, size = "md", className }: Props) {
   const v = VARIANTS[size];
   // eslint-disable-next-line @next/next/no-img-element -- archivos de marca ya optimizados (WebP con transparencia)
   if (logoUrl) return <img src={logoUrl} alt={ALT} width={v.w} height={v.h} className={`object-contain ${className ?? ""}`} />;
+  if (size === "header") return (
+    // eslint-disable-next-line @next/next/no-img-element -- archivos de marca ya optimizados (WebP con transparencia)
+    <img src={v.src} srcSet={`${v.src} 1x, ${v.src2x} 2x`} alt={ALT} width={v.w} height={v.h} decoding="async" fetchPriority="high"
+      className={`h-[50px] w-auto object-contain md:h-[72px] ${className ?? ""}`} />
+  );
   return (
     // eslint-disable-next-line @next/next/no-img-element -- archivos de marca ya optimizados (WebP con transparencia)
     <img src={v.src} srcSet={`${v.src} 1x, ${v.src2x} 2x`} alt={ALT} width={v.w} height={v.h} decoding="async"

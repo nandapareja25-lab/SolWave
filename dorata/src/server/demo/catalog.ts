@@ -53,9 +53,9 @@ const cat = (id: string, slug: string, name: string, illustration: Category["ima
   image: { url: null, illustration, tint, alt: name },
 });
 
-/** Estructura de la dueña (5-dic): Collares con dije · Pulseras · Aretes. Nuevos/Ofertas: automáticas, fuera del menú. */
+/** Estructura de la dueña (5-dic): Cadenas con dije · Pulseras · Aretes. Nuevos/Ofertas: automáticas, fuera del menú. */
 export const DEMO_CATEGORIES: Category[] = [
-  cat("c8", "collares-con-dije", "Collares con dije", "set"),
+  cat("c8", "cadenas-con-dije", "Cadenas con dije", "set"),
   cat("c5", "pulseras", "Pulseras", "links"),
   cat("c3", "aretes", "Aretes", "hoops"),
   { ...cat("c11", "nuevos", "Nuevos", "studs", "new"), showInNav: false },
@@ -70,17 +70,17 @@ type Seed = {
 };
 
 const seeds: Seed[] = [
-  { id: "p1", slug: "cadena-singapur", cat: "collares-con-dije", name: "Collar Singapur + dije trébol", price: 8900, featured: true, ill: "chain", warranty: W1, material: "Oro laminado 18K", measurements: "45 cm · 2 mm", short: "Eslabón torcido que refleja la luz en cada movimiento. Para usar sola o con dije.", days: 30 },
+  { id: "p1", slug: "cadena-singapur", cat: "cadenas-con-dije", name: "Cadena Singapur + dije trébol", price: 8900, featured: true, ill: "chain", warranty: W1, material: "Oro laminado 18K", measurements: "45 cm · 2 mm", short: "Eslabón torcido que refleja la luz en cada movimiento. Para usar sola o con dije.", days: 30 },
   { id: "p2", slug: "pulsera-hilo-balines", cat: "pulseras", tags: ["tejida", "artesanal"], name: "Pulsera de hilo con balines", price: 5999, featured: true, ill: "thread", tint: "#7A1E22", warranty: null, components: [{ label: "Balines de oro laminado", policy: W4 }, { label: "Hilo, neopreno y armado", policy: WEAR }], material: "Hilo + balines en oro laminado 18K", measurements: "Ajustable", short: "Hilo trenzado ajustable con balines de oro laminado. Elige tu color.", days: 12,
     variants: [{ title: "Hilo negro", swatch: "#1C1915" }, { title: "Hilo rojo", swatch: "#7A1E22", low: true }, { title: "Hilo azul", swatch: "#22406E" }, { title: "Hilo rosado", swatch: "#C2456E", soldOut: true }] },
   { id: "p3", slug: "aretes-argolla-mediana", cat: "aretes", name: "Aretes argolla mediana", price: 6400, compare: 7800, sale: true, featured: true, ill: "hoops", warranty: W1, material: "Oro laminado 18K", measurements: "2,5 cm", short: "La argolla que va con todo: ligera, cómoda y con brillo pulido.", days: 40 },
-  { id: "p4", slug: "dije-trebol", cat: "collares-con-dije", name: "Collar cartier + dije trébol", price: 7200, featured: true, ill: "clover", warranty: W1, material: "Oro laminado 18K", measurements: "1,5 cm", short: "Cuatro hojas pulidas con centro brillante. Combínalo con la Cadena Singapur.", days: 25 },
+  { id: "p4", slug: "dije-trebol", cat: "cadenas-con-dije", name: "Cadena cartier + dije trébol", price: 7200, featured: true, ill: "clover", warranty: W1, material: "Oro laminado 18K", measurements: "1,5 cm", short: "Cuatro hojas pulidas con centro brillante. Combínalo con la Cadena Singapur.", days: 25 },
   { id: "p5", slug: "topitos-esfera", cat: "aretes", tags: ["topitos"], name: "Topitos esfera 6 mm", price: 3800, isNew: true, ill: "studs", warranty: W1, material: "Oro laminado 18K", measurements: "6 mm", short: "Esferas pulidas para todos los días. Cierre de mariposa.", days: 3 },
   { id: "p6", slug: "pulsera-balineria-4mm", cat: "pulseras", tags: ["balineria"], name: "Pulsera balinería 4 mm", price: 8400, isNew: true, ill: "beads", warranty: W4, material: "Balinería en oro laminado 18K", measurements: "18 cm · 4 mm", short: "Balines de oro laminado con garantía de color de 4 años.", days: 5 },
-  { id: "p7", slug: "medalla-virgen", cat: "collares-con-dije", name: "Collar con medalla Virgen", price: 6800, isNew: true, ill: "medal", warranty: W1, material: "Oro laminado 18K", measurements: "2 cm", short: "Medalla con relieve fino para llevar cerca.", days: 8 },
-  { id: "p8", slug: "set-corona", cat: "collares-con-dije", name: "Set Corona: collar con dije y topitos", price: 14900, compare: 17900, sale: true, set: true, featured: false, ill: "set", warranty: W1, material: "Oro laminado 18K", short: "Tres piezas que ya combinan, listas para regalar.", days: 15 },
+  { id: "p7", slug: "medalla-virgen", cat: "cadenas-con-dije", name: "Cadena con medalla Virgen", price: 6800, isNew: true, ill: "medal", warranty: W1, material: "Oro laminado 18K", measurements: "2 cm", short: "Medalla con relieve fino para llevar cerca.", days: 8 },
+  { id: "p8", slug: "set-corona", cat: "cadenas-con-dije", name: "Set Corona: cadena con dije y topitos", price: 14900, compare: 17900, sale: true, set: true, featured: false, ill: "set", warranty: W1, material: "Oro laminado 18K", short: "Tres piezas que ya combinan, listas para regalar.", days: 15 },
   { id: "p9", slug: "pulsera-eslabones", cat: "pulseras", tags: ["oro-laminado"], name: "Pulsera eslabones", price: 7900, ill: "links", warranty: W1, material: "Oro laminado 18K", measurements: "19 cm", short: "Eslabones ovalados con cierre de langosta.", days: 50 },
-  { id: "p10", slug: "dije-trebol-mini", cat: "collares-con-dije", name: "Collar con dije trébol mini", price: 5400, isNew: true, ill: "clover", warranty: W1, material: "Oro laminado 18K", measurements: "1 cm", short: "La versión delicada del trébol, para combinar en capas.", days: 2 },
+  { id: "p10", slug: "dije-trebol-mini", cat: "cadenas-con-dije", name: "Cadena con dije trébol mini", price: 5400, isNew: true, ill: "clover", warranty: W1, material: "Oro laminado 18K", measurements: "1 cm", short: "La versión delicada del trébol, para combinar en capas.", days: 2 },
 ];
 
 const NOW = Date.parse("2026-11-25T12:00:00Z");
