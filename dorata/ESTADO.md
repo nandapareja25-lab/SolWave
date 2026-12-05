@@ -1,10 +1,12 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
 Última actualización: 2026-12-05 (noche) | Fase actual: rediseño + catálogo real PUBLICADOS en maxlojewelry.com (modo Catálogo, sin cobros) · siguiente: claves de servidor en Cloudflare → abrir venta
-▶ 5-dic (sesión 4, EN CURSO) — fotos de sets + galería carrusel (orden de la dueña, publicar directo en producción):
-  · Cadenas identificadas en fotos reales: Caracol 6403 = IMG_4593/94/95 · Cubanita 6419 = IMG_4599/4600/01 · Singapur 6401 = IMG_4605/06/07
-    · IMG_4608/09 (eslabón ovalado) por confirmar 6411 Cartier 3x1 vs 6410. Si no hay certeza → NO asignar, avisar.
-  · Orden por set: dije1 → cadena1 → dije2 → cadena2 → resto. Galería: foto grande object-contain, miniaturas, flechas, swipe,
-    indicador, ampliar; en TODAS las fichas. Siguiente: subir fotos de cadena por panel → reordenar → componente → deploy.
+▶ 5-dic (sesión 4) — fotos de sets + galería carrusel (orden de la dueña, publicado directo):
+  · 12 sets con foto de cadena real intercalada (dije→cadena→dije→cadena): Singapur 6401 = IMG_4605/06/07 ·
+    Caracol 6403 = IMG_4593/94/95 · Cubanita 6419 = IMG_4599/4600/01 (subidas por el panel, orden por position).
+  · ⚠ Sin foto de cadena: 6411-7248, 6411-7358 (Cartier 3x1 delgada) y 6410-6323. IMG_4608/09 es cadena de eslabón
+    redondo uniforme (rolo), NO Cartier 3x1 → no se asignó; preguntar a la dueña si es la 6410.
+  · ProductGallery nuevo (todas las fichas): foto grande object-contain, miniaturas (variante 400), flechas, deslizar,
+    contador n/total, vista ampliada <dialog> con zoom al tocar, teclado ←/→, reduced-motion. Commit 9a73a42.
 ▶ 5-dic (noche, sesión 3) — PUBLICADO (build be7cfec3, commit HEAD de la rama) por orden directa de la dueña: rediseño, panel
   Configuración › Stripe, historial de precios, costos provisionales. Migr. 41 (banners) y 44 (source 'estimate') aplicadas en prod.
   · Verificado en vivo: inicio, cadenas con dije (15), aretes (10), pulseras (1), /en, vista rápida; fotos de categoría subidas.
