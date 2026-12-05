@@ -1,5 +1,24 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
 Última actualización: 2026-12-05 (noche) | Fase actual: rediseño + catálogo real PUBLICADOS en maxlojewelry.com (modo Catálogo, sin cobros) · siguiente: claves de servidor en Cloudflare → abrir venta
+## ▶ PENDIENTES REALES (verificado 5-dic, sesión 8) — lista única, reemplaza a las anteriores
+HECHO y verificado: catálogo y fotos auditadas · galería · banner · filtros · botones de acción compactos (principal rosado,
+secundario contorno, 8px) · bolsa de regalo $2.99 en cada ficha (en catálogo se informa; con venta activa es casilla que la suma
+al carrito) · Stripe PRODUCCIÓN: 27 productos (26 + bolsa) activos, 0 duplicados · Stripe Tax ACTIVO (registro NJ programado,
+cobra desde 29-dic-2026) · webhook de producción creado con su secreto ya en Cloudflare.
+Cloudflare (mafer-studio) TIENE: STORE_PREVIEW_TOKEN, STRIPE_WEBHOOK_SECRET.
+Dueña:
+ 1. Cargar en Cloudflare › Workers › mafer-studio › Settings › Variables and Secrets (tipo Secret), usando claves YA existentes:
+    STRIPE_SECRET_KEY (la sk_live actual de Stripe › Developers › API keys) y SUPABASE_SECRET_KEY (Supabase › Settings › API
+    Keys › secret existente). RESEND_API_KEY + EMAIL_FROM solo si quiere correos propios (sin ellos Stripe manda su recibo).
+    La clave de Stripe que usa el agente es un «network secret» de ESTE entorno de Claude (se inyecta solo en las llamadas del
+    agente); Cloudflare no puede leerla → por eso hay que cargarla allí. Su etiqueta dice «PRUEBA sk_test» pero es LIVE.
+ 2. Envíos: decidir tarifa fija para pedidos < $100 (gratis desde $100 ya configurado) → activar método estándar.
+ 3. Legales: 0 de 12 páginas publicadas; faltan 3 decisiones (dirección de devoluciones, garantía transferible al regalo,
+    vigencia del código Instagram) + datos de negocio (nombre legal, correo de contacto/privacidad, dirección).
+ 4. Fotos: confirmar cadena rolo (¿6410?) · confirmar 7266 flor cristal (publicar a $34.99) · cruz de cristal blanco (¿existe?).
+    Sin foto de cadena: 6411-7248, 6411-7358, 6410-6323.
+Agente (cuando 1–3 estén): verificar secretos por nombre, correr sincronización desde el servidor, cambiar modo tienda a venta,
+ revisar /pedido/gracias con el primer pedido real. Sin Sandbox ni compras de prueba (orden de la dueña).
 ▶ 5-dic (sesión 7) — AUDITORÍA DE GALERÍAS (97 fotos, 26 productos, revisadas una por una) — corregido en producción:
   · 7287 trébol Clover: quitadas 2 fotos de una flor de 6 cristales con centro abierto → movidas a 7266 «flor cristal rondel 0,6 cm»
     (borrador, sin publicar; foto en docs/capturas/fotos/7266-flor-cristal-rondel.jpg, falta OK de la dueña para publicarlo).
