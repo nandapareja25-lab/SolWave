@@ -14,6 +14,14 @@
   ⚠ STRIPE: la clave guardada en el formulario seguro (api.stripe.com, cuenta acct_1Uj5V5PMXM3Oxzdv MAFER STUDIO LLC) es LIVE.
   NO usarla. Falta clave de un Sandbox (sk_test_). Fotos D'Lujo: en la Mac (~/Downloads/maxlo) → sin carpeta compartida aún.
   Legales: paquete para aprobar en docs/legales/REVISION-DUENA.md.
+▶ 5-dic (noche) — PUBLICADO (build 0e2787bf, commit 175811b): catálogo Todas las joyas · Collares con dije · Pulseras · Aretes
+  (migraciones 32+33 en prod y pruebas; cadenas/dijes ocultos sin borrar costos ni inventario; topitos → Aretes con etiqueta).
+  Filtro «tipo» por etiquetas (tejida, neopreno, balineria, oro-laminado, topitos, artesanal) + insignia «Artesanal».
+  Redirecciones 301 de categorías viejas. Pie: Tienda/Ayuda/Legal/Redes + MAFER STUDIO LLC; ayuda y legales solo si están
+  publicadas (FAQ y Cuidado creadas como borrador). Redes @maxlojewelry (IG+TikTok) en prod. Botón chat se oculta sobre el pie.
+  Onda decorativa ya no toca el logo. También quedan publicados /contacto, Mensajes y Contabilidad.
+  Validado: crawl iPhone local y prod sin 404; clics de menú, pie, filtros y redirecciones OK.
+  PENDIENTE: dueña debe clasificar las 2 pulseras reales (tipo / artesanal / oro laminado). Inglés: no activado (falta en.json).
 ▶ TIPOGRAFÍA OFICIAL APROBADA (5-dic): Shantell Sans 600 (títulos, categorías, banners, nombres de producto) + Nunito
   (texto, precios 800, botones, menús, formularios). src/lib/fonts.ts · tokens en globals.css (escala hero/h1/h2/title/body/small/label)
   · correos: EMAIL_FONTS en lib/brand.ts · manual docs/marca/MANUAL-IDENTIDAD.md. Reglas: nunca font-medium sobre font-display
