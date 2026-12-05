@@ -6,7 +6,7 @@ import { z } from "zod";
 import { adminAction } from "@/server/admin/auth";
 import type { ActionResult } from "@/components/admin/forms";
 
-const fail = (message: string): ActionResult => ({ ok: false, message });
+const fail = (message: string, field?: string): ActionResult => ({ ok: false, message, field });
 const id = z.string().uuid();
 const refresh = (cid: string) => { revalidatePath("/admin/clientes"); revalidatePath(`/admin/clientes/${cid}`); };
 
@@ -20,7 +20,7 @@ const editSchema = z.object({
 export async function updateCustomer(_p: ActionResult, form: FormData): Promise<ActionResult> {
   const auth = await adminAction("staff"); if (!auth.ok) return fail(auth.error);
   const d = editSchema.safeParse(Object.fromEntries(form));
-  if (!d.success) return fail(d.error.issues[0]?.message ?? "Revisa los datos.");
+  if (!d.success) return fail(d.error.issues[0]?.message ?? "Revisa los datos.", String(d.error.issues[0]?.path[0] ?? ""));
   const { error } = await auth.sb.from("customers").update({
     full_name: d.data.full_name || null,
     phone_e164: d.data.phone ? d.data.phone.replace(/[\s()-]/g, "") : null,
@@ -42,12 +42,12 @@ export async function addCustomerNote(_p: ActionResult, form: FormData): Promise
   return { ok: true, message: "Nota guardada." };
 }
 
-/** Borra los datos personales y conserva montos/fechas que exige la ley fiscal. Irreversible: pide escribir ANONIMIZAR. */
+/** Borra los datos personales y conserva montos/fechas que exige la ley fiscal. Irreversible: pide escribir BORRAR. */
 export async function anonymizeCustomer(_p: ActionResult, form: FormData): Promise<ActionResult> {
   const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
   const d = z.object({ customer_id: id, confirm: z.string().trim() }).safeParse(Object.fromEntries(form));
   if (!d.success) return fail("Revisa los datos.");
-  if (d.data.confirm.toUpperCase() !== "ANONIMIZAR") return fail("Escribe ANONIMIZAR para confirmar.");
+  if (d.data.confirm.toUpperCase() !== "BORRAR") return fail("Escribe BORRAR para confirmar.", "confirm");
   const { error } = await auth.sb.rpc("anonymize_customer", { p_customer_id: d.data.customer_id });
   if (error) return fail(error.message.includes("FORBIDDEN") ? "Tu rol no permite esta acción." : "No se pudo completar. Inténtalo de nuevo.");
   refresh(d.data.customer_id);

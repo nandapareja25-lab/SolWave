@@ -9,7 +9,7 @@ import type { ActionResult } from "@/components/admin/forms";
 /** Campaña de la tarjeta en la caja: 10 % en la próxima compra por publicar con MAXLO y etiquetar @maxlojewelry. */
 const IG_CAMPAIGN = "instagram_ugc";
 const IG_PERCENT = 10;
-const fail = (message: string): ActionResult => ({ ok: false, message });
+const fail = (message: string, field?: string): ActionResult => ({ ok: false, message, field });
 const refresh = () => { revalidatePath("/admin/descuentos"); revalidatePath("/admin/descuentos/instagram"); };
 
 const createSchema = z.object({
@@ -22,22 +22,22 @@ const createSchema = z.object({
 export async function createIgCoupon(_p: ActionResult, form: FormData): Promise<ActionResult> {
   const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
   const d = createSchema.safeParse({ email: "", ends_on: "", ...Object.fromEntries(form) });
-  if (!d.success) return fail(d.error.issues[0]?.message ?? "Revisa los datos.");
+  if (!d.success) return fail(d.error.issues[0]?.message ?? "Revisa los datos.", String(d.error.issues[0]?.path[0] ?? ""));
   let customerId: string | null = null;
   if (d.data.email) {
     const { data: c } = await auth.sb.from("customers").select("id").eq("email", d.data.email).is("anonymized_at", null).maybeSingle();
-    if (!c) return fail("No hay una clienta con ese correo. Déjalo vacío para crear el código solo con su Instagram.");
+    if (!c) return fail("No hay una clienta con ese correo. Déjalo vacío para crear el código solo con su Instagram.", "email");
     customerId = c.id;
   }
   const { data: s } = await auth.sb.from("store_settings").select("timezone").eq("id", 1).single();
   const endsAt = d.data.ends_on ? wallTimeToUtc(`${d.data.ends_on}T23:59`, s?.timezone ?? "America/New_York") : null;
-  if (endsAt && Date.parse(endsAt) <= Date.now()) return fail("La fecha de vencimiento debe ser futura.");
+  if (endsAt && Date.parse(endsAt) <= Date.now()) return fail("La fecha de vencimiento debe ser futura.", "ends_on");
   const { data, error } = await auth.sb.rpc("admin_create_campaign_coupon", {
     p_campaign: IG_CAMPAIGN, p_percent: IG_PERCENT, p_instagram: d.data.instagram, p_customer_id: customerId, p_ends_at: endsAt,
   });
   if (error) return fail(error.message.includes("INVALID_INSTAGRAM") ? "Usuario de Instagram no válido." : error.message.includes("FORBIDDEN") ? "Tu rol no permite crear cupones." : "No se pudo crear el código. Inténtalo de nuevo.");
   refresh();
-  return { ok: true, message: `Código ${(data as { code: string }).code} creado. Envíaselo por mensaje directo y márcalo como entregado.` };
+  return { ok: true, message: `Código ${(data as { code: string }).code} creado. Cópialo abajo, envíaselo por mensaje directo y márcalo como entregado.` };
 }
 
 const rowSchema = z.object({ discount_id: z.string().uuid(), op: z.enum(["deliver", "undeliver", "activate", "deactivate"]) });

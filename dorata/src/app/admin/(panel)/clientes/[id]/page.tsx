@@ -40,7 +40,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
 
   return (
     <>
-      <Link href="/admin/clientes" className="press mb-3 inline-flex min-h-11 items-center gap-1 text-[14px] text-ink-2"><ArrowLeft aria-hidden="true" size={16} /> Clientes</Link>
+      <Link href="/admin/clientes" className="press mb-3 inline-flex min-h-11 items-center gap-1 text-[14px] text-ink-2"><ArrowLeft aria-hidden="true" size={16} /> Clientas</Link>
       <PageHeader eyebrow={`Clienta desde ${day(cust.created_at)}`} title={anon ? "Clienta anonimizada" : cust.full_name ?? cust.email}
         description={anon ? `Datos personales borrados el ${day(cust.anonymized_at!)}. Se conservan montos y fechas por obligación fiscal.` : undefined} />
 
@@ -56,7 +56,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
       </dl>
       <p className={`${helpCls} -mt-4 mb-6`}>Gastado = lo cobrado sin sales tax y menos reembolsos.</p>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
         <div className="grid gap-6">
           <Card title="Pedidos" step={1}>
             {list.length === 0 ? (
@@ -146,10 +146,10 @@ export default async function CustomerPage({ params, searchParams }: { params: P
 
           {admin && !anon && (
             <Card title="Borrar datos personales" collapsible summary="Si la clienta pide que borres sus datos">
-              <ActionForm action={anonymizeCustomer} submitLabel="Anonimizar clienta">
+              <ActionForm action={anonymizeCustomer} submitLabel="Borrar datos personales" danger>
                 {hidden}
                 <p className="text-[14px]">Se borran nombre, correo, teléfono, Instagram, direcciones y notas. Los pedidos quedan con montos, fechas y estado para impuestos. <b>No se puede deshacer.</b></p>
-                <label className={labelCls}>Escribe ANONIMIZAR para confirmar<input name="confirm" autoComplete="off" required className={inputCls} /></label>
+                <label className={labelCls}>Escribe BORRAR para confirmar<input name="confirm" autoComplete="off" required className={inputCls} /></label>
               </ActionForm>
             </Card>
           )}

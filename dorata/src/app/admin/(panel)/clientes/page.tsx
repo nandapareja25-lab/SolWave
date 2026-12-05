@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search, Users } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
-import { PageHeader, inputCls } from "@/components/admin/ui";
+import { PageHeader, btnQuiet, inputCls } from "@/components/admin/ui";
 import { formatUSD } from "@/lib/money";
 
-export const metadata = { title: "Clientes" };
+export const metadata = { title: "Clientas" };
 
 const PAGE = 25;
 type Row = { id: string; email: string; full_name: string | null; instagram_handle: string | null; phone_e164: string | null;
@@ -21,36 +21,37 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   const rows = (data ?? []) as Row[];
   const total = rows[0]?.total_count ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE));
+  const anyone = q && rows.length === 0 ? ((await sb.from("customers").select("id", { count: "exact", head: true })).count ?? 0) > 0 : true;
   const href = (p: number) => { const u = new URLSearchParams(); if (q) u.set("q", q); if (p > 1) u.set("p", String(p)); const s = u.toString(); return `/admin/clientes${s ? `?${s}` : ""}`; };
 
   return (
     <>
-      <PageHeader title="Clientes" description="Cada persona que te compró por la web o en una venta manual con correo. Busca por nombre, correo, teléfono o Instagram." />
+      <PageHeader title="Clientas" description="Cada persona que te compró por la web o en una venta manual con correo." />
 
       <form role="search" action="/admin/clientes" className="mb-5 flex gap-2">
         <label className="relative min-w-0 flex-1">
           <span className="sr-only">Buscar clienta</span>
           <Search aria-hidden="true" size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-3" />
-          <input name="q" defaultValue={q} maxLength={80} placeholder="Nombre, correo, teléfono o @instagram" className={`${inputCls} pl-10`} />
+          <input name="q" defaultValue={q} maxLength={80} placeholder="Nombre, correo o @instagram" className={`${inputCls} pl-10`} />
         </label>
         <button type="submit" className="press inline-flex h-11 items-center rounded-full bg-ink px-5 text-[14px] font-semibold text-on-ink">Buscar</button>
       </form>
 
       {error ? (
-        <p role="alert" className="rounded-[4px] border border-danger/40 bg-danger/5 px-4 py-3 text-[14px] text-danger">No pudimos cargar las clientas. Recarga la página en unos segundos.</p>
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-danger/40 bg-danger/5 px-4 py-3 text-[14px] text-danger">No pudimos cargar las clientas. <Link href={href(page)} className={btnQuiet}>Reintentar</Link></div>
       ) : rows.length === 0 ? (
-        <div className="grid place-items-center rounded-[4px] border border-line bg-surface px-6 py-14 text-center">
+        <div className="filete-doble rise rise-1 grid place-items-center rounded-[4px] bg-cream px-6 py-14 text-center">
           <Users aria-hidden="true" size={32} strokeWidth={1.5} className="text-gold-deep" />
           <p className="mt-4 text-[17px] font-semibold">{q ? `Nadie coincide con «${q}»` : "Todavía no hay clientas"}</p>
-          <p className="mt-1 max-w-sm text-[14px] text-ink-2">{q ? "Prueba con menos letras o con otro dato (correo, teléfono o Instagram)." : "Aparecen solas con cada compra web y con las ventas manuales que registras con correo."}</p>
-          {q && <Link href="/admin/clientes" className="press mt-4 inline-flex h-11 items-center rounded-full border border-line px-5 text-[14px]">Ver todas</Link>}
+          <p className="mt-1 max-w-sm text-[14px] text-ink-2">{q && anyone ? "Prueba con menos letras o con otro dato (correo, teléfono o Instagram)." : q ? "Todavía no tienes clientas: aparecen solas con cada compra web y con tus ventas manuales con correo." : "Aparecen solas con cada compra web y con las ventas manuales que registras con correo."}</p>
+          {q && anyone && <Link href="/admin/clientes" className="press mt-4 inline-flex h-11 items-center rounded-full border border-line px-5 text-[14px]">Ver todas</Link>}
         </div>
       ) : (
         <>
           <p className="mb-2 text-[13px] text-ink-2 tabular">{total === 1 ? "1 clienta" : `${total} clientas`}{q ? ` para «${q}»` : ""}</p>
-          <ul className="divide-y divide-line rounded-[4px] border border-line bg-surface">
-            {rows.map((c) => (
-              <li key={c.id}>
+          <ul className="divide-y divide-line rounded-[4px] border border-line bg-surface shadow-[0_1px_2px_rgb(89_74_54/.06),0_6px_16px_-10px_rgb(89_74_54/.14)]">
+            {rows.map((c, i) => (
+              <li key={c.id} className="rise" style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
                 <Link href={`/admin/clientes/${c.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 px-4 py-3 hover:bg-cream/60">
                   <span className="min-w-0 truncate text-[15px] font-semibold">{c.anonymized_at ? "Clienta anonimizada" : c.full_name ?? c.email}</span>
                   <span className="tabular text-right text-[15px] font-semibold">{formatUSD(c.spent_cents)}</span>

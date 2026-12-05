@@ -57,7 +57,7 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
         </p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
         <div className="grid gap-6">
           <Card title="Lo que reporta" step={1}>
             <p className="text-[17px] font-semibold">{CLAIM_REASON_LABEL[claim.reason_category as ClaimReason] ?? claim.reason_category}</p>

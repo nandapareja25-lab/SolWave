@@ -1,14 +1,23 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
-Última actualización: 2026-12-05 | Fase actual: Etapa 2 (indispensables) — esperando aprobación del plan consolidado
+Última actualización: 2026-12-05 | Fase actual: Fase 1 del plan aprobado (docs/09) — construida, falta publicar
 
-⏸️ CHECKPOINT (5-dic) — La dueña definió empresa (MAFER STUDIO LLC), políticas, garantías, Stripe nuevo, Stripe Tax,
-contabilidad y lanzamiento previsto 29-dic. TODAS sus decisiones + diagnóstico + revisión legal EE. UU./NJ + plan por fases
-+ costos están en **docs/09-DECISIONES-Y-PLAN-5DIC.md** (cosa juzgada: no volver a preguntarlas).
-Siguiente acción exacta: PLAN APROBADO (5-dic, con ajustes: contabilidad esencial ANTES de vender, cupones Instagram, correo gratis, dirección registrada de la LLC) → Fase 1 en curso (panel Clientas, panel Garantías, certificado físico
-entregado, cambios/devoluciones) → publicar en Cloudflare (build manual por API, trigger c73fbbb3).
-Hecho 5-dic, sin publicar: buscador (/tienda?buscar=), «Mi pedido» (número+correo, freno 8 fallos/h, reclamo con fotos),
-baja de correos (/correos/baja?t=), migración 28 aplicada (77 pruebas SQL). Lista de espera COMPLETA aplazada (formulario
-oculto; newsletter_enabled=false). Certificados SOLO físicos: /verificar oculto (404 salvo CERT_PUBLIC_VERIFY=on), código conservado.
+Plan aprobado el 5-dic: todas las decisiones están en **docs/09-DECISIONES-Y-PLAN-5DIC.md** (cosa juzgada, no volver a preguntar).
+FASE 1 HECHA (5-dic) — migraciones 29 y 30 aplicadas en Supabase; 82 pruebas SQL + 93 unitarias:
+- Panel **Clientas** (/admin/clientes): búsqueda (admin_customer_list), ficha con pedidos, gasto, reclamos, notas,
+  edición, cupones IG y «Borrar datos personales» (anonymize_customer, confirmación BORRAR).
+- Panel **Garantías** (/admin/garantias): bandeja Nuevos/En curso/Cerrados, buscador por n.º, plazos 2 días hábiles
+  (respuesta) y 15 días hábiles desde la llegada de la pieza (admin_claim_piece_received), fotos con URL firmada,
+  decisión (admin_update_claim), historial.
+- Pedido: «Certificados físicos» (issue_certificates, solo registro; sin verificación pública) y «Cambios y
+  devoluciones» (return_requests: 14 días, aretes/topitos excluidos por cambio de opinión, reembolso en 5 días hábiles,
+  ligado al reembolso existente).
+- Descuentos › **Promoción Instagram** (/admin/descuentos/instagram): códigos IG-XXXXXX 10 %, un uso, Instagram,
+  clienta opcional, vencimiento opcional, entregado/usado, activar/desactivar, copiar código/mensaje, resultados de
+  campaña (admin_campaign_stats). Los códigos de campaña no salen en la lista general.
+- Hilo y neopreno: 30 días (warranty_policies.duration_days) visibles en la ficha de producto.
+Siguiente acción exacta: build manual en Cloudflare (trigger c73fbbb3) → Fase 2 (legales ES/EN, incluye condiciones de la promo IG con divulgación FTC).
+Pendiente visual: pantallas llenas del panel posventa solo se pueden ver con el primer pedido real/de prueba
+(la base real está vacía y no se cargan datos falsos). Filtros/orden en Clientas cuando haya >10.
 
 ## Qué es (3 líneas)
 Tienda online propia de accesorios en oro laminado 18K, marca D'ORATA (empresa legal futura: Mafer Studio LLC).

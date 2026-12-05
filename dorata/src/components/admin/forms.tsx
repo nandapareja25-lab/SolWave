@@ -1,11 +1,21 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { Check, Loader2, Save } from "lucide-react";
-import { btnPrimary, btnSecondary } from "./ui";
+import { Check, Loader2, Save, Trash2 } from "lucide-react";
+import { btnDanger, btnPrimary, btnSecondary } from "./ui";
 import { useUnsavedGuard } from "./useUnsavedGuard";
 
-export type ActionResult = { ok: boolean; message: string } | null;
+export type ActionResult = { ok: boolean; message: string; /** Campo con el error (name del input) para marcarlo. */ field?: string } | null;
+
+/** React 19 vacía el formulario al enviarlo: si hubo error, se devuelven los valores escritos para no perderlos. */
+function restore(form: HTMLFormElement | null, snap: [string, string][]) {
+  if (!form) return;
+  for (const [name, value] of snap) {
+    const el = form.elements.namedItem(name);
+    if (el instanceof HTMLInputElement && !["hidden", "file", "checkbox", "radio", "submit"].includes(el.type)) el.value = value;
+    else if (el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) el.value = value;
+  }
+}
 
 /**
  * Tarjeta de ajustes que se guarda sola (páginas con varias tarjetas independientes, como Configuración).
@@ -14,31 +24,41 @@ export type ActionResult = { ok: boolean; message: string } | null;
  * Los editores de una sola cosa (producto, categoría…) usan la barra fija SaveBar.
  * Avisa "Cambios sin guardar" (y antes de salir), muestra el resultado en lenguaje simple y bloquea el doble envío.
  */
-export function ActionForm({ action, children, submitLabel = "Guardar", className = "", primary = false }: {
+export function ActionForm({ action, children, submitLabel = "Guardar", className = "", primary = false, danger = false }: {
   action: (prev: ActionResult, form: FormData) => Promise<ActionResult>;
   children: React.ReactNode; submitLabel?: string; className?: string;
   /** Acciones que no dependen de cambios (ej. "Publicar versión"): siempre botón principal. */
   primary?: boolean;
+  /** Acción irreversible (borrar datos): botón rojo. */
+  danger?: boolean;
 }) {
   const [state, formAction, pending] = useActionState<ActionResult, FormData>(action, null);
   const [dirty, setDirty] = useState(false);
   const [shown, setShown] = useState<ActionResult>(null);
   const msgRef = useRef<HTMLParagraphElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const snap = useRef<[string, string][]>([]);
   useUnsavedGuard(dirty);
   useEffect(() => {
     if (!state) return;
     setShown(state);
     if (state.ok) setDirty(false);
-    msgRef.current?.focus();
+    else restore(formRef.current, snap.current);
+    const form = formRef.current;
+    form?.querySelectorAll("[aria-invalid=true]").forEach((el) => el.removeAttribute("aria-invalid"));
+    const bad = !state.ok && state.field ? form?.elements.namedItem(state.field) : null;
+    if (bad instanceof HTMLElement) { bad.setAttribute("aria-invalid", "true"); bad.focus(); }
+    else msgRef.current?.focus();
   }, [state]);
   return (
-    <form action={formAction} onChange={() => { setDirty(true); setShown(null); }}
+    <form ref={formRef} action={formAction} onChange={() => { setDirty(true); setShown(null); }}
+      onSubmit={(e) => { snap.current = [...new FormData(e.currentTarget).entries()].filter((x): x is [string, string] => typeof x[1] === "string"); }}
       onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); e.currentTarget.requestSubmit(); } }}
       className={`grid gap-4 ${className}`}>
       {children}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={pending} className={`${dirty || primary ? btnPrimary : btnSecondary.replace("border-ink", "border-line")} w-full sm:w-auto`}>
-          {pending ? <Loader2 aria-hidden="true" size={16} className="animate-spin motion-reduce:animate-none" /> : dirty || primary ? <Save aria-hidden="true" size={16} /> : <Check aria-hidden="true" size={16} />}
+        <button type="submit" disabled={pending} className={`${danger ? btnDanger : dirty || primary ? btnPrimary : btnSecondary.replace("border-ink", "border-line")} w-full sm:w-auto`}>
+          {pending ? <Loader2 aria-hidden="true" size={16} className="animate-spin motion-reduce:animate-none" /> : danger ? <Trash2 aria-hidden="true" size={16} /> : dirty || primary ? <Save aria-hidden="true" size={16} /> : <Check aria-hidden="true" size={16} />}
           {submitLabel}
         </button>
         {shown ? (

@@ -81,7 +81,7 @@ export function SaveBar({ children, dirty, status, quiet }: { children: React.Re
   );
 }
 
-export const inputCls = "h-11 w-full rounded-[4px] border border-line bg-ivory px-3 text-[15px] outline-none focus:border-gold-deep disabled:opacity-60";
+export const inputCls = "h-11 w-full rounded-[4px] border border-line bg-ivory px-3 text-[15px] outline-none focus:border-gold-deep aria-invalid:border-danger aria-invalid:bg-danger/5 disabled:opacity-60";
 export const areaCls = "w-full rounded-[4px] border border-line bg-ivory p-3 text-[15px] leading-relaxed outline-none focus:border-gold-deep";
 export const labelCls = "grid gap-1 text-[13px] font-medium text-ink-2";
 export const helpCls = "text-[12px] font-normal text-ink-2";
