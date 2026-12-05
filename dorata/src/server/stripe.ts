@@ -55,7 +55,7 @@ export async function createCheckoutSession(c: StartedCheckout, o: { site: strin
   if (c.discount_cents > 0) {
     const cp = await stripe<{ id: string }>("POST", "/coupons", {
       amount_off: c.discount_cents, currency: "usd", duration: "once", max_redemptions: 1,
-      name: c.discount_code ? `Código ${c.discount_code}`.slice(0, 40) : "Descuento",
+      name: c.discount_code ? `${o.locale === "en" ? "Code" : "Código"} ${c.discount_code}`.slice(0, 40) : o.locale === "en" ? "Discount" : "Descuento",
       metadata: { checkout_id: c.checkout_id },
     }, `coupon-${c.checkout_id}`);
     coupon = cp.id;
@@ -99,8 +99,8 @@ export async function createCheckoutSession(c: StartedCheckout, o: { site: strin
     metadata: { checkout_id: c.checkout_id },
     payment_intent_data: { metadata: { checkout_id: c.checkout_id } },
     expires_at: expiresSec,
-    success_url: `${o.site}/pedido/gracias?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${o.site}/api/checkout/cancel?c=${c.checkout_id}`,
+    success_url: `${o.site}${o.locale === "en" ? "/en" : ""}/pedido/gracias?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${o.site}/api/checkout/cancel?c=${c.checkout_id}${o.locale === "en" ? "&l=en" : ""}`,
   }, `session-${c.checkout_id}`);
   return { id: s.id, url: s.url };
 }

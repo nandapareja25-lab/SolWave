@@ -5,7 +5,7 @@ import { MessageCircle } from "lucide-react";
 import { whatsappLink } from "@/lib/whatsapp";
 
 /** Solo aparece cuando la dueña configuró su número. Se oculta sobre el pie de página para no tapar enlaces. */
-export function WhatsAppFab({ e164, message }: { e164: string | null; message: string }) {
+export function WhatsAppFab({ e164, message, label }: { e164: string | null; message: string; label: string }) {
   const href = whatsappLink(e164, message);
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
@@ -17,7 +17,7 @@ export function WhatsAppFab({ e164, message }: { e164: string | null; message: s
   }, []);
   if (!href) return null;
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp" aria-hidden={hidden || undefined} tabIndex={hidden ? -1 : undefined}
+    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} aria-hidden={hidden || undefined} tabIndex={hidden ? -1 : undefined}
       className={`press fixed bottom-[max(16px,env(safe-area-inset-bottom))] right-4 z-40 grid size-12 place-items-center rounded-full border-[1.5px] border-pink bg-surface text-ink shadow-[0_8px_24px_-10px_rgba(17,17,17,.35)] transition-[opacity,transform] duration-200 ${hidden ? "pointer-events-none translate-y-4 opacity-0" : ""}`}>
       <MessageCircle aria-hidden="true" size={22} strokeWidth={1.5} />
     </a>

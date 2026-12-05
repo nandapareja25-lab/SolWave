@@ -29,7 +29,7 @@ export async function newsletterLabels(waitlist = false): Promise<NewsletterLabe
   const [t, legal] = await Promise.all([getTranslations("newsletter"), getLegalPages()]);
   const privacy = legal.find((p) => p.kind === "privacy");
   return {
-    privacyHref: privacy ? `/${privacy.slug}` : null,
+    privacyHref: privacy ? `/${privacy.slug}` : null, privacyWord: t("privacyWord"),
     label: t("label"), placeholder: t("placeholder"), submit: waitlist ? t("waitlistSubmit") : t("submit"), submitting: t("submitting"),
     success: waitlist ? t("waitlistSuccess") : t("success"), invalid: t("invalid"), unavailable: t("unavailable"), legal: t("legal"), offline: t("offline"),
   };

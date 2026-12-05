@@ -1,8 +1,8 @@
 import { defineRouting } from "next-intl/routing";
 
-// Español sin prefijo (/cadenas/…). Para inglés: añadir "en" → /en/…
+// Español por defecto sin prefijo (/cadenas/…); inglés en /en/… (mismos slugs).
 export const routing = defineRouting({
-  locales: ["es"],
+  locales: ["es", "en"],
   defaultLocale: "es",
   localePrefix: "as-needed",
   localeDetection: false,

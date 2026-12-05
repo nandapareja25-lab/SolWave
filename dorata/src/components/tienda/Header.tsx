@@ -12,7 +12,7 @@ export async function Header({ canSell }: { canSell: boolean }) {
   const help = [{ slug: "mi-pedido", title: f("myOrder") }, { slug: "contacto", title: f("contact") },
     ...HELP.flatMap(([kind, key]) => { const p = legal.find((x) => x.kind === kind); return p ? [{ slug: p.slug, title: f(key) }] : []; })];
   const labels = {
-    menu: t("menu"), close: t("close"), categories: t("categories"), help: t("help"), shop: t("shop"), home: t("home"),
+    menu: t("menu"), close: t("close"), language: t("language"), categories: t("categories"), help: t("help"), shop: t("shop"), home: t("home"),
     cart: t("cart"), search: t("search"), cartWithCount: t("cartWithCount", { count: 999 }).replace("999", "#"),
   };
   return (

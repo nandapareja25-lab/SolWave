@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CategoryView } from "@/components/catalogo/CategoryView";
 import { LegalView } from "@/components/catalogo/LegalView";
 import { getCategoryBySlug, getLegalPage } from "@/server/catalog";
@@ -10,7 +10,7 @@ type Params = { locale: string; slug: string };
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
   const category = await getCategoryBySlug(slug);
-  if (category) return { title: category.name, description: category.description ?? `${category.name} en oro laminado 18K con garantía de color.`, alternates: { canonical: `/${slug}` } };
+  if (category) return { title: category.name, description: category.description ?? (await getTranslations("pages"))("categoryDesc", { name: category.name }), alternates: { canonical: `/${slug}` } };
   const page = await getLegalPage(slug);
   if (page) return { title: page.title, alternates: { canonical: `/${slug}` }, robots: page.inReview ? { index: false } : undefined };
   return {};

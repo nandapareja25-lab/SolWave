@@ -24,4 +24,12 @@ describe("correos de pedido", () => {
     expect(m.html).toContain('href="https://tools.usps.com/x"');
     expect(m.html).toContain("guía 9400");
   });
+  it("en inglés si compró en /en, con la bolsa de regalo", () => {
+    const m = orderConfirmationEmail({ ...o, locale: "en" as const, addons: [{ name: "Gift bag", quantity: 2, total_cents: 598 }], total_cents: 8748 });
+    expect(m.subject).toBe("We received your order #1042");
+    expect(m.html).toContain('lang="en"');
+    expect(m.html).toContain("Gift bag × 2");
+    expect(m.html).toContain("4 years");
+    expect(m.html).toContain("$95.98"); // subtotal joyas + bolsas
+  });
 });

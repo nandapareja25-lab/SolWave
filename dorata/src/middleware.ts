@@ -55,14 +55,17 @@ export default async function middleware(req: NextRequest) {
   const hasPreview = !!expected && req.cookies.get(PREVIEW_COOKIE)?.value === expected;
 
   const { mode } = await fetchStoreMode();
-  const decision = decideRoute(mode, req.nextUrl.pathname, hasPreview, isAlwaysPublic);
+  // Inglés vive en /en/…: el modo de la tienda se decide sobre la ruta sin el prefijo.
+  const enMatch = /^\/en(\/|$)/.test(req.nextUrl.pathname);
+  const bare = enMatch ? req.nextUrl.pathname.replace(/^\/en/, "") || "/" : req.nextUrl.pathname;
+  const decision = decideRoute(mode, bare, hasPreview, isAlwaysPublic);
 
   if (decision.action === "redirect") {
-    return NextResponse.redirect(new URL(decision.to, req.url));
+    const to = decision.to; return NextResponse.redirect(new URL(enMatch ? `/en${to === "/" ? "" : to}` : to, req.url));
   }
   if (decision.action === "rewrite") {
     const url = req.nextUrl.clone();
-    url.pathname = `/${routing.defaultLocale}${decision.to}`;
+    url.pathname = `/${enMatch ? "en" : routing.defaultLocale}${decision.to}`;
     const res = NextResponse.rewrite(url);
     res.headers.set("Cache-Control", "no-store");
     res.headers.set("X-Robots-Tag", decision.to === "/mantenimiento" ? "noindex" : "index");

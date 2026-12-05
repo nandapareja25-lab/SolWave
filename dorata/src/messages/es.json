@@ -14,7 +14,8 @@
     "help": "Ayuda",
     "skip": "Saltar al contenido",
     "mainNav": "Navegación principal",
-    "search": "Buscar joyas"
+    "search": "Buscar joyas",
+    "language": "Idioma"
   },
   "announcement": {
     "region": "Anuncios",
@@ -78,7 +79,9 @@
     "handmadeCta": "Ver pulseras artesanales",
     "setsTitle": "Collares con dije",
     "setsSub": "Cadena y dije que ya lucen juntos. Listos para estrenar o regalar.",
-    "setsCta": "Descubrir"
+    "setsCta": "Descubrir",
+    "yearOne": " año",
+    "yearMany": " años"
   },
   "product": {
     "new": "Nuevo",
@@ -154,7 +157,9 @@
       "oro-laminado": "Oro laminado",
       "topitos": "Topitos",
       "artesanal": "Artesanales"
-    }
+    },
+    "breadcrumb": "Ruta",
+    "home": "Inicio"
   },
   "cart": {
     "title": "Tu carrito",
@@ -239,7 +244,8 @@
     "invalid": "Revisa el correo: parece incompleto.",
     "unavailable": "No pudimos guardar tu correo en este momento. Inténtalo en unos minutos o escríbenos por Instagram.",
     "legal": "Recibirás novedades de MAXLO. Puedes darte de baja cuando quieras. Ver Privacidad.",
-    "offline": "Sin conexión. Revisa tu internet e inténtalo de nuevo."
+    "offline": "Sin conexión. Revisa tu internet e inténtalo de nuevo.",
+    "privacyWord": "Privacidad"
   },
   "comingSoon": {
     "eyebrow": "Muy pronto",
@@ -319,5 +325,81 @@
       "privacidad": "Mis datos personales",
       "otro": "Otro tema"
     }
+  },
+  "lookup": {
+    "number": "Número de pedido",
+    "numberPh": "Ej.: 1024",
+    "numberHelp": "Está en el correo de confirmación de tu compra.",
+    "email": "Correo de la compra",
+    "emailPh": "tucorreo@ejemplo.com",
+    "searching": "Buscando…",
+    "submit": "Ver mi pedido",
+    "noNumber": "¿No encuentras el número?",
+    "writeUs": "Escríbenos",
+    "order": "Pedido",
+    "another": "Consultar otro",
+    "placed": "Compra del {date}",
+    "claimDone": "Recibimos tu reclamo #{number}{photos, plural, =0 {} one { con # foto} other { con # fotos}}. Lo revisamos y te escribimos al correo de la compra.",
+    "status": "Estado del pedido",
+    "current": "estado actual",
+    "refunded": "Este pedido fue reembolsado. Si tienes dudas, escríbenos.",
+    "cancelled": "Este pedido fue cancelado. Si tienes dudas, escríbenos.",
+    "shipping": "Envío",
+    "tracking": "Guía {n}",
+    "track": "Rastrear",
+    "pieces": "Tus piezas",
+    "warranty": "Garantía {d}",
+    "until": "hasta {date}",
+    "warrantyPolicy": "Garantía según política vigente",
+    "claim": "Reclamo #{n}",
+    "report": "Reportar un problema con esta pieza",
+    "somethingWrong": "¿Algo no está bien?",
+    "claimForm": "Reclamo de garantía: {name}",
+    "what": "¿Qué le pasó?",
+    "describe": "Cuéntanos qué notaste",
+    "describePh": "Ej.: a los 2 meses el broche dejó de cerrar.",
+    "complete": "¿Tienes la pieza completa?",
+    "yesComplete": "Sí, completa",
+    "missingPart": "Le falta una parte",
+    "photos": "Fotos (hasta {max})",
+    "photo": "Foto {n}",
+    "removePhoto": "Quitar foto {n}",
+    "addPhoto": "Agregar foto",
+    "photoTip": "Con buena luz, donde se vea el detalle.",
+    "cancel": "Cancelar",
+    "uploading": "Subiendo fotos…",
+    "sending": "Enviando…",
+    "send": "Enviar reclamo",
+    "reviewNote": "La tienda revisa cada caso según la política de garantía. Enviar el reclamo no significa que esté aprobado."
+  },
+  "pages": {
+    "myOrderTitle": "Mi pedido",
+    "myOrderDesc": "Consulta el estado de tu pedido, el envío y la garantía de tus piezas.",
+    "myOrderWa": "Hola, tengo una pregunta sobre mi pedido",
+    "perkShip": "Estado y rastreo del envío",
+    "perkWarranty": "Garantía de cada pieza",
+    "perkClaim": "Reclamo de garantía",
+    "myOrderEyebrow": "Atención a clientas",
+    "myOrderIntro": "Escribe el número de tu pedido y el correo con el que compraste.",
+    "unsubTitle": "Dejar de recibir correos",
+    "unsubFailT": "No pudimos cargar tu suscripción",
+    "unsubFailB": "Inténtalo de nuevo en unos minutos desde el enlace del correo.",
+    "unsubBadT": "Enlace no válido",
+    "unsubBadB": "Usa el enlace «Dejar de recibir» que aparece al final de cualquier correo de novedades de Maxlo.",
+    "unsubDoneT": "Listo, ya no recibirás novedades",
+    "unsubDoneB": "{email} quedó fuera de la lista. Seguirás recibiendo solo los correos de tus pedidos (confirmación, envío y garantía).",
+    "unsubAskT": "¿Dejar de recibir novedades?",
+    "unsubAskB": "Dejaremos de enviar lanzamientos y ofertas a <b>{email}</b>. Los correos de tus pedidos seguirán llegando.",
+    "unsubYes": "Sí, dejar de recibir",
+    "backHome": "Volver a Maxlo",
+    "skip": "Saltar al contenido",
+    "waHello": "Hola Maxlo, tengo una pregunta.",
+    "waLabel": "Escríbenos por WhatsApp",
+    "newTab": "se abre en otra pestaña",
+    "contactTitle": "Contacto",
+    "contactDesc": "Escríbenos sobre tu pedido, una garantía o una pieza de oro laminado 18K.",
+    "categoryDesc": "{name} en oro laminado 18K con garantía de color.",
+    "collectionDesc": "{name}: colección en oro laminado 18K.",
+    "language": "Idioma"
   }
 }

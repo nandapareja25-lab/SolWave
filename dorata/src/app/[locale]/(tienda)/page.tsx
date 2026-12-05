@@ -126,7 +126,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <div key={w.code} className="rounded-[20px] bg-pink-soft p-4">
                   <p className="text-[28px] font-semibold leading-none text-ink">
                     {w.months != null && w.months % 12 === 0
-                      ? <CountInView value={w.months / 12} suffix={w.months === 12 ? " año" : " años"} />
+                      ? <CountInView value={w.months / 12} suffix={w.months === 12 ? t("yearOne") : t("yearMany")} />
                       : years(w.months)}
                   </p>
                   <p className="mt-2 text-[13px] leading-[1.4] text-ink-2">{scope}</p>

@@ -31,6 +31,7 @@ const productSchema = z.object({
   collection_slugs: z.array(z.string()).max(20),
   short_description: z.string().trim().max(200, "La descripción corta puede tener hasta 200 caracteres."),
   description_md: z.string().trim().max(8000),
+  name_en: z.string().trim().max(120), short_description_en: z.string().trim().max(200), description_md_en: z.string().trim().max(8000),
   material: z.string().trim().max(80), measurements: z.string().trim().max(120), color: z.string().trim().max(60),
   tags: z.string().trim().max(300),
   is_featured: z.boolean(), is_new: z.boolean(), new_until: z.string().trim().max(10), is_on_sale: z.boolean(),
@@ -98,6 +99,9 @@ export async function saveProduct(input: ProductInput): Promise<ProductResult> {
     const hit = ERR.find(([k]) => error.message.includes(k) || (error.details ?? "").includes(k));
     return fail(hit?.[1] ?? "No se pudo guardar. Inténtalo de nuevo.");
   }
+  // Texto en inglés (opcional): sin nombre en inglés, la tienda en inglés muestra el español.
+  const { error: enErr } = await auth.sb.rpc("admin_set_product_english", { p_product: id as string, p_name: d.name_en, p_short: d.short_description_en, p_description: d.description_md_en });
+  if (enErr) console.error("product_english_failed", enErr.code);
   // Unidades iniciales de variantes nuevas
   const toCount = d.variants.filter((v) => !v.id && Number(v.initial_stock) > 0);
   if (toCount.length) {

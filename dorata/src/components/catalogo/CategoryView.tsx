@@ -59,7 +59,7 @@ export async function CategoryView({ category, basePath, search, collection = fa
             <ProductImage image={category?.image ?? { url: null, illustration: "set", alt: "" }} className="size-full rounded-full" />
           </span>
           <div className="min-w-0">
-            <nav aria-label="Ruta" className="text-[12px] text-on-dark-2"><Link href="/" className="underline-offset-2 hover:underline">Inicio</Link> <span aria-hidden="true">/</span> {title}</nav>
+            <nav aria-label={t("breadcrumb")} className="text-[12px] text-on-dark-2"><Link href="/" className="underline-offset-2 hover:underline">{t("home")}</Link> <span aria-hidden="true">/</span> {title}</nav>
             <h1 className="mt-1 font-display text-h1">{title}</h1>
             <p className="text-[13px] text-on-dark-2" aria-live="polite">{t("count", { count: products.length })}</p>
           </div>

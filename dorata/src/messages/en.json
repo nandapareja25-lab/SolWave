@@ -14,7 +14,8 @@
     "help": "Help",
     "skip": "Skip to content",
     "mainNav": "Main navigation",
-    "search": "Search jewelry"
+    "search": "Search jewelry",
+    "language": "Language"
   },
   "announcement": {
     "region": "Announcements",
@@ -78,7 +79,9 @@
     "handmadeCta": "Shop handmade bracelets",
     "setsTitle": "Pendant necklaces",
     "setsSub": "Chain and pendant, already perfectly paired. Ready to wear or to give.",
-    "setsCta": "Discover"
+    "setsCta": "Discover",
+    "yearOne": " year",
+    "yearMany": " years"
   },
   "product": {
     "new": "New",
@@ -154,7 +157,9 @@
       "oro-laminado": "Gold-layered",
       "topitos": "Studs",
       "artesanal": "Handmade"
-    }
+    },
+    "breadcrumb": "Breadcrumb",
+    "home": "Home"
   },
   "cart": {
     "title": "Your bag",
@@ -239,7 +244,8 @@
     "invalid": "Please check your email. It looks incomplete.",
     "unavailable": "We couldn't save your email right now. Try again in a few minutes or message us on Instagram.",
     "legal": "You'll receive MAXLO news. Unsubscribe anytime. See Privacy.",
-    "offline": "You're offline. Check your connection and try again."
+    "offline": "You're offline. Check your connection and try again.",
+    "privacyWord": "Privacy"
   },
   "comingSoon": {
     "eyebrow": "Coming soon",
@@ -319,5 +325,81 @@
       "privacidad": "My personal data",
       "otro": "Something else"
     }
+  },
+  "lookup": {
+    "number": "Order number",
+    "numberPh": "e.g. 1024",
+    "numberHelp": "You’ll find it in your order confirmation email.",
+    "email": "Email used for the order",
+    "emailPh": "you@example.com",
+    "searching": "Searching…",
+    "submit": "View my order",
+    "noNumber": "Can’t find your number?",
+    "writeUs": "Message us",
+    "order": "Order",
+    "another": "Look up another",
+    "placed": "Ordered {date}",
+    "claimDone": "We received your claim #{number}{photos, plural, =0 {} one { with # photo} other { with # photos}}. We’ll review it and email you at the address on your order.",
+    "status": "Order status",
+    "current": "current status",
+    "refunded": "This order was refunded. If you have questions, message us.",
+    "cancelled": "This order was canceled. If you have questions, message us.",
+    "shipping": "Shipping",
+    "tracking": "Tracking {n}",
+    "track": "Track",
+    "pieces": "Your pieces",
+    "warranty": "{d} warranty",
+    "until": "until {date}",
+    "warrantyPolicy": "Warranty per current policy",
+    "claim": "Claim #{n}",
+    "report": "Report a problem with this piece",
+    "somethingWrong": "Something not right?",
+    "claimForm": "Warranty claim: {name}",
+    "what": "What happened?",
+    "describe": "Tell us what you noticed",
+    "describePh": "e.g. after 2 months the clasp stopped closing.",
+    "complete": "Do you have the complete piece?",
+    "yesComplete": "Yes, complete",
+    "missingPart": "A part is missing",
+    "photos": "Photos (up to {max})",
+    "photo": "Photo {n}",
+    "removePhoto": "Remove photo {n}",
+    "addPhoto": "Add photo",
+    "photoTip": "In good light, showing the detail clearly.",
+    "cancel": "Cancel",
+    "uploading": "Uploading photos…",
+    "sending": "Sending…",
+    "send": "Submit claim",
+    "reviewNote": "We review each case under the warranty policy. Submitting a claim doesn’t mean it’s approved."
+  },
+  "pages": {
+    "myOrderTitle": "My order",
+    "myOrderDesc": "Check your order status, shipping and the warranty on your pieces.",
+    "myOrderWa": "Hi, I have a question about my order",
+    "perkShip": "Shipping status and tracking",
+    "perkWarranty": "Warranty on every piece",
+    "perkClaim": "Warranty claims",
+    "myOrderEyebrow": "Customer care",
+    "myOrderIntro": "Enter your order number and the email you used to order.",
+    "unsubTitle": "Unsubscribe from emails",
+    "unsubFailT": "We couldn’t load your subscription",
+    "unsubFailB": "Please try again in a few minutes from the link in the email.",
+    "unsubBadT": "Invalid link",
+    "unsubBadB": "Use the “Unsubscribe” link at the bottom of any Maxlo newsletter email.",
+    "unsubDoneT": "Done — you won’t receive news anymore",
+    "unsubDoneB": "{email} has been removed from the list. You’ll only receive emails about your orders (confirmation, shipping and warranty).",
+    "unsubAskT": "Stop receiving news?",
+    "unsubAskB": "We’ll stop sending launches and offers to <b>{email}</b>. Emails about your orders will keep coming.",
+    "unsubYes": "Yes, unsubscribe",
+    "backHome": "Back to Maxlo",
+    "skip": "Skip to content",
+    "waHello": "Hi Maxlo, I have a question.",
+    "waLabel": "Message us on WhatsApp",
+    "newTab": "opens in a new tab",
+    "contactTitle": "Contact",
+    "contactDesc": "Write to us about your order, a warranty or an 18K gold-layered piece.",
+    "categoryDesc": "{name} in 18K gold-layered jewelry with a color warranty.",
+    "collectionDesc": "{name}: an 18K gold-layered collection.",
+    "language": "Language"
   }
 }

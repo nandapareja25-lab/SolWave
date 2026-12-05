@@ -27,6 +27,19 @@ export const CLAIM_REASONS: { value: ClaimReason; label: string }[] = [
 ];
 export const CLAIM_REASON_LABEL = Object.fromEntries(CLAIM_REASONS.map((r) => [r.value, r.label])) as Record<ClaimReason, string>;
 
+export type Lang = "es" | "en";
+/** Etiquetas en inglés para la tienda en inglés (la base y el panel siguen en español). */
+export const CLAIM_REASON_LABEL_EN: Record<ClaimReason, string> = {
+  color: "Changed color", laminado: "Plating peeled", porosidad: "Spots or pitting", ensamble: "A part came loose", broche: "Clasp fails", otro: "Other",
+};
+export const CLAIM_STATUS_LABEL_EN: Record<ClaimStatus, string> = {
+  submitted: "Received", in_review: "Under review", approved: "Approved", rejected: "Not covered", resolved: "Resolved",
+};
+export const CLAIM_RESOLUTION_LABEL_EN: Record<ClaimResolution, string> = {
+  replacement: "Replaced with another piece", repair: "Repair", refund: "Refund", none: "No change",
+};
+const STEP_EN: Record<Step["key"], string> = { paid: "Payment confirmed", preparing: "Preparing your order", shipped: "Shipped", delivered: "Delivered" };
+
 /** Lo que ve la clienta (la tienda ve los mismos estados con más detalle en el panel). */
 export const CLAIM_STATUS_LABEL: Record<ClaimStatus, string> = {
   submitted: "Recibido", in_review: "En revisión", approved: "Aprobado", rejected: "No aplica", resolved: "Resuelto",
@@ -38,7 +51,7 @@ export const CLAIM_RESOLUTION_LABEL: Record<ClaimResolution, string> = {
 export type Step = { key: "paid" | "preparing" | "shipped" | "delivered"; label: string; at: string | null; done: boolean; current: boolean };
 
 /** Línea de tiempo del pedido. Cancelado/reembolsado no tiene pasos: se muestra aparte. */
-export function orderSteps(o: Pick<OrderLookup, "status" | "paid_at" | "placed_at" | "shipped_at" | "delivered_at">): Step[] | null {
+export function orderSteps(o: Pick<OrderLookup, "status" | "paid_at" | "placed_at" | "shipped_at" | "delivered_at">, lang: Lang = "es"): Step[] | null {
   if (o.status === "cancelled" || o.status === "refunded" || o.status === "pending") return null;
   const rank: Record<string, number> = { paid: 0, preparing: 1, shipped: 2, delivered: 3 };
   const r = rank[o.status] ?? 0;
@@ -48,7 +61,7 @@ export function orderSteps(o: Pick<OrderLookup, "status" | "paid_at" | "placed_a
     { key: "shipped", label: "Enviado", at: o.shipped_at },
     { key: "delivered", label: "Entregado", at: o.delivered_at },
   ];
-  return steps.map((s, i) => ({ ...s, done: i <= r, current: i === r }));
+  return steps.map((s, i) => ({ ...s, label: lang === "en" ? STEP_EN[s.key] : s.label, done: i <= r, current: i === r }));
 }
 
 /** ¿Se puede abrir un reclamo de esta pieza? (sin otro abierto y con el pedido vigente). */
@@ -68,9 +81,9 @@ export function normalizeCertCode(raw: string | undefined | null): string | null
 }
 
 /** Fecha corta en español, sin correr el día (las fechas "YYYY-MM-DD" son de calendario). */
-export function formatDay(value: string | null | undefined): string | null {
+export function formatDay(value: string | null | undefined, lang: Lang = "es"): string | null {
   if (!value) return null;
   const d = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00Z`) : new Date(value);
   if (Number.isNaN(d.getTime())) return null;
-  return new Intl.DateTimeFormat("es-US", { day: "numeric", month: "short", year: "numeric", timeZone: /^\d{4}-\d{2}-\d{2}$/.test(value) ? "UTC" : "America/New_York" }).format(d);
+  return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "es-US", { day: "numeric", month: "short", year: "numeric", timeZone: /^\d{4}-\d{2}-\d{2}$/.test(value) ? "UTC" : "America/New_York" }).format(d);
 }

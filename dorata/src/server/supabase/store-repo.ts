@@ -1,5 +1,6 @@
 import "server-only";
 import { supabasePublicConfig } from "@/server/supabase/rpc";
+import { getLocale } from "next-intl/server";
 import { hasDuration } from "@/lib/warranty";
 import type {
   StoreAddon, Category, ImageRef, JewelKind, LegalPage, LegalPageSummary, ProductDetail, StoreSettings, Variant, WarrantyComponent, WarrantyPolicy,
@@ -24,6 +25,22 @@ async function rest<T>(path: string, init?: { method?: string; body?: unknown })
   });
   if (!res.ok) throw new Error(`SUPABASE_${res.status}_${path.split("?")[0]}`);
   return (await res.json()) as T;
+}
+
+type Lang = "es" | "en";
+/** Idioma de la petición; fuera de una petición (o si falla), español. */
+async function lang(): Promise<Lang> {
+  try { return (await getLocale()) === "en" ? "en" : "es"; } catch { return "es"; }
+}
+/** Traducción del idioma pedido sobre la base en español. El slug SIEMPRE es el español (mismas URL en ambos idiomas). */
+function pick<T extends { locale: string }>(list: T[] | undefined, l: Lang): T | undefined {
+  const es = list?.find((x) => x.locale === "es");
+  if (!es || l === "es") return es;
+  const en = list?.find((x) => x.locale === "en");
+  if (!en) return es;
+  const merged = { ...es } as Record<string, unknown>;
+  for (const [k, v] of Object.entries(en)) if (k !== "slug" && v !== null && v !== "") merged[k] = v;
+  return merged as T;
 }
 
 export function publicStorageUrl(bucket: string, path: string | null | undefined): string | null {
@@ -81,9 +98,9 @@ function toPolicy(p: PolicyRow, categoryNames: string[]): WarrantyPolicy | null 
 }
 
 export async function sbCategories(): Promise<Category[]> {
-  const rows = await categoryRows();
+  const [rows, l] = await Promise.all([categoryRows(), lang()]);
   return rows.flatMap((c) => {
-    const t = c.category_translations.find((x) => x.locale === "es");
+    const t = pick(c.category_translations, l);
     if (!t) return [];
     return [{
       id: c.id, slug: t.slug, name: t.name, description: t.description, autoRule: c.auto_rule, showInNav: c.show_in_nav,
@@ -98,9 +115,9 @@ type CollectionRow = { id: string; image_path: string | null; starts_at: string 
 /** Colecciones visibles y dentro de sus fechas (si las tienen). Se muestran como Category para reutilizar la vista. */
 export async function sbCollections(): Promise<Category[]> {
   const rows = await rest<CollectionRow[]>("collections?select=id,image_path,starts_at,ends_at,collection_translations(locale,name,slug,description)&is_visible=is.true&order=sort_order");
-  const now = Date.now();
+  const now = Date.now(); const l = await lang();
   return rows.flatMap((c) => {
-    const t = c.collection_translations.find((x) => x.locale === "es");
+    const t = pick(c.collection_translations, l);
     if (!t || (c.starts_at && Date.parse(c.starts_at) > now) || (c.ends_at && Date.parse(c.ends_at) <= now)) return [];
     return [{ id: c.id, slug: t.slug, name: t.name, description: t.description, autoRule: null, showInNav: false,
       image: { url: publicStorageUrl("category-media", c.image_path), illustration: "set" as JewelKind, alt: t.name } }];
@@ -108,10 +125,10 @@ export async function sbCollections(): Promise<Category[]> {
 }
 
 export async function sbWarranties(): Promise<WarrantyPolicy[]> {
-  const [policies, cats] = await Promise.all([policyRows(), categoryRows()]);
+  const [policies, cats, l] = await Promise.all([policyRows(), categoryRows(), lang()]);
   return policies.flatMap((p) => {
     const names = cats.filter((c) => c.default_warranty_policy_id === p.id && !c.auto_rule)
-      .map((c) => c.category_translations.find((x) => x.locale === "es")?.name).filter((n): n is string => !!n);
+      .map((c) => pick(c.category_translations, l)?.name).filter((n): n is string => !!n);
     const pol = toPolicy(p, names);
     return pol ? [pol] : [];
   });
@@ -154,9 +171,9 @@ function mediaUrl(m: ProductRow["product_media"][number], size: "800" | "1600"):
 }
 
 export async function sbProducts(): Promise<ProductDetail[]> {
-  const [rows, policies] = await Promise.all([
+  const [rows, policies, l] = await Promise.all([
     rest<ProductRow[]>(`products?select=${PRODUCT_SELECT}&status=eq.active&order=published_at.desc.nullslast`),
-    policyRows(),
+    policyRows(), lang(),
   ]);
   const policyById = new Map(policies.map((p) => [p.id, toPolicy(p, [])] as const));
   const variantIds = rows.flatMap((r) => r.product_variants.filter((v) => v.is_active).map((v) => v.id));
@@ -166,8 +183,8 @@ export async function sbProducts(): Promise<ProductDetail[]> {
   const stock = new Map(availability.map((a) => [a.variant_id, a]));
 
   return rows.flatMap((r): ProductDetail[] => {
-    const t = r.product_translations.find((x) => x.locale === "es");
-    const ct = r.category?.category_translations.find((x) => x.locale === "es");
+    const t = pick(r.product_translations, l);
+    const ct = pick(r.category?.category_translations, l);
     const variantsRaw = r.product_variants.filter((v) => v.is_active).sort((a, b) => a.position - b.position);
     if (!t || !ct || variantsRaw.length === 0) return [];
     const def = variantsRaw.find((v) => v.is_default) ?? variantsRaw[0]!;
@@ -179,13 +196,13 @@ export async function sbProducts(): Promise<ProductDetail[]> {
     const media = [...r.product_media].filter((m) => m.kind === "image").sort((a, b) => a.position - b.position);
     const illustration = fallbackFor(ct.slug);
     const images: ImageRef[] = media.length
-      ? media.map((m) => ({ url: mediaUrl(m, "1600"), illustration, alt: m.alt?.es || t.name }))
+      ? media.map((m) => ({ url: mediaUrl(m, "1600"), illustration, alt: m.alt?.[l] || m.alt?.es || t.name }))
       : [{ url: null, illustration, alt: t.name }];
-    const cardImage: ImageRef = media[0] ? { url: mediaUrl(media[0], "800"), illustration, alt: media[0].alt?.es || t.name } : images[0]!;
+    const cardImage: ImageRef = media[0] ? { url: mediaUrl(media[0], "800"), illustration, alt: media[0].alt?.[l] || media[0].alt?.es || t.name } : images[0]!;
 
     const warranty = policyById.get(r.warranty_policy_id ?? r.category?.default_warranty_policy_id ?? "") ?? null;
     const components: WarrantyComponent[] = [...r.product_warranty_components].sort((a, b) => a.position - b.position)
-      .map((c) => ({ label: c.label?.es ?? "", policy: c.warranty_policy_id ? policyById.get(c.warranty_policy_id) ?? null : null }));
+      .map((c) => ({ label: c.label?.[l] || c.label?.es || "", policy: c.warranty_policy_id ? policyById.get(c.warranty_policy_id) ?? null : null }));
     const firstDefined = components.find((c) => c.policy?.months) ?? components.find((c) => hasDuration(c.policy));
     // Cobertura COMPLETA: si hay componentes, todos deben tener duración definida (regla de integridad del carrito).
     const hasWarranty = components.length ? components.every((c) => hasDuration(c.policy)) : hasDuration(warranty);
@@ -236,8 +253,8 @@ export async function sbLegalPage(slug: string): Promise<LegalPage | null> {
 type AddonRow = { code: string; name: Record<string, string>; description: Record<string, string>; price_cents: number;
   image_path: string | null; max_per_item: number; available: number };
 
-export async function sbAddons(locale = "es"): Promise<StoreAddon[]> {
-  const rows = await rest<AddonRow[]>("rpc/public_store_addons", { method: "POST", body: {} });
+export async function sbAddons(): Promise<StoreAddon[]> {
+  const [rows, locale] = await Promise.all([rest<AddonRow[]>("rpc/public_store_addons", { method: "POST", body: {} }), lang()]);
   return rows.map((r) => ({
     code: r.code, name: r.name?.[locale] ?? r.name?.es ?? r.code, description: r.description?.[locale] ?? r.description?.es ?? "",
     priceCents: r.price_cents, maxPerItem: r.max_per_item, available: Math.max(0, Math.floor(r.available)),

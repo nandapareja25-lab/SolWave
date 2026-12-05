@@ -133,6 +133,21 @@ export function ProductEditor({ initial, data }: { initial: ProductInput; data: 
           </div>
         </Card>
 
+        <Card title="En inglés (tienda en inglés)" step={1} collapsible summary={d.name_en ? `Traducido: ${d.name_en}` : "Sin traducir: se muestra en español"}>
+          <div className="grid gap-4">
+            <p className={helpCls}>Opcional. Si lo dejas vacío, quien vea la tienda en inglés verá el texto en español.</p>
+            <label className={labelCls}>Nombre en inglés
+              <input maxLength={120} value={d.name_en} onChange={(e) => set("name_en", e.target.value)} placeholder="Ex: Singapore Chain 18 in" className={inputCls} />
+            </label>
+            <label className={labelCls}>Frase corta en inglés
+              <textarea rows={2} maxLength={200} value={d.short_description_en} onChange={(e) => set("short_description_en", e.target.value)} className={`resize-none ${areaCls}`} />
+            </label>
+            <label className={labelCls}>Descripción en inglés
+              <textarea maxLength={8000} value={d.description_md_en} onChange={(e) => set("description_md_en", e.target.value)} className={`min-h-28 ${areaCls}`} />
+            </label>
+          </div>
+        </Card>
+
         {data.kit?.role === "set_component" && (
           <Card title="Dije reservado para sets" step={2}>
             <p className="text-[14px] text-ink-2">Esta pieza no se vende sola: se usa para armar un set con una cadena.</p>

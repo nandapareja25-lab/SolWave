@@ -49,7 +49,8 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ items: lines.map((l) => ({ variantId: l.variantId, quantity: l.qty })),
           discountCode: code.trim() || undefined, email: email.trim() || undefined, cartId: cartIdForCheckout() ?? undefined,
-          addons: giftBag && bags > 0 ? [{ code: giftBag.code, quantity: bags }] : undefined }),
+          addons: giftBag && bags > 0 ? [{ code: giftBag.code, quantity: bags }] : undefined,
+          locale: document.documentElement.lang === "en" ? "en" : "es" }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; message?: string };
       if (res.ok && data.url) { window.location.assign(data.url); return; } // se queda "abriendo" hasta salir

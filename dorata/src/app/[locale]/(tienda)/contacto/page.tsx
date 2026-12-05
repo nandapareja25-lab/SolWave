@@ -5,7 +5,10 @@ import { ContactForm, type ContactLabels } from "@/components/tienda/ContactForm
 import { LegalView } from "@/components/catalogo/LegalView";
 import { getLegalPage, getStoreSettings } from "@/server/catalog";
 
-export const metadata: Metadata = { title: "Contacto", description: "Escríbenos sobre tu pedido, una garantía o una pieza de oro laminado 18K.", alternates: { canonical: "/contacto" } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("pages");
+  return { title: t("contactTitle"), description: t("contactDesc"), alternates: { canonical: "/contacto" } };
+}
 
 export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

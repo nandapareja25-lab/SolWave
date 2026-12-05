@@ -9,7 +9,7 @@ import { expireSession } from "@/server/stripe";
  */
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const back = new URL("/?carrito=1", process.env.NEXT_PUBLIC_SITE_URL ?? url.origin);
+  const back = new URL(url.searchParams.get("l") === "en" ? "/en?carrito=1" : "/?carrito=1", process.env.NEXT_PUBLIC_SITE_URL ?? url.origin);
   const id = z.string().uuid().safeParse(url.searchParams.get("c"));
   if (!id.success) return NextResponse.redirect(back);
   try {

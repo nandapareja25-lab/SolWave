@@ -15,6 +15,7 @@ const body = z.object({
   email: z.string().trim().max(254).email().optional().or(z.literal("")),
   cartId: z.string().uuid().optional(),
   addons: z.array(z.object({ code: z.string().regex(/^[a-z_]{3,30}$/), quantity: z.number().int().min(0).max(30) })).max(3).optional(),
+  locale: z.enum(["es", "en"]).optional(),
 });
 
 const MESSAGES: Record<string, string> = {
@@ -34,17 +35,47 @@ const MESSAGES: Record<string, string> = {
   ADDON_SHORT: "Nos quedan menos bolsas de regalo de las que elegiste. Ajusta la cantidad.",
 };
 
+const MESSAGES_EN: Record<string, string> = {
+  STORE_NOT_SELLING: "The shop isn’t accepting payments yet.",
+  INSUFFICIENT_STOCK: "One of your pieces no longer has enough units. Adjust the quantity and try again.",
+  VARIANT_UNAVAILABLE: "One of your pieces is no longer available. Remove it from your bag to continue.",
+  NO_SHIPPING: "Shipping isn’t available right now. Message us and we’ll help.",
+  DISCOUNT_INVALID: "That code doesn’t exist, has expired or isn’t active yet.",
+  DISCOUNT_EXHAUSTED: "That code has reached its usage limit.",
+  DISCOUNT_MIN_SUBTOTAL: "Your order doesn’t reach the minimum for that code yet.",
+  DISCOUNT_NEEDS_EMAIL: "To use that code, enter your email.",
+  DISCOUNT_FIRST_ORDER: "That code is for first orders only, or you’ve already used it with this email.",
+  DISCOUNT_NOT_APPLICABLE: "That code doesn’t apply to the pieces in your bag.",
+  TAX_NOT_READY: "The shop is finishing its tax setup. Please try again later.",
+  ADDON_UNAVAILABLE: "The gift bag isn’t available right now. Remove it to continue.",
+  ADDON_TOO_MANY: "You can add one gift bag per piece. Adjust the quantity.",
+  ADDON_SHORT: "We have fewer gift bags left than you chose. Adjust the quantity.",
+  TOO_MANY: "Too many attempts in a row. Wait a minute and try again.", BAD_BODY: "We couldn’t read your bag. Reload the page.",
+  INVALID: "Check your bag and email and try again.", START_FAILED: "We couldn’t open checkout. Try again in a moment.",
+  STRIPE_FAILED: "The payment system didn’t respond. You weren’t charged; try again in a moment.",
+};
+const MESSAGES_ES_EXTRA: Record<string, string> = {
+  TOO_MANY: "Demasiados intentos seguidos. Espera un minuto e inténtalo de nuevo.", BAD_BODY: "No pudimos leer tu carrito. Recarga la página.",
+  INVALID: "Revisa tu carrito y el correo e inténtalo de nuevo.", START_FAILED: "No pudimos abrir el pago. Inténtalo en un momento.",
+  STRIPE_FAILED: "El sistema de pago no respondió. No se cobró nada; inténtalo de nuevo en un momento.",
+};
+/** El idioma llega en el cuerpo; si no se puede leer, el de la página desde la que se pagó. */
+const refLocale = (req: Request): "es" | "en" => { try { return /^\/en(\/|$)/.test(new URL(req.headers.get("referer") ?? "").pathname) ? "en" : "es"; } catch { return "es"; } };
+
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return json(403, { error: "forbidden" });
-  if (!(await allowRequest("checkout", req))) return json(429, { message: "Demasiados intentos seguidos. Espera un minuto e inténtalo de nuevo." });
+  let L: "es" | "en" = refLocale(req);
+  const msg = (k: string) => (L === "en" ? MESSAGES_EN[k] : MESSAGES[k] ?? MESSAGES_ES_EXTRA[k]);
+  if (!(await allowRequest("checkout", req))) return json(429, { message: msg("TOO_MANY") });
   let parsed;
-  try { parsed = body.safeParse(await req.json()); } catch { return json(400, { message: "No pudimos leer tu carrito. Recarga la página." }); }
-  if (!parsed.success) return json(400, { message: "Revisa tu carrito y el correo e inténtalo de nuevo." });
+  try { parsed = body.safeParse(await req.json()); } catch { return json(400, { message: msg("BAD_BODY") }); }
+  if (!parsed.success) return json(400, { message: msg("INVALID") });
+  L = parsed.data.locale ?? L;
 
   const access = await checkoutAccess();
-  if (!access.allowed) return json(409, { message: MESSAGES.STORE_NOT_SELLING });
+  if (!access.allowed) return json(409, { message: msg("STORE_NOT_SELLING") });
   const tax = await taxMode();
-  if (tax === "manual_rates" || (tax === "undecided" && !access.preview)) return json(409, { message: MESSAGES.TAX_NOT_READY });
+  if (tax === "manual_rates" || (tax === "undecided" && !access.preview)) return json(409, { message: msg("TAX_NOT_READY") });
 
   const d = parsed.data;
   let started: StartedCheckout;
@@ -53,23 +84,23 @@ export async function POST(req: Request) {
       items: d.items.map((i) => ({ variant_id: i.variantId, quantity: i.quantity })),
       discount_code: d.discountCode || null, email: d.email || null, cart_id: d.cartId ?? null,
       addons: (d.addons ?? []).filter((a) => a.quantity > 0),
-      preview: access.preview, locale: "es", ip_hash: await hashKey("checkout", clientIp(req)),
+      preview: access.preview, locale: L, ip_hash: await hashKey("checkout", clientIp(req)),
     } });
   } catch (e) {
     const code = e instanceof RpcError ? e.code : "UNKNOWN";
     if (!MESSAGES[code]) console.error("checkout_start_failed", code);
-    return json(MESSAGES[code] ? 409 : 503, { code, message: MESSAGES[code] ?? "No pudimos abrir el pago. Inténtalo en un momento." });
+    return json(MESSAGES[code] ? 409 : 503, { code, message: MESSAGES[code] ? msg(code) : msg("START_FAILED") });
   }
 
   const site = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? new URL(req.url).origin;
   try {
-    const s = await createCheckoutSession(started, { site, locale: "es", taxMode: tax });
+    const s = await createCheckoutSession(started, { site, locale: L, taxMode: tax });
     await callSecretRpc("checkout_attach_session", { p_checkout: started.checkout_id, p_session: s.id });
     return json(200, { url: s.url });
   } catch (e) {
     console.error("stripe_session_failed", e instanceof Error ? e.message.slice(0, 200) : "unknown");
     // No quedó página de pago: se libera el stock reservado de inmediato.
     await callSecretRpc("checkout_abandon", { p_checkout: started.checkout_id, p_status: "failed" }).catch(() => {});
-    return json(502, { message: "El sistema de pago no respondió. No se cobró nada; inténtalo de nuevo en un momento." });
+    return json(502, { message: msg("STRIPE_FAILED") });
   }
 }

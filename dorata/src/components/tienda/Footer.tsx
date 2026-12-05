@@ -3,6 +3,8 @@ import { InstagramIcon, TikTokIcon } from "@/components/brand/SocialIcons";
 import { Link } from "@/i18n/navigation";
 import { Logo } from "@/components/brand/Logo";
 import { PrivacyPreferencesButton } from "./CookieConsent";
+import { LanguageSwitcher } from "./LanguageSwitcher";
+import { Suspense } from "react";
 import { getLegalPages, getNavCategories, getStoreSettings } from "@/server/catalog";
 
 type Item = { href: string; label: string };
@@ -11,7 +13,7 @@ const headCls = "text-[12px] font-semibold uppercase tracking-[.14em] text-ink";
 
 /** Pie: Tienda · Ayuda · Legal · Redes. Las páginas de ayuda y legales solo aparecen cuando la dueña publica su versión (nunca enlaces vacíos). */
 export async function Footer() {
-  const [t, settings, legal, categories] = await Promise.all([getTranslations("footer"), getStoreSettings(), getLegalPages(), getNavCategories()]);
+  const [t, settings, legal, categories, tPg] = await Promise.all([getTranslations("footer"), getStoreSettings(), getLegalPages(), getNavCategories(), getTranslations("pages")]);
   const year = new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: "America/New_York" }).format(new Date());
   const page = (kind: string, label: string): Item | null => { const p = legal.find((x) => x.kind === kind); return p ? { href: `/${p.slug}`, label } : null; };
   const keep = (xs: (Item | null)[]) => xs.filter((x): x is Item => !!x);
@@ -35,7 +37,10 @@ export async function Footer() {
   return (
     <footer className="border-t border-line bg-surface bg-no-repeat px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-8 [background-image:var(--wave-br)] [background-position:right_bottom] [background-size:min(28%,160px)_auto]">
       <div className="mx-auto max-w-6xl">
-        <Logo logoUrl={settings.logoUrl} tone="dark" size="sm" />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Logo logoUrl={settings.logoUrl} tone="dark" size="sm" />
+          <Suspense fallback={null}><LanguageSwitcher label={tPg("language")} /></Suspense>
+        </div>
         <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4">
           {col(t("shop"), shop)}
           {col(t("help"), help)}
@@ -53,7 +58,7 @@ export async function Footer() {
                 {social.map(({ href, label, Icon }) => (
                   <li key={label}>
                     <a href={href} target="_blank" rel="noopener noreferrer" className={`${linkCls} gap-2`}>
-                      <Icon aria-hidden="true" size={18} strokeWidth={1.5} /> {label}<span className="sr-only"> (se abre en otra pestaña)</span>
+                      <Icon aria-hidden="true" size={18} strokeWidth={1.5} /> {label}<span className="sr-only"> ({tPg("newTab")})</span>
                     </a>
                   </li>
                 ))}

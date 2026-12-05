@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Menu, ShoppingBag } from "lucide-react";
 import { InstagramIcon as Instagram, TikTokIcon as Music2 } from "@/components/brand/SocialIcons";
 import { Link } from "@/i18n/navigation";
@@ -8,7 +9,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { useCart } from "./CartProvider";
 import type { Category, StoreSettings } from "@/server/types";
 
-type NavLabels = { menu: string; close: string; categories: string; help: string; shop: string; home: string; cartWithCount: string; cart: string };
+type NavLabels = { menu: string; close: string; language: string; categories: string; help: string; shop: string; home: string; cartWithCount: string; cart: string };
 
 export function MenuButton({ categories, help, settings, labels }: {
   categories: Pick<Category, "slug" | "name">[];
@@ -47,6 +48,7 @@ export function MenuButton({ categories, help, settings, labels }: {
               {settings.social.tiktok && <a href={settings.social.tiktok} target="_blank" rel="noopener noreferrer" aria-label={`TikTok ${settings.socialHandle ?? ""}`} className="press grid size-11 place-items-center rounded-full border border-gold text-ink"><Music2 aria-hidden="true" size={20} strokeWidth={1.5} /></a>}
             </div>
           )}
+          <div className="mt-8"><Suspense fallback={null}><LanguageSwitcher label={labels.language} /></Suspense></div>
         </nav>
       </Sheet>
     </>

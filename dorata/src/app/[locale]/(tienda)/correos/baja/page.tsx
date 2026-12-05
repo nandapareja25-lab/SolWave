@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CheckCircle2, MailX } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { callPublicRpcCoded } from "@/server/supabase/rpc";
 import { unsubscribe } from "./actions";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Dejar de recibir correos", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("pages"))("unsubTitle"), robots: { index: false } };
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -14,6 +16,7 @@ export default async function UnsubscribePage({ params, searchParams }: { params
   const { locale } = await params;
   setRequestLocale(locale);
   const { t, listo } = await searchParams;
+  const tr = await getTranslations("pages");
   type Sub = { status: "subscribed" | "unsubscribed"; email: string } | null;
   let sub: Sub = null;
   let failed = false;
@@ -30,30 +33,30 @@ export default async function UnsubscribePage({ params, searchParams }: { params
         </span>
         {failed ? (
           <>
-            <h1 className="rise rise-1 mt-6 font-display text-h2">No pudimos cargar tu suscripción</h1>
-            <p className="mt-3 text-[15px] text-ink-2">Inténtalo de nuevo en unos minutos desde el enlace del correo.</p>
+            <h1 className="rise rise-1 mt-6 font-display text-h2">{tr("unsubFailT")}</h1>
+            <p className="mt-3 text-[15px] text-ink-2">{tr("unsubFailB")}</p>
           </>
         ) : !sub ? (
           <>
-            <h1 className="rise rise-1 mt-6 font-display text-h2">Enlace no válido</h1>
-            <p className="mt-3 text-[15px] leading-[1.55] text-ink-2">Usa el enlace «Dejar de recibir» que aparece al final de cualquier correo de novedades de Maxlo.</p>
+            <h1 className="rise rise-1 mt-6 font-display text-h2">{tr("unsubBadT")}</h1>
+            <p className="mt-3 text-[15px] leading-[1.55] text-ink-2">{tr("unsubBadB")}</p>
           </>
         ) : out ? (
           <>
-            <h1 className="rise rise-1 mt-6 font-display text-h2">Listo, ya no recibirás novedades</h1>
-            <p className="mt-3 text-[15px] leading-[1.55] text-ink-2">{sub.email} quedó fuera de la lista. Seguirás recibiendo solo los correos de tus pedidos (confirmación, envío y garantía).</p>
+            <h1 className="rise rise-1 mt-6 font-display text-h2">{tr("unsubDoneT")}</h1>
+            <p className="mt-3 text-[15px] leading-[1.55] text-ink-2">{tr("unsubDoneB", { email: sub.email })}</p>
           </>
         ) : (
           <>
-            <h1 className="rise rise-1 mt-6 font-display text-h2">¿Dejar de recibir novedades?</h1>
-            <p className="mt-3 text-[15px] leading-[1.55] text-ink-2">Dejaremos de enviar lanzamientos y ofertas a <strong className="text-ink">{sub.email}</strong>. Los correos de tus pedidos seguirán llegando.</p>
+            <h1 className="rise rise-1 mt-6 font-display text-h2">{tr("unsubAskT")}</h1>
+            <p className="mt-3 text-[15px] leading-[1.55] text-ink-2">{tr.rich("unsubAskB", { email: sub.email, b: (c) => <strong className="text-ink">{c}</strong> })}</p>
             <form action={unsubscribe} className="mt-8 w-full">
               <input type="hidden" name="t" value={t} />
-              <button type="submit" className="press h-12 w-full rounded-full bg-ink text-[15px] font-semibold text-on-ink">Sí, dejar de recibir</button>
+              <button type="submit" className="press h-12 w-full rounded-full bg-ink text-[15px] font-semibold text-on-ink">{tr("unsubYes")}</button>
             </form>
           </>
         )}
-        <Link href="/" className="press mt-4 inline-flex min-h-11 items-center text-[14px] text-ink-2 underline underline-offset-2">Volver a Maxlo</Link>
+        <Link href="/" className="press mt-4 inline-flex min-h-11 items-center text-[14px] text-ink-2 underline underline-offset-2">{tr("backHome")}</Link>
       </div>
     </div>
   );

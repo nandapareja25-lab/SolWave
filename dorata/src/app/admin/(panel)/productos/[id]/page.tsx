@@ -75,6 +75,8 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     extra_category_slugs: ((p?.product_categories ?? []) as { category_id: string }[]).map((x) => slugOf(x.category_id)).filter(Boolean),
     collection_slugs: ((p?.product_collections ?? []) as { collection_id: string }[]).map((x) => colList.find((c) => c.id === x.collection_id)?.slug ?? "").filter(Boolean),
     short_description: t?.short_description ?? "", description_md: t?.description_md ?? "",
+    ...(() => { const en = ((p?.product_translations ?? []) as { locale: string; name: string; short_description: string | null; description_md: string | null }[]).find((x) => x.locale === "en");
+      return { name_en: en?.name ?? "", short_description_en: en?.short_description ?? "", description_md_en: en?.description_md ?? "" }; })(),
     material: p?.material ?? "Oro laminado 18K", measurements: p?.measurements ?? "", color: p?.color ?? "",
     tags: ((p?.tags ?? []) as string[]).join(", "),
     is_featured: p?.is_featured ?? false, is_new: p?.is_new ?? false, new_until: p?.new_until ?? "", is_on_sale: p?.is_on_sale ?? false,

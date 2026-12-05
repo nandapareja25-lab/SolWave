@@ -1,8 +1,9 @@
 /** Duración legible de una garantía. null = la dueña aún no la define → "por definir". */
-export function formatWarranty(months: number | null | undefined): string {
-  if (months === null || months === undefined) return "por definir";
-  if (months % 12 === 0) { const y = months / 12; return `${y} ${y === 1 ? "año" : "años"}`; }
-  return `${months} ${months === 1 ? "mes" : "meses"}`;
+export function formatWarranty(months: number | null | undefined, lang: "es" | "en" = "es"): string {
+  const en = lang === "en";
+  if (months === null || months === undefined) return en ? "to be defined" : "por definir";
+  if (months % 12 === 0) { const y = months / 12; return en ? `${y} ${y === 1 ? "year" : "years"}` : `${y} ${y === 1 ? "año" : "años"}`; }
+  return en ? `${months} ${months === 1 ? "month" : "months"}` : `${months} ${months === 1 ? "mes" : "meses"}`;
 }
 
 /** Duración de una política que puede medirse en meses o en días (hilo/neopreno: 30 días). */
