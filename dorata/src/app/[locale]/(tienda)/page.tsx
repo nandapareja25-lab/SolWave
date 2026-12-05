@@ -7,7 +7,7 @@ import { ProductCard } from "@/components/tienda/ProductCard";
 import { SectionHeading } from "@/components/tienda/SectionHeading";
 import { NewsletterForm } from "@/components/tienda/NewsletterForm";
 import { newsletterLabels } from "@/components/tienda/labels";
-import { getCategories, getHome, getStoreModeInfo, getStoreSettings, getWarrantyPolicies } from "@/server/catalog";
+import { getCategories, getHome, getStoreModeInfo, getStoreSettings, getWarrantyPolicies, hasLegalPage } from "@/server/catalog";
 import { formatUSD } from "@/lib/money";
 import { definedByDuration, formatWarranty as years } from "@/lib/warranty";
 import { Reveal } from "@/components/tienda/Reveal";
@@ -128,9 +128,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 </li>
               ))}
             </ul>
-            <Link href="/garantia" className="press mt-6 inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold text-gold-deep underline decoration-gold/60 underline-offset-4">
-              {t("warrantyLink")} <ArrowRight aria-hidden="true" size={16} />
-            </Link>
+            {(await hasLegalPage("garantia")) && (
+              <Link href="/garantia" className="press mt-6 inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold text-gold-deep underline decoration-gold/60 underline-offset-4">
+                {t("warrantyLink")} <ArrowRight aria-hidden="true" size={16} />
+              </Link>
+            )}
           </div>
         </section>
       )}

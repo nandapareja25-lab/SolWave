@@ -19,7 +19,7 @@ export default async function SystemLayout({ children }: { children: React.React
         </ul>
         <p className="mt-2">{t("rights", { year })}</p>
       </footer>
-      <CookieConsent labels={await cookieLabels()} policyVersion={policyVersion} integrations={integrations} />
+      <CookieConsent labels={await cookieLabels()} policyVersion={policyVersion} integrations={integrations} policyHref={legal.some((p) => p.slug === "cookies") ? "/cookies" : null} />
     </div>
   );
 }

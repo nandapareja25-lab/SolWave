@@ -8,14 +8,14 @@ import { CookieConsent } from "@/components/tienda/CookieConsent";
 import { AnalyticsTracker } from "@/components/tienda/AnalyticsTracker";
 import { WhatsAppFab } from "@/components/tienda/WhatsAppFab";
 import { OfflineNotice } from "@/components/tienda/OfflineNotice";
-import { getAnnouncement, getCookiePolicyVersion, getStoreModeInfo, getStoreSettings, getTrackingConfig } from "@/server/catalog";
+import { getAnnouncement, getCookiePolicyVersion, getLegalPages, getStoreModeInfo, getStoreSettings, getTrackingConfig } from "@/server/catalog";
 import { cookieLabels, cartLabels } from "@/components/tienda/labels";
 import { checkoutAccess } from "@/server/checkout";
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
-  const [announcement, settings, tAnn, tSys, policyVersion, integrations, mode] = await Promise.all([
+  const [announcement, settings, tAnn, tSys, policyVersion, integrations, mode, legal] = await Promise.all([
     getAnnouncement("es"), getStoreSettings(), getTranslations("announcement"), getTranslations("system"),
-    getCookiePolicyVersion(), getTrackingConfig(), getStoreModeInfo(),
+    getCookiePolicyVersion(), getTrackingConfig(), getStoreModeInfo(), getLegalPages(),
   ]);
   // Venta activa, o vista previa del dueño con Stripe en modo prueba (compras de prueba sin abrir la tienda).
   const access = await checkoutAccess();
@@ -29,7 +29,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <main id="contenido" className="min-h-[60dvh]">{children}</main>
       <Footer />
       {showCart && <CartDrawer labels={await cartLabels()} checkoutEnabled={access.allowed} preview={access.preview} certificatesReady={mode.certificatesReady} packagingNote={settings.packagingNote} />}
-      <CookieConsent labels={await cookieLabels()} policyVersion={policyVersion} integrations={integrations} />
+      <CookieConsent labels={await cookieLabels()} policyVersion={policyVersion} integrations={integrations} policyHref={legal.some((p) => p.slug === "cookies") ? "/cookies" : null} />
       <WhatsAppFab e164={settings.whatsappE164} message="Hola Maxlo, tengo una pregunta." />
       <OfflineNotice label={tSys("offline")} />
     </CartProvider>

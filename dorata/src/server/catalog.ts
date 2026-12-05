@@ -103,11 +103,21 @@ export async function getRelated(product: ProductDetail): Promise<ProductCard[]>
   return (await loadProducts()).filter((p) => p.id !== product.id && (p.categorySlug === product.categorySlug || p.isFeatured)).slice(0, 4).map(toCard);
 }
 
+/**
+ * Políticas PUBLICADAS y aprobadas por la dueña (decisión 5-dic: los borradores no se muestran al público,
+ * ni con aviso de «en preparación»). Un borrador no aparece en menús ni enlaces y su dirección da 404.
+ */
 export const getLegalPages = cache(async (): Promise<LegalPageSummary[]> =>
-  live() ? degrade("legal_pages", sbLegalPages, []) : DEMO_LEGAL.map(({ kind, slug, title }) => ({ kind, slug, title })));
+  live() ? degrade("legal_pages", sbLegalPages, []) : DEMO_LEGAL.filter((p) => !p.inReview).map(({ kind, slug, title }) => ({ kind, slug, title })));
 
 export async function getLegalPage(slug: string): Promise<LegalPage | null> {
-  return live() ? sbLegalPage(slug) : DEMO_LEGAL.find((p) => p.slug === slug) ?? null;
+  const page = live() ? await sbLegalPage(slug) : DEMO_LEGAL.find((p) => p.slug === slug) ?? null;
+  return page && !page.inReview ? page : null;
+}
+
+/** ¿Está publicada (y aprobada) la política con esa dirección? Para mostrar u ocultar sus enlaces. */
+export async function hasLegalPage(slug: string): Promise<boolean> {
+  return (await getLegalPages()).some((p) => p.slug === slug);
 }
 
 export async function getLegalSlugs(): Promise<string[]> {

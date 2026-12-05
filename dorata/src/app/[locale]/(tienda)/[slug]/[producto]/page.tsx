@@ -13,7 +13,7 @@ import { newsletterLabels } from "@/components/tienda/labels";
 import { TrackProductView } from "@/components/tienda/AnalyticsTracker";
 import { ProductGallery } from "@/components/catalogo/ProductGallery";
 import { VariantProvider } from "@/components/catalogo/VariantContext";
-import { getProduct, getRelated, getStoreModeInfo, getStoreSettings } from "@/server/catalog";
+import { getProduct, getRelated, getStoreModeInfo, getStoreSettings, hasLegalPage } from "@/server/catalog";
 import { discountPercent } from "@/lib/money";
 import { whatsappLink } from "@/lib/whatsapp";
 
@@ -39,7 +39,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   if (!p) notFound();
   if (p.categorySlug !== slug) permanentRedirect(`/${p.categorySlug}/${p.slug}`); // URL canónica única
 
-  const [t, related, settings, mode] = await Promise.all([getTranslations("product"), getRelated(p), getStoreSettings(), getStoreModeInfo()]);
+  const [t, related, settings, mode, warrantyPage] = await Promise.all([getTranslations("product"), getRelated(p), getStoreSettings(), getStoreModeInfo(), hasLegalPage("garantia")]);
   const pct = discountPercent(p.priceCents, p.compareAtCents);
   const firstSku = p.variants[0]?.sku ?? "";
   const ask = whatsappLink(settings.whatsappE164, t("whatsappMessage", { name: p.name, sku: firstSku }));
@@ -96,7 +96,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             />
           </div>
 
-          {!mode.canSell && (
+          {!mode.canSell && settings.newsletterEnabled && (
             <div className="mt-4 rounded-[4px] border border-line bg-surface p-4">
               <p className="mb-3 text-[15px] font-semibold">{t("notifyTitle")}</p>
               <NewsletterForm labels={await newsletterLabels(true)} source="waitlist" />
@@ -124,14 +124,14 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                   </li>
                 ))}
               </ul>
-              <Link href="/garantia" className="mt-3 inline-flex min-h-11 items-center text-[15px] font-semibold text-gold-deep underline decoration-gold/60 underline-offset-4">{t("warrantyLink")}</Link>
+              {warrantyPage && <Link href="/garantia" className="mt-3 inline-flex min-h-11 items-center text-[15px] font-semibold text-gold-deep underline decoration-gold/60 underline-offset-4">{t("warrantyLink")}</Link>}
             </div>
           ) : p.warranty ? (
             <div className="rise rise-4 filete-doble velvet mt-6 rounded-[4px] p-5">
               <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[.14em] text-gold-deep"><ShieldCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {t("warranty")}</p>
               <p className="mt-2 font-display text-[20px] leading-tight">{p.warranty.name}</p>
               <p className="mt-1 text-[15px] leading-[1.5] text-on-dark-2">{p.warranty.summary}</p>
-              <Link href="/garantia" className="mt-3 inline-flex min-h-11 items-center text-[15px] font-semibold text-gold-deep underline decoration-gold/60 underline-offset-4">{t("warrantyLink")}</Link>
+              {warrantyPage && <Link href="/garantia" className="mt-3 inline-flex min-h-11 items-center text-[15px] font-semibold text-gold-deep underline decoration-gold/60 underline-offset-4">{t("warrantyLink")}</Link>}
             </div>
           ) : null}
 

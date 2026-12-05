@@ -49,7 +49,7 @@ function loadIntegrations(list: TrackingIntegration[], c: ConsentCategories) {
   }
 }
 
-export function CookieConsent({ labels, policyVersion, integrations }: { labels: CookieLabels; policyVersion: string; integrations: TrackingIntegration[] }) {
+export function CookieConsent({ labels, policyVersion, integrations, policyHref = "/cookies" }: { labels: CookieLabels; policyVersion: string; integrations: TrackingIntegration[]; /** null mientras la política de cookies no esté publicada. */ policyHref?: string | null }) {
   const [visible, setVisible] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
@@ -113,7 +113,7 @@ export function CookieConsent({ labels, policyVersion, integrations }: { labels:
       </div>
       <p className="-mt-1 text-[13px] leading-[1.45] text-ink-2">
         {labels.body}{" "}
-        <Link href="/cookies" className="text-ink underline decoration-gold underline-offset-[3px]">{labels.policy}</Link>
+        {policyHref && <Link href={policyHref} className="text-ink underline decoration-gold underline-offset-[3px]">{labels.policy}</Link>}
       </p>
       {gpc && <p className="mt-2 rounded-[4px] bg-cream px-3 py-2 text-[13px] text-ink-2">{labels.gpc}</p>}
       {expanded && (
