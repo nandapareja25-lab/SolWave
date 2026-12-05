@@ -138,21 +138,13 @@ export const DEMO_LEGAL: LegalPage[] = [
   legal("contact", "contacto", "Información de contacto comercial", "[Razón social · correo · WhatsApp · dirección comercial cuando corresponda]"),
 ];
 
-/** Banner de lanzamiento: idéntico a lo que devuelve current_announcement() con el seed aprobado. */
-export function demoAnnouncement(nowMs: number): Announcement | null {
-  const target = "2026-12-02T05:00:00.000Z"; // 2-dic-2026 00:00 America/New_York
-  const after = { text: "✦ MARIAFER YA ESTÁ DISPONIBLE · COMPRA AHORA ✦", link_url: "/", link_label: "Comprar" };
-  const base = {
-    campaign_id: "demo-launch", style: "black" as const, bg_color: null, text_color: null,
-    motion: "marquee" as const, marquee_speed: 36, rotate_interval_seconds: 5, repeat: true,
-    ends_at: null, timezone: "America/New_York",
-  };
-  if (nowMs >= Date.parse(target)) {
-    return { ...base, mode: "after", items: [after], countdown_target_at: null, next_change_at: null, after: null };
-  }
+/** Banner de demostración (el de producción está desactivado): solo datos reales de la garantía, sin llamar a comprar. */
+export function demoAnnouncement(_nowMs: number): Announcement | null {
   return {
-    ...base, mode: "countdown", countdown_target_at: target, next_change_at: target, after,
-    items: [{ text: "Faltan {countdown}", countdown: true, link_url: null, link_label: null },
-            { text: "✦ LANZAMIENTO MARIAFER · 2 DE DICIEMBRE · MUY PRONTO ✦", link_url: null, link_label: null }],
+    campaign_id: "demo-garantia", style: "black", bg_color: null, text_color: null,
+    motion: "static", marquee_speed: 36, rotate_interval_seconds: 5, repeat: false,
+    ends_at: null, timezone: "America/New_York", mode: "after",
+    items: [{ text: "Garantía de color · 1 año piezas · 4 años balinería", link_url: null, link_label: null }],
+    countdown_target_at: null, next_change_at: null, after: null,
   };
 }

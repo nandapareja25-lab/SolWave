@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BadgeCheck, Gift, MessageCircle, ShieldCheck, Truck } from "lucide-react";
+import { InstagramIcon as Instagram } from "@/components/brand/SocialIcons";
 import { formatPolicy, hasDuration } from "@/lib/warranty";
 import { Link } from "@/i18n/navigation";
 import { ProductCard } from "@/components/tienda/ProductCard";
@@ -42,6 +43,8 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   const [t, related, settings, mode, warrantyPage] = await Promise.all([getTranslations("product"), getRelated(p), getStoreSettings(), getStoreModeInfo(), hasLegalPage("garantia")]);
   const pct = discountPercent(p.priceCents, p.compareAtCents);
   const firstSku = p.variants[0]?.sku ?? "";
+  const details = ([[t("material"), p.material], [t("measurements"), p.measurements], [p.variants.some((x) => x.swatch) ? t("metalColor") : t("color"), p.color]] as const)
+    .filter((d): d is readonly [string, string] => !!d[1]);
   const ask = whatsappLink(settings.whatsappE164, t("whatsappMessage", { name: p.name, sku: firstSku }));
   const site = configuredSiteUrl() ?? "";
 
@@ -77,13 +80,12 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             {p.isNew && <span className="rounded-[16px] bg-surface px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em]">{t("new")}</span>}
             {pct && <span className="rounded-[16px] bg-ink px-2 py-1 text-[12px] font-semibold uppercase tracking-[.1em] text-on-ink">{t("save", { percent: pct })}</span>}
           </div>
-          <p className="absolute bottom-3 right-4 z-[2] rounded-full bg-surface/90 px-2 py-0.5 text-[12px] text-ink-2 md:hidden" aria-hidden="true">1 / {p.images.length}</p>
         </div>
 
         <div className="px-4 pb-12 pt-6 md:px-0 md:pt-0">
-          <nav aria-label={t("breadcrumb")} className="text-[12px] text-ink-3">
-            <Link href="/" className="hover:underline">{t("home")}</Link> <span aria-hidden="true">/</span>{" "}
-            <Link href={`/${p.categorySlug}`} className="hover:underline">{p.categoryName}</Link>
+          <nav aria-label={t("breadcrumb")} className="-my-2 text-[13px] text-ink-2">
+            <Link href="/" className="inline-block py-2 hover:underline">{t("home")}</Link> <span aria-hidden="true">/</span>{" "}
+            <Link href={`/${p.categorySlug}`} className="inline-block py-2 hover:underline">{p.categoryName}</Link>
           </nav>
           <h1 className="rise rise-1 mt-2 font-display text-[32px] leading-[1.1]">{p.name}</h1>
           {p.shortDescription && <p className="rise rise-2 mt-3 text-[15px] leading-[1.55] text-ink-2">{p.shortDescription}</p>}
@@ -97,12 +99,17 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           </div>
 
           {!mode.canSell && settings.newsletterEnabled && (
-            <div className="mt-4 rounded-[16px] border border-line bg-surface p-4">
+            <div className="mt-4 rounded-[16px] border border-line bg-surface p-4 shadow-[0_4px_16px_rgba(17,17,17,.06)]">
               <p className="mb-3 text-[15px] font-semibold">{t("notifyTitle")}</p>
               <NewsletterForm labels={await newsletterLabels(true)} source="waitlist" />
             </div>
           )}
 
+          {!ask && settings.social.instagram && (
+            <a href={settings.social.instagram} target="_blank" rel="noopener noreferrer" className="press mt-3 flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-ink text-[15px] font-semibold">
+              <Instagram aria-hidden="true" size={18} strokeWidth={1.5} /> {t("askInstagram")}
+            </a>
+          )}
           {ask && (
             <a href={ask} target="_blank" rel="noopener noreferrer" className="press mt-3 flex h-12 items-center justify-center gap-2 rounded-full border border-ink text-[15px] font-semibold">
               <MessageCircle aria-hidden="true" size={18} strokeWidth={1.5} /> {t("askWhatsapp")}
@@ -129,7 +136,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           ) : p.warranty ? (
             <div className="rise rise-4 bg-pink-soft mt-6 rounded-[16px] p-5">
               <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2"><ShieldCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {t("warranty")}</p>
-              <p className="mt-2 font-display text-[20px] leading-tight">{p.warranty.name}</p>
+              <p className="mt-3 font-display text-[22px] leading-[1.3]"><span className="marca">{p.warranty.name}</span></p>
               <p className="mt-1 text-[15px] leading-[1.5] text-on-dark-2">{p.warranty.summary}</p>
               {warrantyPage && <Link href="/garantia" className="mt-3 inline-flex min-h-11 items-center text-[15px] font-semibold text-ink underline decoration-pink decoration-2 underline-offset-4">{t("warrantyLink")}</Link>}
             </div>
@@ -146,14 +153,17 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             {p.shippingNotes && <li className="flex gap-3"><Truck aria-hidden="true" size={18} className="shrink-0 text-gold" strokeWidth={1.5} />{p.shippingNotes}</li>}
           </ul>
 
+          {/* Sin datos cargados no se muestra el título "Detalles" vacío. */}
+          {details.length > 0 && (
           <section aria-labelledby="details-title" className="mt-8 border-t border-line pt-6">
             <h2 id="details-title" className="text-[13px] font-semibold uppercase tracking-[.14em] text-ink-2">{t("details")}</h2>
             <dl className="mt-3 divide-y divide-line">
-              {[[t("material"), p.material], [t("measurements"), p.measurements], [p.variants.some((x) => x.swatch) ? t("metalColor") : t("color"), p.color]].filter(([, v]) => v).map(([k, v]) => (
+              {details.map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4 py-3 text-[15px]"><dt className="text-ink-2">{k}</dt><dd className="text-right font-medium">{v}</dd></div>
               ))}
             </dl>
           </section>
+          )}
         </div>
       </div>
 

@@ -48,14 +48,14 @@ export function AddToCart({ product, labels, canSell }: {
         </fieldset>
       )}
 
-      <p className="tabular mt-6 text-[20px] font-semibold">
+      <p className="tabular mt-6 text-[24px] font-semibold">
         {formatUSD(v.priceCents)}
         {v.compareAtCents && <s className="ml-2 text-[15px] font-normal text-ink-3">{formatUSD(v.compareAtCents)}</s>}
       </p>
       {canSell && v.available && v.lowStock && <p className="mt-1 text-[13px] font-semibold text-warning">{labels.lowStock}</p>}
 
       {!canSell ? (
-        <p className="mt-4 rounded-[16px] border border-pink bg-pink-soft p-3 text-[14px] text-ink">{labels.notForSale}</p>
+        <p className="mt-4 text-[14px] leading-[1.5] text-ink-2">{labels.notForSale}</p>
       ) : (
       <div className="mt-4 flex gap-2">
         <div className="flex items-center rounded-full border border-line bg-surface" role="group" aria-label={labels.quantity}>
