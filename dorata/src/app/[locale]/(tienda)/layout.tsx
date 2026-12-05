@@ -8,7 +8,7 @@ import { CookieConsent } from "@/components/tienda/CookieConsent";
 import { AnalyticsTracker } from "@/components/tienda/AnalyticsTracker";
 import { WhatsAppFab } from "@/components/tienda/WhatsAppFab";
 import { OfflineNotice } from "@/components/tienda/OfflineNotice";
-import { getAnnouncement, getCookiePolicyVersion, getLegalPages, getStoreModeInfo, getStoreSettings, getTrackingConfig } from "@/server/catalog";
+import { getAnnouncement, getCookiePolicyVersion, getLegalPages, getStoreAddons, getStoreModeInfo, getStoreSettings, getTrackingConfig } from "@/server/catalog";
 import { cookieLabels, cartLabels } from "@/components/tienda/labels";
 import { checkoutAccess } from "@/server/checkout";
 
@@ -28,7 +28,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <AnalyticsTracker />
       <main id="contenido" className="min-h-[60dvh]">{children}</main>
       <Footer />
-      {showCart && <CartDrawer labels={await cartLabels()} checkoutEnabled={access.allowed} preview={access.preview} certificatesReady={mode.certificatesReady} packagingNote={settings.packagingNote} />}
+      {showCart && <CartDrawer labels={await cartLabels()} checkoutEnabled={access.allowed} preview={access.preview} certificatesReady={mode.certificatesReady} packagingNote={settings.packagingNote} giftBag={(await getStoreAddons()).find((a) => a.code === "gift_bag") ?? null} />}
       <CookieConsent labels={await cookieLabels()} policyVersion={policyVersion} integrations={integrations} policyHref={legal.some((p) => p.slug === "cookies") ? "/cookies" : null} />
       <WhatsAppFab e164={settings.whatsappE164} message="Hola Maxlo, tengo una pregunta." />
       <OfflineNotice label={tSys("offline")} />

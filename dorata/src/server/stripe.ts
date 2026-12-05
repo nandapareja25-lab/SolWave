@@ -42,6 +42,8 @@ export type StartedCheckout = {
   email: string | null;
   lines: { variant_id: string; quantity: number; unit_price_cents: number; name: string; variant_title: string | null; sku: string }[];
   shipping: { id: string; name: string; price_cents: number; eta_min_days: number | null; eta_max_days: number | null }[];
+  addons?: { addon_id: string; code: string; sku: string; name: string; quantity: number; unit_price_cents: number }[];
+  addons_cents?: number;
 };
 
 export type TaxMode = "undecided" | "stripe_tax" | "manual_rates" | "not_collected";
@@ -64,14 +66,21 @@ export async function createCheckoutSession(c: StartedCheckout, o: { site: strin
     client_reference_id: c.checkout_id,
     customer_email: c.email ?? undefined,
     locale: o.locale,
-    line_items: c.lines.map((l) => ({
+    line_items: [...c.lines.map((l) => ({
       quantity: l.quantity,
       price_data: {
         currency: "usd", unit_amount: l.unit_price_cents, tax_behavior: stax ? "exclusive" : undefined,
         product_data: { name: l.name, description: l.variant_title ?? undefined, metadata: { sku: l.sku, variant_id: l.variant_id },
           tax_code: stax ? "txcd_99999999" : undefined },
       },
-    })),
+    })), ...(c.addons ?? []).map((a) => ({
+      // Extra opcional (bolsa de regalo): bien tangible gravable como cualquier artículo.
+      quantity: a.quantity,
+      price_data: {
+        currency: "usd", unit_amount: a.unit_price_cents, tax_behavior: stax ? "exclusive" : undefined,
+        product_data: { name: a.name, metadata: { sku: a.sku, addon: a.code }, tax_code: stax ? "txcd_99999999" : undefined },
+      },
+    }))],
     discounts: coupon ? [{ coupon }] : undefined,
     shipping_address_collection: { allowed_countries: ["US"] },
     phone_number_collection: { enabled: true },

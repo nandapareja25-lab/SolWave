@@ -20,6 +20,8 @@ export async function cartLabels(): Promise<CartLabels> {
     removed: t.raw("removed") as string, undo: t("undo"), trustCert: t("trustCert"), trustWarranty: t("trustWarranty"),
     discountLabel: t("discountLabel"), emailLabel: t("emailLabel"), emailHelp: t("emailHelp"), opening: t("opening"),
     error: t("error"), secureNote: t("secureNote"), previewNote: t("previewNote"),
+    giftTitle: t("giftTitle"), giftBoxIncluded: t("giftBoxIncluded"), giftEach: t("giftEach"), giftSoldOut: t("giftSoldOut"),
+    giftLine: t.raw("giftLine") as string, jewelrySubtotal: t("jewelrySubtotal"),
   };
 }
 

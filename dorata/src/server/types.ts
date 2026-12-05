@@ -129,3 +129,6 @@ export type ProductQuery = {
 };
 
 export type { Announcement };
+
+/** Extra opcional del carrito (p. ej. bolsa de regalo). Precio y existencias los confirma la base al pagar. */
+export type StoreAddon = { code: string; name: string; description: string; priceCents: number; maxPerItem: number; available: number; imageUrl: string | null };

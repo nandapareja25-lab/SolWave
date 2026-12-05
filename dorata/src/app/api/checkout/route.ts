@@ -14,6 +14,7 @@ const body = z.object({
   discountCode: z.string().trim().max(40).optional(),
   email: z.string().trim().max(254).email().optional().or(z.literal("")),
   cartId: z.string().uuid().optional(),
+  addons: z.array(z.object({ code: z.string().regex(/^[a-z_]{3,30}$/), quantity: z.number().int().min(0).max(30) })).max(3).optional(),
 });
 
 const MESSAGES: Record<string, string> = {
@@ -28,6 +29,9 @@ const MESSAGES: Record<string, string> = {
   DISCOUNT_FIRST_ORDER: "Ese código es solo para la primera compra o ya lo usaste con este correo.",
   DISCOUNT_NOT_APPLICABLE: "Ese código no aplica a las piezas de tu carrito.",
   TAX_NOT_READY: "La tienda está terminando de configurar los impuestos. Inténtalo más tarde.",
+  ADDON_UNAVAILABLE: "La bolsa de regalo no está disponible en este momento. Quítala para continuar.",
+  ADDON_TOO_MANY: "Puedes agregar una bolsa de regalo por joya. Ajusta la cantidad.",
+  ADDON_SHORT: "Nos quedan menos bolsas de regalo de las que elegiste. Ajusta la cantidad.",
 };
 
 export async function POST(req: Request) {
@@ -48,6 +52,7 @@ export async function POST(req: Request) {
     started = await callSecretRpc<StartedCheckout>("checkout_start", { p: {
       items: d.items.map((i) => ({ variant_id: i.variantId, quantity: i.quantity })),
       discount_code: d.discountCode || null, email: d.email || null, cart_id: d.cartId ?? null,
+      addons: (d.addons ?? []).filter((a) => a.quantity > 0),
       preview: access.preview, locale: "es", ip_hash: await hashKey("checkout", clientIp(req)),
     } });
   } catch (e) {

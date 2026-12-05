@@ -7,7 +7,7 @@ import { ProductCard } from "@/components/tienda/ProductCard";
 import { SectionHeading } from "@/components/tienda/SectionHeading";
 import { NewsletterForm } from "@/components/tienda/NewsletterForm";
 import { newsletterLabels } from "@/components/tienda/labels";
-import { getCategories, getHome, getStoreModeInfo, getStoreSettings, getWarrantyPolicies, hasLegalPage } from "@/server/catalog";
+import { getCategories, getHome, getStoreAddons, getStoreModeInfo, getStoreSettings, getWarrantyPolicies, hasLegalPage, listProducts } from "@/server/catalog";
 import { formatUSD } from "@/lib/money";
 import { definedByDuration, formatWarranty as years } from "@/lib/warranty";
 import { Reveal } from "@/components/tienda/Reveal";
@@ -20,9 +20,11 @@ export const revalidate = 60;
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, home, categories, warranties, settings, mode] = await Promise.all([
+  const [t, home, categories, warranties, settings, mode, handmade, addons] = await Promise.all([
     getTranslations("home"), getHome(), getCategories(), getWarrantyPolicies(), getStoreSettings(), getStoreModeInfo(),
+    listProducts({ type: "artesanal" }), getStoreAddons(),
   ]);
+  const giftBag = addons.find((a) => a.code === "gift_bag") ?? null;
   // Solo se promete lo que ya funciona (pago, envíos, certificados).
   const trust = [t("trustColor"), mode.certificatesReady && t("trustCertificate"), mode.shippingReady && t("trustShipping")].filter(Boolean) as string[];
   const hero = home.featured[0];
@@ -62,27 +64,19 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <span aria-hidden="true" className="h-px w-6 bg-gold" />{t("heroEyebrow")}
             </p>
             <h1 id="hero-title" className="rise rise-2 mt-3 font-display text-hero [text-wrap:balance] md:text-[48px]">
-              {t("heroTitleA")} <em className="marca">{t("heroTitleB")} {t("heroTitleC")}</em>
+              {t("heroTitle").replace(t("heroTitleAccent"), "").trim()} <em className="marca">{t("heroTitleAccent")}</em>
             </h1>
             <HeartRule className="rise rise-3 mt-4 max-w-md" />
-            <p className="rise rise-3 mt-4 max-w-md text-[15px] leading-[1.55] text-ink-2">{shortW && longW ? t("heroSubWarranty", { short: years(shortW.months), long: years(longW.months) }) : t("heroSub")}</p>
+            <p className="rise rise-3 mt-4 max-w-md text-[16px] leading-[1.55] text-ink-2">{t("heroSub")}</p>
             <div className="rise rise-4 mt-6 flex flex-col gap-2 sm:flex-row">
               {/* Sin venta abierta (catálogo) la única acción real es el aviso de apertura: ese es el botón principal. */}
-              {settings.newsletterEnabled && waitlist ? (
-                <>
-                  <a href="#novedades" className="press btn-gold flex h-[52px] items-center justify-center gap-2 rounded-full px-8 text-[15px] font-semibold">
-                    {t("heroCtaSoon")} <ArrowRight aria-hidden="true" size={18} />
-                  </a>
-                  {home.featured.length > 0 && (
-                    <Link href="/tienda" className="press flex h-[52px] items-center justify-center rounded-full border-[1.5px] border-ink px-8 text-[15px] font-semibold text-ink hover:bg-pink-soft">
-                      {t("heroCtaBrowse")}
-                    </Link>
-                  )}
-                </>
-              ) : (
-                <Link href="/tienda" className="press btn-gold flex h-[52px] items-center justify-center gap-2 rounded-full px-8 text-[15px] font-semibold">
-                  {t("heroCta")} <ArrowRight aria-hidden="true" size={18} />
-                </Link>
+              <Link href="/tienda" className="press btn-gold flex h-[52px] items-center justify-center gap-2 rounded-full px-8 text-[15px] font-semibold">
+                {t("heroCta")} <ArrowRight aria-hidden="true" size={18} />
+              </Link>
+              {settings.newsletterEnabled && waitlist && (
+                <a href="#novedades" className="press flex h-[52px] items-center justify-center rounded-full border-[1.5px] border-ink px-8 text-[15px] font-semibold text-ink hover:bg-pink-soft">
+                  {t("heroCtaSoon")}
+                </a>
               )}
             </div>
             {trust.length >= 2 && <p className="mt-4 text-[12px] font-medium uppercase tracking-[.12em] text-ink-2">{trust.join(" · ")}</p>}
@@ -91,8 +85,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       {/* ───────── 2 · CATEGORÍAS circulares (de la opción A) ───────── */}
-      <section aria-labelledby="cats-title" className="pt-2">
-        <h2 id="cats-title" className="sr-only">{t("categoriesTitle")}</h2>
+      <section aria-labelledby="cats-title" className="px-4 pt-10 text-center">
+        <h2 id="cats-title" className="font-display text-h2">{t("categoriesTitle")}</h2>
+        <p className="mt-1 text-[14px] text-ink-2">{t("categoriesSub")}</p>
         <ul className={`rail mx-auto max-w-6xl gap-4 pb-2 pt-2 md:justify-center ${stories.length <= 4 ? "justify-center" : ""}`}>
           {stories.map((c) => (
             <li key={c.slug} className="w-[76px]">
@@ -125,6 +120,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <ShieldCheck aria-hidden="true" size={16} strokeWidth={1.75} className="text-gold" /> {t("warrantyKicker")}
             </p>
             <h2 id="warranty-title" className="mt-3 font-display text-h2"><span className="marca">{t("warrantyTitle")}</span></h2>
+            <p className="mx-auto mt-3 max-w-md text-[15px] leading-[1.55] text-ink-2">{t("warrantyIntro")}</p>
             <div className="mt-6 grid grid-cols-2 gap-2">
               {([[shortW, t("warrantyShortScope")], [longW, t("warrantyLongScope")]] as const).map(([w, scope]) => (
                 <div key={w.code} className="rounded-[20px] bg-pink-soft p-4">
@@ -181,18 +177,36 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
       )}
 
-      {/* ───────── 7 · QUÉ ES EL ORO LAMINADO 18K (crema) ───────── */}
-      <section data-reveal aria-labelledby="explain-title" className={`${home.setProduct || home.newArrivals.length > 0 ? "mt-16" : ""} border-t border-line bg-surface px-6 py-12 text-center`}>
-        <div className="mx-auto max-w-xl">
-          <p className="text-[12px] font-semibold uppercase tracking-[.2em] text-ink-2">{t("explainKicker")}</p>
-          <h2 id="explain-title" className="mt-3 font-display text-h2">{t("explainTitle")}</h2>
-          <div aria-hidden="true" className="mx-auto my-8 grid w-56 gap-1">
-            <div className="grid h-8 place-items-center rounded-full bg-gold text-[12px] font-semibold uppercase tracking-[.12em] text-ink">{t("explainLayerGold")}</div>
-            <div className="grid h-11 place-items-center rounded-full border border-line bg-pink-soft text-[12px] font-semibold uppercase tracking-[.12em] text-ink-2">{t("explainLayerBase")}</div>
+      {/* ───────── 7 · REGALOS Y MOMENTOS ESPECIALES ───────── */}
+      <section data-reveal aria-labelledby="gift-title" className="mx-auto mt-16 max-w-6xl px-4">
+        <div className="overflow-hidden rounded-[20px] bg-pink-soft md:grid md:grid-cols-2 md:items-center">
+          {giftBag?.imageUrl
+            ? <img src={giftBag.imageUrl} alt={giftBag.name} width={480} height={480} loading="lazy" className="h-[260px] w-full bg-surface object-contain md:h-[380px]" />
+            : <ProductImage image={{ url: null, illustration: "set", alt: "" }} surface="estuche" className="h-[220px] md:h-[360px]" />}
+          <div className="p-6 text-center md:p-12 md:text-left">
+            <p className="flex items-center justify-center gap-2 text-[12px] font-semibold uppercase tracking-[.16em] text-ink md:justify-start">
+              <Gift aria-hidden="true" size={16} strokeWidth={1.75} className="text-gold" /> {t("giftKicker")}
+            </p>
+            <h2 id="gift-title" className="mt-3 font-display text-h2">{t("giftTitle")}</h2>
+            <p className="mx-auto mt-3 max-w-sm text-[15px] leading-[1.55] text-ink-2 md:mx-0">{t("giftBody")}</p>
+            {giftBag && <p className="mx-auto mt-2 max-w-sm text-[14px] leading-[1.5] text-ink-2 md:mx-0">{t("giftBagNote")}</p>}
+            <Link href="/tienda" className="press mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-ink bg-surface px-6 text-[15px] font-semibold text-ink hover:bg-ink hover:text-on-ink">
+              {t("giftCta")} <ArrowRight aria-hidden="true" size={16} />
+            </Link>
           </div>
-          <p className="text-[15px] leading-[1.6] text-ink-2">{t("explainBody")}</p>
         </div>
       </section>
+
+      {/* ───────── 7b · PULSERAS ARTESANALES (solo si hay piezas publicadas hechas por MAXLO) ───────── */}
+      {handmade.length > 0 && (
+        <section data-reveal aria-labelledby="handmade-title" className="mx-auto max-w-6xl px-4 pt-16">
+          <SectionHeading id="handmade-title" kicker={t("handmadeKicker")} title={t("handmadeTitle")} href="/pulseras?tipo=artesanal" linkLabel={t("seeAll")} />
+          <p className="-mt-2 mb-6 max-w-xl text-[15px] leading-[1.55] text-ink-2">{t("handmadeBody")}</p>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-4 md:gap-x-6">
+            {handmade.slice(0, 4).map((p) => <div key={p.id} data-reveal-item><ProductCard product={p} /></div>)}
+          </div>
+        </section>
+      )}
 
       {/* ───────── 8 · BENEFICIOS (claro) ───────── */}
       {benefits.length >= 2 && (
@@ -212,10 +226,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* Testimonios: solo con reseñas reales publicadas (settings.testimonialsEnabled) — hoy no hay. */}
 
       {/* ───────── 9 · REDES (claro, con filete dorado) ───────── */}
-      {(settings.social.instagram || settings.social.tiktok) && !settings.newsletterEnabled && (
+      {(settings.social.instagram || settings.social.tiktok) && (
         <section aria-labelledby="social-title" className={`${benefits.length >= 2 ? "mt-16 border-t" : ""} border-b border-line bg-surface px-4 py-10`}>
           <div className="mx-auto max-w-xl text-center">
-            <h2 id="social-title" className="font-display text-h2">{t("socialTitle")}</h2>
+            <p className="text-[12px] font-semibold uppercase tracking-[.16em] text-ink-2">{t("socialKicker")}</p>
+            <h2 id="social-title" className="mt-2 font-display text-h2">{t("socialTitle")}</h2>
             <p className="mt-2 text-[14px] text-ink-2">{t("socialBody")}{settings.socialHandle ? <> <strong className="font-semibold text-ink">{settings.socialHandle}</strong></> : null}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-2">
               {settings.social.instagram && (
@@ -240,25 +255,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <h2 id="news-title" className="font-display text-h2">{t(waitlist ? "waitlistTitle" : "newsletterTitle")}</h2>
             <p className="mb-6 mt-2 text-[15px] text-ink-2">{t(waitlist ? "waitlistBody" : "newsletterBody")}</p>
             <NewsletterForm labels={await newsletterLabels(waitlist)} source={waitlist ? "waitlist" : "footer"} />
-            {/* Canal humano: redes oficiales (Instagram/TikTok) para dudas, dentro del mismo bloque. */}
-            {(settings.social.instagram || settings.social.tiktok) && (
-              <div className="mt-8 border-t border-pink pt-6">
-                <p className="text-[15px] font-semibold text-ink">{t("questionsTitle")}</p>
-                <p className="mt-1 text-[14px] text-ink-2">{t("socialBody")}{settings.socialHandle ? <> <strong className="font-semibold text-ink">{settings.socialHandle}</strong></> : null}</p>
-                <div className="mt-4 flex flex-wrap justify-center gap-2">
-                  {settings.social.instagram && (
-                    <a href={settings.social.instagram} target="_blank" rel="noopener noreferrer" className="press flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-ink bg-surface px-6 text-[14px] font-semibold text-ink hover:bg-ink hover:text-on-ink">
-                      <Instagram aria-hidden="true" size={18} strokeWidth={1.5} /> {t("askInstagram")}
-                    </a>
-                  )}
-                  {settings.social.tiktok && (
-                    <a href={settings.social.tiktok} target="_blank" rel="noopener noreferrer" className="press flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-ink bg-surface px-6 text-[14px] font-semibold text-ink hover:bg-ink hover:text-on-ink">
-                      <Music2 aria-hidden="true" size={18} strokeWidth={1.5} /> TikTok
-                    </a>
-                  )}
-                </div>
-              </div>
-            )}
           </div>
         </section>
       )}

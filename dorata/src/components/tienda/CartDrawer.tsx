@@ -7,6 +7,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { formatUSD } from "@/lib/money";
 import { MAX_QTY, useCart } from "./CartProvider";
 import { ProductImage } from "./ProductImage";
+import type { StoreAddon } from "@/server/types";
 import { cartIdForCheckout } from "./analytics";
 
 export type CartLabels = {
@@ -15,10 +16,14 @@ export type CartLabels = {
   decrease: string; increase: string; quantity: string;
   removed: string; undo: string; trustCert: string; trustWarranty: string;
   discountLabel: string; emailLabel: string; emailHelp: string; opening: string; error: string; secureNote: string; previewNote: string;
+  giftTitle: string; giftBoxIncluded: string; giftEach: string; giftSoldOut: string; giftLine: string; jewelrySubtotal: string;
 };
 
-export function CartDrawer({ labels, checkoutEnabled, preview = false, certificatesReady, packagingNote }: { labels: CartLabels; checkoutEnabled: boolean; preview?: boolean; certificatesReady: boolean; packagingNote: string | null }) {
-  const { lines, open, setOpen, setQty, remove, subtotalCents, lastRemoved, undoRemove, clearRemoved } = useCart();
+export function CartDrawer({ labels, checkoutEnabled, preview = false, certificatesReady, packagingNote, giftBag }: { labels: CartLabels; checkoutEnabled: boolean; preview?: boolean; certificatesReady: boolean; packagingNote: string | null; giftBag: StoreAddon | null }) {
+  const { lines, open, setOpen, setQty, remove, subtotalCents, lastRemoved, undoRemove, clearRemoved, giftBags, setGiftBags, count } = useCart();
+  const bagMax = giftBag ? Math.min(count * giftBag.maxPerItem, giftBag.available) : 0;
+  const bags = giftBag ? Math.min(giftBags, bagMax) : 0;
+  const bagsCents = giftBag ? bags * giftBag.priceCents : 0;
   const close = () => setOpen(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,7 +48,8 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
       const res = await fetch("/api/checkout", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ items: lines.map((l) => ({ variantId: l.variantId, quantity: l.qty })),
-          discountCode: code.trim() || undefined, email: email.trim() || undefined, cartId: cartIdForCheckout() ?? undefined }),
+          discountCode: code.trim() || undefined, email: email.trim() || undefined, cartId: cartIdForCheckout() ?? undefined,
+          addons: giftBag && bags > 0 ? [{ code: giftBag.code, quantity: bags }] : undefined }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; message?: string };
       if (res.ok && data.url) { window.location.assign(data.url); return; } // se queda "abriendo" hasta salir
@@ -69,9 +75,15 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
 
   const footer = lines.length > 0 && (
     <div className="border-t border-line bg-surface px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-4">
+      {bags > 0 && (
+        <div className="mb-1 grid gap-1 text-[14px] text-ink-2">
+          <div className="flex justify-between"><span>{labels.jewelrySubtotal}</span><span className="tabular">{formatUSD(subtotalCents)}</span></div>
+          <div className="flex justify-between"><span>{labels.giftLine.replace("{n}", String(bags))}</span><span className="tabular">{formatUSD(bagsCents)}</span></div>
+        </div>
+      )}
       <div className="flex items-baseline justify-between">
         <span className="text-[15px]">{labels.subtotal}</span>
-        <span className="tabular text-[20px] font-semibold">{formatUSD(subtotalCents)}</span>
+        <span className="tabular text-[20px] font-semibold">{formatUSD(subtotalCents + bagsCents)}</span>
       </div>
       <p className="mt-1 text-[13px] text-ink-2">{labels.shippingNote}</p>
       {checkoutEnabled && (
@@ -137,6 +149,30 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
               </div>
             </li>
           ))}
+          {giftBag && (
+            <li className="py-4">
+              <section aria-labelledby="gift-title" className="rounded-[16px] border border-pink bg-pink-soft/60 p-3">
+                <div className="flex gap-3">
+                  {giftBag.imageUrl && <img src={giftBag.imageUrl} alt="" width={72} height={72} loading="lazy" className="size-[72px] shrink-0 rounded-[12px] bg-surface object-cover" />}
+                  <div className="min-w-0 flex-1">
+                    <h3 id="gift-title" className="font-display text-[17px] leading-tight">{labels.giftTitle}</h3>
+                    <p className="mt-1 text-[13px] leading-[1.45] text-ink-2">{giftBag.description}</p>
+                  </div>
+                </div>
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <p className="text-[14px]"><span className="tabular font-semibold">{formatUSD(giftBag.priceCents)}</span> <span className="text-ink-2">{labels.giftEach}</span></p>
+                  {bagMax > 0 ? (
+                    <div className="flex items-center rounded-full border border-line bg-surface" role="group" aria-label={`${giftBag.name}: ${labels.quantity}`}>
+                      <button type="button" onClick={() => setGiftBags(bags - 1)} disabled={bags <= 0} aria-label={`${labels.decrease}: ${giftBag.name}`} className="press grid size-11 place-items-center disabled:opacity-40"><Minus aria-hidden="true" size={16} /></button>
+                      <span className="tabular w-6 text-center text-[15px]" aria-live="polite">{bags}</span>
+                      <button type="button" onClick={() => setGiftBags(bags + 1)} disabled={bags >= bagMax} aria-label={`${labels.increase}: ${giftBag.name}`} className="press grid size-11 place-items-center disabled:opacity-40"><Plus aria-hidden="true" size={16} /></button>
+                    </div>
+                  ) : <span className="text-[13px] text-ink-2">{labels.giftSoldOut}</span>}
+                </div>
+                <p className="mt-2 text-[12px] text-ink-2">{labels.giftBoxIncluded}</p>
+              </section>
+            </li>
+          )}
           <li className="grid gap-2 py-4 text-[13px] leading-[1.45] text-ink-2">
             {certificatesReady && <span className="flex items-start gap-2"><BadgeCheck aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-gold" strokeWidth={1.5} />{labels.trustCert}</span>}
             {packagingNote && <span className="flex items-start gap-2"><Gift aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-gold" strokeWidth={1.5} />{packagingNote}</span>}

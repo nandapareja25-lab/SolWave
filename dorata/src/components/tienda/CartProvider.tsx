@@ -36,10 +36,14 @@ type Ctx = {
   clearRemoved: () => void;
   /** Vacía el carrito (pago confirmado). */
   clear: () => void;
+  /** Bolsas de regalo elegidas (nunca más que joyas; empieza en 0, jamás preseleccionada). */
+  giftBags: number;
+  setGiftBags: (n: number) => void;
 };
 
 const CartContext = createContext<Ctx | null>(null);
 const KEY = "dorata_cart";
+const BAGS_KEY = "maxlo_gift_bags";
 export const MAX_QTY = 10;
 
 function read(): CartLine[] {
@@ -58,9 +62,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [lastAddedAt, setLastAddedAt] = useState(0);
   const [hydrated, setHydrated] = useState(false);
   const [lastRemoved, setLastRemoved] = useState<{ line: CartLine; index: number } | null>(null);
+  const [giftBagsRaw, setGiftBagsRaw] = useState(0);
 
   useEffect(() => {
     setLines(read());
+    try { const b = Number(window.localStorage.getItem(BAGS_KEY)); if (Number.isInteger(b) && b > 0) setGiftBagsRaw(b); } catch { /* sin almacenamiento */ }
     setHydrated(true);
     const onStorage = (e: StorageEvent) => { if (e.key === KEY) setLines(read()); };
     window.addEventListener("storage", onStorage);
@@ -97,7 +103,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
   const clearRemoved = useCallback(() => setLastRemoved(null), []);
-  const clear = useCallback(() => { setLines([]); setLastRemoved(null); }, []);
+  const clear = useCallback(() => { setLines([]); setLastRemoved(null); setGiftBagsRaw(0); }, []);
+  const count = lines.reduce((n, l) => n + l.qty, 0);
+  const giftBags = Math.min(giftBagsRaw, count);
+  const setGiftBags = useCallback((n: number) => setGiftBagsRaw(Math.max(0, Math.floor(n))), []);
+  useEffect(() => {
+    if (!hydrated) return;
+    try { window.localStorage.setItem(BAGS_KEY, String(giftBags)); } catch { /* sin almacenamiento */ }
+  }, [giftBags, hydrated]);
   const undoRemove = useCallback(() => {
     setLastRemoved((r) => {
       if (r) setLines((prev) => (prev.some((l) => l.variantId === r.line.variantId) ? prev : [...prev.slice(0, r.index), r.line, ...prev.slice(r.index)]));
@@ -106,10 +119,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo<Ctx>(() => ({
-    lines, open, setOpen, add, setQty, remove, lastAddedAt, lastRemoved, undoRemove, clearRemoved, clear,
-    count: lines.reduce((n, l) => n + l.qty, 0),
+    lines, open, setOpen, add, setQty, remove, lastAddedAt, lastRemoved, undoRemove, clearRemoved, clear, giftBags, setGiftBags, count,
     subtotalCents: lines.reduce((n, l) => n + l.qty * l.priceCents, 0),
-  }), [lines, open, add, setQty, remove, lastAddedAt, lastRemoved, undoRemove, clearRemoved, clear]);
+  }), [lines, open, add, setQty, remove, lastAddedAt, lastRemoved, undoRemove, clearRemoved, clear, giftBags, setGiftBags, count]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

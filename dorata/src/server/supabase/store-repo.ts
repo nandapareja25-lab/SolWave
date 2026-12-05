@@ -2,7 +2,7 @@ import "server-only";
 import { supabasePublicConfig } from "@/server/supabase/rpc";
 import { hasDuration } from "@/lib/warranty";
 import type {
-  Category, ImageRef, JewelKind, LegalPage, LegalPageSummary, ProductDetail, StoreSettings, Variant, WarrantyComponent, WarrantyPolicy,
+  StoreAddon, Category, ImageRef, JewelKind, LegalPage, LegalPageSummary, ProductDetail, StoreSettings, Variant, WarrantyComponent, WarrantyPolicy,
 } from "@/server/types";
 
 /**
@@ -230,4 +230,17 @@ export async function sbLegalPage(slug: string): Promise<LegalPage | null> {
     // Sin versión publicada, o publicada pero sin aprobación legal → se muestra el aviso "en preparación".
     inReview: !r.body_md || r.legal_review_status !== "approved",
   };
+}
+
+// ---------- extras del carrito (bolsa de regalo) ----------
+type AddonRow = { code: string; name: Record<string, string>; description: Record<string, string>; price_cents: number;
+  image_path: string | null; max_per_item: number; available: number };
+
+export async function sbAddons(locale = "es"): Promise<StoreAddon[]> {
+  const rows = await rest<AddonRow[]>("rpc/public_store_addons", { method: "POST", body: {} });
+  return rows.map((r) => ({
+    code: r.code, name: r.name?.[locale] ?? r.name?.es ?? r.code, description: r.description?.[locale] ?? r.description?.es ?? "",
+    priceCents: r.price_cents, maxPerItem: r.max_per_item, available: Math.max(0, Math.floor(r.available)),
+    imageUrl: r.image_path ? (r.image_path.startsWith("/") ? r.image_path : publicStorageUrl("brand", r.image_path)) : null,
+  }));
 }

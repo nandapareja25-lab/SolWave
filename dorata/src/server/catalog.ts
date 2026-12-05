@@ -3,9 +3,9 @@ import { cache } from "react";
 import { announcementSchema, type Announcement } from "@/lib/announcement";
 import { matchesSearch } from "@/lib/search";
 import { callPublicRpc, supabasePublicConfig } from "@/server/supabase/rpc";
-import { sbCategories, sbLegalPage, sbLegalPages, sbProducts, sbSettings, sbWarranties, sbCollections } from "@/server/supabase/store-repo";
+import { sbAddons, sbCategories, sbLegalPage, sbLegalPages, sbProducts, sbSettings, sbWarranties, sbCollections } from "@/server/supabase/store-repo";
 import { DEMO_CATEGORIES, DEMO_LEGAL, DEMO_PRODUCTS, DEMO_SETTINGS, DEMO_WARRANTIES, demoAnnouncement } from "@/server/demo/catalog";
-import type { Category, LegalPage, LegalPageSummary, ProductCard, ProductDetail, ProductQuery, StoreSettings, WarrantyPolicy } from "@/server/types";
+import type { StoreAddon, Category, LegalPage, LegalPageSummary, ProductCard, ProductDetail, ProductQuery, StoreSettings, WarrantyPolicy } from "@/server/types";
 
 /**
  * Repositorio de la tienda. Con Supabase configurado (NEXT_PUBLIC_SUPABASE_URL + clave publicable)
@@ -29,6 +29,12 @@ async function degrade<T>(label: string, fn: () => Promise<T>, fallback: T): Pro
 
 export const getStoreSettings = cache(async (): Promise<StoreSettings> =>
   (live() ? degrade("settings", sbSettings, SAFE_SETTINGS) : DEMO_SETTINGS));
+
+/** Extras del carrito. En demostración: la bolsa de regalo con datos de ejemplo. */
+export const getStoreAddons = cache(async (): Promise<StoreAddon[]> =>
+  (live() ? degrade("addons", () => sbAddons("es"), []) : [{ code: "gift_bag", name: "Bolsa de regalo MAXLO",
+    description: "Complementa tu joya con nuestra bolsa de regalo, decorada con un delicado lazo de satén rosa.",
+    priceCents: 299, maxPerItem: 1, available: 50, imageUrl: "/brand/gift-bag.webp" }]));
 
 export const getCategories = cache(async (): Promise<Category[]> =>
   (live() ? degrade("categories", sbCategories, []) : DEMO_CATEGORIES));
