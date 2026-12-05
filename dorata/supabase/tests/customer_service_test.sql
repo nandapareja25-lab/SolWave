@@ -113,10 +113,15 @@ begin
   begin perform public.admin_update_claim(current_setting('t.claim')::uuid, 'resolved', null, 'ok', null); exception when others then e := sqlerrm; end;
   assert e = 'RESOLUTION_REQUIRED', 'resolver exige resolución';
   perform public.admin_update_claim(current_setting('t.claim')::uuid, 'approved', null, 'Cumple', 'nota interna');
+  e := null;
+  begin perform public.admin_claim_piece_received(current_setting('t.claim')::uuid, current_date + 3); exception when others then e := sqlerrm; end;
+  assert e = 'INVALID_DATE', 'no se registra una llegada futura';
+  perform public.admin_claim_piece_received(current_setting('t.claim')::uuid, null);
+  assert (select piece_received_on is not null from public.warranty_claims where id = current_setting('t.claim')::uuid), 'pieza recibida';
   perform public.admin_update_claim(current_setting('t.claim')::uuid, 'resolved', 'replacement', 'Se cambia', null);
   assert (select status = 'resolved' and decided_at is not null and resolved_at is not null from public.warranty_claims where id = current_setting('t.claim')::uuid), 'resuelto';
   assert (select count(*) from public.warranty_claim_events where claim_id = current_setting('t.claim')::uuid and type = 'status') = 2, 'historial';
-  raise notice 'OK S5 — la tienda decide con motivo, resolución e historial';
+  raise notice 'OK S5 — la tienda decide con motivo, resolución, llegada de la pieza e historial';
 end $$;
 reset role;
 

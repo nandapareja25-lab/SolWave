@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BadgeCheck, Gift, MessageCircle, ShieldCheck, Truck } from "lucide-react";
-import { formatWarranty } from "@/lib/warranty";
+import { formatPolicy, hasDuration } from "@/lib/warranty";
 import { Link } from "@/i18n/navigation";
 import { ProductCard } from "@/components/tienda/ProductCard";
 import { SectionHeading } from "@/components/tienda/SectionHeading";
@@ -118,9 +118,9 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                   <li key={c.label}>
                     <p className="flex items-baseline justify-between gap-3">
                       <span className="text-[15px] font-semibold text-on-dark">{c.label}</span>
-                      {c.policy?.months ? <span className="shrink-0 font-display text-[20px] leading-none text-gold-deep">{formatWarranty(c.policy.months)}</span> : null}
+                      {hasDuration(c.policy) ? <span className="shrink-0 font-display text-[20px] leading-none text-gold-deep">{formatPolicy(c.policy)}</span> : null}
                     </p>
-                    <p className="mt-1 text-[13px] leading-[1.45] text-on-dark-2">{c.policy?.months ? c.policy.summary : <>{t("componentPending")}{" "}<Link href="/contacto" className="font-semibold text-on-dark underline decoration-gold underline-offset-4">{t("noWarrantyContact")}</Link></>}</p>
+                    <p className="mt-1 text-[13px] leading-[1.45] text-on-dark-2">{hasDuration(c.policy) ? c.policy!.summary : <>{t("componentPending")}{" "}<Link href="/contacto" className="font-semibold text-on-dark underline decoration-gold underline-offset-4">{t("noWarrantyContact")}</Link></>}</p>
                   </li>
                 ))}
               </ul>

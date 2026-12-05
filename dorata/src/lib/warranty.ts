@@ -5,6 +5,15 @@ export function formatWarranty(months: number | null | undefined): string {
   return `${months} ${months === 1 ? "mes" : "meses"}`;
 }
 
+/** Duración de una política que puede medirse en meses o en días (hilo/neopreno: 30 días). */
+export function formatPolicy(p: { months: number | null; days?: number | null } | null | undefined): string {
+  if (p?.months == null && p?.days != null) return `${p.days} ${p.days === 1 ? "día" : "días"}`;
+  return formatWarranty(p?.months);
+}
+
+/** ¿La política tiene una duración definida (en meses o días)? */
+export const hasDuration = (p: { months: number | null; days?: number | null } | null | undefined) => p?.months != null || p?.days != null;
+
 /** Solo políticas con duración definida, de menor a mayor (para "1 año / 4 años"). */
 export function definedByDuration<T extends { months: number | null }>(list: T[]): (T & { months: number })[] {
   return list.filter((p): p is T & { months: number } => p.months !== null).sort((a, b) => a.months - b.months);

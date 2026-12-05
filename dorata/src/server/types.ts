@@ -39,6 +39,8 @@ export type WarrantyPolicy = {
   code: string;
   /** null = duración aún no definida por la dueña ("por definir"). */
   months: number | null;
+  /** Duración en días para lo que no se mide en meses (hilo y neopreno: 30 días). */
+  days?: number | null;
   name: string;
   summary: string;
   coverageMd: string;

@@ -1,5 +1,6 @@
 import "server-only";
 import { supabasePublicConfig } from "@/server/supabase/rpc";
+import { hasDuration } from "@/lib/warranty";
 import type {
   Category, ImageRef, JewelKind, LegalPage, LegalPageSummary, ProductDetail, StoreSettings, Variant, WarrantyComponent, WarrantyPolicy,
 } from "@/server/types";
@@ -60,14 +61,14 @@ export async function sbSettings(): Promise<StoreSettings> {
 }
 
 // ---------- garantías y categorías ----------
-type PolicyRow = { id: string; code: string; duration_months: number | null; sort_order: number;
+type PolicyRow = { id: string; code: string; duration_months: number | null; duration_days: number | null; sort_order: number;
   warranty_policy_translations: { locale: string; name: string; summary: string; coverage_md: string; exclusions_md: string }[] };
 type CategoryRow = { id: string; image_path: string | null; is_visible: boolean; show_in_nav: boolean; sort_order: number;
   auto_rule: "new" | "sale" | null; default_warranty_policy_id: string | null;
   category_translations: { locale: string; name: string; slug: string; description: string | null }[] };
 
 async function policyRows() {
-  return rest<PolicyRow[]>("warranty_policies?select=id,code,duration_months,sort_order,warranty_policy_translations(locale,name,summary,coverage_md,exclusions_md)&is_active=is.true&order=sort_order");
+  return rest<PolicyRow[]>("warranty_policies?select=id,code,duration_months,duration_days,sort_order,warranty_policy_translations(locale,name,summary,coverage_md,exclusions_md)&is_active=is.true&order=sort_order");
 }
 async function categoryRows() {
   return rest<CategoryRow[]>("categories?select=id,image_path,is_visible,show_in_nav,sort_order,auto_rule,default_warranty_policy_id,category_translations(locale,name,slug,description)&order=sort_order");
@@ -76,7 +77,7 @@ async function categoryRows() {
 function toPolicy(p: PolicyRow, categoryNames: string[]): WarrantyPolicy | null {
   const t = p.warranty_policy_translations.find((x) => x.locale === "es");
   if (!t) return null;
-  return { code: p.code, months: p.duration_months, name: t.name, summary: t.summary, coverageMd: t.coverage_md, exclusionsMd: t.exclusions_md, categoryNames };
+  return { code: p.code, months: p.duration_months, days: p.duration_days, name: t.name, summary: t.summary, coverageMd: t.coverage_md, exclusionsMd: t.exclusions_md, categoryNames };
 }
 
 export async function sbCategories(): Promise<Category[]> {
@@ -185,9 +186,9 @@ export async function sbProducts(): Promise<ProductDetail[]> {
     const warranty = policyById.get(r.warranty_policy_id ?? r.category?.default_warranty_policy_id ?? "") ?? null;
     const components: WarrantyComponent[] = [...r.product_warranty_components].sort((a, b) => a.position - b.position)
       .map((c) => ({ label: c.label?.es ?? "", policy: c.warranty_policy_id ? policyById.get(c.warranty_policy_id) ?? null : null }));
-    const firstDefined = components.find((c) => c.policy?.months);
+    const firstDefined = components.find((c) => c.policy?.months) ?? components.find((c) => hasDuration(c.policy));
     // Cobertura COMPLETA: si hay componentes, todos deben tener duración definida (regla de integridad del carrito).
-    const hasWarranty = components.length ? components.every((c) => c.policy?.months != null) : warranty?.months != null;
+    const hasWarranty = components.length ? components.every((c) => hasDuration(c.policy)) : hasDuration(warranty);
     const warrantyName = components.length
       ? firstDefined ? `${firstDefined.label.split(" ")[0]}: ${firstDefined.policy!.name.replace("Garantía ", "garantía ")}` : null
       : warranty?.name ?? null;
