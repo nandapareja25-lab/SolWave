@@ -6,7 +6,7 @@
  */
 import type { ProductDetail } from "@/server/types";
 
-export type FeedIssue = { level: "error" | "warning"; productName: string; sku: string | null; message: string };
+export type FeedIssue = { level: "error" | "warning"; productId: string; productName: string; sku: string | null; message: string };
 export type FeedItem = {
   id: string; groupId: string | null; title: string; description: string; link: string; imageLink: string; additionalImages: string[];
   price: string; salePrice: string | null; availability: "in_stock" | "out_of_stock"; googleCategory: string; productType: string;
@@ -64,19 +64,19 @@ export function buildGoogleFeed(products: ProductDetail[], opts: { site: string;
     if (!isHttps(link)) problems.push("La dirección del producto no es https.");
     if (problems.length) {
       excludedProducts++;
-      for (const message of problems) issues.push({ level: "error", productName: p.name, sku: p.variants[0]?.sku ?? null, message });
+      for (const message of problems) issues.push({ level: "error", productId: p.id, productName: p.name, sku: p.variants[0]?.sku ?? null, message });
       continue;
     }
-    if (description.length < 50) issues.push({ level: "warning", productName: p.name, sku: p.variants[0]?.sku ?? null, message: "Descripción muy corta: Google recomienda más detalle." });
-    if (imgs.length === 1) issues.push({ level: "warning", productName: p.name, sku: p.variants[0]?.sku ?? null, message: "Solo tiene una fotografía." });
+    if (description.length < 50) issues.push({ level: "warning", productId: p.id, productName: p.name, sku: p.variants[0]?.sku ?? null, message: "Descripción muy corta: Google recomienda más detalle." });
+    if (imgs.length === 1) issues.push({ level: "warning", productId: p.id, productName: p.name, sku: p.variants[0]?.sku ?? null, message: "Solo tiene una fotografía." });
 
     const multi = p.variants.length > 1;
     if (multi && new Set(p.variants.map((v) => v.priceCents)).size > 1) {
-      issues.push({ level: "warning", productName: p.name, sku: null, message: "Sus variantes tienen precios distintos y la página abre con la principal: Google podría marcar diferencia de precio." });
+      issues.push({ level: "warning", productId: p.id, productName: p.name, sku: null, message: "Sus variantes tienen precios distintos y la página abre con la principal: Google podría marcar diferencia de precio." });
     }
     for (const v of p.variants) {
       if (!(v.priceCents > 0)) {
-        issues.push({ level: "error", productName: p.name, sku: v.sku, message: "Precio en cero: no se incluye." });
+        issues.push({ level: "error", productId: p.id, productName: p.name, sku: v.sku, message: "Precio en cero: no se incluye." });
         continue;
       }
       const onSale = v.compareAtCents != null && v.compareAtCents > v.priceCents;

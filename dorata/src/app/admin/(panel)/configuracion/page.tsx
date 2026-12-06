@@ -24,7 +24,7 @@ export default async function StoreConfigPage() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <Card title="Estado de la tienda" step={1}>
+      <Card id="estado" title="Estado de la tienda" step={1}>
         <ActionForm action={saveStoreMode} submitLabel="Guardar estado de la tienda">
           <StoreModeFields mode={s.store_mode} liveAt={utcToWallTime(s.live_at, tz)} maintenance={(s.maintenance_message as Record<string, string>)?.es ?? ""} timezone={tz}
             readiness={readiness as { ready: boolean; checks: ReadinessCheck[] } | null} />
