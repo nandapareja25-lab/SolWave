@@ -1,10 +1,15 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
 Última actualización: 2026-12-06 | Fase actual: rediseño + catálogo real PUBLICADOS en maxlojewelry.com (modo Catálogo, sin cobros) · siguiente: claves de servidor en Cloudflare → abrir venta
-▶ CHECKPOINT 6-dic (post-compactación): P1 devoluciones funcional en TEST (Mi pedido, inspección admin, reembolso exigido en BD
-  migr. 56 solo TEST, correos + vista previa en Configuración › Correos, dirección de devolución, recordatorio de recogida). Revisor
-  ronda 3: 30/13 · 29/10 · 30/13 → ronda 4 en curso. Decisiones: Card 16px en todo el panel, selección rosa, botón de correo rosa
-  (FICHA l.20), redirecciones de producto por slug_redirects '/p/'. Siguiente: revisor ronda 4 → build+commit → P2 (migr. 57
-  renombres sin Cartier/piedras, NO a PROD; oro laminado solo con datos del proveedor; empaques por producto; cookies maxlo_*).
+▶ 6-dic (sesión 14) P1+P2 en TEST, nada aplicado a PROD:
+  P1 devoluciones: Mi pedido → solicitud; panel → inspección, reembolso exigido en BD (migr. 56), correos + vista previa
+  (Configuración › Correos, 17 correos ES/EN). Revisor ronda 5: 31/14 · 31/13 · 30/14 (sin bloqueos; falta identidad/movimiento
+  del panel completo — decisión de diseño aparte). Buzones hola@/pedidos@/garantias@ confirmados por la dueña (pendiente cerrado).
+  P2: migr. 57 renombra 36 textos (sin Cartier → «3x1», sin esmeralda/circón/nácar, EN «18K gold-layered»), redirecciones
+  '/p/viejo'→'/p/nuevo' (probado 308), FAQ oro laminado SOLO con lo del proveedor colombiano. Migr. 58: «Empaque estándar MAXLO»
+  (cajita+certificado+tarjeta, sin bolsa) asignado a cada producto; empacar descuenta empaque × cantidad (probado: 2 joyas → 2
+  cajitas, 1 movimiento, contabilidad sin duplicar). Cookies maxlo_* ya estaban. Permiso temporal anon checkout_receipt REVOCADO.
+  Al activar ventas (con OK): aplicar migr. 50–58 a PROD, sincronizar nombres a Stripe, publicar políticas, desplegar.
+  Datos ficticios TEST: material «PRUEBA Caja blanca de joyería» (10 u), pedido 1003 empacado.
 ## ▶ PENDIENTES REALES (verificado 5-dic, sesión 8) — lista única, reemplaza a las anteriores
 HECHO y verificado: catálogo y fotos auditadas · galería · banner · filtros · botones de acción compactos (principal rosado,
 secundario contorno, 8px) · bolsa de regalo $2.99 en cada ficha (en catálogo se informa; con venta activa es casilla que la suma

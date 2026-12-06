@@ -22,6 +22,7 @@ const ERR: Record<string, string> = {
   INVALID_EMAIL: "El correo no es válido.",
   INVALID_TRANSITION: "Ese paso ya no aplica al estado actual del pedido. Recarga la página.",
   ALREADY_PACKED: "Este pedido ya se empacó.",
+  PACKAGING_MISSING: "Alguna joya del pedido no tiene empaque asignado. Elige uno para esas joyas o asígnalo en Finanzas › Empaques.",
   PACKAGING_NO_MATERIALS: "Ese empaque no tiene materiales ligados. Revísalo en Finanzas › Empaques.",
   MATERIAL_SHORT: "No hay suficientes insumos de empaque. Registra la compra en Finanzas › Compras.",
   INVALID_URL: "El enlace de seguimiento debe empezar por https://",
@@ -95,8 +96,10 @@ export async function setStatus(_p: ActionResult, form: FormData): Promise<Actio
 export async function packOrder(_p: ActionResult, form: FormData): Promise<ActionResult> {
   const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
   const o = id(form); if (!o.success) return fail("Pedido no válido.");
-  const t = z.string().uuid().safeParse(form.get("packaging_type_id")); if (!t.success) return fail("Elige el empaque.");
-  const { error } = await auth.sb.rpc("admin_order_pack", { p_order: o.data, p_type: t.data });
+  // el empaque sale de cada joya; el elegido aquí solo cubre joyas que aún no tienen empaque asignado
+  const raw = String(form.get("packaging_type_id") ?? "");
+  const t = z.string().uuid().safeParse(raw); if (raw && !t.success) return fail("Elige el empaque.");
+  const { error } = await auth.sb.rpc("admin_order_pack", { p_order: o.data, p_type: t.success ? t.data : null });
   if (error) return fail(msg(error));
   refresh(o.data); return done("Empacado: los insumos se descontaron de Materiales.");
 }

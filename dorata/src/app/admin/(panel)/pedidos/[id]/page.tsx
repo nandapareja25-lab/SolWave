@@ -197,9 +197,12 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
                 {can.pack && admin && (types ?? []).length > 0 && (
                   <ActionForm action={packOrder} submitLabel="Empacar pedido">
                     {hidden}
-                    <label className={labelCls}>Empaque usado
-                      <select name="packaging_type_id" required className={inputCls}>{(types ?? []).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
-                      <span className={helpCls}>Descuenta caja, bolsa y demás insumos de Materiales. Se hace una sola vez.</span>
+                    <label className={labelCls}>Empaque
+                      <select name="packaging_type_id" defaultValue="" className={inputCls}>
+                        <option value="">El de cada joya (recomendado)</option>
+                        {(types ?? []).map((t) => <option key={t.id} value={t.id}>Si alguna joya no tiene: {t.name}</option>)}
+                      </select>
+                      <span className={helpCls}>Descuenta de Materiales el empaque de cada joya según su cantidad. La bolsa de regalo ya se descontó al venderse. Se hace una sola vez.</span>
                     </label>
                   </ActionForm>
                 )}
