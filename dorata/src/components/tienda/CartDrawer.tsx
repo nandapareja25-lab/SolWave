@@ -97,7 +97,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
         <span className="text-[15px]">{deliveryOn && ship?.shippingCents != null ? labels.estimatedTotal : labels.subtotal}</span>
         <span className="tabular text-[20px] font-semibold">{formatUSD(subtotalCents + bagsCents + (deliveryOn && ship?.shippingCents != null ? ship.shippingCents : 0))}</span>
       </div>
-      <p className="mt-1 text-[13px] text-ink-2">{deliveryOn ? (ship?.ready ? labels.taxNote : ship?.mode !== "pickup" ? labels.delivery.zipNeeded : labels.taxNote) : labels.shippingNote}</p>
+      <p className="mt-1 text-[13px] text-ink-2">{deliveryOn ? (ship?.ready ? labels.taxNote : ship?.outside ? labels.delivery.localBlocked : ship?.mode !== "pickup" ? labels.delivery.zipNeeded : labels.taxNote) : labels.shippingNote}</p>
       {checkoutEnabled && (
         <details className="mt-3 text-[14px]">
           <summary className="min-h-11 cursor-pointer content-center font-medium text-ink-2 underline underline-offset-4">{labels.discountLabel}</summary>

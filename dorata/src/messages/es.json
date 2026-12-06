@@ -238,7 +238,7 @@
     "zipInvalid": "No encontramos ese código postal. Revísalo.",
     "shipUnavailable": "No pudimos calcular el envío ahora. Inténtalo en un momento o escríbenos por WhatsApp.",
     "zipNeeded": "Escribe tu código postal para ver el envío y pagar.",
-    "pickupLine": "Recogida local en {area}",
+    "pickupLine": "Recogida en {area}",
     "pickupDefault": "Te escribimos por WhatsApp para coordinar día y hora.",
     "taxNote": "Solo faltan los impuestos: se calculan al pagar.",
     "estimatedTotal": "Total estimado",
@@ -247,8 +247,9 @@
     "deliverChoice": "Te lo llevamos",
     "pickupChoice": "Lo recojo",
     "localZipLabel": "Código postal de entrega",
-    "localInside": "¡Estás en la zona! Entrega gratis en {days} días; coordinamos por WhatsApp.",
-    "localOutside": "Ese código postal está fuera de las {radius} millas. Puedes recogerlo o elegir Envío USPS."
+    "localInside": "Estás en la zona: entrega en {days} días, coordinamos por WhatsApp.",
+    "localOutside": "Ese código postal está fuera de las {radius} millas. Elige:",
+    "localBlocked": "Fuera de la zona de entrega gratis: elige Lo recojo o Envío USPS para continuar."
   },
   "footer": {
     "shop": "Tienda",

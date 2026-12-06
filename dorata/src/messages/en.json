@@ -238,7 +238,7 @@
     "zipInvalid": "We couldn’t find that ZIP code. Please check it.",
     "shipUnavailable": "We couldn’t calculate shipping right now. Try again in a moment or message us on WhatsApp.",
     "zipNeeded": "Enter your ZIP code to see shipping and check out.",
-    "pickupLine": "Local pickup in {area}",
+    "pickupLine": "Pickup in {area}",
     "pickupDefault": "We’ll message you on WhatsApp to set a day and time.",
     "taxNote": "Only taxes left: calculated at checkout.",
     "estimatedTotal": "Estimated total",
@@ -247,8 +247,9 @@
     "deliverChoice": "We deliver",
     "pickupChoice": "I'll pick up",
     "localZipLabel": "Delivery ZIP code",
-    "localInside": "You're in our area! Free delivery in {days} days; we'll coordinate on WhatsApp.",
-    "localOutside": "That ZIP code is outside our {radius}-mile area. You can pick up or choose USPS shipping."
+    "localInside": "You're in our area: delivery in {days} days, we'll coordinate on WhatsApp.",
+    "localOutside": "That ZIP code is outside our {radius}-mile area. Choose:",
+    "localBlocked": "Outside our free delivery area: choose I'll pick up or USPS shipping to continue."
   },
   "footer": {
     "shop": "Shop",

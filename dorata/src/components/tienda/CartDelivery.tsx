@@ -14,9 +14,9 @@ export type DeliveryLabels = {
   shippingLine: string; shippingEta: string; free: string; freeHint: string; zipInvalid: string; shipUnavailable: string;
   zipNeeded: string; pickupLine: string; pickupDefault: string;
   localOption: string; localArea: string; deliverChoice: string; pickupChoice: string; localZipLabel: string;
-  localInside: string; localOutside: string;
+  localInside: string; localOutside: string; localBlocked: string;
 };
-export type DeliveryState = { mode: "ship" | "pickup" | "local"; zip: string; shippingCents: number | null; ready: boolean };
+export type DeliveryState = { mode: "ship" | "pickup" | "local"; zip: string; shippingCents: number | null; ready: boolean; outside?: boolean };
 
 type Quote = { status: "idle" | "loading" | "ok" | "invalid_zip" | "unavailable" | "inactive"; rateCents?: number };
 const ZIP_KEY = "maxlo_zip";
@@ -66,7 +66,8 @@ export function CartDelivery({ config, labels, items, jewelryCents, onChange }: 
   const inside = !!config.local && zipOk && config.local.zips.includes(zip);
   const ready = mode === "pickup" ? true : mode === "local" ? inside : flat != null || (quote.status === "ok" && zipOk);
   useEffect(() => { if (mode === "local" && zipOk) { try { window.localStorage.setItem(ZIP_KEY, zip); } catch { /* sin almacenamiento */ } } }, [mode, zip, zipOk]);
-  useEffect(() => { onChange({ mode, zip, shippingCents, ready }); }, [mode, zip, shippingCents, ready, onChange]);
+  const outside = mode === "local" && zipOk && !inside;
+  useEffect(() => { onChange({ mode, zip, shippingCents, ready, outside }); }, [mode, zip, shippingCents, ready, outside, onChange]);
 
   const eta = config.etaMin != null && config.etaMax != null ? labels.shippingEta.replace("{min}", String(config.etaMin)).replace("{max}", String(config.etaMax)) : null;
   const option = (value: "ship" | "near", text: string, Icon: typeof Truck) => (
@@ -101,12 +102,19 @@ export function CartDelivery({ config, labels, items, jewelryCents, onChange }: 
               </label>
               <p id="local-help" aria-live="polite" className="text-[13px]">
                 {!zipOk ? <span className="text-ink-2">{labels.zipHelp}</span>
-                  : inside ? <span className="text-success">{labels.localInside.replace("{days}", localEta)}</span>
-                  : <span role="alert" className="text-danger">{labels.localOutside.replace("{radius}", String(config.local.radius ?? 20))}</span>}
+                  : inside ? <span className="flex items-baseline justify-between gap-2"><span className="text-success">{labels.localInside.replace("{days}", localEta)}</span><span className="tabular shrink-0 font-semibold">{labels.free}</span></span>
+                  : <span role="alert" className="text-danger">{labels.localOutside.replace("{radius}", String(config.local.radius ?? 20))}{" "}
+                      {config.pickup && <button type="button" onClick={() => setNear("pickup")} className="min-h-11 font-semibold underline underline-offset-4">{labels.pickupChoice}</button>}
+                      {config.pickup && config.ship && " · "}
+                      {config.ship && <button type="button" onClick={() => setTab("ship")} className="min-h-11 font-semibold underline underline-offset-4">{labels.shipOption}</button>}
+                    </span>}
               </p>
             </>
           ) : config.pickup && (
-            <p className="text-[13px] text-ink-2">{config.pickup.note || labels.pickupDefault}</p>
+            <p className="text-[13px] text-ink-2">
+              <span className="flex items-baseline justify-between gap-2 font-medium text-ink"><span>{labels.pickupLine.replace("{area}", area)}</span><span className="tabular shrink-0 font-semibold">{labels.free}</span></span>
+              {config.pickup.note || labels.pickupDefault}
+            </p>
           )}
         </div>
       ) : tab === "ship" && config.ship && flat != null ? (

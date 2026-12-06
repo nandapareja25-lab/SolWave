@@ -29,7 +29,7 @@ export async function cartLabels(): Promise<CartLabels> {
       free: t("free"), freeHint: t.raw("freeHint") as string, zipInvalid: t("zipInvalid"), shipUnavailable: t("shipUnavailable"),
       zipNeeded: t("zipNeeded"), pickupLine: t.raw("pickupLine") as string, pickupDefault: t("pickupDefault"),
       localOption: t("localOption"), localArea: t.raw("localArea") as string, deliverChoice: t("deliverChoice"), pickupChoice: t("pickupChoice"),
-      localZipLabel: t("localZipLabel"), localInside: t.raw("localInside") as string, localOutside: t.raw("localOutside") as string,
+      localZipLabel: t("localZipLabel"), localInside: t.raw("localInside") as string, localOutside: t.raw("localOutside") as string, localBlocked: t("localBlocked"),
     },
   };
 }
