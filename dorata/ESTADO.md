@@ -429,3 +429,9 @@ publicar" bajo el título de Productos.
 - Falta (bloqueado por la dueña): claves de prueba Stripe (sk_test + webhook) y SUPABASE_SECRET_KEY en el servidor → compra e2e; dominio + Resend; acceso a Cloudflare (secretos y publicación); borrar QA (qa-admin@dorata.test, Cadena Singapur) justo antes de abrir; revisión visual de /pedido/gracias en la compra de prueba.
 - Horas restantes estimadas: compra e2e de prueba 1 h · correos con dominio 0,5 h · Cloudflare publicación + secretos + seguridad + limpieza QA 2–3 h. Total ≈ 4 h (≈1 sesión).
 - v1.1 (no borrar código existente): deshacer fabricación, "cuántas puedo fabricar", rendimientos, simulador de descuentos, ganancia detallada por joya, UI certificados y reclamos de garantía, ficha de clienta, mercado, carrito abandonado, buscador.
+
+## CHECKPOINT 6-dic (auditoría P0/P1/P2 aprobada)
+- P0 en código (commit 8315c31, sin desplegar): políticas ES/EN sincronizadas, garantía única (balinería 4 años · joyas 1 año color · defectos 3 m · hilo/neopreno 30 d), USPS solo 48 estados, cookies maxlo_. Migraciones 50–54 SOLO en PRUEBAS; borradores ES/EN cargados en la base real, versiones sin publicar.
+- Buzones hola@/pedidos@/garantias@ confirmados por la dueña (pendiente cerrado).
+- Oro laminado (dato de la dueña): proveedores colombianos; base metálica + capa antialérgica libre de níquel + tres capas de oro 18K + barniz protector. Sin micras, %, ni "Gold Filled".
+- En curso P1: devoluciones desde Mi pedido, correos MAXLO (todos con vista previa en el panel), página de gracias rediseñada (solo muestra éxito con pago confirmado; datos protegidos). Luego P2 (Cartier, piedras, oro laminado, empaque por producto).

@@ -281,3 +281,11 @@ dialog.sheet-right[open] { transform: none; }
 .hero-copy > :nth-child(4) { animation-delay: 200ms; }
 @keyframes hero-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hero-copy > * { animation: none; } }
+
+/* Página de gracias: sello de confirmación (círculo dorado que se dibuja + check) */
+@keyframes maxlo-draw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+@keyframes maxlo-pop { 0% { transform: scale(.85); opacity: 0; } 60% { transform: scale(1.04); opacity: 1; } 100% { transform: none; } }
+.seal { animation: maxlo-pop 520ms var(--ease-out) both; }
+.seal circle { --len: 151; stroke-dasharray: 151; animation: maxlo-draw 700ms var(--ease-out) 120ms both; }
+.seal path { --len: 40; stroke-dasharray: 40; animation: maxlo-draw 380ms var(--ease-out) 700ms both; }
+@media (prefers-reduced-motion: reduce) { .seal, .seal circle, .seal path { animation: none; } }
