@@ -142,7 +142,7 @@ type ProductRow = {
   product_translations: { locale: string; name: string; slug: string; short_description: string | null; description_md: string | null }[];
   product_variants: { id: string; sku: string; title: string; price_cents: number; compare_at_cents: number | null; is_default: boolean;
     is_active: boolean; position: number; options: Record<string, string> }[];
-  product_media: { storage_path: string; variants: Record<string, string>; alt: Record<string, string>; position: number; kind: string }[];
+  product_media: { storage_path: string; variants: Record<string, string>; alt: Record<string, string>; position: number; kind: string; variant_id: string | null }[];
   product_warranty_components: { position: number; label: Record<string, string>; warranty_policy_id: string | null }[];
   category: { id: string; default_warranty_policy_id: string | null; category_translations: { locale: string; name: string; slug: string }[] } | null;
   product_collections: { collections: { is_set: boolean; is_visible: boolean; collection_translations: { locale: string; slug: string }[] } | null }[];
@@ -153,7 +153,7 @@ const PRODUCT_SELECT = [
   "id,is_featured,is_new,is_on_sale,published_at,created_at,material,measurements,color,shipping_notes,warranty_policy_id,tags",
   "product_translations(locale,name,slug,short_description,description_md)",
   "product_variants(id,sku,title,price_cents,compare_at_cents,is_default,is_active,position,options)",
-  "product_media(storage_path,variants,alt,position,kind)",
+  "product_media(storage_path,variants,alt,position,kind,variant_id)",
   "product_warranty_components(position,label,warranty_policy_id)",
   "category:categories!products_primary_category_id_fkey(id,default_warranty_policy_id,category_translations(locale,name,slug))",
   "product_collections(collections(is_set,is_visible,collection_translations(locale,slug)))",
@@ -196,7 +196,7 @@ export async function sbProducts(): Promise<ProductDetail[]> {
     const media = [...r.product_media].filter((m) => m.kind === "image").sort((a, b) => a.position - b.position);
     const illustration = fallbackFor(ct.slug);
     const images: ImageRef[] = media.length
-      ? media.map((m) => ({ url: mediaUrl(m, "1600"), thumb: mediaUrl(m, "400"), illustration, alt: m.alt?.[l] || m.alt?.es || t.name }))
+      ? media.map((m) => ({ url: mediaUrl(m, "1600"), thumb: mediaUrl(m, "400"), illustration, alt: m.alt?.[l] || m.alt?.es || t.name, variantId: m.variant_id }))
       : [{ url: null, illustration, alt: t.name }];
     const cardImage: ImageRef = media[0] ? { url: mediaUrl(media[0], "800"), illustration, alt: media[0].alt?.[l] || media[0].alt?.es || t.name } : images[0]!;
 

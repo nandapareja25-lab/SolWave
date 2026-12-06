@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { useVariant } from "./VariantContext";
 import type { ImageRef } from "@/server/types";
@@ -15,8 +15,13 @@ const behavior = (): ScrollBehavior =>
  * Galería de la ficha: foto grande (completa, sin recortar: object-contain), miniaturas debajo,
  * flechas, deslizar con el dedo (scroll-snap nativo), indicador "2 / 5" y vista ampliada con zoom.
  */
-export function ProductGallery({ images, labels }: { images: ImageRef[]; labels: Labels }) {
+export function ProductGallery({ images: all, labels }: { images: ImageRef[]; labels: Labels }) {
   const { selected } = useVariant();
+  // Fotos de la variante elegida (p. ej. la talla) + las generales; si la variante no tiene fotos propias, se ven todas.
+  const images = useMemo(() => {
+    const own = all.filter((i) => !i.variantId || i.variantId === selected.id);
+    return own.length ? own : all;
+  }, [all, selected.id]);
   const rail = useRef<HTMLUListElement>(null);
   const thumbs = useRef<HTMLUListElement>(null);
   const [current, setCurrent] = useState(0);
@@ -37,6 +42,12 @@ export function ProductGallery({ images, labels }: { images: ImageRef[]; labels:
     const el = rail.current;
     if (el && el.clientWidth) setCurrent(Math.min(total - 1, Math.round(el.scrollLeft / el.clientWidth)));
   };
+
+  // Al cambiar de variante se vuelve a la primera foto.
+  useEffect(() => {
+    setCurrent(0);
+    if (rail.current) rail.current.scrollLeft = 0;
+  }, [selected.id]);
 
   // La miniatura activa siempre queda a la vista.
   useEffect(() => {

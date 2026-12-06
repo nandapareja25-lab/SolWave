@@ -9,6 +9,7 @@ export type ImageRef = {
   illustration: JewelKind;
   tint?: string;               // color del hilo en ilustraciones de pulsera de hilo
   alt: string;
+  variantId?: string | null;   // foto de una variante concreta (null = de todas)
 };
 
 export type StoreSettings = {

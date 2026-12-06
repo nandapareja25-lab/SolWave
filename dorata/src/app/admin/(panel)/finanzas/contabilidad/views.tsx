@@ -239,6 +239,48 @@ export async function AccountingViews({ sb, view, from, to, monthLabel }: { sb: 
     );
   }
 
+  if (view === "impuestos") {
+    const { data, error } = await sb.rpc("admin_sales_tax_report", { p_from: from, p_to: to });
+    type TaxRow = { order_number: number; sale_date: string; state: string; delivery_mode: string | null; taxable_cents: number; due_cents: number;
+      collected_cents: number; absorbed_cents: number; reversed_cents: number; status: string; refunded: boolean };
+    const r = (data ?? { rows: [], pending_total_cents: 0, pending_absorbed_cents: 0, pending_collected_cents: 0 }) as
+      { rows: TaxRow[]; pending_total_cents: number; pending_absorbed_cents: number; pending_collected_cents: number };
+    const month = r.rows.reduce((a, x) => ({ due: a.due + x.due_cents, col: a.col + x.collected_cents, abs: a.abs + x.absorbed_cents - x.reversed_cents }), { due: 0, col: 0, abs: 0 });
+    const mode = (m: string | null) => (m === "pickup" ? "Recogida" : m === "local" ? "Entrega local" : "Envío");
+    return (
+      <div className="grid gap-4">
+        {error && <p role="alert" className="text-[14px] text-danger">No pudimos cargar los impuestos. Recarga la página.</p>}
+        <section aria-labelledby="tx" className={card}>
+          <h2 id="tx" className={lbl}><Landmark aria-hidden="true" size={14} className="mr-1 inline" />Sales tax por pagar (todo lo pendiente)</h2>
+          <p className="mt-3 font-display text-[40px] leading-none tabular">{short(r.pending_total_cents)}</p>
+          <dl className="mt-4 divide-y divide-line text-[14px]">
+            <div className="flex justify-between gap-4 py-2"><dt className="text-ink-2">Cobrado a clientas por Stripe</dt><dd className="tabular">{money(r.pending_collected_cents)}</dd></div>
+            <div className="flex justify-between gap-4 py-2"><dt className="text-ink-2">Asumido por MAXLO (no cobrado)</dt><dd className="tabular">{money(r.pending_absorbed_cents)}</dd></div>
+          </dl>
+          <p className="mt-3 text-[13px] text-ink-2">Ventas con destino New Jersey (envío a NJ, recogida y entrega local) al 6,625 % sobre joyas − descuento + bolsas + envío. Lo asumido ya está en Contabilidad como gasto 6800 y deuda 2100. Al pagar al estado, regístralo en Asientos como «Pago de impuestos».</p>
+        </section>
+        <section aria-labelledby="txm" className={card}>
+          <h2 id="txm" className={lbl}>Pedidos de {monthLabel}</h2>
+          {r.rows.length === 0 ? <Empty>Sin ventas con impuesto de New Jersey en {monthLabel}.</Empty> : (
+            <>
+              <ul className="mt-2 divide-y divide-line">
+                {r.rows.map((x) => (
+                  <li key={x.order_number} className="flex items-start justify-between gap-3 py-3">
+                    <div className="min-w-0"><p className="text-[14px] font-semibold">Pedido #{x.order_number} · {x.state}</p>
+                      <p className="text-[12px] text-ink-3 tabular">{x.sale_date} · {mode(x.delivery_mode)} · base {short(x.taxable_cents)}{x.refunded ? " · con reembolso" : ""}</p></div>
+                    <div className="shrink-0 text-right text-[13px] tabular"><p className="text-[14px] font-semibold">{money(x.due_cents)}</p>
+                      <p className="text-ink-3">{x.absorbed_cents - x.reversed_cents > 0 ? `asumido ${short(x.absorbed_cents - x.reversed_cents)}` : "cobrado por Stripe"}</p></div>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 border-t border-line pt-3 text-[14px] font-semibold tabular">Total del mes: {money(month.due)} · cobrado {short(month.col)} · asumido {short(month.abs)}</p>
+            </>
+          )}
+        </section>
+      </div>
+    );
+  }
+
   // view === "pagos"
   const [pu, ex] = await Promise.all([
     sb.from("purchases").select("id,reference,purchased_at,paid_from,suppliers(name)").eq("status", "confirmed").gte("purchased_at", from).lt("purchased_at", to).order("purchased_at"),

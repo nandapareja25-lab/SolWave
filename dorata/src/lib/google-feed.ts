@@ -80,11 +80,14 @@ export function buildGoogleFeed(products: ProductDetail[], opts: { site: string;
         continue;
       }
       const onSale = v.compareAtCents != null && v.compareAtCents > v.priceCents;
+      // Fotos de la variante (p. ej. la talla) + las generales, igual que la ficha.
+      const own = p.images.filter((i) => !i.variantId || i.variantId === v.id).map((i) => i.url).filter(isHttps);
+      const vImgs = own.length ? own : imgs;
       items.push({
         id: v.id, groupId: multi ? p.id : null,
         title: cut(multi && v.title ? `${p.name} · ${v.title}` : p.name, 150),
         description, link,
-        imageLink: imgs[0]!, additionalImages: imgs.slice(1, 11),
+        imageLink: vImgs[0]!, additionalImages: vImgs.slice(1, 11),
         // Igual que la página: si hay precio anterior mayor, ese es el precio y el actual es la oferta (lo que cobra el checkout).
         price: usd(onSale ? v.compareAtCents! : v.priceCents), salePrice: onSale ? usd(v.priceCents) : null,
         availability: v.available ? "in_stock" : "out_of_stock",

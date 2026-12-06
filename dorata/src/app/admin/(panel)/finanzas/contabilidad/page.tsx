@@ -10,7 +10,7 @@ import { formatUSDTagged } from "@/lib/money";
 
 export const metadata = { title: "Contabilidad" };
 
-const VIEWS = [["estados", "Estados"], ["diario", "Diario"], ["asientos", "Asientos"], ["banco", "Conciliación"], ["regalos", "Regalos"], ["pagos", "Con qué pagué"], ["caja", "Libro de caja"]] as const;
+const VIEWS = [["estados", "Estados"], ["diario", "Diario"], ["asientos", "Asientos"], ["banco", "Conciliación"], ["impuestos", "Impuestos"], ["regalos", "Regalos"], ["pagos", "Con qué pagué"], ["caja", "Libro de caja"]] as const;
 type View = (typeof VIEWS)[number][0];
 
 export default async function AccountingPage({ searchParams }: { searchParams: Promise<{ mes?: string; vista?: string }> }) {
