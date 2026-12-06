@@ -65,6 +65,11 @@ function toCard(p: ProductDetail): ProductCard {
   };
 }
 
+/** Productos publicados con todo su detalle (feeds). Sin degradar: si la base falla, quien llama decide (un feed vacío borraría el catálogo en Google). */
+export async function listProductDetails(): Promise<ProductDetail[]> {
+  return loadProducts();
+}
+
 export async function listProducts(q: ProductQuery = {}): Promise<ProductCard[]> {
   let list = [...(await loadProducts())];
   if (q.categorySlug) {

@@ -1,5 +1,10 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
 Última actualización: 2026-12-06 | Fase actual: rediseño + catálogo real PUBLICADOS en maxlojewelry.com (modo Catálogo, sin cobros) · siguiente: claves de servidor en Cloudflare → abrir venta
+▶ 6-dic (sesión 15) Feed Google Merchant + informe pulseras (sin desplegar):
+  Feed /feeds/google-products.xml (src/lib/google-feed.ts puro + ruta; 503 si el XML no valida, nunca vacío). Probado con datos
+  PROD: 26 productos, xmllint OK, categorías 196/194/191, sin GTIN (identifier_exists=no). Panel: Configuración › Google Shopping
+  (conteos, enlace, errores, sugerencias). Registrar en Merchant Center SOLO tras activar ventas; envío/impuestos en la cuenta MC.
+  Informe: docs/informes/rentabilidad-pulseras-2026-12-06.md (solo Corona completa; faltan mano de obra, certificado, hilos).
 ▶ 6-dic (sesión 14) P1+P2 en TEST, nada aplicado a PROD:
   P1 devoluciones: Mi pedido → solicitud; panel → inspección, reembolso exigido en BD (migr. 56), correos + vista previa
   (Configuración › Correos, 17 correos ES/EN). Revisor ronda 5: 31/14 · 31/13 · 30/14 (sin bloqueos; falta identidad/movimiento
