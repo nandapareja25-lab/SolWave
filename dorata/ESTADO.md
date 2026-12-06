@@ -1,5 +1,9 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
 Última actualización: 2026-12-06 | Fase actual: 🟢 TIENDA EN MODO VENTA (store_mode=live desde 6-dic 22:14 ET) · siguiente: fotos de pulseras/candongas para publicarlas, Merchant Center
+▶ 6-dic (sesión 17d) FOTOS DE CADENAS completas en los 15 sets: 6410 = cadena rolo (IMG_4608/4609 del 1.er zip, confirmada por la
+  dueña) en 6410-6323; 3x1 6411 = IMG_4864/4865/4866 (Archivo_3.zip) en 6411-7248 y 6411-7358, intercaladas dije→cadena.
+  Misma técnica: política anon temporal de rutas exactas (21 archivos), borrada al terminar (0 políticas tmp_). Foto principal
+  (posición 0) sin cambio → imagen de Stripe/feed igual. Precios, combinaciones e inventario sin tocar. Verificado en vivo a 375px.
 ▶ 6-dic (sesión 17c) Candonga pequeña 7272 → $42.00 (mediana 7273 sigue $49.99; historial con nota; fotos e inventario sin tocar).
   Catálogo Stripe: las 7 fichas publicadas hoy no estaban sincronizadas (el autosync solo corre al guardar en el panel) → sincronizadas
   con la misma lógica de stripe-catalog (script local, clave por proxy) + admin_stripe_record. Verificado: tienda $42.00/$49.99 al
