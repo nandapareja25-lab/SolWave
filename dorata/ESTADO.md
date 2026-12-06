@@ -1,5 +1,17 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
-Última actualización: 2026-12-06 | Fase actual: rediseño + catálogo real PUBLICADOS en maxlojewelry.com (modo Catálogo, sin cobros) · siguiente: claves de servidor en Cloudflare → abrir venta
+Última actualización: 2026-12-06 | Fase actual: 🟢 TIENDA EN MODO VENTA (store_mode=live desde 6-dic 22:14 ET) · siguiente: fotos de pulseras/candongas para publicarlas, Merchant Center
+▶ 6-dic (sesión 17) LANZAMIENTO — autorizado por la dueña:
+  PROD migr. 50–59 aplicadas · build Cloudflare 8a0cc813 = commit fe06939 (HEAD) · store_mode=live (readiness 8/8 OK).
+  Migr. 59 impuesto NJ: sales_tax_accruals + trigger al pagar (6,625 % sobre joyas−desc+bolsas+envío; NJ si envío a NJ, recogida o
+  local). Lo que Stripe no cobra (registro NJ en Stripe sigue 29-dic, NO tocado) se registra 6800/2100 y sale en Contabilidad › Impuestos.
+  Pulseras: recetas reales + 6 fabricaciones (1 c/u) + Corona conciliada (+8×7494, +8×6628 devueltos, −8×6626) + precios con historial.
+  Hilo verde creado (US$0.20 provisional, +1 ajuste por el usado). Negra/Roja = 1 ficha 2 variantes (ART-NEO-6791-5 / -R). Trébol dorado
+  nuevo ART-7342. SKUs viejos conservados (ART-7472 ahora usa herraje 7473; ART-6370-7 = azul). Todas en BORRADOR hasta tener fotos.
+  Candongas: 1 ficha 511a6008 con Pequeña 1.1 (7272) / Mediana 1.4 (7273), $49.99, inventario propio; ficha 7273 ARCHIVADA (no borrada).
+  ⚠ Supuesto: 7272=1,1 cm y 7273=1,4 cm (la factura no lo dice). Fotos por variante: ficha y feed filtran por variant_id.
+  BIENVENIDA10 activo (primera compra, 1 por correo). Leaked-password: requiere plan Pro de Supabase → NO activado (cuesta dinero).
+  Verificado en PROD sin cobros: 2 sesiones Stripe live creadas y expiradas (recogida $29.99; envío $9.50 + −10 % = $3.00), reserva
+  liberada por webhook, 0 pedidos. Páginas ES/EN, FAQ, envíos, feed (26, sin esmeralda/cartier) 200.
 ▶ 6-dic (sesión 16) COSTOS + AUDITORÍA DE LANZAMIENTO (solo lectura, nada publicado ni activado):
   PROD: valor hora $20 (2000¢), 10 min en las 7 recetas ART (=$3.33); impresos certificado+tarjeta $0.10 POR PEDIDO (warranty_card),
   tarjeta de agradecimiento $0 aparte; migr. 58 corregida: empaque estándar = solo cajita por joya. Informe pulseras v3:
