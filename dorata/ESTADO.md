@@ -1,5 +1,15 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
 Última actualización: 2026-12-06 | Fase actual: rediseño + catálogo real PUBLICADOS en maxlojewelry.com (modo Catálogo, sin cobros) · siguiente: claves de servidor en Cloudflare → abrir venta
+▶ 6-dic (sesión 16) COSTOS + AUDITORÍA DE LANZAMIENTO (solo lectura, nada publicado ni activado):
+  PROD: valor hora $20 (2000¢), 10 min en las 7 recetas ART (=$3.33); impresos certificado+tarjeta $0.10 POR PEDIDO (warranty_card),
+  tarjeta de agradecimiento $0 aparte; migr. 58 corregida: empaque estándar = solo cajita por joya. Informe pulseras v3:
+  docs/informes/rentabilidad-pulseras-v3-2026-12-06.md (precios SIN aplicar; faltan balines SB/Trébol/Guadalupe, neopreno Neo-5, hilo/rollo).
+  Auditoría: docs/informes/auditoria-lanzamiento-2026-12-06.md. 🔴 bloqueantes en orden: (1) OK para publicar migr. 50–58 + HEAD
+  (nombres Cartier/piedras, legales EN, gracias, devoluciones) · (2) activar ≥1 método de envío (los 5 inactivos; único check
+  readiness que falla) · (3) compra e2e de prueba (0 pedidos/pagos en PROD; falta clave Stripe sandbox) · (4) NJ sales tax: Stripe
+  Tax registro NJ programado desde 29-dic-2026 → confirmar Certificado de Autoridad o abrir ≥29-dic · (5) OK final → store_mode live.
+  🟡: BNPL (Klarna/Affirm/Zip) activos en Stripe, webhook sin charge.refunded/disputes, BIENVENIDA10 inactivo, leaked-password off,
+  FAQ/Cuidado en borrador, EasyPost sin clave, promos apagadas, Merchant Center tras abrir.
 ▶ 6-dic (sesión 15b) FEED PUBLICADO en producción: build Cloudflare 804f8658 = commit e684142 (versión en vivo a6f1d99 + SOLO el
   feed y Configuración › Google Shopping; unido a la rama con merge -s ours). Verificado: 200 XML válido, 26 productos, precios =
   página. ⚠ La rama HEAD trae P1/P2 (requieren migr. 50–58 en PROD): NO desplegar HEAD sin aplicarlas antes. wrangler deploy
