@@ -548,6 +548,9 @@
     "needKind": "Elige si quieres un cambio o una devolución.",
     "needCause": "Elige el motivo.",
     "needDescribe": "Cuéntanos qué pasó (mínimo 10 letras).",
-    "needSet": "Confirma que devolverás el set completo."
+    "needSet": "Confirma que devolverás el set completo.",
+    "help": "¿Dudas con tu solicitud? <a>Escríbenos</a>",
+    "describePhDefect": "Por ejemplo: una de las esferas llegó suelta.",
+    "describePhError": "Por ejemplo: recibí otro tamaño."
   }
 }

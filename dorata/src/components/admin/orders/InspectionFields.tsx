@@ -16,7 +16,8 @@ export function InspectionFields({ maxloPays }: { maxloPays: boolean }) {
       </fieldset>
       {result === "rejected" && (
         <label className={labelCls}>Qué encontraste (la clienta lo recibe en el correo)
-          <input name="notes" maxLength={1000} required minLength={5} className={inputCls} />
+          <input name="notes" maxLength={1000} required minLength={5} aria-describedby="insp-notes-help" className={inputCls} />
+          <span id="insp-notes-help" className="text-[13px] font-normal text-ink-3">Mínimo 5 letras. Ejemplo: «Tiene señales de uso».</span>
         </label>
       )}
       {maxloPays && (

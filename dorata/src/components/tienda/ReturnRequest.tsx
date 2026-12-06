@@ -1,22 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { AlertCircle, Loader2, Lock, RotateCcw } from "lucide-react";
+import { AlertCircle, CheckCircle2, Info, Loader2, Lock, RotateCcw } from "lucide-react";
 import { formatDay, type LookupItem, type LookupReturn } from "@/lib/customer-service";
 import { submitReturn, submitReturnTracking } from "@/app/[locale]/(tienda)/mi-pedido/actions";
 
 const input = "h-12 w-full rounded-[16px] border border-line bg-surface px-4 text-[16px] text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-ink";
-const label = "mb-2 block text-[15px] font-semibold text-ink";
+const label = "mb-2 block text-[16px] font-semibold text-ink";
 const note = "mt-2 text-[13px] text-ink-3";
 const radio = (active: boolean, disabled = false) =>
-  `flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-[14px] transition-colors duration-150 ${disabled ? "cursor-not-allowed border-dashed border-line bg-surface text-ink-3" : active ? "press border-pink bg-pink-soft font-semibold text-ink" : "press border-line bg-surface text-ink-2 hover:border-ink-3"}`;
+  `flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-[14px] transition-colors duration-150 ${disabled ? "cursor-not-allowed border-dashed border-ink-3/60 bg-surface text-ink-3" : active ? "press border-pink bg-pink-soft font-semibold text-ink" : "press border-line bg-surface text-ink-2 hover:border-ink-3"}`;
 
 type Key = { number: string; email: string };
 
 /** Formulario de cambio/devolución de una pieza (política: 14 días desde la entrega). */
-export function ReturnForm({ item, keyData, windowEnds, onCancel, onDone }: {
-  item: LookupItem; keyData: Key; windowEnds: string | null; onCancel: () => void; onDone: (r: LookupReturn) => void;
+export function ReturnForm({ item, keyData, windowEnds, contactHref, onCancel, onDone }: {
+  item: LookupItem; keyData: Key; contactHref?: string | null; windowEnds: string | null; onCancel: () => void; onDone: (r: LookupReturn) => void;
 }) {
   const t = useTranslations("returns");
   const [kind, setKind] = useState("");
@@ -26,6 +26,13 @@ export function ReturnForm({ item, keyData, windowEnds, onCancel, onDone }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const noChange = !!item.no_change_of_mind;
+  // mientras el formulario está abierto, el botón flotante de WhatsApp se oculta para no tapar «Enviar solicitud»
+  useEffect(() => {
+    // contador: si hay más de un formulario abierto, el botón vuelve solo cuando se cierra el último
+    const b = document.body.dataset;
+    b.fabHide = String(Number(b.fabHide ?? 0) + 1);
+    return () => { const n = Number(b.fabHide ?? 1) - 1; if (n > 0) b.fabHide = String(n); else delete b.fabHide; };
+  }, []);
   const missing = !kind ? t("needKind") : !cause ? t("needCause") : description.trim().length < 10 ? t("needDescribe") : item.is_set && !setComplete ? t("needSet") : null;
 
   async function send(e: React.FormEvent) {
@@ -43,7 +50,7 @@ export function ReturnForm({ item, keyData, windowEnds, onCancel, onDone }: {
   return (
     <form onSubmit={send} className="rise mt-4 scroll-mt-24 border-t border-line pt-4" aria-label={t("formLabel", { name: item.name })}>
       {windowEnds && <p className="mb-4 text-[14px] text-ink-2">{t("window", { date: windowEnds })}</p>}
-      <fieldset>
+      <fieldset className="rise rise-1">
         <legend className={label}>{t("kindQ")}</legend>
         <div className="flex flex-wrap gap-2">
           {[["exchange", t("exchange")], ["return", t("return")]].map(([v, l]) => (
@@ -51,26 +58,26 @@ export function ReturnForm({ item, keyData, windowEnds, onCancel, onDone }: {
           ))}
         </div>
       </fieldset>
-      <fieldset className="mt-4">
+      <fieldset className="rise rise-2 mt-4">
         <legend className={label}>{t("causeQ")}</legend>
         <div className="flex flex-wrap gap-2">
           {causes.map(([v, l]) => {
             const off = noChange && v === "change_of_mind";
             return (
-              <label key={v} className={radio(cause === v, off)}>
+              <label key={v} className={radio(cause === v, off)} aria-describedby={off ? `re-${item.id}` : undefined}>
                 <input type="radio" name="cause" value={v} checked={cause === v} disabled={off} onChange={() => setCause(v)} className="sr-only" />
                 {off && <Lock aria-hidden="true" size={14} />}{l}
               </label>
             );
           })}
         </div>
-        {noChange && <p className={note}>{t("earrings")}</p>}
+        {noChange && <p id={`re-${item.id}`} className="mt-2 flex items-start gap-1.5 text-[13px] text-ink-2"><Lock aria-hidden="true" size={14} className="mt-0.5 shrink-0 text-ink-3" />{t("earrings")}</p>}
         {cause === "change_of_mind" && <p className={note}>{t("mindNote")}</p>}
-        {(cause === "defective" || cause === "store_error") && <p className={note}>{t("ourNote")}</p>}
+        {(cause === "defective" || cause === "store_error") && <p className="mt-3 flex items-start gap-2 rounded-[8px] bg-pink-soft/60 px-3 py-2 text-[13px] text-ink"><CheckCircle2 aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-success" />{t("ourNote")}</p>}
       </fieldset>
-      <label htmlFor={`rd-${item.id}`} className={`${label} mt-4`}>{t("describe")}</label>
+      <label htmlFor={`rd-${item.id}`} className={`${label} rise rise-3 mt-4`}>{t("describe")}</label>
       <textarea id={`rd-${item.id}`} value={description} onChange={(e) => setDescription(e.target.value)} rows={3} maxLength={1000} required minLength={10}
-        placeholder={t("describePh")} className={`${input} h-auto py-3`} />
+        placeholder={cause === "change_of_mind" ? t("describePh") : cause === "store_error" ? t("describePhError") : t("describePhDefect")} className={`${input} h-auto bg-pink-soft/60 py-3`} />
       {item.is_set && (
         <label className="mt-4 flex min-h-11 items-start gap-3 text-[14px]">
           <input type="checkbox" checked={setComplete} onChange={(e) => setSetComplete(e.target.checked)} className="mt-1 size-5 accent-[var(--ink)]" />
@@ -78,11 +85,14 @@ export function ReturnForm({ item, keyData, windowEnds, onCancel, onDone }: {
         </label>
       )}
       <p className={`${note} mt-4`}>{t("conditions")}</p>
+      {contactHref && <p className="mt-3 text-[13px] text-ink-2">{t.rich("help", { a: (c) => <a href={contactHref} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink underline underline-offset-2">{c}</a> })}</p>}
       {error && <p role="alert" className="mt-4 flex items-start gap-2 text-[14px] text-danger"><AlertCircle aria-hidden="true" size={18} className="mt-0.5 shrink-0" /> {error}</p>}
-      {missing && !error && <p className="mt-4 text-[13px] text-ink-2">{missing}</p>}
-      <div className="mt-4 grid grid-cols-[auto_1fr] gap-2">
+      <p id={`rm-${item.id}`} aria-live="polite" className={`flex items-center justify-start gap-1.5 text-[13px] text-ink-2 ${missing && !error ? "mt-4" : "sr-only"}`}>
+        {missing && !error && <><Info aria-hidden="true" size={14} className="shrink-0" />{missing}</>}
+      </p>
+      <div className="mt-3 grid grid-cols-[auto_1fr] gap-2">
         <button type="button" onClick={onCancel} disabled={busy} className="press btn-secondary h-11 rounded-[8px] px-5 text-[14px]">{t("cancel")}</button>
-        <button type="submit" disabled={busy || !!missing} className="press flex h-11 items-center justify-center gap-2 rounded-[8px] btn-primary text-[14px] font-semibold disabled:opacity-70">
+        <button type="submit" disabled={busy || !!missing} aria-describedby={`rm-${item.id}`} className="press flex h-11 items-center justify-center gap-2 rounded-[8px] btn-primary text-[14px] font-semibold disabled:opacity-70">
           {busy && <Loader2 aria-hidden="true" size={18} className="animate-spin motion-reduce:animate-none" />}
           {busy ? t("sending") : t("send")}
         </button>

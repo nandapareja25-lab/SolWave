@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, ArrowLeft, Award, CheckCircle2, ExternalLink, Gift, RotateCcw, ShieldCheck, ChevronDown } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Award, CheckCircle2, XCircle, Clock, ExternalLink, Gift, RotateCcw, ShieldCheck, ChevronDown } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
 import { Card, PageHeader, areaCls, helpCls, inputCls, labelCls } from "@/components/admin/ui";
 import { ActionForm } from "@/components/admin/forms";
@@ -66,6 +66,9 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const hidden = <input type="hidden" name="order_id" value={order.id} />;
   const paid = order.payment_status === "paid" || order.payment_status === "partially_refunded";
   const returns = (rets ?? []) as Ret[];
+  /** Devolución aceptada en inspección que aún espera su reembolso: no se puede cerrar sin pagar. */
+  const owesRefund = (r: Ret) => r.kind === "return" && r.inspection_result === "accepted" && !["refunded", "closed", "rejected"].includes(r.status);
+  const anyOwed = returns.some(owesRefund) && (refunds ?? []).length === 0;
   const itemName = (iid: string | null) => { const l = lines.find((x) => x.id === iid); return l ? `${l.product_name}${l.variant_title ? ` · ${l.variant_title}` : ""}` : "Todo el pedido"; };
 
   return (
@@ -227,13 +230,13 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
                     {admin && <label className={labelCls}>Lo que pagaste por la guía<input name="label_cost" inputMode="decimal" placeholder="0.00" className={`${inputCls} tabular`} /><span className={helpCls}>Entra en Finanzas como costo de envío.</span></label>}
                   </ActionForm>
                 ))}
-                {can.deliver && <ActionForm action={setStatus} submitLabel="Marcar como entregado" primary={!can.ship}>{hidden}<input type="hidden" name="to" value="delivered" /></ActionForm>}
+                {can.deliver && <ActionForm action={setStatus} submitLabel="Marcar como entregado" primary={!can.ship && !returns.some((r) => ["requested", "approved", "received"].includes(r.status))}>{hidden}<input type="hidden" name="to" value="delivered" /></ActionForm>}
               </div>
             </Card>
           )}
 
           {admin && (can.cancel || can.refund) && (
-            <Card title={can.cancel ? "Cancelar" : "Reembolsar"} collapsible summary={can.cancel ? "Si la clienta no pagó" : `Hasta ${formatUSD(can.refundableCents)}`}>
+            <Card id={can.cancel ? undefined : "reembolsar"} defaultOpen={!can.cancel && anyOwed} title={can.cancel ? "Cancelar" : "Reembolsar"} collapsible summary={can.cancel ? "Si la clienta no pagó" : `Hasta ${formatUSD(can.refundableCents)}`}>
               {can.cancel ? (
                 <ActionForm action={cancelOrder} submitLabel="Cancelar pedido">
                   {hidden}
@@ -287,14 +290,16 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
                 {returns.map((r) => {
                   const awaitingInspection = r.status === "received" && !r.inspection_result;
                   const next = returnNextSteps(r).filter((s) => ((s !== "refunded" && s !== "exchanged") || r.inspection_result === "accepted") && (s !== "refunded" || (refunds ?? []).length > 0));
-                  const refundPending = r.kind === "return" && r.inspection_result === "accepted" && (refunds ?? []).length === 0;
+                  const refundPending = owesRefund(r) && (refunds ?? []).length === 0;
                   return (
-                    <div key={r.id} className="rounded-[16px] border border-line bg-surface p-4">
+                    <div key={r.id} className="relative overflow-hidden rounded-[8px] border border-line bg-surface p-4">
+                      {(next.length > 0 || awaitingInspection) && <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-pink" />}
                       <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold"><RotateCcw aria-hidden="true" size={16} className="text-gold-deep" /> {RETURN_KIND_LABEL[r.kind]} #{r.request_number} · {RETURN_STATUS_LABEL[r.status]}
-                        {r.source === "web" && <span className="rounded-full bg-pink-soft px-2 py-0.5 text-[12px] font-semibold text-ink">Desde Mi pedido</span>}</p>
+                        {r.source === "web" && <span className="rounded-full border border-line bg-panel px-2 py-0.5 text-[12px] font-semibold text-ink-2">Desde Mi pedido</span>}
+                        {r.inspection_result && <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold ${r.inspection_result === "accepted" ? "bg-success/10 text-success" : "bg-danger/10 text-danger"}`}>{r.inspection_result === "accepted" ? <CheckCircle2 aria-hidden="true" size={13} /> : <XCircle aria-hidden="true" size={13} />}{r.inspection_result === "accepted" ? "Inspección aprobada" : "Inspección no aprobada"}</span>}</p>
                       <p className="mt-1 text-[13px] text-ink-2">{itemName(r.order_item_id)} · {RETURN_CAUSE_LABEL[r.cause]} · {fmtDay(r.created_at)}</p>
                       <p className="mt-1 text-[14px]">{r.reason}</p>
-                      <ul className="mt-2 grid gap-1 text-[13px]">
+                      <ul className="mt-3 grid divide-y divide-line rounded-[8px] border border-line bg-panel px-3 text-[13px] [&>li]:py-1.5">
                         <li className={r.within_window === false ? "text-danger" : "text-ink-2"}>{r.within_window === null ? "Sin fecha de entrega registrada: revisa a mano los 14 días." : r.within_window ? "Dentro de los 14 días." : "Fuera de los 14 días."}</li>
                         {r.excluded_item && r.cause === "change_of_mind" && <li className="text-danger">Aretes/topitos: no aplica por cambio de opinión (solo por defecto o error).</li>}
                         <li className="text-ink-2">Envío de devolución: {r.customer_pays_return ? "lo paga la clienta" : "lo paga MAXLO"}.</li>
@@ -303,12 +308,19 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
                         {r.status === "approved" && r.customer_pays_return && <li className={r.return_tracking ? "" : "text-ink-2"}>Seguimiento: {r.return_tracking ? <b className="tabular">{r.return_tracking}</b> : "todavía no lo envía"}.</li>}
                         {r.status === "approved" && !r.customer_pays_return && <li className="text-ink-2">Defecto o error nuestro: organiza y paga tú el envío de vuelta.</li>}
                         {r.status === "approved" && r.customer_pays_return && !hasReturnAddress && <li className="text-danger">Falta la dirección de devoluciones en Configuración: el correo le dice a la clienta que se la enviarás tú.</li>}
-                        {r.inspect_by && !r.inspection_result && <li className="font-semibold">Inspeccionar a más tardar el {fmtDay(r.inspect_by)}.</li>}
-                        {r.inspection_result && <li className={r.inspection_result === "accepted" ? "text-success" : "text-danger"}>Inspección: {r.inspection_result === "accepted" ? "aprobada" : "no aprobada"}{r.inspection_notes ? ` · ${r.inspection_notes}` : ""}.</li>}
+                        {r.inspection_notes && <li>Inspección: {r.inspection_notes}</li>}
                         {r.return_shipping_cents ? <li className="text-ink-2">Costo del envío de vuelta: {formatUSD(r.return_shipping_cents)}.</li> : null}
-                        {r.refund_due_on && <li className="font-semibold">Reembolsar a más tardar el {fmtDay(r.refund_due_on)}.</li>}
                         {r.decision_notes && <li>Nota: {r.decision_notes}</li>}
                       </ul>
+                      {((awaitingInspection && r.inspect_by) || (refundPending && r.refund_due_on)) && (
+                        <p className="mt-3 flex items-center gap-2 rounded-[8px] bg-pink-soft px-3 py-2 text-[14px] font-semibold">
+                          <Clock aria-hidden="true" size={16} className="shrink-0 text-gold-deep" />
+                          {awaitingInspection ? `Inspeccionar a más tardar el ${fmtDay(r.inspect_by)}` : `Reembolsar a más tardar el ${fmtDay(r.refund_due_on)}`}
+                        </p>
+                      )}
+                      {refundPending && (
+                        <p className="mt-3 text-[14px]">El siguiente paso es el reembolso: <a href="#reembolsar" className="font-semibold underline underline-offset-4">ir a «Reembolsar»</a>. Después vuelve aquí para marcarla como reembolsada.</p>
+                      )}
                       {awaitingInspection && (
                         <div className="mt-3 border-t border-line pt-3">
                           <ActionForm action={inspectReturn} submitLabel="Guardar inspección" primary>
@@ -317,7 +329,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
                           </ActionForm>
                         </div>
                       )}
-                      {next.length > 0 && !awaitingInspection && (
+                      {next.length > 0 && !awaitingInspection && !refundPending && (
                         <div className="mt-3 border-t border-line pt-3">
                           <ActionForm action={updateReturn} submitLabel="Actualizar">
                             {hidden}<input type="hidden" name="return_id" value={r.id} />
@@ -329,8 +341,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
                                 <select name="refund_id" className={inputCls}><option value="">Elegir el reembolso…</option>{(refunds ?? []).map((f) => <option key={f.id} value={f.id}>{formatUSD(f.amount_cents)} · {fmtDay(f.created_at)}</option>)}</select>
                               </label>
                             )}
-                            {refundPending && <p className={helpCls}>Para marcarla como reembolsada, primero haz el reembolso en «Reembolsar» (arriba). Luego vuelve aquí y elígelo.</p>}
-                            <label className={labelCls}>Nota (obligatoria si se rechaza)<input name="notes" maxLength={1000} className={inputCls} /></label>
+                            <label className={labelCls}>{next.includes("rejected") ? "Nota (obligatoria si se rechaza)" : "Nota (opcional)"}<input name="notes" maxLength={1000} className={inputCls} /></label>
                           </ActionForm>
                         </div>
                       )}

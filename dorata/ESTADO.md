@@ -1,5 +1,10 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
 Última actualización: 2026-12-06 | Fase actual: rediseño + catálogo real PUBLICADOS en maxlojewelry.com (modo Catálogo, sin cobros) · siguiente: claves de servidor en Cloudflare → abrir venta
+▶ CHECKPOINT 6-dic (post-compactación): P1 devoluciones funcional en TEST (Mi pedido, inspección admin, reembolso exigido en BD
+  migr. 56 solo TEST, correos + vista previa en Configuración › Correos, dirección de devolución, recordatorio de recogida). Revisor
+  ronda 3: 30/13 · 29/10 · 30/13 → ronda 4 en curso. Decisiones: Card 16px en todo el panel, selección rosa, botón de correo rosa
+  (FICHA l.20), redirecciones de producto por slug_redirects '/p/'. Siguiente: revisor ronda 4 → build+commit → P2 (migr. 57
+  renombres sin Cartier/piedras, NO a PROD; oro laminado solo con datos del proveedor; empaques por producto; cookies maxlo_*).
 ## ▶ PENDIENTES REALES (verificado 5-dic, sesión 8) — lista única, reemplaza a las anteriores
 HECHO y verificado: catálogo y fotos auditadas · galería · banner · filtros · botones de acción compactos (principal rosado,
 secundario contorno, 8px) · bolsa de regalo $2.99 en cada ficha (en catálogo se informa; con venta activa es casilla que la suma

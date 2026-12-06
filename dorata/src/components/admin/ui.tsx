@@ -20,7 +20,7 @@ export function Card({ title, children, className = "", step = 0, aside, collaps
   heading?: "label" | "title";
 }) {
   const headCls = heading === "title" ? "text-[20px] font-semibold leading-tight text-ink" : "text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2";
-  const cls = `rise rounded-[4px] border border-line bg-surface shadow-[0_1px_2px_rgb(89_74_54/.06),0_6px_16px_-10px_rgb(89_74_54/.14)] ${className}`;
+  const cls = `rise rounded-[16px] border border-line bg-surface shadow-[0_1px_2px_rgb(89_74_54/.06),0_6px_16px_-10px_rgb(89_74_54/.14)] ${className}`;
   const style = step ? { animationDelay: `${Math.min(step, 6) * 60}ms` } : undefined;
   if (collapsible) {
     return (

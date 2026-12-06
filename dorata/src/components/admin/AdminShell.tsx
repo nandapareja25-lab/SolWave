@@ -24,7 +24,7 @@ export function AdminShell({ nav, email, role, signOutAction, children }: {
         const Icon = ICONS[n.icon as keyof typeof ICONS];
         return (
           <Link key={n.href} href={n.href} onClick={() => setOpen(false)} aria-current={active(n.href) ? "page" : undefined}
-            className={`flex min-h-11 items-center gap-3 rounded-[4px] px-3 text-[14px] transition-colors ${active(n.href) ? "bg-gold/15 font-semibold text-on-dark" : "text-on-dark-2 hover:bg-velvet-2 hover:text-on-dark"}`}>
+            className={`flex min-h-11 items-center gap-3 rounded-[8px] border px-3 text-[14px] transition-colors ${active(n.href) ? "border-pink bg-pink-soft font-semibold text-on-dark" : "border-transparent text-on-dark-2 hover:bg-velvet-2 hover:text-on-dark"}`}>
             <Icon aria-hidden="true" size={18} strokeWidth={1.75} className={active(n.href) ? "text-gold-deep" : ""} />
             <span className="flex-1">{n.label}</span>
             {n.phase && <span title={`Llega en la fase ${n.phase}`} className="rounded-[4px] border border-velvet-line px-2 text-[12px] text-on-dark-2">Pronto</span>}
@@ -50,7 +50,7 @@ export function AdminShell({ nav, email, role, signOutAction, children }: {
   );
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[260px_1fr]">
+    <div className="min-h-dvh bg-panel lg:grid lg:grid-cols-[260px_1fr]">
       <div className="velvet hidden border-r border-velvet-line lg:block">
         <aside className="sticky top-0 flex h-dvh flex-col overflow-y-auto p-4">
           <div className="mb-6 flex justify-center"><Logo tone="dark" size="md" /></div>

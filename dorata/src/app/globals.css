@@ -18,6 +18,7 @@
   --ivory: var(--brand-white);
   --surface: var(--brand-white);
   --cream: var(--brand-pink-soft);      /* superficie suave (antes crema) */
+  --panel: #FFF6F9;                      /* fondo base del panel: las tarjetas blancas se elevan sobre él */
   --line: #F2D6E2;                       /* líneas finas con tinte rosa */
   --velvet: var(--brand-pink-soft);
   --velvet-2: #FBD6E5;
@@ -65,6 +66,7 @@
   --color-ivory: var(--ivory);
   --color-surface: var(--surface);
   --color-cream: var(--cream);
+  --color-panel: var(--panel);
   --color-line: var(--line);
   --color-velvet: var(--velvet);
   --color-velvet-2: var(--velvet-2);
@@ -289,3 +291,6 @@ dialog.sheet-right[open] { transform: none; }
 .seal circle { --len: 151; stroke-dasharray: 151; animation: maxlo-draw 700ms var(--ease-out) 120ms both; }
 .seal path { --len: 40; stroke-dasharray: 40; animation: maxlo-draw 380ms var(--ease-out) 700ms both; }
 @media (prefers-reduced-motion: reduce) { .seal, .seal circle, .seal path { animation: none; } }
+
+/* El botón flotante de WhatsApp no tapa los botones de un formulario abierto (p. ej. cambio/devolución en Mi pedido). */
+body[data-fab-hide] .wa-fab { display: none; }

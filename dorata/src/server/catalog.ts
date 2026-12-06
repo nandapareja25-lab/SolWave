@@ -3,7 +3,7 @@ import { cache } from "react";
 import { announcementSchema, type Announcement } from "@/lib/announcement";
 import { matchesSearch } from "@/lib/search";
 import { callPublicRpc, supabasePublicConfig } from "@/server/supabase/rpc";
-import { sbAddons, sbBanners, sbBestSellerIds, sbCategories, sbLegalPage, sbLegalPages, sbProducts, sbSettings, sbWarranties, sbCollections } from "@/server/supabase/store-repo";
+import { sbAddons, sbBanners, sbBestSellerIds, sbCategories, sbLegalPage, sbLegalPages, sbProducts, sbSettings, sbWarranties, sbCollections, sbProductRedirect } from "@/server/supabase/store-repo";
 import { DEMO_CATEGORIES, DEMO_LEGAL, DEMO_PRODUCTS, DEMO_SETTINGS, DEMO_WARRANTIES, demoAnnouncement } from "@/server/demo/catalog";
 import type { HomeBanner, StoreAddon, Category, LegalPage, LegalPageSummary, ProductCard, ProductDetail, ProductQuery, StoreSettings, WarrantyPolicy } from "@/server/types";
 
@@ -111,6 +111,11 @@ export async function getProduct(categorySlug: string, productSlug: string): Pro
   const p = (await loadProducts()).find((x) => x.slug === productSlug);
   void categorySlug; // la página compara y redirige a la URL canónica si no coincide
   return p ?? null;
+}
+
+/** Slug nuevo de un producto renombrado (las direcciones viejas no dan 404). */
+export async function getProductRedirect(oldSlug: string): Promise<string | null> {
+  return live() ? degrade("product_redirect", () => sbProductRedirect(oldSlug), null) : null;
 }
 
 export async function getRelated(product: ProductDetail): Promise<ProductCard[]> {

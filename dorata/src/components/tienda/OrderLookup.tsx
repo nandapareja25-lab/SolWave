@@ -158,7 +158,7 @@ export function OrderView({ order, keyData, contactHref, onBack, onClaimed }: {
                 </button>
               )}
               {returning === it.id && (
-                <ReturnForm item={it} keyData={keyData} windowEnds={formatDay(order.return_window_ends_on ?? null, lang)} onCancel={() => setReturning(null)}
+                <ReturnForm item={it} keyData={keyData} contactHref={contactHref} windowEnds={formatDay(order.return_window_ends_on ?? null, lang)} onCancel={() => setReturning(null)}
                   onDone={(r) => { setReturning(null); setReturned(r.number); onClaimed({ ...order, returns: [r, ...(order.returns ?? [])] }); }} />
               )}
               {canClaim(order, it.id) && claiming !== it.id && returning !== it.id && (

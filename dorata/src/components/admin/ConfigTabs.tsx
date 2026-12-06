@@ -24,7 +24,7 @@ export function ConfigTabs() {
           return (
             <li key={t.href}>
               <Link href={t.href} aria-current={on ? "page" : undefined}
-                className={`press flex h-10 items-center whitespace-nowrap rounded-full border px-4 text-[14px] ${on ? "border-ink bg-ink font-semibold text-on-ink" : "border-line bg-surface"}`}>
+                className={`press flex h-10 items-center whitespace-nowrap rounded-full border px-4 text-[14px] ${on ? "border-pink bg-pink-soft font-semibold text-ink" : "border-line bg-surface"}`}>
                 {t.label}
               </Link>
             </li>

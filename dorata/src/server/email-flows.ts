@@ -51,7 +51,7 @@ const RT = {
     receivedIntro: (k: string, item: string) => `Recibimos tu solicitud de ${k}${item ? ` de <b>${esc(item)}</b>` : ""}. La revisamos y te respondemos por este medio.`,
     receivedNext: ["Revisamos que esté dentro de los 14 días desde la entrega.", "Te escribimos con la aprobación y los pasos para enviarla.", "Si es un defecto o un error nuestro, MAXLO organiza y paga el envío."],
     approvedSubject: (n: number) => `Tu solicitud #${n} fue aprobada`, approvedTitle: "Solicitud aprobada",
-    approvedIntro: (k: string) => `Aprobamos tu ${k}. Estos son los pasos:`,
+    approvedIntro: (k: string, steps: boolean) => `Aprobamos tu ${k}.${steps ? " Estos son los pasos:" : ""}`,
     payStepsDate: (d: string) => `Envíala a más tardar el <b>${d}</b> (7 días desde hoy).`,
     paySteps: ["Empácala sin usar, con su empaque original y, si es un set, completo.", "Envíala con número de seguimiento. El envío de una devolución voluntaria corre por tu cuenta.", "Escribe el número de seguimiento en Mi pedido para que sepamos que va en camino."],
     address: "Dirección para el envío", addressLater: "Te enviaremos la dirección de envío en un correo aparte.",
@@ -72,7 +72,7 @@ const RT = {
     receivedIntro: (k: string, item: string) => `We received your ${k} request${item ? ` for <b>${esc(item)}</b>` : ""}. We’ll review it and reply by email.`,
     receivedNext: ["We check that it’s within 14 days of delivery.", "We email you the approval and how to send it.", "If it’s a defect or our mistake, MAXLO arranges and pays for shipping."],
     approvedSubject: (n: number) => `Your request #${n} was approved`, approvedTitle: "Request approved",
-    approvedIntro: (k: string) => `We approved your ${k}. Here’s what to do:`,
+    approvedIntro: (k: string, steps: boolean) => `We approved your ${k}.${steps ? " Here’s what to do:" : ""}`,
     payStepsDate: (d: string) => `Ship it by <b>${d}</b> (7 days from today).`,
     paySteps: ["Pack it unworn, in its original packaging and, for sets, complete.", "Ship it with tracking. Return shipping for voluntary returns is on you.", "Add the tracking number in My order so we know it’s on its way."],
     address: "Ship to", addressLater: "We’ll email you the shipping address separately.",
@@ -102,7 +102,7 @@ export function returnEmail(kind: ReturnTemplate, d: ReturnEmail) {
       ? steps([t.payStepsDate(day(d.ship_by, lang)), ...t.paySteps])
         + (d.return_address ? box(`<b>${t.address}</b><br>${esc(d.return_address).replace(/\n/g, "<br>")}`) : box(t.addressLater))
       : p(t.ourCost);
-    return { subject: t.approvedSubject(d.number), html: layout(t.approvedTitle, t.approvedIntro(k), body + p(t.inspect) + cta, d) };
+    return { subject: t.approvedSubject(d.number), html: layout(t.approvedTitle, t.approvedIntro(k, !!d.customer_pays_return), body + p(t.inspect) + cta, d) };
   }
   if (kind === "rejected") {
     return { subject: t.rejectedSubject(d.number), html: layout(t.rejectedTitle, t.rejectedIntro(k), box(`<b>${t.reason}:</b> ${esc(d.decision_notes)}`) + cta, d) };

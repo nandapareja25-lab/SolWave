@@ -39,6 +39,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  devIndicators: false, // el círculo "N" de desarrollo tapaba contenido en las capturas; no existe en producción
   reactStrictMode: true,
   images: { unoptimized: true }, // las variantes WebP se generan al subir (ver docs/01-ARQUITECTURA.md)
   // Metadatos antes del primer byte para TODOS: así un producto inexistente responde 404 real y una

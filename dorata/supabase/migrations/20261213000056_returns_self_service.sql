@@ -105,7 +105,8 @@ begin
   if p_status = 'refunded' and r.kind <> 'return' then raise exception 'INVALID_TRANSITION'; end if;
   if p_status = 'exchanged' and r.kind <> 'exchange' then raise exception 'INVALID_TRANSITION'; end if;
   if p_status in ('refunded', 'exchanged') and coalesce(r.inspection_result, '') <> 'accepted' then raise exception 'INSPECTION_REQUIRED'; end if;
-  if p_status = 'refunded' and p_refund_id is null and r.refund_id is null then raise exception 'REFUND_REQUIRED'; end if;
+  if (p_status = 'refunded' or (p_status = 'closed' and r.kind = 'return' and r.inspection_result = 'accepted'))
+     and p_refund_id is null and r.refund_id is null then raise exception 'REFUND_REQUIRED'; end if;
   if p_refund_id is not null and not exists (select 1 from public.refunds where id = p_refund_id and order_id = r.order_id) then
     raise exception 'NOT_FOUND';
   end if;

@@ -14,7 +14,7 @@ import { newsletterLabels } from "@/components/tienda/labels";
 import { TrackProductView } from "@/components/tienda/AnalyticsTracker";
 import { ProductGallery } from "@/components/catalogo/ProductGallery";
 import { VariantProvider } from "@/components/catalogo/VariantContext";
-import { getProduct, getRelated, getStoreAddons, getStoreModeInfo, getStoreSettings, hasLegalPage } from "@/server/catalog";
+import { getProduct, getProductRedirect, getRelated, getStoreAddons, getStoreModeInfo, getStoreSettings, hasLegalPage } from "@/server/catalog";
 import { discountPercent } from "@/lib/money";
 import { whatsappLink } from "@/lib/whatsapp";
 
@@ -37,7 +37,11 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   const { locale, slug, producto } = await params;
   setRequestLocale(locale);
   const p = await getProduct(slug, producto);
-  if (!p) notFound();
+  if (!p) {
+    const moved = await getProductRedirect(producto);
+    if (moved && moved !== producto) permanentRedirect(`/${slug}/${moved}`);
+    notFound();
+  }
   if (p.categorySlug !== slug) permanentRedirect(`/${p.categorySlug}/${p.slug}`); // URL canónica única
 
   const [t, related, settings, mode, warrantyPage] = await Promise.all([getTranslations("product"), getRelated(p), getStoreSettings(), getStoreModeInfo(), hasLegalPage("garantia")]);

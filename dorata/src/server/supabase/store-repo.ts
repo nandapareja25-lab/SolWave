@@ -282,3 +282,12 @@ export async function sbBanners(): Promise<HomeBanner[]> {
 export async function sbBestSellerIds(): Promise<string[]> {
   return rest<string[]>("rpc/public_best_sellers", { method: "POST", body: { p_limit: 8 } });
 }
+
+/** Dirección antigua de un producto renombrado ('/p/<slug-viejo>' → '/p/<slug-nuevo>'). */
+export async function sbProductRedirect(oldSlug: string): Promise<string | null> {
+  if (!/^[a-z0-9-]{1,160}$/.test(oldSlug)) return null;
+  const l = await lang();
+  const rows = await rest<{ to_path: string }[]>(`slug_redirects?select=to_path&locale=eq.${l}&from_path=eq.${encodeURIComponent(`/p/${oldSlug}`)}&limit=1`);
+  const to = rows[0]?.to_path;
+  return to?.startsWith("/p/") ? to.slice(3) : null;
+}

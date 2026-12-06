@@ -548,6 +548,9 @@
     "needKind": "Choose an exchange or a return.",
     "needCause": "Choose a reason.",
     "needDescribe": "Tell us what happened (at least 10 characters).",
-    "needSet": "Confirm you'll return the complete set."
+    "needSet": "Confirm you'll return the complete set.",
+    "help": "Questions about your request? <a>Message us</a>",
+    "describePhDefect": "For example: one of the beads arrived loose.",
+    "describePhError": "For example: I received a different size."
   }
 }

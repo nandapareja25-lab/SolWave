@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AlertCircle } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
 import { Card } from "@/components/admin/ui";
 import { EmailFrame, EmailPicker } from "@/components/admin/EmailPreview";
@@ -51,8 +52,8 @@ const PREVIEWS: Preview[] = [
   { key: "recogida", group: "Pedidos", label: "Recordatorio de recogida", when: "Cuando presionas «Enviar recordatorio de recogida» en el pedido.", build: (l, s) => pickupReminderEmail(order(l, s), plusDays(9)) },
   { key: "reembolso", group: "Pedidos", label: "Reembolso", when: "Cuando registras un reembolso.", build: (l, s) => refundEmail(order(l, s), 5_400) },
   { key: "dev-recibida", group: "Cambios y devoluciones", label: "Solicitud recibida", when: "Cuando la clienta la pide desde Mi pedido.", build: (l, s) => returnEmail("received", ret(l, s)) },
-  { key: "dev-aprobada", group: "Cambios y devoluciones", label: "Aprobada · la clienta envía", when: "Cuando apruebas un cambio de opinión. Incluye la dirección privada si está guardada.", build: (l, s) => returnEmail("approved", ret(l, s, { return_address: ADDRESS })) },
-  { key: "dev-aprobada-maxlo", group: "Cambios y devoluciones", label: "Aprobada · MAXLO paga", when: "Cuando apruebas un defecto o un error nuestro.", build: (l, s) => returnEmail("approved", ret(l, s, { cause: "defective", customer_pays_return: false })) },
+  { key: "dev-aprobada", group: "Cambios y devoluciones", label: "Aprobada · cambio de opinión", when: "La clienta envía la pieza.", build: (l, s) => returnEmail("approved", ret(l, s, { return_address: ADDRESS })) },
+  { key: "dev-aprobada-maxlo", group: "Cambios y devoluciones", label: "Aprobada · defecto o error", when: "MAXLO organiza y paga el envío.", build: (l, s) => returnEmail("approved", ret(l, s, { cause: "defective", customer_pays_return: false })) },
   { key: "dev-rechazada", group: "Cambios y devoluciones", label: "No aprobada", when: "Cuando la rechazas (con el motivo que escribes).", build: (l, s) => returnEmail("rejected", ret(l, s, { decision_notes: l === "en" ? "The request arrived after the 14-day window." : "La solicitud llegó después de los 14 días." })) },
   { key: "dev-inspeccion-ok", group: "Cambios y devoluciones", label: "Inspección aprobada", when: "Cuando guardas la inspección como aprobada.", build: (l, s) => returnEmail("inspection", ret(l, s, { inspection_result: "accepted", refund_due_on: plusDays(7) })) },
   { key: "dev-inspeccion-no", group: "Cambios y devoluciones", label: "Inspección no aprobada", when: "Cuando la pieza no cumple las condiciones.", build: (l, s) => returnEmail("inspection", ret(l, s, { inspection_result: "rejected", inspection_notes: l === "en" ? "The piece shows signs of wear." : "La pieza tiene señales de uso." })) },
@@ -74,10 +75,18 @@ export default async function EmailPreviewsPage({ searchParams }: { searchParams
   const lang: Lang = sp.lang === "en" && !current.esOnly ? "en" : "es";
   const mail = current.build(lang, store);
   const groups = [...new Set(PREVIEWS.map((p) => p.group))];
+  /** Remitente configurado en el servidor (solo la dirección pública; nunca la clave de Resend). */
+  const from = process.env.EMAIL_FROM?.trim() || null;
   const href = (key: string, l: Lang = lang) => `/admin/configuracion/correos?t=${key}${l === "en" ? "&lang=en" : ""}`;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start">
+      {!from && (
+        <p role="alert" className="flex items-start gap-2 rounded-[8px] border border-danger/30 bg-surface px-4 py-3 text-[14px] font-semibold text-danger lg:col-span-2">
+          <AlertCircle aria-hidden="true" size={18} className="mt-0.5 shrink-0" />
+          Falta el correo remitente en el servidor: hasta configurarlo, estos correos no salen. Se configura al activar las ventas, junto con las demás claves.
+        </p>
+      )}
       <Card title="Correos automáticos">
         <p className="mb-4 text-[14px] text-ink-2">Así se ven los correos que envía la tienda. Los datos son de ejemplo; nada se envía desde esta página.</p>
         <EmailPicker current={current.key} lang={lang} groups={groups.map((g) => ({ group: g, items: PREVIEWS.filter((p) => p.group === g).map((p) => ({ key: p.key, label: p.label })) }))} />
@@ -89,7 +98,7 @@ export default async function EmailPreviewsPage({ searchParams }: { searchParams
                 {PREVIEWS.filter((p) => p.group === g).map((p) => (
                   <li key={p.key}>
                     <Link href={href(p.key)} aria-current={p.key === current.key ? "page" : undefined}
-                      className={`press flex min-h-11 items-center rounded-[8px] border px-3 text-[14px] ${p.key === current.key ? "border-pink bg-pink-soft font-semibold text-ink" : "border-transparent text-ink-2 hover:bg-pink-soft/50"}`}>
+                      className={`press flex min-h-11 items-center rounded-[8px] border px-3 py-2 text-[14px] ${p.key === current.key ? "border-pink bg-pink-soft font-semibold text-ink" : "border-transparent text-ink-2 hover:bg-pink-soft/50"}`}>
                       {p.label}
                     </Link>
                   </li>
@@ -100,10 +109,10 @@ export default async function EmailPreviewsPage({ searchParams }: { searchParams
         </nav>
       </Card>
 
-      <section aria-label="Vista previa" className="grid min-w-0 gap-3">
+      <section aria-label="Vista previa" className="grid min-w-0 gap-3 lg:sticky lg:top-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-[20px] font-semibold">{current.label}</h2>
+            <h2 id="vista-correo" className="scroll-mt-4 text-[20px] font-semibold">{current.label}</h2>
             <p className="text-[14px] text-ink-2">{current.when}</p>
           </div>
           {!current.esOnly && (
@@ -117,7 +126,10 @@ export default async function EmailPreviewsPage({ searchParams }: { searchParams
             </div>
           )}
         </div>
-        <p className="break-words rounded-[8px] border border-line bg-surface px-4 py-3 text-[14px]"><span className="text-ink-2">Asunto: </span><b>{mail.subject}</b></p>
+        <div className="rounded-[8px] border border-line bg-surface px-4 py-3 text-[14px]">
+          <p className="break-words"><span className="text-ink-2">Asunto: </span><b>{mail.subject}</b></p>
+          <p className="mt-1 break-words text-[13px] text-ink-3">De: {from ?? "sin configurar"} · Para: {current.esOnly ? "tu buzón de la tienda" : "el correo de la clienta"}</p>
+        </div>
         <EmailFrame title={`Vista previa: ${current.label}`} html={forPreview(mail.html)} />
       </section>
     </div>

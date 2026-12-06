@@ -70,7 +70,7 @@ export function layout(title: string, intro: string, body: string, o: EmailCtx):
 <tr><td style="padding:0 24px 16px;font-family:${F.text};font-size:15px;line-height:1.55;color:${C.ink}">${intro}</td></tr>
 ${body}
 <tr><td style="padding:20px 24px 28px;font-family:${F.text};font-size:13px;line-height:1.5;color:${C.soft}">
-${t.help}${help ? `${t.helpOr}${help}` : ""}.<br>${esc(o.store.legal_name ?? "Maxlo")}</td></tr>
+${t.help}${help ? `${t.helpOr}${help}` : ""}.<br>${esc(o.store.legal_name ?? "MAXLO")}</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
