@@ -4,7 +4,7 @@ import { Card, areaCls, helpCls, inputCls, labelCls } from "@/components/admin/u
 import { ActionForm } from "@/components/admin/forms";
 import { BUSINESS_TIMEZONES, tzLabel, utcToWallTime } from "@/lib/tz";
 import { StoreModeFields, type ReadinessCheck } from "@/components/admin/StoreModeFields";
-import { saveAnalyticsSettings, saveGeneral, saveStoreMode, saveTaxMode, testEmail, verifyStripe } from "./actions";
+import { saveAnalyticsSettings, saveGeneral, saveStoreMode, saveTaxMode, testEmail, testInbound, verifyStripe } from "./actions";
 
 export const metadata = { title: "Configuración" };
 
@@ -93,6 +93,9 @@ export default async function StoreConfigPage() {
               </p>
               <ActionForm action={testEmail} submitLabel="Enviarme un correo de prueba">
                 <p className={helpCls}>Llega a tu propio correo. Es un requisito para abrir la venta.</p>
+              </ActionForm>
+              <ActionForm action={testInbound} submitLabel="Probar los buzones de la tienda">
+                <p className={helpCls}>Envía un correo a hola@, pedidos@ y garantias@maxlojewelry.com. Si te llegan los 3, las clientas pueden escribirte sin problema.</p>
               </ActionForm>
             </div>
             <ActionForm action={saveTaxMode} submitLabel="Guardar impuestos">

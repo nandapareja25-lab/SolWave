@@ -46,14 +46,19 @@ export async function saveShippingMethod(_p: ActionResult, form: FormData): Prom
   if (etaMin !== null && etaMax !== null && etaMin > etaMax) return fail("El mínimo de días no puede ser mayor que el máximo.");
   if (active && !pickup && ((!calculated && !local && !price) || etaMin === null || etaMax === null)) return fail("Para activarlo necesita tarifa y tiempo de entrega (mín. y máx.). Así no se promete nada sin definir.");
   if (active && calculated) { const why = await easypostReady(auth.sb); if (why) return fail(`Todavía no se puede activar: ${why}`); }
+  let minSubtotal: number | null = null;
   if (local) {
-    const zips = [...new Set(String(form.get("local_zips") ?? "").split(/[\s,;]+/).filter(Boolean))];
+    // El radio recalcula solo los códigos postales de la zona (centro: Dover, NJ).
     const radius = toInt(form.get("local_radius"));
-    if (zips.some((z) => !/^\d{5}$/.test(z))) return fail("Cada código postal son 5 números, separados por coma.");
-    if (zips.length > 2000) return fail("Demasiados códigos postales.");
-    if (radius === null || Number.isNaN(radius) || radius < 1 || radius > 100) return fail("Radio: un número entre 1 y 100 millas.");
-    if (active && zips.length === 0) return fail("Para activarla agrega al menos un código postal de la zona.");
-    const { error } = await auth.sb.from("shipping_settings").update({ local_zips: zips.sort(), local_radius_miles: radius, updated_at: new Date().toISOString(), updated_by: auth.user.id }).eq("id", 1);
+    if (radius === null || Number.isNaN(radius) || radius < 1 || radius > 30) return fail("Radio: un número entre 1 y 30 millas.");
+    const days = form.getAll("local_days").map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6);
+    if (days.length === 0) return fail("Marca al menos un día disponible.");
+    minSubtotal = toCents(form.get("local_min"));
+    if (Number.isNaN(minSubtotal)) return fail("Escribe el mínimo en dólares, por ejemplo 40 (o déjalo vacío).");
+    const { data: zips, error: ez } = await auth.sb.rpc("admin_local_zips_for_radius", { p_radius: radius });
+    if (ez || !Array.isArray(zips)) return fail("No se pudo calcular la zona. Inténtalo de nuevo.");
+    if (active && zips.length === 0) return fail("Con ese radio no queda ningún código postal. Prueba con más millas.");
+    const { error } = await auth.sb.from("shipping_settings").update({ local_zips: zips, local_radius_miles: radius, local_days: [...new Set(days)].sort(), updated_at: new Date().toISOString(), updated_by: auth.user.id }).eq("id", 1);
     if (error) return fail("No se pudo guardar la zona.");
   }
   if (pickup) {
@@ -65,7 +70,7 @@ export async function saveShippingMethod(_p: ActionResult, form: FormData): Prom
   }
   const { error: e1 } = await auth.sb.from("shipping_methods").update({
     ...(pricing ? { provider: calculated ? "easypost" : "manual" } : {}),
-    price_cents: price ?? 0, free_over_cents: freeOver, eta_min_days: etaMin, eta_max_days: etaMax, is_active: active,
+    price_cents: price ?? 0, free_over_cents: freeOver, ...(local ? { min_subtotal_cents: minSubtotal || null } : {}), eta_min_days: etaMin, eta_max_days: etaMax, is_active: active,
   }).eq("id", id);
   const { error: e2 } = await auth.sb.from("shipping_method_translations").upsert({ shipping_method_id: id, locale: "es", name, description: description || null });
   const { error: e3 } = nameEn ? await auth.sb.from("shipping_method_translations").upsert({ shipping_method_id: id, locale: "en", name: nameEn }) : { error: null };

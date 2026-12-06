@@ -239,7 +239,7 @@
     "shipUnavailable": "We couldn’t calculate shipping right now. Try again in a moment or message us on WhatsApp.",
     "zipNeeded": "Enter your ZIP code to see shipping and check out.",
     "pickupLine": "Pickup in {area}",
-    "pickupDefault": "We’ll message you on WhatsApp to set a day and time.",
+    "pickupDefault": "We'll share the exact spot on WhatsApp.",
     "taxNote": "Only taxes left: calculated at checkout.",
     "estimatedTotal": "Estimated total",
     "localOption": "Free local",
@@ -247,9 +247,16 @@
     "deliverChoice": "We deliver",
     "pickupChoice": "I'll pick up",
     "localZipLabel": "Delivery ZIP code",
-    "localInside": "You're in our area: delivery in {days} days, we'll coordinate on WhatsApp.",
+    "localInside": "You're in the area: delivery in {days} days.",
     "localOutside": "That ZIP code is outside our {radius}-mile area. Choose:",
-    "localBlocked": "Outside our free delivery area: choose I'll pick up or USPS shipping to continue."
+    "localBlocked": "Outside our free delivery area: choose I'll pick up or USPS shipping to continue.",
+    "localMin": "Free home delivery on orders from {amount}.",
+    "localMinShort": "Home delivery starts at {amount}: add {left} more.",
+    "localInsideShort": "You're in the area, but below the minimum.",
+    "pickupFree": "I'll pick up instead (free)",
+    "localShortNote": "Add pieces or choose free pickup to continue.",
+    "nearDays": "Available days: {days}. We'll text you on WhatsApp at the number you enter at checkout to set the day and time.",
+    "dayNames": "Sun,Mon,Tue,Wed,Thu,Fri,Sat"
   },
   "footer": {
     "shop": "Shop",

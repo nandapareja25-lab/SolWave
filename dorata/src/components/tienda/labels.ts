@@ -30,6 +30,8 @@ export async function cartLabels(): Promise<CartLabels> {
       zipNeeded: t("zipNeeded"), pickupLine: t.raw("pickupLine") as string, pickupDefault: t("pickupDefault"),
       localOption: t("localOption"), localArea: t.raw("localArea") as string, deliverChoice: t("deliverChoice"), pickupChoice: t("pickupChoice"),
       localZipLabel: t("localZipLabel"), localInside: t.raw("localInside") as string, localOutside: t.raw("localOutside") as string, localBlocked: t("localBlocked"),
+      localMin: t.raw("localMin") as string, localMinShort: t.raw("localMinShort") as string, localShortNote: t("localShortNote"), localInsideShort: t("localInsideShort"), pickupFree: t("pickupFree"),
+      nearDays: t.raw("nearDays") as string, dayNames: t("dayNames"),
     },
   };
 }

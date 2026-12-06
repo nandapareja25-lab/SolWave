@@ -7,7 +7,8 @@ import { formatUSD } from "@/lib/money";
 export type DeliveryConfig = {
   ship: boolean; freeOverCents: number | null; etaMin: number | null; etaMax: number | null; flatCents: number | null;
   pickup: { area: string | null; note: string | null } | null;
-  local: { area: string | null; radius: number | null; zips: string[]; etaMin: number | null; etaMax: number | null } | null;
+  local: { area: string | null; radius: number | null; zips: string[]; etaMin: number | null; etaMax: number | null; minCents?: number | null } | null;
+  days?: number[];
 };
 export type DeliveryLabels = {
   deliveryTitle: string; shipOption: string; pickupOption: string; zipLabel: string; zipHelp: string; calculating: string;
@@ -15,8 +16,9 @@ export type DeliveryLabels = {
   zipNeeded: string; pickupLine: string; pickupDefault: string;
   localOption: string; localArea: string; deliverChoice: string; pickupChoice: string; localZipLabel: string;
   localInside: string; localOutside: string; localBlocked: string;
+  localMin: string; localMinShort: string; localInsideShort: string; pickupFree: string; localShortNote: string; nearDays: string; dayNames: string;
 };
-export type DeliveryState = { mode: "ship" | "pickup" | "local"; zip: string; shippingCents: number | null; ready: boolean; outside?: boolean };
+export type DeliveryState = { mode: "ship" | "pickup" | "local"; zip: string; shippingCents: number | null; ready: boolean; outside?: boolean; short?: boolean };
 
 type Quote = { status: "idle" | "loading" | "ok" | "invalid_zip" | "unavailable" | "inactive"; rateCents?: number };
 const ZIP_KEY = "maxlo_zip";
@@ -64,10 +66,12 @@ export function CartDelivery({ config, labels, items, jewelryCents, onChange }: 
   const shippingCents = mode === "pickup" || mode === "local" ? 0 : flat != null ? (free ? 0 : flat) : quote.status === "ok" && quote.rateCents != null ? (free ? 0 : quote.rateCents) : null;
   const zipOk = /^\d{5}$/.test(zip);
   const inside = !!config.local && zipOk && config.local.zips.includes(zip);
-  const ready = mode === "pickup" ? true : mode === "local" ? inside : flat != null || (quote.status === "ok" && zipOk);
+  const minLocal = config.local?.minCents ?? null;
+  const short = mode === "local" && minLocal != null && jewelryCents < minLocal;
+  const ready = mode === "pickup" ? true : mode === "local" ? inside && !short : flat != null || (quote.status === "ok" && zipOk);
   useEffect(() => { if (mode === "local" && zipOk) { try { window.localStorage.setItem(ZIP_KEY, zip); } catch { /* sin almacenamiento */ } } }, [mode, zip, zipOk]);
   const outside = mode === "local" && zipOk && !inside;
-  useEffect(() => { onChange({ mode, zip, shippingCents, ready, outside }); }, [mode, zip, shippingCents, ready, outside, onChange]);
+  useEffect(() => { onChange({ mode, zip, shippingCents, ready, outside, short }); }, [mode, zip, shippingCents, ready, outside, short, onChange]);
 
   const eta = config.etaMin != null && config.etaMax != null ? labels.shippingEta.replace("{min}", String(config.etaMin)).replace("{max}", String(config.etaMax)) : null;
   const option = (value: "ship" | "near", text: string, Icon: typeof Truck) => (
@@ -83,6 +87,8 @@ export function CartDelivery({ config, labels, items, jewelryCents, onChange }: 
     </label>
   );
   const area = config.local?.area ?? config.pickup?.area ?? "";
+  const names = labels.dayNames.split(",");
+  const days = (config.days ?? []).slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map((d) => names[d]).filter(Boolean).join(", ");
   const localEta = config.local?.etaMin != null && config.local?.etaMax != null ? `${config.local.etaMin}–${config.local.etaMax}` : "1–3";
 
   return (
@@ -95,6 +101,10 @@ export function CartDelivery({ config, labels, items, jewelryCents, onChange }: 
           {config.pickup && <div className="flex gap-2">{choice("local", labels.deliverChoice, Home)}{choice("pickup", labels.pickupChoice, MapPin)}</div>}
           {near === "local" ? (
             <>
+              {minLocal != null && (short
+                ? <div className="grid gap-1"><FreeHint text={labels.localMinShort} amount={minLocal} jewelry={jewelryCents} />
+                    {config.pickup && <button type="button" onClick={() => setNear("pickup")} className="min-h-11 justify-self-start text-[13px] font-semibold underline underline-offset-4">{labels.pickupFree}</button>}</div>
+                : <p className="text-[12px] text-ink-2">{labels.localMin.replace("{amount}", formatUSD(minLocal))}</p>)}
               <label className="grid gap-1 text-[13px] font-medium">{labels.localZipLabel}
                 <input value={zip} onChange={(e) => setZip(e.target.value.replace(/\D/g, "").slice(0, 5))} inputMode="numeric" autoComplete="postal-code"
                   maxLength={5} pattern="\d{5}" placeholder="Ej. 07801" aria-describedby="local-help" aria-invalid={(zipOk && !inside) || undefined}
@@ -102,7 +112,7 @@ export function CartDelivery({ config, labels, items, jewelryCents, onChange }: 
               </label>
               <p id="local-help" aria-live="polite" className="text-[13px]">
                 {!zipOk ? <span className="text-ink-2">{labels.zipHelp}</span>
-                  : inside ? <span className="flex items-baseline justify-between gap-2"><span className="text-success">{labels.localInside.replace("{days}", localEta)}</span><span className="tabular shrink-0 font-semibold">{labels.free}</span></span>
+                  : inside ? <span className="flex items-baseline justify-between gap-2">{short ? <span className="text-ink-2">{labels.localInsideShort}</span> : <><span className="text-success">{labels.localInside.replace("{days}", localEta)}</span><span className="tabular shrink-0 font-semibold">{labels.free}</span></>}</span>
                   : <span role="alert" className="text-danger">{labels.localOutside.replace("{radius}", String(config.local.radius ?? 20))}{" "}
                       {config.pickup && <button type="button" onClick={() => setNear("pickup")} className="min-h-11 font-semibold underline underline-offset-4">{labels.pickupChoice}</button>}
                       {config.pickup && config.ship && " · "}
@@ -116,6 +126,7 @@ export function CartDelivery({ config, labels, items, jewelryCents, onChange }: 
               {config.pickup.note || labels.pickupDefault}
             </p>
           )}
+          {days && <p className="border-t border-line pt-2 text-[12px] text-ink-2">{labels.nearDays.replace("{days}", days)}</p>}
         </div>
       ) : tab === "ship" && config.ship && flat != null ? (
         <>

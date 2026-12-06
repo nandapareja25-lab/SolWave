@@ -8,8 +8,8 @@ type Lookup = {
   quote: { id: string; rate_cents: number; delivery_days: number | null } | null;
   origin: Address;
   free_over_cents: number | null; eta_min_days: number | null; eta_max_days: number | null;
-  pickup: { area: string | null; note_es: string | null; note_en: string | null } | null;
-  local: { center: string | null; area: string | null; radius: number | null; zips: string[]; eta_min_days: number | null; eta_max_days: number | null } | null;
+  pickup: { area: string | null; note_es: string | null; note_en: string | null; days?: number[] } | null;
+  local: { center: string | null; area: string | null; radius: number | null; zips: string[]; eta_min_days: number | null; eta_max_days: number | null; days?: number[]; min_cents?: number | null } | null;
 };
 
 export type CartShipping = {
@@ -54,7 +54,9 @@ export type DeliveryConfig = {
   flatCents: number | null;
   pickup: { area: string | null; note: string | null } | null;
   /** Entrega local gratis: códigos postales de la zona (son públicos: se valida otra vez en la base al pagar). */
-  local: { area: string | null; radius: number | null; zips: string[]; etaMin: number | null; etaMax: number | null } | null;
+  local: { area: string | null; radius: number | null; zips: string[]; etaMin: number | null; etaMax: number | null; minCents: number | null } | null;
+  /** Días de entrega local y recogida (0 = domingo … 6 = sábado). */
+  days: number[];
 };
 
 /** Opciones de entrega para el carrito (sin código postal todavía). Si algo falla, el carrito sigue como antes. */
@@ -65,6 +67,7 @@ export async function deliveryConfig(locale: "es" | "en"): Promise<DeliveryConfi
     if (!l.ship_active && flat == null && !l.pickup && !l.local) return null;
     return { ship: l.ship_active || flat != null, flatCents: flat, freeOverCents: l.free_over_cents, etaMin: l.eta_min_days, etaMax: l.eta_max_days,
       pickup: l.pickup ? { area: l.pickup.area, note: (locale === "en" ? l.pickup.note_en : l.pickup.note_es) ?? l.pickup.note_es } : null,
-      local: l.local ? { area: l.local.area, radius: l.local.radius, zips: l.local.zips ?? [], etaMin: l.local.eta_min_days, etaMax: l.local.eta_max_days } : null };
+      local: l.local ? { area: l.local.area, radius: l.local.radius, zips: l.local.zips ?? [], etaMin: l.local.eta_min_days, etaMax: l.local.eta_max_days, minCents: l.local.min_cents ?? null } : null,
+      days: l.local?.days ?? l.pickup?.days ?? [1, 2, 3, 4, 5, 6] };
   } catch { return null; }
 }

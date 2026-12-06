@@ -19,6 +19,18 @@ Dueña:
     Sin foto de cadena: 6411-7248, 6411-7358, 6410-6323.
 Agente (cuando 1–3 estén): verificar secretos por nombre, correr sincronización desde el servidor, cambiar modo tienda a venta,
  revisar /pedido/gracias con el primer pedido real. Sin Sandbox ni compras de prueba (orden de la dueña).
+▶ 6-dic (sesión 13e): POLÍTICAS LEGALES PUBLICADAS v1.0 (aprobadas por la dueña, ES) en PROD: privacidad, cookies, términos,
+  términos de uso, envíos ($9.50 · gratis desde $100 · local/recogida gratis 20 mi Dover), cambios (dirección de devolución
+  SOLO en privado al autorizar), reembolsos, garantía (pasa a quien recibe de regalo), contacto (sin dirección; WhatsApp
+  +1 862 202 0454), promo IG (código 30 días). Negocio: MAFER STUDIO LLC · hola@ contacto y privacidad. Readiness: todo ✓ salvo
+  ENVÍO (métodos inactivos hasta su OK). Si cambia tarifa/radio → publicar versión 1.1 de Envíos (las versiones son inmutables).
+  Zona local configurable (migr. 20261213000049, TEST y PROD): radio 1–30 mi recalcula ZIPs (tabla zip_centroids, 380 ZIP ≤30 mi;
+  10 mi=41, 20 mi=152), días disponibles (shipping_settings.local_days, para entrega y recogida, se muestran en el carrito) y
+  mínimo opcional para domicilio gratis (local_delivery.min_subtotal_cents; checkout_start ya lo exige en servidor). Teléfono:
+  Stripe ya lo pide (phone_number_collection). Correo entrante: Email Routing activo con reglas hola@/pedidos@/garantias@ y MX
+  de Cloudflare; botón «Probar los buzones de la tienda» en Configuración (falta que la dueña confirme que llegan los 3).
+  ⚠ CAN-SPAM: correos de MARKETING exigen dirección postal física (sirve PO Box / buzón virtual); los transaccionales no.
+  Pendiente visual: lista de piezas del carrito queda tapada cuando el bloque de entrega crece (estilo global).
 ▶ 6-dic (sesión 13d): ENTREGA LOCAL GRATIS + RECOGIDA GRATIS a 20 millas de Dover, NJ (pedido de la dueña). Zona = 152 ZIP con
   centroide ≤20 mi en línea recta de 07801 (paquete npm zipcodes), editable en Envíos › Entrega local. Modo 'local' en checkout
   (exige ZIP de la zona → LOCAL_ZIP_OUTSIDE), Stripe pide dirección; si la dirección final queda fuera → alerta en el pedido.

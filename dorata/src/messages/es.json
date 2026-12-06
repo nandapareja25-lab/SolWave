@@ -239,7 +239,7 @@
     "shipUnavailable": "No pudimos calcular el envío ahora. Inténtalo en un momento o escríbenos por WhatsApp.",
     "zipNeeded": "Escribe tu código postal para ver el envío y pagar.",
     "pickupLine": "Recogida en {area}",
-    "pickupDefault": "Te escribimos por WhatsApp para coordinar día y hora.",
+    "pickupDefault": "El punto exacto te lo damos por WhatsApp.",
     "taxNote": "Solo faltan los impuestos: se calculan al pagar.",
     "estimatedTotal": "Total estimado",
     "localOption": "Local gratis",
@@ -247,9 +247,16 @@
     "deliverChoice": "Te lo llevamos",
     "pickupChoice": "Lo recojo",
     "localZipLabel": "Código postal de entrega",
-    "localInside": "Estás en la zona: entrega en {days} días, coordinamos por WhatsApp.",
+    "localInside": "Estás en la zona: entrega en {days} días.",
     "localOutside": "Ese código postal está fuera de las {radius} millas. Elige:",
-    "localBlocked": "Fuera de la zona de entrega gratis: elige Lo recojo o Envío USPS para continuar."
+    "localBlocked": "Fuera de la zona de entrega gratis: elige Lo recojo o Envío USPS para continuar.",
+    "localMin": "Entrega a domicilio gratis en compras desde {amount}.",
+    "localMinShort": "La entrega a domicilio es desde {amount}: te faltan {left}.",
+    "localInsideShort": "Estás en la zona, pero aún no llegas al mínimo.",
+    "pickupFree": "Mejor lo recojo (gratis)",
+    "localShortNote": "Agrega piezas o elige recogida gratis para continuar.",
+    "nearDays": "Días disponibles: {days}. Te escribimos por WhatsApp al número que dejes al pagar para acordar el día y la hora.",
+    "dayNames": "dom,lun,mar,mié,jue,vie,sáb"
   },
   "footer": {
     "shop": "Tienda",

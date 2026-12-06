@@ -134,3 +134,16 @@ export async function testEmail(_p: ActionResult, _f: FormData): Promise<ActionR
   revalidatePath("/admin/configuracion");
   return ok ? done(`Enviado a ${to}. Revisa tu bandeja (y la carpeta de spam).`) : fail("Resend no aceptó el envío. Revisa que el dominio esté verificado en Resend.");
 }
+
+/** Prueba los buzones de la tienda: envía un correo a hola@, pedidos@ y garantias@ (Cloudflare los reenvía a tu correo). */
+export async function testInbound(_p: ActionResult, _f: FormData): Promise<ActionResult> {
+  const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
+  if (!emailConfigured()) return fail("Falta conectar Resend en el servidor (clave y remitente con tu dominio).");
+  const boxes = ["hola", "pedidos", "garantias"].map((b) => `${b}@maxlojewelry.com`);
+  const stamp = new Date().toLocaleString("es-US", { timeZone: "America/New_York", dateStyle: "short", timeStyle: "short" });
+  const sent = await Promise.all(boxes.map((to) => sendEmail(to, `Prueba de buzón: ${to}`,
+    `<p>Si lees esto, los correos que te escriben a <b>${to}</b> te llegan bien.</p><p>Enviado desde el panel: ${stamp}.</p>`).catch(() => false)));
+  const failed = boxes.filter((_, i) => !sent[i]);
+  if (failed.length === boxes.length) return fail("Resend no aceptó los envíos. Revisa que el dominio esté verificado en Resend.");
+  return done(`Enviados ${boxes.length - failed.length} de ${boxes.length}. En unos minutos deben llegarte 3 correos «Prueba de buzón» (revisa también spam).${failed.length ? ` No salió: ${failed.join(", ")}.` : ""}`);
+}
