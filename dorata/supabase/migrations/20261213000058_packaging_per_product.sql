@@ -1,12 +1,12 @@
 -- P2 · Empaque por producto, sin duplicar costos (aprobado por la dueña: «asignar empaques a cada producto y verificar
 -- que sus costos no se dupliquen en Contabilidad»).
---  • Crea el «Empaque estándar MAXLO» con lo que la política promete gratis: cajita de joyería + certificado de garantía
---    + tarjeta. NO incluye la bolsa de regalo: esa se cobra aparte ($2.99) y ya se descuenta sola al venderse.
+--  • Crea el «Empaque estándar MAXLO» por joya: la cajita de joyería. NO incluye la bolsa de regalo (se cobra aparte, $2.99).
+--    El certificado y la tarjeta promocional se imprimen UNA vez por PEDIDO ($0.10 provisional, en Empaques › Certificado):
+--    no van en el empaque por joya para no cobrarlos por cada pieza cuando el pedido trae varias.
 --  • Lo asigna a los productos que todavía no tienen empaque (no toca los que ya tienen uno).
 --  • Al empacar un pedido se descuenta el empaque de CADA joya × su cantidad (antes: uno por pedido). Sigue siendo una
 --    sola vez por pedido (packaged_at). Contabilidad lee solo esos movimientos de inventario → ningún costo se cuenta dos veces.
---  • Solo se descuentan insumos vinculados a un material del inventario (hoy: la cajita). El certificado y la tarjeta
---    no tienen rendimiento por hoja registrado: no se inventa; cuando la dueña lo cargue, se descontarán solos.
+--  • Solo se descuentan insumos vinculados a un material del inventario (hoy: la cajita).
 -- No cambia precios, inventario de joyas ni pedidos existentes.
 
 do $$
@@ -15,14 +15,14 @@ begin
   select id into v_type from public.packaging_types where name = 'Empaque estándar MAXLO';
   if v_type is null then
     insert into public.packaging_types (name, notes)
-    values ('Empaque estándar MAXLO', 'Incluido gratis en cada joya: cajita, certificado de garantía y tarjeta. La bolsa de regalo es aparte.')
+    values ('Empaque estándar MAXLO', 'Por cada joya: cajita de joyería. Certificado y tarjeta van una vez por pedido. La bolsa de regalo es aparte.')
     returning id into v_type;
   end if;
 
   insert into public.packaging_type_items (packaging_type_id, item_id, quantity)
   select v_type, i.id, 1
   from (select distinct on (kind) id, kind from public.packaging_items
-         where is_active and kind in ('box', 'warranty_card', 'thank_you_card') order by kind, created_at) i
+         where is_active and kind = 'box' order by kind, created_at) i
   on conflict (packaging_type_id, item_id) do nothing;
 
   update public.products set packaging_type_id = v_type where packaging_type_id is null;
