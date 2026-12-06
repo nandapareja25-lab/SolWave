@@ -1,5 +1,11 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
 Última actualización: 2026-12-06 | Fase actual: 🟢 TIENDA EN MODO VENTA (store_mode=live desde 6-dic 22:14 ET) · siguiente: fotos de pulseras/candongas para publicarlas, Merchant Center
+▶ 6-dic (sesión 17b) FOTOS + PUBLICACIÓN: 17 fotos de la dueña (2 zips) → WebP 400/800/1600 sin EXIF, subidas a product-media con
+  política anon TEMPORAL limitada a las 37 rutas exactas (creada y BORRADA en el mismo paso; ninguna clave secreta fuera de Cloudflare).
+  Publicadas (active): Azul, Básica (Negra/Roja con fotos por variante), Guadalupe, Trébol verde, Trébol dorado, Corona, Candongas
+  (foto general + Pequeña=IMG_4648, Mediana=IMG_4647 por tamaño aparente; IMG_4650 NO usada porque muestra 1,8 cm). Feed: 35 ítems.
+  Probado: cambio de foto al elegir variante (capturas 375), sesión Stripe live Roja+Mediana $99.98 creada y expirada (sin cobro).
+  36 alt de fotos viejas con «esmeralda/Cartier/circón/nácar» → nombre actual. 7140 ya estaba en 0 («No la venderé») → «Agotada».
 ▶ 6-dic (sesión 17) LANZAMIENTO — autorizado por la dueña:
   PROD migr. 50–59 aplicadas · build Cloudflare 8a0cc813 = commit fe06939 (HEAD) · store_mode=live (readiness 8/8 OK).
   Migr. 59 impuesto NJ: sales_tax_accruals + trigger al pagar (6,625 % sobre joyas−desc+bolsas+envío; NJ si envío a NJ, recogida o
