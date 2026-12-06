@@ -4,6 +4,7 @@ import { allowRequest, clientIp, hashKey } from "@/server/security/rate-limit";
 import { callSecretRpc, RpcError } from "@/server/supabase/rpc";
 import { createCheckoutSession, type StartedCheckout } from "@/server/stripe";
 import { checkoutAccess, taxMode } from "@/server/checkout";
+import { cartShipping } from "@/server/shipping";
 
 /**
  * Abre el pago: la base calcula precios, descuento y envío y reserva el stock; luego se crea la página
@@ -16,6 +17,7 @@ const body = z.object({
   cartId: z.string().uuid().optional(),
   addons: z.array(z.object({ code: z.string().regex(/^[a-z_]{3,30}$/), quantity: z.number().int().min(0).max(30) })).max(3).optional(),
   locale: z.enum(["es", "en"]).optional(),
+  delivery: z.object({ mode: z.enum(["ship", "pickup"]), zip: z.string().trim().regex(/^\d{5}$/).optional() }).optional(),
 });
 
 const MESSAGES: Record<string, string> = {
@@ -33,6 +35,7 @@ const MESSAGES: Record<string, string> = {
   ADDON_UNAVAILABLE: "La bolsa de regalo no está disponible en este momento. Quítala para continuar.",
   ADDON_TOO_MANY: "Puedes agregar una bolsa de regalo por joya. Ajusta la cantidad.",
   ADDON_SHORT: "Nos quedan menos bolsas de regalo de las que elegiste. Ajusta la cantidad.",
+  SHIPPING_QUOTE_REQUIRED: "Escribe tu código postal para calcular el envío antes de pagar.",
 };
 
 const MESSAGES_EN: Record<string, string> = {
@@ -50,6 +53,7 @@ const MESSAGES_EN: Record<string, string> = {
   ADDON_UNAVAILABLE: "The gift bag isn’t available right now. Remove it to continue.",
   ADDON_TOO_MANY: "You can add one gift bag per piece. Adjust the quantity.",
   ADDON_SHORT: "We have fewer gift bags left than you chose. Adjust the quantity.",
+  SHIPPING_QUOTE_REQUIRED: "Enter your ZIP code to calculate shipping before you pay.",
   TOO_MANY: "Too many attempts in a row. Wait a minute and try again.", BAD_BODY: "We couldn’t read your bag. Reload the page.",
   INVALID: "Check your bag and email and try again.", START_FAILED: "We couldn’t open checkout. Try again in a moment.",
   STRIPE_FAILED: "The payment system didn’t respond. You weren’t charged; try again in a moment.",
@@ -78,13 +82,18 @@ export async function POST(req: Request) {
   if (tax === "manual_rates" || (tax === "undecided" && !access.preview)) return json(409, { message: msg("TAX_NOT_READY") });
 
   const d = parsed.data;
+  const delivery = d.delivery ?? { mode: "ship" as const };
+  // Envío USPS: se asegura una cotización vigente (caché o EasyPost) antes de que la base calcule el total.
+  if (delivery.mode === "ship" && delivery.zip) {
+    await cartShipping(delivery.zip, d.items.map((i) => ({ variant_id: i.variantId, quantity: i.quantity })), L).catch(() => null);
+  }
   let started: StartedCheckout;
   try {
     started = await callSecretRpc<StartedCheckout>("checkout_start", { p: {
       items: d.items.map((i) => ({ variant_id: i.variantId, quantity: i.quantity })),
       discount_code: d.discountCode || null, email: d.email || null, cart_id: d.cartId ?? null,
       addons: (d.addons ?? []).filter((a) => a.quantity > 0),
-      preview: access.preview, locale: L, ip_hash: await hashKey("checkout", clientIp(req)),
+      preview: access.preview, locale: L, delivery, ip_hash: await hashKey("checkout", clientIp(req)),
     } });
   } catch (e) {
     const code = e instanceof RpcError ? e.code : "UNKNOWN";

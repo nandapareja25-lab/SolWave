@@ -44,6 +44,7 @@ export type StartedCheckout = {
   shipping: { id: string; name: string; price_cents: number; eta_min_days: number | null; eta_max_days: number | null }[];
   addons?: { addon_id: string; code: string; sku: string; name: string; quantity: number; unit_price_cents: number }[];
   addons_cents?: number;
+  delivery_mode?: "ship" | "pickup";
 };
 
 export type TaxMode = "undecided" | "stripe_tax" | "manual_rates" | "not_collected";
@@ -82,7 +83,9 @@ export async function createCheckoutSession(c: StartedCheckout, o: { site: strin
       },
     }))],
     discounts: coupon ? [{ coupon }] : undefined,
-    shipping_address_collection: { allowed_countries: ["US"] },
+    // Recogida local: no se pide dirección de envío; la de facturación sirve para impuestos y contacto.
+    shipping_address_collection: c.delivery_mode === "pickup" ? undefined : { allowed_countries: ["US"] },
+    billing_address_collection: c.delivery_mode === "pickup" ? "required" : undefined,
     phone_number_collection: { enabled: true },
     shipping_options: c.shipping.slice(0, 5).map((m) => ({
       shipping_rate_data: {
