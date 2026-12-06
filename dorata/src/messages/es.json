@@ -234,7 +234,7 @@
     "shippingLine": "Envío USPS",
     "shippingEta": "{min}–{max} días hábiles",
     "free": "Gratis",
-    "freeHint": "Envío gratis desde {amount} después de descuentos.",
+    "freeHint": "Te faltan {left} para el envío gratis (desde {amount}).",
     "zipInvalid": "No encontramos ese código postal. Revísalo.",
     "shipUnavailable": "No pudimos calcular el envío ahora. Inténtalo en un momento o escríbenos por WhatsApp.",
     "zipNeeded": "Escribe tu código postal para ver el envío y pagar.",

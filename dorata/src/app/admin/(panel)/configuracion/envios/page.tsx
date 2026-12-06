@@ -153,7 +153,7 @@ export default async function ShippingPage() {
           const t = trs.find((x) => x.locale === "es"), en = trs.find((x) => x.locale === "en");
           const calculated = m.provider === "easypost", pickup = m.code === "pickup";
           return (
-            <Card key={m.id} title={`${TYPE[pickup ? "pickup" : m.type] ?? m.type} · ${m.is_active ? "Activo" : "Inactivo"}`}>
+            <Card key={m.id} title={`${pickup ? TYPE.pickup : m.code === "standard" ? (calculated ? "Envío USPS calculado" : "Envío USPS tarifa fija") : TYPE[m.type] ?? m.type} · ${m.is_active ? "Activo" : "Inactivo"}`}>
               <ActionForm action={saveShippingMethod} submitLabel={pickup ? "Guardar recogida" : "Guardar envío USPS"}>
                 <input type="hidden" name="id" value={m.id} />
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -161,8 +161,20 @@ export default async function ShippingPage() {
                   <label className={labelCls}>Nombre (inglés)<input name="name_en" maxLength={60} defaultValue={en?.name ?? ""} className={inputCls} /></label>
                 </div>
                 <label className={labelCls}>Descripción (opcional)<textarea name="description" maxLength={200} rows={2} defaultValue={t?.description ?? ""} className={`${inputCls} h-auto py-2`} /></label>
-                {calculated && <p className="rounded-[4px] bg-cream px-3 py-2 text-[14px]">El precio lo calcula USPS con el código postal de la clienta.</p>}
-                {!calculated && !pickup && <label className={labelCls}>Precio (USD)<input name="price" inputMode="decimal" defaultValue={usd(m.price_cents)} className={inputCls} /></label>}
+                {m.code === "standard" && (
+                  <fieldset className="grid gap-2">
+                    <legend className="mb-1 text-[14px] font-medium">Cómo se cobra el envío</legend>
+                    <label className="flex min-h-11 items-start gap-3 rounded-[8px] border border-line px-3 py-2 text-[14px]">
+                      <input type="radio" name="pricing" value="fixed" defaultChecked={!calculated} className="mt-0.5 size-5 accent-[var(--ink)]" />
+                      <span><b>Tarifa fija</b><span className="block text-ink-2">Todas pagan lo mismo. Compras la etiqueta tú en usps.com y la registras en el pedido.</span></span>
+                    </label>
+                    <label className="flex min-h-11 items-start gap-3 rounded-[8px] border border-line px-3 py-2 text-[14px]">
+                      <input type="radio" name="pricing" value="easypost" defaultChecked={calculated} className="mt-0.5 size-5 accent-[var(--ink)]" />
+                      <span><b>Calculada por USPS</b><span className="block text-ink-2">Cada clienta paga lo que cuesta su envío; etiquetas con un clic. Necesita EasyPost con saldo.</span></span>
+                    </label>
+                  </fieldset>
+                )}
+                {!pickup && <label className={labelCls}>Tarifa fija (USD)<input name="price" inputMode="decimal" defaultValue={usd(m.price_cents)} placeholder="9.50" className={`${inputCls} tabular`} /><span className={helpCls}>Se usa cuando eliges «Tarifa fija». Con USPS calculado se ignora.</span></label>}
                 {!pickup && (
                   <div className="grid grid-cols-3 gap-3">
                     <label className={labelCls}>Gratis desde (USD)<input name="free_over" inputMode="decimal" defaultValue={usd(m.free_over_cents)} placeholder="Sin umbral" className={inputCls} /></label>

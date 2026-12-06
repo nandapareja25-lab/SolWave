@@ -3,7 +3,7 @@ import { callSecretRpc } from "@/server/supabase/rpc";
 import { easypostConfigured, rateShipment, type Address, type Parcel } from "@/server/easypost";
 
 type Lookup = {
-  ship_active: boolean; ready: boolean; can_fetch: boolean;
+  ship_active: boolean; flat_cents: number | null; ready: boolean; can_fetch: boolean;
   parcel: (Parcel & { package_id: string; package: string; jewels: number }) | null;
   quote: { id: string; rate_cents: number; delivery_days: number | null } | null;
   origin: Address;
@@ -25,6 +25,7 @@ export async function cartShipping(zip: string, items: { variant_id: string; qua
   const l = await callSecretRpc<Lookup>("shipping_quote_lookup", { p: { zip, items } });
   const pickup = l.pickup ? { area: l.pickup.area, note: (locale === "en" ? l.pickup.note_en : l.pickup.note_es) ?? l.pickup.note_es } : null;
   const ok = (rateCents: number) => ({ status: "ok" as const, rateCents, freeOverCents: l.free_over_cents, etaMin: l.eta_min_days, etaMax: l.eta_max_days });
+  if (l.flat_cents != null) return { ship: ok(l.flat_cents), pickup }; // tarifa fija: no se cotiza
   if (!l.ship_active) return { ship: { status: "inactive" }, pickup };
   if (!/^\d{5}$/.test(zip)) return { ship: { status: "invalid_zip" }, pickup };
   if (l.quote) return { ship: ok(l.quote.rate_cents), pickup };
@@ -48,6 +49,8 @@ export async function cartShipping(zip: string, items: { variant_id: string; qua
 
 export type DeliveryConfig = {
   ship: boolean; freeOverCents: number | null; etaMin: number | null; etaMax: number | null;
+  /** Tarifa fija (sin cotizar por código postal) mientras EasyPost no está en uso. */
+  flatCents: number | null;
   pickup: { area: string | null; note: string | null } | null;
 };
 
@@ -55,8 +58,9 @@ export type DeliveryConfig = {
 export async function deliveryConfig(locale: "es" | "en"): Promise<DeliveryConfig | null> {
   try {
     const l = await callSecretRpc<Lookup>("shipping_quote_lookup", { p: {} });
-    if (!l.ship_active && !l.pickup) return null;
-    return { ship: l.ship_active, freeOverCents: l.free_over_cents, etaMin: l.eta_min_days, etaMax: l.eta_max_days,
+    const flat = l.flat_cents ?? null;
+    if (!l.ship_active && flat == null && !l.pickup) return null;
+    return { ship: l.ship_active || flat != null, flatCents: flat, freeOverCents: l.free_over_cents, etaMin: l.eta_min_days, etaMax: l.eta_max_days,
       pickup: l.pickup ? { area: l.pickup.area, note: (locale === "en" ? l.pickup.note_en : l.pickup.note_es) ?? l.pickup.note_es } : null };
   } catch { return null; }
 }

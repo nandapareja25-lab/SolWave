@@ -19,6 +19,10 @@ Dueña:
     Sin foto de cadena: 6411-7248, 6411-7358, 6410-6323.
 Agente (cuando 1–3 estén): verificar secretos por nombre, correr sincronización desde el servidor, cambiar modo tienda a venta,
  revisar /pedido/gracias con el primer pedido real. Sin Sandbox ni compras de prueba (orden de la dueña).
+▶ 6-dic (sesión 13c): ENVÍO TARIFA FIJA $9.50 (decisión de la dueña hasta poder recargar $20 en EasyPost). Envíos › «Cómo se
+  cobra»: Tarifa fija (provider manual, etiqueta comprada por ella en usps.com y registrada en el pedido) o Calculada por USPS.
+  Migr. 20261213000047 (shipping_quote_lookup → flat_cents) en TEST y PROD. PROD: standard manual $9.50, gratis desde $100,
+  3–8 días, AÚN INACTIVO (se activa el día de abrir con su OK). Carrito: muestra $9.50 sin pedir ZIP + «te faltan $X para envío gratis».
 ▶ 6-dic (sesión 13b): dueña quiere ABRIR apenas esté todo listo (igual pedir su OK final antes de cambiar store_mode).
   Decidió: garantía de color TRANSFERIBLE a quien recibe el regalo · código IG 10% vale 30 días. Sin presupuesto para recargar
   $20 de EasyPost por ahora → usar clave de prueba EZTK para validar. USPS Ground Advantage 4 oz comercial (Notice 123, alza de

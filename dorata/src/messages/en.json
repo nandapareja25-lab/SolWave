@@ -234,7 +234,7 @@
     "shippingLine": "USPS shipping",
     "shippingEta": "{min}–{max} business days",
     "free": "Free",
-    "freeHint": "Free shipping on orders of {amount}+ after discounts.",
+    "freeHint": "{left} away from free shipping ({amount}+).",
     "zipInvalid": "We couldn’t find that ZIP code. Please check it.",
     "shipUnavailable": "We couldn’t calculate shipping right now. Try again in a moment or message us on WhatsApp.",
     "zipNeeded": "Enter your ZIP code to see shipping and check out.",
