@@ -20,7 +20,7 @@ type Order = {
   shipping_method_name: string | null; payment_provider: "stripe" | "manual"; payment_method_label: string | null; customer_note: string | null;
   needs_attention: boolean; attention_reason: string | null; placed_at: string; packaged_at: string | null; warranty_reserve_cents: number;
   restocked_at: string | null; delivered_at: string | null;
-  delivery_mode: "ship" | "pickup"; quoted_zip: string | null; quoted_label_cents: number | null; zip_mismatch: boolean;
+  delivery_mode: "ship" | "pickup" | "local"; quoted_zip: string | null; quoted_label_cents: number | null; zip_mismatch: boolean;
 };
 type Ret = { id: string; request_number: number; order_item_id: string | null; kind: ReturnKind; cause: ReturnCause; reason: string; status: ReturnStatus;
   within_window: boolean | null; excluded_item: boolean; customer_pays_return: boolean; decision_notes: string | null; refund_due_on: string | null; created_at: string };
@@ -122,6 +122,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
               </div>
               <div>
                 {order.delivery_mode === "pickup" && <p className="mb-1 font-semibold">Recogida local · coordina el día por WhatsApp</p>}
+                {order.delivery_mode === "local" && <p className="mb-1 font-semibold">Entrega local gratis · llévalo tú y coordina por WhatsApp</p>}
                 {order.shipping_address ? addr(order.shipping_address).map((l, i) => <p key={i}>{l}</p>) : <p className="text-ink-2">{order.channel === "in_person" ? "Entrega en persona" : order.delivery_mode === "pickup" ? "Sin dirección (no hace falta)" : "Sin dirección registrada"}</p>}
                 {(ships ?? []).filter((s) => s.provider !== "easypost").map((s, i) => (
                   <p key={i} className="mt-2 text-ink-2">

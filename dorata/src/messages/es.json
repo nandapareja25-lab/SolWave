@@ -241,7 +241,14 @@
     "pickupLine": "Recogida local en {area}",
     "pickupDefault": "Te escribimos por WhatsApp para coordinar día y hora.",
     "taxNote": "Solo faltan los impuestos: se calculan al pagar.",
-    "estimatedTotal": "Total estimado"
+    "estimatedTotal": "Total estimado",
+    "localOption": "Local gratis",
+    "localArea": "Gratis dentro de {radius} millas de {area}.",
+    "deliverChoice": "Te lo llevamos",
+    "pickupChoice": "Lo recojo",
+    "localZipLabel": "Código postal de entrega",
+    "localInside": "¡Estás en la zona! Entrega gratis en {days} días; coordinamos por WhatsApp.",
+    "localOutside": "Ese código postal está fuera de las {radius} millas. Puedes recogerlo o elegir Envío USPS."
   },
   "footer": {
     "shop": "Tienda",

@@ -44,4 +44,8 @@ describe("recogida local", () => {
     const a = orderActions({ channel: "web", total_cents: 5000, refunded_cents: 0, packaged_at: null, status: "paid", payment_status: "paid", delivery_mode: "pickup" });
     expect(a).toMatchObject({ ship: false, deliver: true });
   });
+  it("entrega local: también se entrega en mano, sin etiqueta", () => {
+    const a = orderActions({ channel: "web", total_cents: 5000, refunded_cents: 0, packaged_at: null, status: "paid", payment_status: "paid", delivery_mode: "local" });
+    expect(a).toMatchObject({ ship: false, deliver: true });
+  });
 });

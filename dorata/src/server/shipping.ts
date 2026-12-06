@@ -9,6 +9,7 @@ type Lookup = {
   origin: Address;
   free_over_cents: number | null; eta_min_days: number | null; eta_max_days: number | null;
   pickup: { area: string | null; note_es: string | null; note_en: string | null } | null;
+  local: { center: string | null; area: string | null; radius: number | null; zips: string[]; eta_min_days: number | null; eta_max_days: number | null } | null;
 };
 
 export type CartShipping = {
@@ -52,6 +53,8 @@ export type DeliveryConfig = {
   /** Tarifa fija (sin cotizar por código postal) mientras EasyPost no está en uso. */
   flatCents: number | null;
   pickup: { area: string | null; note: string | null } | null;
+  /** Entrega local gratis: códigos postales de la zona (son públicos: se valida otra vez en la base al pagar). */
+  local: { area: string | null; radius: number | null; zips: string[]; etaMin: number | null; etaMax: number | null } | null;
 };
 
 /** Opciones de entrega para el carrito (sin código postal todavía). Si algo falla, el carrito sigue como antes. */
@@ -59,8 +62,9 @@ export async function deliveryConfig(locale: "es" | "en"): Promise<DeliveryConfi
   try {
     const l = await callSecretRpc<Lookup>("shipping_quote_lookup", { p: {} });
     const flat = l.flat_cents ?? null;
-    if (!l.ship_active && flat == null && !l.pickup) return null;
+    if (!l.ship_active && flat == null && !l.pickup && !l.local) return null;
     return { ship: l.ship_active || flat != null, flatCents: flat, freeOverCents: l.free_over_cents, etaMin: l.eta_min_days, etaMax: l.eta_max_days,
-      pickup: l.pickup ? { area: l.pickup.area, note: (locale === "en" ? l.pickup.note_en : l.pickup.note_es) ?? l.pickup.note_es } : null };
+      pickup: l.pickup ? { area: l.pickup.area, note: (locale === "en" ? l.pickup.note_en : l.pickup.note_es) ?? l.pickup.note_es } : null,
+      local: l.local ? { area: l.local.area, radius: l.local.radius, zips: l.local.zips ?? [], etaMin: l.local.eta_min_days, etaMax: l.local.eta_max_days } : null };
   } catch { return null; }
 }

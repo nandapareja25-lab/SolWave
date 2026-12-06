@@ -17,7 +17,8 @@ const body = z.object({
   cartId: z.string().uuid().optional(),
   addons: z.array(z.object({ code: z.string().regex(/^[a-z_]{3,30}$/), quantity: z.number().int().min(0).max(30) })).max(3).optional(),
   locale: z.enum(["es", "en"]).optional(),
-  delivery: z.object({ mode: z.enum(["ship", "pickup"]), zip: z.string().trim().regex(/^\d{5}$/).optional() }).optional(),
+  delivery: z.object({ mode: z.enum(["ship", "pickup", "local"]), zip: z.string().trim().regex(/^\d{5}$/).optional() })
+    .refine((v) => v.mode !== "local" || !!v.zip).optional(),
 });
 
 const MESSAGES: Record<string, string> = {
@@ -36,6 +37,7 @@ const MESSAGES: Record<string, string> = {
   ADDON_TOO_MANY: "Puedes agregar una bolsa de regalo por joya. Ajusta la cantidad.",
   ADDON_SHORT: "Nos quedan menos bolsas de regalo de las que elegiste. Ajusta la cantidad.",
   SHIPPING_QUOTE_REQUIRED: "Escribe tu código postal para calcular el envío antes de pagar.",
+  LOCAL_ZIP_OUTSIDE: "Ese código postal está fuera de la zona de entrega local. Elige envío USPS.",
 };
 
 const MESSAGES_EN: Record<string, string> = {
@@ -54,6 +56,7 @@ const MESSAGES_EN: Record<string, string> = {
   ADDON_TOO_MANY: "You can add one gift bag per piece. Adjust the quantity.",
   ADDON_SHORT: "We have fewer gift bags left than you chose. Adjust the quantity.",
   SHIPPING_QUOTE_REQUIRED: "Enter your ZIP code to calculate shipping before you pay.",
+  LOCAL_ZIP_OUTSIDE: "That ZIP code is outside our local delivery area. Choose USPS shipping.",
   TOO_MANY: "Too many attempts in a row. Wait a minute and try again.", BAD_BODY: "We couldn’t read your bag. Reload the page.",
   INVALID: "Check your bag and email and try again.", START_FAILED: "We couldn’t open checkout. Try again in a moment.",
   STRIPE_FAILED: "The payment system didn’t respond. You weren’t charged; try again in a moment.",

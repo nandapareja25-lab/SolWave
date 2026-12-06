@@ -35,7 +35,7 @@ async function quoteOne(sb: Sb, orderId: string, from: Address): Promise<{ ok: t
     .select("id,order_number,status,delivery_mode,shipping_address,customer_name,phone_e164,order_items(variant_id,quantity)")
     .eq("id", orderId).single();
   if (!o) return { ok: false, reason: "Pedido no encontrado." };
-  if (o.delivery_mode === "pickup") return { ok: false, reason: `#${o.order_number}: es recogida local, no lleva etiqueta.` };
+  if (o.delivery_mode === "pickup" || o.delivery_mode === "local") return { ok: false, reason: `#${o.order_number}: es entrega local o recogida, no lleva etiqueta.` };
   if (!["paid", "preparing"].includes(o.status)) return { ok: false, reason: `#${o.order_number}: solo pedidos pagados y sin enviar.` };
   const { data: active } = await sb.from("shipments").select("id").eq("order_id", orderId).eq("provider", "easypost").or("refund_status.is.null,refund_status.neq.refunded").limit(1);
   if (active?.length) return { ok: false, reason: `#${o.order_number}: ya tiene etiqueta.` };

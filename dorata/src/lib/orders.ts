@@ -31,8 +31,8 @@ export type OrderActions = {
 
 /** Qué se puede hacer con un pedido en su estado actual (mismas reglas que la base). */
 export function orderActions(o: { status: OrderStatus; payment_status: PaymentStatus; channel: Channel;
-  total_cents: number; refunded_cents: number; packaged_at: string | null; delivery_mode?: "ship" | "pickup" }): OrderActions {
-  const handed = o.channel === "in_person" || o.delivery_mode === "pickup"; // se entrega en mano, sin envío
+  total_cents: number; refunded_cents: number; packaged_at: string | null; delivery_mode?: "ship" | "pickup" | "local" }): OrderActions {
+  const handed = o.channel === "in_person" || o.delivery_mode === "pickup" || o.delivery_mode === "local"; // se entrega en mano, sin envío
   const refundable = o.payment_status === "paid" || o.payment_status === "partially_refunded" ? o.total_cents - o.refunded_cents : 0;
   return {
     markPaid: o.status === "pending" && o.payment_status === "unpaid",

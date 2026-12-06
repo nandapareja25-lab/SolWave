@@ -8,7 +8,7 @@ import { invalidateRates, saveOrigin, savePackage, saveQuoteRules, saveShippingM
 
 export const metadata = { title: "Envíos" };
 const usd = (c: number | null) => (c === null || c === undefined ? "" : (c / 100).toFixed(2));
-const TYPE: Record<string, string> = { standard: "USPS calculado", express: "Exprés", free: "Gratis", pickup: "Recogida local" };
+const TYPE: Record<string, string> = { standard: "USPS calculado", express: "Exprés", free: "Gratis", pickup: "Recogida local", local_delivery: "Entrega local gratis" };
 type Pkg = { id: string; name: string; length_in: number; width_in: number; height_in: number; empty_weight_oz: number; max_items: number; is_active: boolean };
 type Tr = { locale: string; name: string; description: string | null };
 
@@ -49,7 +49,7 @@ export default async function ShippingPage() {
   const [{ data }, { data: s }, { data: pkgs }, { data: calls }, { data: quotes }] = await Promise.all([
     sb.from("shipping_methods")
       .select("id,code,type,provider,price_cents,free_over_cents,eta_min_days,eta_max_days,is_active,shipping_method_translations(locale,name,description)")
-      .in("code", ["standard", "pickup"]).order("sort_order"),
+      .in("code", ["standard", "local_delivery", "pickup"]).order("sort_order"),
     sb.from("shipping_settings").select("*").eq("id", 1).single(),
     sb.from("shipping_packages").select("id,name,length_in,width_in,height_in,empty_weight_oz,max_items,is_active").order("sort_order").order("max_items"),
     sb.from("shipping_api_calls").select("kind,ok").gte("created_at", monthStart.toISOString()).limit(20000),
@@ -151,10 +151,10 @@ export default async function ShippingPage() {
         {methods.map((m) => {
           const trs = m.shipping_method_translations as Tr[];
           const t = trs.find((x) => x.locale === "es"), en = trs.find((x) => x.locale === "en");
-          const calculated = m.provider === "easypost", pickup = m.code === "pickup";
+          const calculated = m.provider === "easypost", pickup = m.code === "pickup", local = m.code === "local_delivery";
           return (
-            <Card key={m.id} title={`${pickup ? TYPE.pickup : m.code === "standard" ? (calculated ? "Envío USPS calculado" : "Envío USPS tarifa fija") : TYPE[m.type] ?? m.type} · ${m.is_active ? "Activo" : "Inactivo"}`}>
-              <ActionForm action={saveShippingMethod} submitLabel={pickup ? "Guardar recogida" : "Guardar envío USPS"}>
+            <Card key={m.id} title={`${pickup ? TYPE.pickup : local ? TYPE.local_delivery : m.code === "standard" ? (calculated ? "Envío USPS calculado" : "Envío USPS tarifa fija") : TYPE[m.type] ?? m.type} · ${m.is_active ? "Activo" : "Inactivo"}`}>
+              <ActionForm action={saveShippingMethod} submitLabel={pickup ? "Guardar recogida" : local ? "Guardar entrega local" : "Guardar envío USPS"}>
                 <input type="hidden" name="id" value={m.id} />
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className={labelCls}>Nombre (español)<input name="name" maxLength={60} required defaultValue={t?.name ?? ""} className={inputCls} /></label>
@@ -174,17 +174,23 @@ export default async function ShippingPage() {
                     </label>
                   </fieldset>
                 )}
-                {!pickup && <label className={labelCls}>Tarifa fija (USD)<input name="price" inputMode="decimal" defaultValue={usd(m.price_cents)} placeholder="9.50" className={`${inputCls} tabular`} /><span className={helpCls}>Se usa cuando eliges «Tarifa fija». Con USPS calculado se ignora.</span></label>}
+                {!pickup && !local && <label className={labelCls}>Tarifa fija (USD)<input name="price" inputMode="decimal" defaultValue={usd(m.price_cents)} placeholder="9.50" className={`${inputCls} tabular`} /><span className={helpCls}>Se usa cuando eliges «Tarifa fija». Con USPS calculado se ignora.</span></label>}
                 {!pickup && (
-                  <div className="grid grid-cols-3 gap-3">
-                    <label className={labelCls}>Gratis desde (USD)<input name="free_over" inputMode="decimal" defaultValue={usd(m.free_over_cents)} placeholder="Sin umbral" className={inputCls} /></label>
+                  <div className={`grid gap-3 ${local ? "grid-cols-2" : "grid-cols-3"}`}>
+                    {!local && <label className={labelCls}>Gratis desde (USD)<input name="free_over" inputMode="decimal" defaultValue={usd(m.free_over_cents)} placeholder="Sin umbral" className={inputCls} /></label>}
                     <label className={labelCls}>Días mín.<input name="eta_min" inputMode="numeric" defaultValue={m.eta_min_days ?? ""} className={inputCls} /></label>
                     <label className={labelCls}>Días máx.<input name="eta_max" inputMode="numeric" defaultValue={m.eta_max_days ?? ""} className={inputCls} /></label>
                   </div>
                 )}
-                {!pickup && <p className={helpCls}>“Gratis desde” se compara con el total de joyas después de descuentos.</p>}
+                {!pickup && !local && <p className={helpCls}>“Gratis desde” se compara con el total de joyas después de descuentos.</p>}
+                {local && (<>
+                    <label className={labelCls}>Radio (millas)<input name="local_radius" inputMode="numeric" defaultValue={s?.local_radius_miles ?? 20} className={`${inputCls} tabular`} /></label>
+                    <label className={labelCls}>Códigos postales de la zona ({(s?.local_zips ?? []).length})
+                      <textarea name="local_zips" rows={4} defaultValue={(s?.local_zips ?? []).join(", ")} className={`${inputCls} h-auto py-2 tabular text-[13px]`} />
+                      <span className={helpCls}>Calculados a {s?.local_radius_miles ?? 20} millas en línea recta desde {s?.local_center_zip ?? "07801"} (Dover). Puedes quitar o agregar códigos separados por coma.</span></label>
+                </>)}
                 {pickup && (<>
-                    <label className={labelCls}>Zona que ve la clienta<input name="pickup_area" maxLength={120} required defaultValue={s?.pickup_area ?? ""} placeholder="Ej. Doral, Miami" className={inputCls} />
+                    <label className={labelCls}>Zona que ve la clienta<input name="pickup_area" maxLength={120} required defaultValue={s?.pickup_area ?? ""} placeholder="Ej. Dover, NJ" className={inputCls} />
                       <span className={helpCls}>Solo la zona; la dirección exacta se da por WhatsApp.</span></label>
                     <label className={labelCls}>Nota (español)<textarea name="pickup_note_es" maxLength={300} rows={2} defaultValue={s?.pickup_note_es ?? ""} placeholder="Te escribimos por WhatsApp para coordinar día y hora." className={`${inputCls} h-auto py-2`} /></label>
                     <label className={labelCls}>Nota (inglés)<textarea name="pickup_note_en" maxLength={300} rows={2} defaultValue={s?.pickup_note_en ?? ""} placeholder="We’ll message you on WhatsApp to set a day and time." className={`${inputCls} h-auto py-2`} /></label>

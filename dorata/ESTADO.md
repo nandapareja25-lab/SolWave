@@ -19,6 +19,11 @@ Dueña:
     Sin foto de cadena: 6411-7248, 6411-7358, 6410-6323.
 Agente (cuando 1–3 estén): verificar secretos por nombre, correr sincronización desde el servidor, cambiar modo tienda a venta,
  revisar /pedido/gracias con el primer pedido real. Sin Sandbox ni compras de prueba (orden de la dueña).
+▶ 6-dic (sesión 13d): ENTREGA LOCAL GRATIS + RECOGIDA GRATIS a 20 millas de Dover, NJ (pedido de la dueña). Zona = 152 ZIP con
+  centroide ≤20 mi en línea recta de 07801 (paquete npm zipcodes), editable en Envíos › Entrega local. Modo 'local' en checkout
+  (exige ZIP de la zona → LOCAL_ZIP_OUTSIDE), Stripe pide dirección; si la dirección final queda fuera → alerta en el pedido.
+  Local y recogida se marcan «entregado» sin etiqueta. Migr. 20261213000048 en TEST y PROD (métodos INACTIVOS en PROD hasta abrir).
+  pickup_area PROD = «Dover, NJ».
 ▶ 6-dic (sesión 13c): ENVÍO TARIFA FIJA $9.50 (decisión de la dueña hasta poder recargar $20 en EasyPost). Envíos › «Cómo se
   cobra»: Tarifa fija (provider manual, etiqueta comprada por ella en usps.com y registrada en el pedido) o Calculada por USPS.
   Migr. 20261213000047 (shipping_quote_lookup → flat_cents) en TEST y PROD. PROD: standard manual $9.50, gratis desde $100,

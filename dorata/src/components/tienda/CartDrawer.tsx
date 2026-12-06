@@ -56,7 +56,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
         body: JSON.stringify({ items: lines.map((l) => ({ variantId: l.variantId, quantity: l.qty })),
           discountCode: code.trim() || undefined, email: email.trim() || undefined, cartId: cartIdForCheckout() ?? undefined,
           addons: giftBag && bags > 0 ? [{ code: giftBag.code, quantity: bags }] : undefined,
-          delivery: deliveryOn && ship ? { mode: ship.mode, zip: ship.mode === "ship" ? ship.zip : undefined } : undefined,
+          delivery: deliveryOn && ship ? { mode: ship.mode, zip: ship.mode !== "pickup" && /^\d{5}$/.test(ship.zip) ? ship.zip : undefined } : undefined,
           locale: document.documentElement.lang === "en" ? "en" : "es" }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; message?: string };
@@ -97,7 +97,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
         <span className="text-[15px]">{deliveryOn && ship?.shippingCents != null ? labels.estimatedTotal : labels.subtotal}</span>
         <span className="tabular text-[20px] font-semibold">{formatUSD(subtotalCents + bagsCents + (deliveryOn && ship?.shippingCents != null ? ship.shippingCents : 0))}</span>
       </div>
-      <p className="mt-1 text-[13px] text-ink-2">{deliveryOn ? (ship?.ready ? labels.taxNote : ship?.mode === "ship" ? labels.delivery.zipNeeded : labels.taxNote) : labels.shippingNote}</p>
+      <p className="mt-1 text-[13px] text-ink-2">{deliveryOn ? (ship?.ready ? labels.taxNote : ship?.mode !== "pickup" ? labels.delivery.zipNeeded : labels.taxNote) : labels.shippingNote}</p>
       {checkoutEnabled && (
         <details className="mt-3 text-[14px]">
           <summary className="min-h-11 cursor-pointer content-center font-medium text-ink-2 underline underline-offset-4">{labels.discountLabel}</summary>

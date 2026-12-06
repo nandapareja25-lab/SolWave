@@ -44,7 +44,7 @@ export type StartedCheckout = {
   shipping: { id: string; name: string; price_cents: number; eta_min_days: number | null; eta_max_days: number | null }[];
   addons?: { addon_id: string; code: string; sku: string; name: string; quantity: number; unit_price_cents: number }[];
   addons_cents?: number;
-  delivery_mode?: "ship" | "pickup";
+  delivery_mode?: "ship" | "pickup" | "local";
 };
 
 export type TaxMode = "undecided" | "stripe_tax" | "manual_rates" | "not_collected";

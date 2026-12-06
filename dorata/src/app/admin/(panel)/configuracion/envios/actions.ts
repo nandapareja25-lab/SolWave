@@ -27,15 +27,15 @@ export async function saveShippingMethod(_p: ActionResult, form: FormData): Prom
   if (!z.string().uuid().safeParse(id).success) return fail("Método no válido.");
   const { data: m } = await auth.sb.from("shipping_methods").select("provider,code").eq("id", id).single();
   if (!m) return fail("Método no válido.");
-  const pickup = m.code === "pickup";
+  const pickup = m.code === "pickup", local = m.code === "local_delivery";
   // El envío estándar puede cobrarse con tarifa fija (provider manual) o calculada por USPS (EasyPost).
   const pricing = m.code === "standard" ? String(form.get("pricing") ?? (m.provider === "easypost" ? "easypost" : "fixed")) : null;
   if (pricing && !["fixed", "easypost"].includes(pricing)) return fail("Elige cómo se cobra el envío.");
   const calculated = pricing ? pricing === "easypost" : m.provider === "easypost";
   const name = str(form, "name", 200), nameEn = str(form, "name_en", 200);
   const description = str(form, "description", 300);
-  const price = pickup ? 0 : toCents(form.get("price"));
-  const freeOver = pickup ? null : toCents(form.get("free_over"));
+  const price = pickup || local ? 0 : toCents(form.get("price"));
+  const freeOver = pickup || local ? null : toCents(form.get("free_over"));
   const etaMin = toInt(form.get("eta_min")), etaMax = toInt(form.get("eta_max"));
   const active = form.get("is_active") === "on";
   if (!name || name.length > 60) return fail("Escribe un nombre (máx. 60 caracteres).");
@@ -44,8 +44,18 @@ export async function saveShippingMethod(_p: ActionResult, form: FormData): Prom
   if ([price, freeOver].some((x) => Number.isNaN(x))) return fail("Escribe los precios en dólares, por ejemplo 7.95");
   if ([etaMin, etaMax].some((x) => Number.isNaN(x))) return fail("Los días deben ser números enteros.");
   if (etaMin !== null && etaMax !== null && etaMin > etaMax) return fail("El mínimo de días no puede ser mayor que el máximo.");
-  if (active && !pickup && ((!calculated && !price) || etaMin === null || etaMax === null)) return fail("Para activarlo necesita tarifa y tiempo de entrega (mín. y máx.). Así no se promete nada sin definir.");
+  if (active && !pickup && ((!calculated && !local && !price) || etaMin === null || etaMax === null)) return fail("Para activarlo necesita tarifa y tiempo de entrega (mín. y máx.). Así no se promete nada sin definir.");
   if (active && calculated) { const why = await easypostReady(auth.sb); if (why) return fail(`Todavía no se puede activar: ${why}`); }
+  if (local) {
+    const zips = [...new Set(String(form.get("local_zips") ?? "").split(/[\s,;]+/).filter(Boolean))];
+    const radius = toInt(form.get("local_radius"));
+    if (zips.some((z) => !/^\d{5}$/.test(z))) return fail("Cada código postal son 5 números, separados por coma.");
+    if (zips.length > 2000) return fail("Demasiados códigos postales.");
+    if (radius === null || Number.isNaN(radius) || radius < 1 || radius > 100) return fail("Radio: un número entre 1 y 100 millas.");
+    if (active && zips.length === 0) return fail("Para activarla agrega al menos un código postal de la zona.");
+    const { error } = await auth.sb.from("shipping_settings").update({ local_zips: zips.sort(), local_radius_miles: radius, updated_at: new Date().toISOString(), updated_by: auth.user.id }).eq("id", 1);
+    if (error) return fail("No se pudo guardar la zona.");
+  }
   if (pickup) {
     // La recogida guarda su zona y notas en el mismo formulario (un solo botón).
     const area = str(form, "pickup_area", 120), es = str(form, "pickup_note_es", 300), en = str(form, "pickup_note_en", 300);
