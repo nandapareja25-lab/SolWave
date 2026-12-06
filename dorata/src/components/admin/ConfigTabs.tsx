@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 const TABS = [
   { href: "/admin/configuracion", label: "Tienda" },
@@ -10,14 +11,18 @@ const TABS = [
   { href: "/admin/configuracion/envios", label: "Envíos" },
   { href: "/admin/configuracion/garantias", label: "Garantías" },
   { href: "/admin/configuracion/stripe", label: "Stripe" },
+  { href: "/admin/configuracion/google", label: "Google Shopping" },
   { href: "/admin/configuracion/legal", label: "Legal y privacidad" },
 ];
 
 export function ConfigTabs() {
   const path = usePathname();
+  const list = useRef<HTMLUListElement>(null);
+  // En celular la fila se desplaza: la pestaña actual siempre queda a la vista.
+  useEffect(() => { list.current?.querySelector<HTMLElement>("[aria-current=page]")?.scrollIntoView({ inline: "center", block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [path]);
   return (
     <nav aria-label="Secciones de configuración" className="mb-6">
-      <ul className="flex flex-wrap gap-2">
+      <ul ref={list} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-16px),transparent)] sm:mx-0 sm:[mask-image:none] sm:flex-wrap sm:overflow-visible sm:px-0">
         {TABS.map((t) => {
           const on = t.href === "/admin/configuracion" ? path === t.href : path.startsWith(t.href);
           return (
