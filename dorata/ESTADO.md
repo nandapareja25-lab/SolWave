@@ -19,6 +19,10 @@ Dueña:
     Sin foto de cadena: 6411-7248, 6411-7358, 6410-6323.
 Agente (cuando 1–3 estén): verificar secretos por nombre, correr sincronización desde el servidor, cambiar modo tienda a venta,
  revisar /pedido/gracias con el primer pedido real. Sin Sandbox ni compras de prueba (orden de la dueña).
+▶ 6-dic (sesión 12c): CLAVES COMPLETAS en Cloudflare (STRIPE_SECRET_KEY, SUPABASE_SECRET_KEY, RESEND_API_KEY, STRIPE_WEBHOOK_SECRET,
+  STORE_PREVIEW_TOKEN) + EMAIL_FROM ahora en wrangler vars (las publicaciones ya no la borran; verificado tras deploy).
+  payments_ready=true · email_ready=true (correo de prueba recibido) · Email Routing activo (MX Cloudflare). store_mode=catalog.
+  Pendiente para vender: envíos USPS calculado + recogida local, legales (5 datos), autorización de la dueña.
 ▶ 6-dic (sesión 12b): dueña reemplazó SUPABASE_SECRET_KEY por la de «dorata» y pulsó «Verificar conexión con Stripe» →
   «MODO REAL» (payments_ready=true; store_mode sigue «catalog», sin venta). Siguiente: Resend (RESEND_API_KEY + EMAIL_FROM),
   Email Routing para hola@/pedidos@, envíos USPS calculado + recogida local, legales, Guadalupe.
