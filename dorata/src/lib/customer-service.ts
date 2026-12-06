@@ -5,12 +5,14 @@ export type ClaimStatus = "submitted" | "in_review" | "approved" | "rejected" | 
 export type ClaimResolution = "replacement" | "repair" | "refund" | "none";
 export type ClaimReason = "color" | "ensamble" | "laminado" | "porosidad" | "broche" | "otro";
 
-export type LookupItem = { id: string; name: string; variant: string | null; quantity: number; warranty_months: number | null; warranty_ends_on: string | null };
+export type LookupItem = { id: string; name: string; variant: string | null; quantity: number; warranty_months: number | null; warranty_ends_on: string | null; no_change_of_mind?: boolean; is_set?: boolean };
+export type LookupReturn = { number: number; kind: "exchange" | "return"; status: string; created_at: string; order_item_id: string | null; ship_by: string | null; has_tracking: boolean; customer_pays_return: boolean };
 export type LookupShipment = { carrier: string | null; tracking_number: string | null; tracking_url: string | null; shipped_at: string | null; delivered_at: string | null };
 export type LookupClaim = { number: number; status: ClaimStatus; created_at: string; order_item_id: string | null; resolution: ClaimResolution | null };
 export type OrderLookup = {
   order_number: number; status: OrderStatus; placed_at: string; paid_at: string | null; shipped_at: string | null; delivered_at: string | null;
   total_cents: number; items: LookupItem[]; shipments: LookupShipment[]; certificates: { code: string; card: number }[]; claims: LookupClaim[];
+  returns?: LookupReturn[]; return_window_ends_on?: string | null;
 };
 export type CertificateCheck = {
   code: string; issued_on: string; card: number; holder: string | null; valid: boolean;
@@ -68,6 +70,13 @@ export function orderSteps(o: Pick<OrderLookup, "status" | "paid_at" | "placed_a
 export function canClaim(o: Pick<OrderLookup, "status" | "claims">, itemId: string): boolean {
   if (o.status === "cancelled" || o.status === "refunded") return false;
   return !o.claims.some((c) => c.order_item_id === itemId && (c.status === "submitted" || c.status === "in_review" || c.status === "approved"));
+}
+
+/** Cambio o devolución desde Mi pedido: entregado, dentro de los 14 días y sin otra solicitud abierta para la pieza. */
+export function canReturn(o: Pick<OrderLookup, "status" | "returns" | "return_window_ends_on">, itemId: string, today: string): boolean {
+  // igual que la base: cuenta la fecha de entrega (return_window_ends_on solo existe si hay entrega)
+  if (["cancelled", "refunded"].includes(o.status) || !o.return_window_ends_on || today > o.return_window_ends_on) return false;
+  return !(o.returns ?? []).some((r) => r.order_item_id === itemId && ["requested", "approved", "received"].includes(r.status));
 }
 
 export const CERT_CODE_RE = /^MX-[A-Z0-9]{4}-[A-Z0-9]{4}$/;

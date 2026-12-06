@@ -4,6 +4,7 @@ import { Card, areaCls, helpCls, inputCls, labelCls } from "@/components/admin/u
 import { ActionForm } from "@/components/admin/forms";
 import { BUSINESS_TIMEZONES, tzLabel, utcToWallTime } from "@/lib/tz";
 import { StoreModeFields, type ReadinessCheck } from "@/components/admin/StoreModeFields";
+import { saveReturnAddress } from "../pedidos/actions";
 import { saveAnalyticsSettings, saveGeneral, saveStoreMode, saveTaxMode, testEmail, testInbound, verifyStripe } from "./actions";
 
 export const metadata = { title: "Configuración" };
@@ -16,6 +17,7 @@ export default async function StoreConfigPage() {
     sb.from("business_settings").select("cart_abandon_minutes,session_timeout_minutes,analytics_retention_days,tax_mode,payments_ready,email_ready").eq("id", 1).single(),
     sb.rpc("admin_store_readiness"),
   ]);
+  const { data: priv } = await sb.from("private_settings").select("return_address").eq("id", 1).maybeSingle();
   if (!s) return <p>No se pudo cargar la configuración.</p>;
   const tz = s.timezone as string;
   const social = (s.social_links ?? {}) as Record<string, string>;
@@ -131,6 +133,18 @@ export default async function StoreConfigPage() {
               </label>
             </div>
             <p className={helpCls}>El detalle de visitas se borra solo a los {b.analytics_retention_days} días; los totales por día se conservan.</p>
+          </ActionForm>
+        </Card>
+      )}
+
+      {role !== "staff" && (
+        <Card id="devoluciones" title="Dirección para devoluciones">
+          <p className="mb-4 text-[14px] text-ink-2">Es privada: no aparece en la tienda ni en las políticas. Solo se incluye en el correo que recibe la clienta cuando apruebas una devolución que ella envía.</p>
+          <ActionForm action={saveReturnAddress} submitLabel="Guardar dirección">
+            <label className={labelCls}>Dirección completa (nombre, calle, ciudad, estado y código postal)
+              <textarea name="return_address" rows={3} maxLength={400} defaultValue={priv?.return_address ?? ""} className={areaCls} />
+              <span className={helpCls}>{priv?.return_address ? "Guardada." : "Sin dirección: el correo le dirá a la clienta que se la enviarás tú."} Para borrarla, deja el campo vacío y guarda.</span>
+            </label>
           </ActionForm>
         </Card>
       )}

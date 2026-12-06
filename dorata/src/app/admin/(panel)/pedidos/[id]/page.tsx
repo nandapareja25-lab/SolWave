@@ -7,9 +7,10 @@ import { ActionForm } from "@/components/admin/forms";
 import { formatUSD } from "@/lib/money";
 import { CHANNEL_LABEL, PAYMENT_LABEL, STATUS_LABEL, orderActions, type Channel, type OrderStatus, type PaymentStatus } from "@/lib/orders";
 import { RETURN_CAUSE_LABEL, RETURN_KIND_LABEL, RETURN_STATUS_LABEL, fmtDay, returnNextSteps, type ReturnCause, type ReturnKind, type ReturnStatus } from "@/lib/after-sale";
+import { InspectionFields } from "@/components/admin/orders/InspectionFields";
 import { LabelPanel, type LabelDraft, type LabelShipment } from "@/components/admin/orders/LabelPanel";
 import { easypostConfigured, easypostTestMode } from "@/server/easypost";
-import { addNote, cancelOrder, createReturn, issueCertificates, markPaid, packOrder, refundOrder, setStatus, shipOrder, updateReturn } from "../actions";
+import { addNote, cancelOrder, createReturn, inspectReturn, issueCertificates, markPaid, packOrder, refundOrder, remindPickup, setStatus, shipOrder, updateReturn } from "../actions";
 
 export const metadata = { title: "Pedido" };
 
@@ -23,7 +24,9 @@ type Order = {
   delivery_mode: "ship" | "pickup" | "local"; quoted_zip: string | null; quoted_label_cents: number | null; zip_mismatch: boolean;
 };
 type Ret = { id: string; request_number: number; order_item_id: string | null; kind: ReturnKind; cause: ReturnCause; reason: string; status: ReturnStatus;
-  within_window: boolean | null; excluded_item: boolean; customer_pays_return: boolean; decision_notes: string | null; refund_due_on: string | null; created_at: string };
+  within_window: boolean | null; excluded_item: boolean; customer_pays_return: boolean; decision_notes: string | null; refund_due_on: string | null; created_at: string;
+  source: "admin" | "web"; ship_by: string | null; return_tracking: string | null; inspect_by: string | null; inspection_result: "accepted" | "rejected" | null;
+  inspection_notes: string | null; return_shipping_cents: number | null; set_complete: boolean | null };
 type Item = { id: string; product_name: string; variant_title: string | null; sku: string; quantity: number; unit_price_cents: number;
   discount_cents: number; line_total_cents: number; warranty_months: number; warranty_ends_on: string | null };
 type Event = { id: number; type: string; message: string | null; created_at: string; to_status: OrderStatus | null };
@@ -43,11 +46,13 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     sb.from("shipments").select("id,provider,carrier,tracking_number,tracking_url,label_url,label_cost_cents,label_refund_cents,tracking_status,refund_status,shipped_at,created_at").eq("order_id", id).order("created_at"),
     sb.from("packaging_types").select("id,name").order("name"),
     sb.from("authenticity_certificates").select("id,sequence,public_code,issued_on,certificate_items(id)").eq("order_id", id).order("sequence"),
-    sb.from("return_requests").select("id,request_number,order_item_id,kind,cause,reason,status,within_window,excluded_item,customer_pays_return,decision_notes,refund_due_on,created_at").eq("order_id", id).order("created_at", { ascending: false }),
+    sb.from("return_requests").select("id,request_number,order_item_id,kind,cause,reason,status,within_window,excluded_item,customer_pays_return,decision_notes,refund_due_on,created_at,source,ship_by,return_tracking,inspect_by,inspection_result,inspection_notes,return_shipping_cents,set_complete").eq("order_id", id).order("created_at", { ascending: false }),
     sb.from("refunds").select("id,amount_cents,created_at").eq("order_id", id).order("created_at", { ascending: false }),
     sb.from("order_addons").select("id,sku,name,quantity,unit_price_cents,line_total_cents").eq("order_id", id).order("created_at"),
     sb.from("label_drafts").select("rate_cents,to_zip,parcel,created_at").eq("order_id", id).maybeSingle(),
   ]);
+  const { data: priv } = await sb.from("private_settings").select("return_address").eq("id", 1).maybeSingle();
+  const hasReturnAddress = !!priv?.return_address;
   if (!o) notFound();
   const order = o as Order;
   const can = orderActions(order);
@@ -76,6 +81,12 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         </p>
       )}
 
+      {returns.filter((r) => (r.status === "received" && !r.inspection_result) || r.status === "requested").map((r) => (
+        <a key={r.id} href="#devoluciones" className="press mb-4 flex items-start gap-2 rounded-[16px] border border-pink bg-pink-soft px-4 py-3 text-[14px] text-ink">
+          <RotateCcw aria-hidden="true" size={18} className="mt-0.5 shrink-0 text-gold-deep" />
+          <span><b>{RETURN_KIND_LABEL[r.kind]} #{r.request_number}: {r.status === "requested" ? "espera tu respuesta" : `inspecciona la pieza${r.inspect_by ? ` antes del ${fmtDay(r.inspect_by)}` : ""}`}.</b> <span className="underline underline-offset-4">Ir a la solicitud</span></span>
+        </a>
+      ))}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
         <div className="grid gap-6">
           <Card title="Piezas">
@@ -124,6 +135,14 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
                 {order.delivery_mode === "pickup" && <p className="mb-1 font-semibold">Recogida local · coordina el día por WhatsApp</p>}
                 {order.delivery_mode === "local" && <p className="mb-1 font-semibold">Entrega local gratis · llévalo tú y coordina por WhatsApp</p>}
                 {order.shipping_address ? addr(order.shipping_address).map((l, i) => <p key={i}>{l}</p>) : <p className="text-ink-2">{order.channel === "in_person" ? "Entrega en persona" : order.delivery_mode === "pickup" ? "Sin dirección (no hace falta)" : "Sin dirección registrada"}</p>}
+                {order.delivery_mode === "pickup" && paid && !order.delivered_at && order.email && (
+                  <div className="mt-3">
+                    <ActionForm action={remindPickup} submitLabel="Enviar recordatorio de recogida">
+                      {hidden}
+                      <p className={helpCls}>Guardamos el pedido 14 días desde el pago. Pasado ese plazo se cancela y se reembolsa.</p>
+                    </ActionForm>
+                  </div>
+                )}
                 {(ships ?? []).filter((s) => s.provider !== "easypost").map((s, i) => (
                   <p key={i} className="mt-2 text-ink-2">
                     {[s.carrier, s.tracking_number].filter(Boolean).join(" · ") || "Enviado"}
@@ -262,36 +281,55 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           )}
 
           {paid && (
-            <Card title="Cambios y devoluciones" collapsible defaultOpen={returns.some((r) => returnNextSteps(r).length > 0)}
+            <Card id="devoluciones" title="Cambios y devoluciones" collapsible defaultOpen={returns.some((r) => returnNextSteps(r).length > 0)}
               summary={returns.length ? `${returns.length} ${returns.length === 1 ? "solicitud" : "solicitudes"}` : "14 días desde que la clienta recibe el pedido"}>
               <div className="grid gap-4">
                 {returns.map((r) => {
-                  const next = returnNextSteps(r);
+                  const awaitingInspection = r.status === "received" && !r.inspection_result;
+                  const next = returnNextSteps(r).filter((s) => ((s !== "refunded" && s !== "exchanged") || r.inspection_result === "accepted") && (s !== "refunded" || (refunds ?? []).length > 0));
+                  const refundPending = r.kind === "return" && r.inspection_result === "accepted" && (refunds ?? []).length === 0;
                   return (
-                    <div key={r.id} className="rounded-[4px] border border-line p-3">
-                      <p className="flex items-center gap-2 text-[15px] font-semibold"><RotateCcw aria-hidden="true" size={16} className="text-gold-deep" /> {RETURN_KIND_LABEL[r.kind]} #{r.request_number} · {RETURN_STATUS_LABEL[r.status]}</p>
+                    <div key={r.id} className="rounded-[16px] border border-line bg-surface p-4">
+                      <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold"><RotateCcw aria-hidden="true" size={16} className="text-gold-deep" /> {RETURN_KIND_LABEL[r.kind]} #{r.request_number} · {RETURN_STATUS_LABEL[r.status]}
+                        {r.source === "web" && <span className="rounded-full bg-pink-soft px-2 py-0.5 text-[12px] font-semibold text-ink">Desde Mi pedido</span>}</p>
                       <p className="mt-1 text-[13px] text-ink-2">{itemName(r.order_item_id)} · {RETURN_CAUSE_LABEL[r.cause]} · {fmtDay(r.created_at)}</p>
                       <p className="mt-1 text-[14px]">{r.reason}</p>
                       <ul className="mt-2 grid gap-1 text-[13px]">
                         <li className={r.within_window === false ? "text-danger" : "text-ink-2"}>{r.within_window === null ? "Sin fecha de entrega registrada: revisa a mano los 14 días." : r.within_window ? "Dentro de los 14 días." : "Fuera de los 14 días."}</li>
                         {r.excluded_item && r.cause === "change_of_mind" && <li className="text-danger">Aretes/topitos: no aplica por cambio de opinión (solo por defecto o error).</li>}
                         <li className="text-ink-2">Envío de devolución: {r.customer_pays_return ? "lo paga la clienta" : "lo paga MAXLO"}.</li>
+                        {r.set_complete !== null && <li className="text-ink-2">Set: {r.set_complete ? "la clienta confirma que lo devuelve completo" : "no confirmó que esté completo"}.</li>}
+                        {r.status === "approved" && r.customer_pays_return && r.ship_by && <li className="text-ink-2">La clienta debe enviarla a más tardar el {fmtDay(r.ship_by)}.</li>}
+                        {r.status === "approved" && r.customer_pays_return && <li className={r.return_tracking ? "" : "text-ink-2"}>Seguimiento: {r.return_tracking ? <b className="tabular">{r.return_tracking}</b> : "todavía no lo envía"}.</li>}
+                        {r.status === "approved" && !r.customer_pays_return && <li className="text-ink-2">Defecto o error nuestro: organiza y paga tú el envío de vuelta.</li>}
+                        {r.status === "approved" && r.customer_pays_return && !hasReturnAddress && <li className="text-danger">Falta la dirección de devoluciones en Configuración: el correo le dice a la clienta que se la enviarás tú.</li>}
+                        {r.inspect_by && !r.inspection_result && <li className="font-semibold">Inspeccionar a más tardar el {fmtDay(r.inspect_by)}.</li>}
+                        {r.inspection_result && <li className={r.inspection_result === "accepted" ? "text-success" : "text-danger"}>Inspección: {r.inspection_result === "accepted" ? "aprobada" : "no aprobada"}{r.inspection_notes ? ` · ${r.inspection_notes}` : ""}.</li>}
+                        {r.return_shipping_cents ? <li className="text-ink-2">Costo del envío de vuelta: {formatUSD(r.return_shipping_cents)}.</li> : null}
                         {r.refund_due_on && <li className="font-semibold">Reembolsar a más tardar el {fmtDay(r.refund_due_on)}.</li>}
                         {r.decision_notes && <li>Nota: {r.decision_notes}</li>}
                       </ul>
-                      {next.length > 0 && (
+                      {awaitingInspection && (
+                        <div className="mt-3 border-t border-line pt-3">
+                          <ActionForm action={inspectReturn} submitLabel="Guardar inspección" primary>
+                            {hidden}<input type="hidden" name="return_id" value={r.id} />
+                            <InspectionFields maxloPays={!r.customer_pays_return} />
+                          </ActionForm>
+                        </div>
+                      )}
+                      {next.length > 0 && !awaitingInspection && (
                         <div className="mt-3 border-t border-line pt-3">
                           <ActionForm action={updateReturn} submitLabel="Actualizar">
                             {hidden}<input type="hidden" name="return_id" value={r.id} />
                             <label className={labelCls}>Siguiente paso
-                              <select name="status" className={inputCls}>{next.map((s) => <option key={s} value={s}>{RETURN_STATUS_LABEL[s]}</option>)}</select>
+                              <select name="status" required defaultValue="" className={inputCls}><option value="" disabled>Elegir…</option>{next.map((s) => <option key={s} value={s}>{RETURN_STATUS_LABEL[s]}</option>)}</select>
                             </label>
                             {next.includes("refunded") && (refunds ?? []).length > 0 && (
                               <label className={labelCls}>Reembolso hecho (en «Reembolsar»)
-                                <select name="refund_id" className={inputCls}><option value="">Elegir…</option>{(refunds ?? []).map((f) => <option key={f.id} value={f.id}>{formatUSD(f.amount_cents)} · {fmtDay(f.created_at)}</option>)}</select>
+                                <select name="refund_id" className={inputCls}><option value="">Elegir el reembolso…</option>{(refunds ?? []).map((f) => <option key={f.id} value={f.id}>{formatUSD(f.amount_cents)} · {fmtDay(f.created_at)}</option>)}</select>
                               </label>
                             )}
-                            {next.includes("refunded") && <p className={helpCls}>Primero haz el reembolso con «Reembolsar» y luego márcala como reembolsada.</p>}
+                            {refundPending && <p className={helpCls}>Para marcarla como reembolsada, primero haz el reembolso en «Reembolsar» (arriba). Luego vuelve aquí y elígelo.</p>}
                             <label className={labelCls}>Nota (obligatoria si se rechaza)<input name="notes" maxLength={1000} className={inputCls} /></label>
                           </ActionForm>
                         </div>

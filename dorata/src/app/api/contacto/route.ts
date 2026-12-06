@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { json, sameOrigin, verifyTurnstile } from "@/server/security/request-guard";
 import { allowRequest } from "@/server/security/rate-limit";
+import { sendStaffNotice, storeContact } from "@/server/email-flows";
 
 const bodySchema = z.object({
   name: z.string().trim().min(2).max(80),
@@ -39,5 +40,8 @@ export async function POST(req: Request) {
     console.error("contact_failed", res.status); // sin datos personales en el log
     return json(502, { error: "unavailable" });
   }
+  const store = await storeContact();
+  if (store) await sendStaffNotice({ kind: "contact", name: d.name, email: d.email, topic: d.topic,
+    order_number: d.orderNumber ? Number(d.orderNumber.replace("#", "")) : null, message: d.message }, store);
   return json(200, { ok: true });
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canClaim, formatDay, normalizeCertCode, orderSteps } from "@/lib/customer-service";
+import { canClaim, canReturn, formatDay, normalizeCertCode, orderSteps } from "@/lib/customer-service";
 
 describe("atención a clientas", () => {
   it("línea de tiempo según el estado", () => {
@@ -21,5 +21,22 @@ describe("atención a clientas", () => {
   });
   it("las fechas de calendario no cambian de día", () => {
     expect(formatDay("2027-03-01")).toMatch(/1 .*mar.*2027/);
+  });
+});
+
+describe("canReturn (cambios y devoluciones desde Mi pedido)", () => {
+  const base = { status: "shipped" as const, return_window_ends_on: "2026-12-18", returns: [] };
+  it("usa la fecha de entrega, no el nombre del estado", () => {
+    expect(canReturn(base, "a", "2026-12-10")).toBe(true);
+  });
+  it("sin entrega registrada o vencido el plazo, no aplica", () => {
+    expect(canReturn({ ...base, return_window_ends_on: null }, "a", "2026-12-10")).toBe(false);
+    expect(canReturn(base, "a", "2026-12-19")).toBe(false);
+  });
+  it("pedido cancelado o reembolsado, o con solicitud abierta para la pieza, no aplica", () => {
+    expect(canReturn({ ...base, status: "refunded" as const }, "a", "2026-12-10")).toBe(false);
+    const open = { ...base, returns: [{ number: 1, kind: "return" as const, status: "approved" as const, created_at: "", order_item_id: "a", ship_by: null, has_tracking: false, customer_pays_return: true }] };
+    expect(canReturn(open, "a", "2026-12-10")).toBe(false);
+    expect(canReturn(open, "b", "2026-12-10")).toBe(true);
   });
 });

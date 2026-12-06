@@ -5,7 +5,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { AlertCircle, ArrowRight, Camera, Check, ExternalLink, Loader2, Package, ShieldCheck, Truck, X } from "lucide-react";
 import { formatUSD } from "@/lib/money";
 import { formatWarranty } from "@/lib/warranty";
-import { CLAIM_REASONS, CLAIM_REASON_LABEL_EN, CLAIM_RESOLUTION_LABEL, CLAIM_RESOLUTION_LABEL_EN, CLAIM_STATUS_LABEL, CLAIM_STATUS_LABEL_EN, canClaim, formatDay, orderSteps, type LookupItem, type OrderLookup as Order } from "@/lib/customer-service";
+import { CLAIM_REASONS, CLAIM_REASON_LABEL_EN, CLAIM_RESOLUTION_LABEL, CLAIM_RESOLUTION_LABEL_EN, CLAIM_STATUS_LABEL, CLAIM_STATUS_LABEL_EN, canClaim, canReturn, formatDay, orderSteps, type LookupItem, type OrderLookup as Order } from "@/lib/customer-service";
+import { ReturnForm, ReturnStatus } from "@/components/tienda/ReturnRequest";
 import { attachClaimPhotos, lookupOrder, submitClaim, type LookupState } from "@/app/[locale]/(tienda)/mi-pedido/actions";
 
 const input = "h-12 w-full rounded-[16px] border border-line bg-surface px-4 text-[16px] text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-ink";
@@ -57,10 +58,13 @@ export function OrderLookup({ contactHref, defaultNumber }: { contactHref: strin
 export function OrderView({ order, keyData, contactHref, onBack, onClaimed }: {
   order: Order; keyData: { number: string; email: string }; contactHref: string | null; onBack: () => void; onClaimed: (o: Order) => void;
 }) {
-  const t = useTranslations("lookup"); const lang = useLocale() === "en" ? "en" : "es";
+  const t = useTranslations("lookup"); const tr = useTranslations("returns"); const lang = useLocale() === "en" ? "en" : "es";
   const steps = orderSteps(order, lang);
   const ship = order.shipments.find((s) => s.tracking_url || s.tracking_number) ?? null;
   const [claiming, setClaiming] = useState<string | null>(null);
+  const [returning, setReturning] = useState<string | null>(null);
+  const [returned, setReturned] = useState<number | null>(null);
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
   const [done, setDone] = useState<{ number: number; photos: number } | null>(null);
 
   return (
@@ -78,6 +82,13 @@ export function OrderView({ order, keyData, contactHref, onBack, onClaimed }: {
         <p role="status" className="rise mt-4 flex items-start gap-2 rounded-[16px] bg-success/10 px-3 py-3 text-[14px] leading-[1.45] text-success">
           <Check aria-hidden="true" size={18} className="mt-0.5 shrink-0" />
           {t("claimDone", { number: done.number, photos: done.photos })}
+        </p>
+      )}
+
+      {returned && (
+        <p role="status" className="rise mt-4 flex items-start gap-2 rounded-[16px] bg-success/10 px-3 py-3 text-[14px] leading-[1.45] text-success">
+          <Check aria-hidden="true" size={18} className="mt-0.5 shrink-0" />
+          {tr("done", { number: returned })}
         </p>
       )}
 
@@ -137,8 +148,21 @@ export function OrderView({ order, keyData, contactHref, onBack, onClaimed }: {
                   {claim && <p className="mt-1 text-[13px] font-semibold text-ink">{t("claim", { n: claim.number })}: {(lang === "en" ? CLAIM_STATUS_LABEL_EN : CLAIM_STATUS_LABEL)[claim.status]}{claim.resolution ? ` · ${(lang === "en" ? CLAIM_RESOLUTION_LABEL_EN : CLAIM_RESOLUTION_LABEL)[claim.resolution]}` : ""}</p>}
                 </div>
               </div>
-              {canClaim(order, it.id) && claiming !== it.id && (
-                <button type="button" onClick={() => { setClaiming(it.id); setDone(null); }} className="press btn-secondary mt-3 min-h-11 w-full rounded-[8px] text-[14px] font-semibold">
+              {(order.returns ?? []).filter((r) => r.order_item_id === it.id).slice(0, 1).map((r) => (
+                <ReturnStatus key={r.number} r={r} keyData={keyData}
+                  onTracked={() => onClaimed({ ...order, returns: (order.returns ?? []).map((x) => (x.number === r.number ? { ...x, has_tracking: true } : x)) })} />
+              ))}
+              {canReturn(order, it.id, today) && returning !== it.id && claiming !== it.id && (
+                <button type="button" onClick={() => { setReturning(it.id); setClaiming(null); setReturned(null); }} className="press btn-secondary mt-3 min-h-11 w-full rounded-[8px] text-[14px] font-semibold">
+                  {tr("start")}
+                </button>
+              )}
+              {returning === it.id && (
+                <ReturnForm item={it} keyData={keyData} windowEnds={formatDay(order.return_window_ends_on ?? null, lang)} onCancel={() => setReturning(null)}
+                  onDone={(r) => { setReturning(null); setReturned(r.number); onClaimed({ ...order, returns: [r, ...(order.returns ?? [])] }); }} />
+              )}
+              {canClaim(order, it.id) && claiming !== it.id && returning !== it.id && (
+                <button type="button" onClick={() => { setClaiming(it.id); setReturning(null); setDone(null); }} className="press btn-secondary mt-3 min-h-11 w-full rounded-[8px] text-[14px] font-semibold">
                   {t("report")}
                 </button>
               )}

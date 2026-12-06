@@ -11,6 +11,7 @@ const TABS = [
   { href: "/admin/configuracion/garantias", label: "Garantías" },
   { href: "/admin/configuracion/stripe", label: "Stripe" },
   { href: "/admin/configuracion/legal", label: "Legal y privacidad" },
+  { href: "/admin/configuracion/correos", label: "Correos" },
 ];
 
 export function ConfigTabs() {

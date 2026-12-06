@@ -105,6 +105,7 @@ begin
   if p_status = 'refunded' and r.kind <> 'return' then raise exception 'INVALID_TRANSITION'; end if;
   if p_status = 'exchanged' and r.kind <> 'exchange' then raise exception 'INVALID_TRANSITION'; end if;
   if p_status in ('refunded', 'exchanged') and coalesce(r.inspection_result, '') <> 'accepted' then raise exception 'INSPECTION_REQUIRED'; end if;
+  if p_status = 'refunded' and p_refund_id is null and r.refund_id is null then raise exception 'REFUND_REQUIRED'; end if;
   if p_refund_id is not null and not exists (select 1 from public.refunds where id = p_refund_id and order_id = r.order_id) then
     raise exception 'NOT_FOUND';
   end if;
@@ -200,7 +201,9 @@ begin
                 'id', oi.id, 'name', oi.product_name, 'variant', oi.variant_title, 'quantity', oi.quantity,
                 'warranty_months', oi.warranty_months, 'warranty_ends_on', oi.warranty_ends_on,
                 'no_change_of_mind', exists (select 1 from public.products p join public.category_translations ct on ct.category_id = p.primary_category_id
-                                              where p.id = oi.product_id and ct.locale = 'es' and ct.slug in ('aretes', 'topitos', 'topos'))
+                                              where p.id = oi.product_id and ct.locale = 'es' and ct.slug in ('aretes', 'topitos', 'topos')),
+                'is_set', exists (select 1 from public.products p left join public.category_translations ct on ct.category_id = p.primary_category_id and ct.locale = 'es'
+                                   where p.id = oi.product_id and (p.kit_role = 'set_base' or ct.slug = 'cadenas-con-dije'))
                 ) order by oi.created_at), '[]'::jsonb)
                 from public.order_items oi where oi.order_id = v_id),
     'shipments', (select coalesce(jsonb_agg(jsonb_build_object(
@@ -251,3 +254,12 @@ begin
     values (p_claim_id, 'status', c.status || ' → ' || p_status, (select auth.uid()));
   end if;
 end $$;
+
+-- 8. Contacto de la tienda para los avisos internos (solo servidor).
+create or replace function public.store_email_contact()
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('store', jsonb_build_object('contact_email', s.contact_email, 'whatsapp', s.whatsapp_e164, 'legal_name', s.legal_name))
+    from public.store_settings s where s.id = 1;
+$$;
+revoke all on function public.store_email_contact() from public, anon, authenticated;
+grant execute on function public.store_email_contact() to service_role;

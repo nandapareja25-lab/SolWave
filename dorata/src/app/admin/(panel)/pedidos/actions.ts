@@ -6,6 +6,7 @@ import { z } from "zod";
 import { adminAction } from "@/server/admin/auth";
 import { refundPayment, StripeError } from "@/server/stripe";
 import { sendOrderEmail } from "@/server/email";
+import { sendPickupReminder, sendRefundEmail, sendReturnEmail } from "@/server/email-flows";
 import { parseDollarsToCents } from "@/lib/pricing";
 import type { ActionResult } from "@/components/admin/forms";
 
@@ -150,6 +151,7 @@ export async function refundOrder(_p: ActionResult, form: FormData): Promise<Act
     if (providerRef) console.error("refund_registered_in_stripe_only", o.data, providerRef);
     return fail(providerRef ? `Stripe devolvió el dinero (${providerRef}) pero no se pudo registrar aquí. Escríbenos para corregirlo.` : msg(error));
   }
+  await sendRefundEmail(o.data, amount, `${order.refunded_cents}-${amount}`);
   refresh(o.data);
   return done(`Reembolso registrado${providerRef ? " y enviado a la tarjeta de la clienta" : ""}${restock ? ". Las piezas volvieron al inventario" : ""}.`);
 }
@@ -179,6 +181,9 @@ const RETURN_ERR: Record<string, string> = {
   NOT_FOUND: "No encontramos esa pieza en el pedido.",
   INVALID_TRANSITION: "Ese paso ya no aplica a la solicitud. Recarga la página.",
   REASON_REQUIRED: "Escribe el motivo del rechazo.",
+  INSPECTION_REQUIRED: "Primero registra la inspección: la pieza debe estar aprobada antes de reembolsar o entregar el cambio.",
+  INVALID: "Elige el resultado de la inspección.",
+  REFUND_REQUIRED: "Elige el reembolso que hiciste. Si aún no lo haces, usa primero «Reembolsar».",
 };
 const returnMsg = (e: { message: string }) => { const k = Object.keys(RETURN_ERR).find((c) => e.message.includes(c)); return k ? RETURN_ERR[k]! : msg(e); };
 
@@ -208,8 +213,52 @@ export async function updateReturn(_p: ActionResult, form: FormData): Promise<Ac
     notes: z.string().trim().max(1000), refund_id: z.string().uuid().or(z.literal("")),
   }).safeParse({ notes: "", refund_id: "", ...Object.fromEntries(form) });
   if (!d.success) return fail("Elige el siguiente paso.");
+  if (d.data.status === "refunded" && !d.data.refund_id) return fail(RETURN_ERR.REFUND_REQUIRED!);
   const { error } = await auth.sb.rpc("admin_update_return", { p_id: d.data.return_id, p_status: d.data.status, p_notes: d.data.notes, p_refund_id: d.data.refund_id || null });
   if (error) return fail(returnMsg(error));
+  if (d.data.status === "approved" || d.data.status === "rejected") await sendReturnEmail(d.data.return_id, d.data.status);
   refresh(d.data.order_id);
-  return done("Solicitud actualizada.");
+  return done(d.data.status === "approved" || d.data.status === "rejected" ? "Solicitud actualizada. Le enviamos un correo a la clienta." : "Solicitud actualizada.");
+}
+
+/** Resultado de la inspección (3 días hábiles desde que llega la pieza). */
+export async function inspectReturn(_p: ActionResult, form: FormData): Promise<ActionResult> {
+  const auth = await adminAction("staff"); if (!auth.ok) return fail(auth.error);
+  const d = z.object({
+    order_id: z.string().uuid(), return_id: z.string().uuid(),
+    result: z.enum(["accepted", "rejected"], { message: RETURN_ERR.INVALID }),
+    notes: z.string().trim().max(1000),
+  }).safeParse({ notes: "", ...Object.fromEntries(form) });
+  if (!d.success) return fail(d.error.issues[0]?.message ?? "Revisa los datos.");
+  const ship = cents(form.get("return_shipping"));
+  if (Number.isNaN(ship) || ship < 0) return fail("Revisa el costo del envío de vuelta: usa números como 8.50.");
+  const { error } = await auth.sb.rpc("admin_inspect_return", { p_id: d.data.return_id, p_result: d.data.result, p_notes: d.data.notes, p_return_shipping_cents: ship > 0 ? ship : null });
+  if (error) return fail(returnMsg(error));
+  await sendReturnEmail(d.data.return_id, "inspection");
+  refresh(d.data.order_id);
+  return done("Inspección guardada. Le enviamos el resultado a la clienta.");
+}
+
+/** Recordatorio de recogida: la reserva dura 14 días desde el pago; luego se cancela y se reembolsa. */
+export async function remindPickup(_p: ActionResult, form: FormData): Promise<ActionResult> {
+  const auth = await adminAction("staff"); if (!auth.ok) return fail(auth.error);
+  const o = id(form); if (!o.success) return fail("Pedido no válido.");
+  const { data: order } = await auth.sb.from("orders").select("paid_at,delivered_at,status,delivery_mode").eq("id", o.data).single();
+  if (!order?.paid_at || order.delivered_at || order.delivery_mode !== "pickup" || ["cancelled", "refunded"].includes(order.status)) {
+    return fail("Este pedido no está esperando recogida.");
+  }
+  const hold = new Date(new Date(order.paid_at).getTime() + 14 * 86_400_000).toISOString().slice(0, 10);
+  await sendPickupReminder(o.data, hold);
+  return done(`Recordatorio enviado. La reserva vence el ${hold}.`);
+}
+
+/** Dirección privada a la que la clienta envía la devolución (solo se muestra en el correo de aprobación). */
+export async function saveReturnAddress(_p: ActionResult, form: FormData): Promise<ActionResult> {
+  const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
+  const v = String(form.get("return_address") ?? "").trim();
+  if (v && (v.length < 10 || v.length > 400)) return fail("Escribe la dirección completa (10 a 400 caracteres).");
+  const { error } = await auth.sb.rpc("admin_set_return_address", { p_address: v });
+  if (error) return fail(msg(error));
+  revalidatePath("/admin/configuracion");
+  return done(v ? "Dirección guardada. Solo aparece en el correo de una devolución aprobada." : "Dirección borrada.");
 }

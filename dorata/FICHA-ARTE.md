@@ -17,7 +17,7 @@
   - **Marco dorado fino redondeado SOLO en el bloque de garantía** — "No coloques marcos dorados alrededor de todas las secciones".
 - Logo: archivo oficial nuevo (letras negras, corona y estrella doradas, sin círculo), recortado y redimensionado SIN redibujar ni recolorear: `public/brand/maxlo-logo-360.webp` / `-720.webp`; original en `docs/marca/maxlo-logo-original.png`. El logo dorado anterior se eliminó.
 - Panel privado: misma paleta, limpio y funcional, sin ondas ni corazones (`<html class="panel">` → superficies `#FBF4F7`).
-- Correos y Stripe Checkout: mismos colores (blanco, acento rosa, botón negro).
+- Correos y Stripe Checkout: mismos colores (blanco, acento rosa). Botón de los correos = el principal aprobado (rosa `#F9BBD5`, texto negro, 8px), igual que en la tienda (6-dic).
 - Idiomas: la identidad no depende del idioma; aplica a español y a inglés cuando se active.
 
 ## (Histórico, reemplazado el 5-dic-2026 por la identidad rosa B+C) ESTILO B2 "NOCHE DORADA, ESTUCHE"

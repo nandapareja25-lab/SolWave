@@ -11,7 +11,7 @@ import { configuredSiteUrl } from "@/lib/site";
  */
 export const emailConfigured = () => !!process.env.RESEND_API_KEY && !!process.env.EMAIL_FROM;
 
-type OrderEmail = {
+export type OrderEmail = {
   order_number: number; locale?: "es" | "en" | null;
   addons?: { name: string; quantity: number; total_cents: number }[]; email: string | null; name: string | null; subtotal_cents: number; discount_cents: number;
   shipping_cents: number; tax_cents: number; total_cents: number;
@@ -42,20 +42,22 @@ const T = {
     logoAlt: "Maxlo · 18K gold-layered jewelry", tagline: "18K gold-layered",
   },
 };
-const tr = (o: OrderEmail) => T[o.locale === "en" ? "en" : "es"];
+/** Lo mínimo que necesita el diseño común: idioma y datos de contacto de la tienda. */
+export type EmailCtx = { locale?: "es" | "en" | null; store: OrderEmail["store"] };
+const tr = (o: EmailCtx) => T[o.locale === "en" ? "en" : "es"];
 
-const esc = (s: string | null | undefined) => (s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-const C = { ink: BRAND.black, soft: BRAND.ink3, gold: BRAND.goldText, line: BRAND.line, bg: BRAND.pinkSoft, card: BRAND.white, pink: BRAND.pink, onInk: BRAND.white };
+export const esc = (s: string | null | undefined) => (s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+export const C = { ink: BRAND.black, soft: BRAND.ink3, gold: BRAND.goldText, line: BRAND.line, bg: BRAND.pinkSoft, card: BRAND.white, pink: BRAND.pink, onInk: BRAND.white };
 
 /** Logo oficial (PNG, compatible con todos los lectores de correo). Sin dominio configurado, el nombre en texto. */
-function logo(o: OrderEmail): string {
+function logo(o: EmailCtx): string {
   const site = configuredSiteUrl();
   return site
     ? `<img src="${esc(site)}/brand/maxlo-logo-email.png" width="150" alt="${tr(o).logoAlt}" style="display:inline-block;width:150px;height:auto;border:0">`
     : `<span style="font-family:${F.display};font-weight:600;font-size:26px;color:${C.ink}">Maxlo</span><br><span style="font-family:${F.text};font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:${C.gold}">${tr(o).tagline}</span>`;
 }
 
-function layout(title: string, intro: string, body: string, o: OrderEmail): string {
+export function layout(title: string, intro: string, body: string, o: EmailCtx): string {
   const help = [o.store.whatsapp && `WhatsApp ${esc(o.store.whatsapp)}`, o.store.contact_email && esc(o.store.contact_email)].filter(Boolean).join(" · ");
   const t = tr(o);
   return `<!doctype html><html lang="${o.locale === "en" ? "en" : "es"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title><link href="${F.link}" rel="stylesheet"></head>
@@ -72,7 +74,7 @@ ${t.help}${help ? `${t.helpOr}${help}` : ""}.<br>${esc(o.store.legal_name ?? "Ma
 </table></td></tr></table></body></html>`;
 }
 
-function itemsTable(o: OrderEmail): string {
+export function itemsTable(o: OrderEmail): string {
   const t = tr(o);
   const row = (l: string, r: string, strong = false) =>
     `<tr><td style="padding:4px 0;${strong ? "font-weight:bold;font-size:16px" : ""}">${l}</td><td align="right" style="padding:4px 0;${strong ? "font-weight:bold;font-size:16px" : ""}">${r}</td></tr>`;
@@ -105,7 +107,7 @@ export function orderConfirmationEmail(o: OrderEmail) {
 export function orderShippedEmail(o: OrderEmail) {
   const s = o.shipment; const t = tr(o);
   const track = s?.tracking_url
-    ? `<tr><td style="padding:0 24px 8px"><a href="${esc(s.tracking_url)}" style="display:inline-block;background:${C.ink};color:${C.onInk};text-decoration:none;font-family:${F.text};font-size:15px;font-weight:bold;padding:14px 24px;border-radius:999px">${t.track}</a></td></tr>`
+    ? `<tr><td style="padding:0 24px 8px"><a href="${esc(s.tracking_url)}" style="display:inline-block;background:${C.pink};color:${C.ink};text-decoration:none;font-family:${F.text};font-size:15px;font-weight:bold;padding:14px 24px;border-radius:8px">${t.track}</a></td></tr>`
     : "";
   const info = s && (s.carrier || s.tracking_number) ? t.via(esc([s.carrier, s.tracking_number && `${t.guide} ${s.tracking_number}`].filter(Boolean).join(", "))) : "";
   return {
