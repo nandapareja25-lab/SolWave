@@ -19,7 +19,10 @@
     // Públicas por diseño (la seguridad la dan las reglas RLS de la base):
     "NEXT_PUBLIC_SUPABASE_URL": "https://rsjbhvlfqlpqethplawp.supabase.co",
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_cGUFaUFw59_9-s2-87fmNw_l4ka8GTx",
-    "NEXT_PUBLIC_SITE_URL": "https://maxlojewelry.com"
+    "NEXT_PUBLIC_SITE_URL": "https://maxlojewelry.com",
+    // Remitente de los correos (no es secreto). Debe estar aquí: cada publicación reemplaza las variables
+    // normales por las de este archivo; los secretos (tipo "Secret") se conservan siempre.
+    "EMAIL_FROM": "MAXLO <pedidos@maxlojewelry.com>"
   },
   // Dominio definitivo (comprado por la dueña, zona en Cloudflare)
   "routes": [
@@ -27,6 +30,6 @@
     { "pattern": "www.maxlojewelry.com", "custom_domain": true }
   ]
   // SECRETOS (nunca aquí): SUPABASE_SECRET_KEY, STORE_PREVIEW_TOKEN, TURNSTILE_SECRET_KEY,
-  //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY. Variables normales: EMAIL_FROM, NEXT_PUBLIC_SITE_URL
+  //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY. Las variables normales viven arriba en "vars".
   // → Cloudflare › Workers › mafer-studio › Settings › Variables and Secrets (tipo "Secret").
 }
