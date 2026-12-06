@@ -12,7 +12,7 @@ const input = "h-12 w-full rounded-[16px] border border-line bg-surface px-4 tex
 const label = "mb-2 block text-[13px] font-semibold text-ink";
 const MAX_PHOTOS = 4;
 
-export function OrderLookup({ contactHref }: { contactHref: string | null }) {
+export function OrderLookup({ contactHref, defaultNumber }: { contactHref: string | null; defaultNumber?: string }) {
   const t = useTranslations("lookup");
   const [state, action, pending] = useActionState<LookupState, FormData>(lookupOrder, null);
   // "Consultar otro" oculta este resultado; un reclamo nuevo actualiza la copia local del pedido.
@@ -30,7 +30,7 @@ export function OrderLookup({ contactHref }: { contactHref: string | null }) {
     <form action={action} className="rise rise-2 w-full rounded-[20px] text-left border border-line bg-surface p-4 shadow-[0_1px_0_var(--line)]">
       <div>
         <label htmlFor="ol-number" className={label}>{t("number")}</label>
-        <input id="ol-number" name="number" inputMode="numeric" autoComplete="off" placeholder={t("numberPh")} defaultValue={err?.number ?? ""}
+        <input id="ol-number" name="number" inputMode="numeric" autoComplete="off" placeholder={t("numberPh")} defaultValue={err?.number ?? defaultNumber ?? ""}
           required maxLength={11} aria-describedby="ol-number-help" className={`${input} tabular`} />
         <p id="ol-number-help" className="mt-1 text-[13px] text-ink-3">{t("numberHelp")}</p>
       </div>

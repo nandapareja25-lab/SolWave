@@ -11,8 +11,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("myOrderTitle"), description: t("myOrderDesc"), robots: { index: false } };
 }
 
-export default async function MyOrderPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function MyOrderPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ n?: string }> }) {
   const { locale } = await params;
+  const { n } = await searchParams;
+  const defaultNumber = n && /^[0-9]{1,10}$/.test(n) ? n : undefined;
   setRequestLocale(locale);
   const [settings, t] = await Promise.all([getStoreSettings(), getTranslations("pages")]);
   const contactHref = whatsappLink(settings.whatsappE164, t("myOrderWa")) ?? (settings.contactEmail ? `mailto:${settings.contactEmail}` : null);
@@ -35,7 +37,7 @@ export default async function MyOrderPage({ params }: { params: Promise<{ locale
             </li>
           ))}
         </ul>
-        <div className="mt-6 w-full"><OrderLookup contactHref={contactHref} /></div>
+        <div className="mt-6 w-full"><OrderLookup contactHref={contactHref} defaultNumber={defaultNumber} /></div>
       </div>
     </div>
   );
