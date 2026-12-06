@@ -1,5 +1,14 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
 Última actualización: 2026-12-06 | Fase actual: rediseño + catálogo real PUBLICADOS en maxlojewelry.com (modo Catálogo, sin cobros) · siguiente: claves de servidor en Cloudflare → abrir venta
+▶ 6-dic (sesión 15b) FEED PUBLICADO en producción: build Cloudflare 804f8658 = commit e684142 (versión en vivo a6f1d99 + SOLO el
+  feed y Configuración › Google Shopping; unido a la rama con merge -s ours). Verificado: 200 XML válido, 26 productos, precios =
+  página. ⚠ La rama HEAD trae P1/P2 (requieren migr. 50–58 en PROD): NO desplegar HEAD sin aplicarlas antes. wrangler deploy
+  directo falla (401 en subida de assets por el proxy) → publicar con build de Cloudflare por commit_hash (trigger c73fbbb3).
+  NO enviar a Merchant Center hasta activar ventas; antes de activar: aplicar migr. 57 (nombres sin Cartier/piedras).
+  Pulseras: informe v2 docs/informes/rentabilidad-pulseras-v2-2026-12-06.md (precios propuestos, Corona premium $79.99; NADA
+  aplicado). Mano de obra y minutos YA existen (Finanzas › Ajustes «Valor hora» y receta «Tu tiempo»); $20/h solo propuesto, sin
+  guardar. Faltan de la dueña: minutos, certificado/tarjeta por hoja, balines de San Benito/Trébol/Guadalupe, neopreno de Neo-5.
+  Fase futura documentada: docs/fases/MAXLO-WHOLESALE.md (no desarrollar). Diseño del panel: sin más rondas individuales.
 ▶ 6-dic (sesión 15) Feed Google Merchant + informe pulseras (sin desplegar):
   Feed /feeds/google-products.xml (src/lib/google-feed.ts puro + ruta; 503 si el XML no valida, nunca vacío). Probado con datos
   PROD: 26 productos, xmllint OK, categorías 196/194/191, sin GTIN (identifier_exists=no). Panel: Configuración › Google Shopping
