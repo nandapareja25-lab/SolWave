@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, ArrowLeft, Award, CheckCircle2, ExternalLink, Gift, RotateCcw, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Award, CheckCircle2, ExternalLink, Gift, RotateCcw, ShieldCheck, ChevronDown } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
 import { Card, PageHeader, areaCls, helpCls, inputCls, labelCls } from "@/components/admin/ui";
 import { ActionForm } from "@/components/admin/forms";
 import { formatUSD } from "@/lib/money";
 import { CHANNEL_LABEL, PAYMENT_LABEL, STATUS_LABEL, orderActions, type Channel, type OrderStatus, type PaymentStatus } from "@/lib/orders";
 import { RETURN_CAUSE_LABEL, RETURN_KIND_LABEL, RETURN_STATUS_LABEL, fmtDay, returnNextSteps, type ReturnCause, type ReturnKind, type ReturnStatus } from "@/lib/after-sale";
+import { LabelPanel, type LabelDraft, type LabelShipment } from "@/components/admin/orders/LabelPanel";
+import { easypostConfigured, easypostTestMode } from "@/server/easypost";
 import { addNote, cancelOrder, createReturn, issueCertificates, markPaid, packOrder, refundOrder, setStatus, shipOrder, updateReturn } from "../actions";
 
 export const metadata = { title: "Pedido" };
@@ -18,6 +20,7 @@ type Order = {
   shipping_method_name: string | null; payment_provider: "stripe" | "manual"; payment_method_label: string | null; customer_note: string | null;
   needs_attention: boolean; attention_reason: string | null; placed_at: string; packaged_at: string | null; warranty_reserve_cents: number;
   restocked_at: string | null; delivered_at: string | null;
+  delivery_mode: "ship" | "pickup"; quoted_zip: string | null; quoted_label_cents: number | null; zip_mismatch: boolean;
 };
 type Ret = { id: string; request_number: number; order_item_id: string | null; kind: ReturnKind; cause: ReturnCause; reason: string; status: ReturnStatus;
   within_window: boolean | null; excluded_item: boolean; customer_pays_return: boolean; decision_notes: string | null; refund_due_on: string | null; created_at: string };
@@ -33,21 +36,26 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const { id } = await params;
   const { nuevo } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const [{ data: o }, { data: items }, { data: events }, { data: ships }, { data: types }, { data: certs }, { data: rets }, { data: refunds }, { data: adds }] = await Promise.all([
-    sb.from("orders").select("id,order_number,channel,status,payment_status,customer_name,email,phone_e164,shipping_address,subtotal_cents,discount_cents,shipping_cents,tax_cents,total_cents,refunded_cents,discount_code,shipping_method_name,payment_provider,payment_method_label,customer_note,needs_attention,attention_reason,placed_at,packaged_at,warranty_reserve_cents,restocked_at,delivered_at").eq("id", id).maybeSingle(),
+  const [{ data: o }, { data: items }, { data: events }, { data: ships }, { data: types }, { data: certs }, { data: rets }, { data: refunds }, { data: adds }, { data: draft }] = await Promise.all([
+    sb.from("orders").select("id,order_number,channel,status,payment_status,customer_name,email,phone_e164,shipping_address,subtotal_cents,discount_cents,shipping_cents,tax_cents,total_cents,refunded_cents,discount_code,shipping_method_name,payment_provider,payment_method_label,customer_note,needs_attention,attention_reason,placed_at,packaged_at,warranty_reserve_cents,restocked_at,delivered_at,delivery_mode,quoted_zip,quoted_label_cents,zip_mismatch").eq("id", id).maybeSingle(),
     sb.from("order_items").select("id,product_name,variant_title,sku,quantity,unit_price_cents,discount_cents,line_total_cents,warranty_months,warranty_ends_on").eq("order_id", id).order("created_at"),
     sb.from("order_events").select("id,type,message,created_at,to_status").eq("order_id", id).order("created_at", { ascending: false }),
-    sb.from("shipments").select("carrier,tracking_number,tracking_url,label_cost_cents,shipped_at").eq("order_id", id),
+    sb.from("shipments").select("id,provider,carrier,tracking_number,tracking_url,label_url,label_cost_cents,label_refund_cents,tracking_status,refund_status,shipped_at,created_at").eq("order_id", id).order("created_at"),
     sb.from("packaging_types").select("id,name").order("name"),
     sb.from("authenticity_certificates").select("id,sequence,public_code,issued_on,certificate_items(id)").eq("order_id", id).order("sequence"),
     sb.from("return_requests").select("id,request_number,order_item_id,kind,cause,reason,status,within_window,excluded_item,customer_pays_return,decision_notes,refund_due_on,created_at").eq("order_id", id).order("created_at", { ascending: false }),
     sb.from("refunds").select("id,amount_cents,created_at").eq("order_id", id).order("created_at", { ascending: false }),
     sb.from("order_addons").select("id,sku,name,quantity,unit_price_cents,line_total_cents").eq("order_id", id).order("created_at"),
+    sb.from("label_drafts").select("rate_cents,to_zip,parcel,created_at").eq("order_id", id).maybeSingle(),
   ]);
   if (!o) notFound();
   const order = o as Order;
   const can = orderActions(order);
+  /** Con EasyPost conectado, la etiqueta USPS es el camino principal; marcar el envío a mano queda plegado. */
+  const labelFlow = easypostConfigured() && order.delivery_mode === "ship" && order.channel !== "in_person";
   const admin = role !== "staff";
+  /** La tarjeta solo muestra el envío manual plegado: ya no es "el siguiente paso". */
+  const onlyManualShip = labelFlow && can.ship && !(can.markPaid && admin) && !(can.pack && admin && (types ?? []).length > 0) && !(can.prepare && !can.pack) && !can.deliver;
   const lines = (items ?? []) as Item[];
   const addons = (adds ?? []) as { id: string; sku: string; name: string; quantity: number; unit_price_cents: number; line_total_cents: number }[];
   const hidden = <input type="hidden" name="order_id" value={order.id} />;
@@ -113,8 +121,9 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
                 <p className="mt-2 text-ink-2">Pago: {order.payment_method_label ?? (order.payment_provider === "stripe" ? "Stripe" : "manual")}</p>
               </div>
               <div>
-                {order.shipping_address ? addr(order.shipping_address).map((l, i) => <p key={i}>{l}</p>) : <p className="text-ink-2">{order.channel === "in_person" ? "Entrega en persona" : "Sin dirección registrada"}</p>}
-                {(ships ?? []).map((s, i) => (
+                {order.delivery_mode === "pickup" && <p className="mb-1 font-semibold">Recogida local · coordina el día por WhatsApp</p>}
+                {order.shipping_address ? addr(order.shipping_address).map((l, i) => <p key={i}>{l}</p>) : <p className="text-ink-2">{order.channel === "in_person" ? "Entrega en persona" : order.delivery_mode === "pickup" ? "Sin dirección (no hace falta)" : "Sin dirección registrada"}</p>}
+                {(ships ?? []).filter((s) => s.provider !== "easypost").map((s, i) => (
                   <p key={i} className="mt-2 text-ink-2">
                     {[s.carrier, s.tracking_number].filter(Boolean).join(" · ") || "Enviado"}
                     {s.tracking_url && <a href={s.tracking_url} target="_blank" rel="noreferrer" className="ml-1 inline-flex items-center gap-1 underline underline-offset-4">seguimiento <ExternalLink aria-hidden="true" size={12} /></a>}
@@ -129,8 +138,8 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           <Card title="Historial">
             <ol className="grid gap-3">
               {((events ?? []) as Event[]).map((e) => (
-                <li key={e.id} className="grid grid-cols-[110px_1fr] gap-3 text-[14px]">
-                  <span className="text-[13px] text-ink-2">{when(e.created_at)}</span>
+                <li key={e.id} className="grid grid-cols-[132px_1fr] gap-3 text-[14px]">
+                  <span className="whitespace-nowrap text-[13px] text-ink-2">{when(e.created_at)}</span>
                   <span>{e.message ?? (e.to_status ? STATUS_LABEL[e.to_status] : e.type)}</span>
                 </li>
               ))}
@@ -147,8 +156,13 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         </div>
 
         <div className="grid gap-6">
+          {admin && order.delivery_mode === "ship" && order.channel !== "in_person" && (can.ship || (ships ?? []).some((s) => s.provider === "easypost")) && (
+            <LabelPanel orderId={order.id} chargedCents={order.shipping_cents} quotedCents={order.quoted_label_cents} quotedZip={order.quoted_zip}
+              zipMismatch={order.zip_mismatch} canBuy={can.ship} connected={easypostConfigured()} testMode={easypostTestMode()}
+              draft={(draft as LabelDraft | null) ?? null} shipments={(ships ?? []) as LabelShipment[]} />
+          )}
           {(can.markPaid || can.prepare || can.pack || can.ship || can.deliver) && (
-            <Card title="Siguiente paso" step={1}>
+            <Card title={onlyManualShip ? "Otras opciones de envío" : "Siguiente paso"} step={onlyManualShip ? undefined : 1}>
               <div className="grid gap-5">
                 {can.markPaid && admin && (
                   <ActionForm action={markPaid} submitLabel="Registrar pago" primary>
@@ -167,8 +181,11 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
                   </ActionForm>
                 )}
                 {can.prepare && !can.pack && <ActionForm action={setStatus} submitLabel="Marcar como preparando">{hidden}<input type="hidden" name="to" value="preparing" /></ActionForm>}
-                {can.ship && (
-                  <ActionForm action={shipOrder} submitLabel="Marcar como enviado" primary>
+                {can.ship && (labelFlow ? (
+                  <details className="group rounded-[8px] border border-line px-3 py-2">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-[14px] font-medium text-ink-2 [&::-webkit-details-marker]:hidden">¿Enviaste por otra vía? Regístralo aquí<ChevronDown aria-hidden="true" size={16} className="shrink-0 text-ink-3 transition-transform group-open:rotate-180 motion-reduce:transition-none" /></summary>
+                    <div className="pb-2 pt-3">
+                  <ActionForm action={shipOrder} submitLabel="Marcar como enviado" primary={!labelFlow}>
                     {hidden}
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
                       <label className={labelCls}>Transportadora<input name="carrier" maxLength={40} placeholder="USPS, UPS…" className={inputCls} /></label>
@@ -177,7 +194,19 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
                     <label className={labelCls}>Enlace de seguimiento (opcional)<input name="tracking_url" type="url" maxLength={200} placeholder="https://…" className={inputCls} /></label>
                     {admin && <label className={labelCls}>Lo que pagaste por la guía<input name="label_cost" inputMode="decimal" placeholder="0.00" className={`${inputCls} tabular`} /><span className={helpCls}>Entra en Finanzas como costo de envío.</span></label>}
                   </ActionForm>
-                )}
+                    </div>
+                  </details>
+                ) : (
+                  <ActionForm action={shipOrder} submitLabel="Marcar como enviado" primary={!labelFlow}>
+                    {hidden}
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                      <label className={labelCls}>Transportadora<input name="carrier" maxLength={40} placeholder="USPS, UPS…" className={inputCls} /></label>
+                      <label className={labelCls}>Número de guía<input name="tracking_number" maxLength={80} className={inputCls} /></label>
+                    </div>
+                    <label className={labelCls}>Enlace de seguimiento (opcional)<input name="tracking_url" type="url" maxLength={200} placeholder="https://…" className={inputCls} /></label>
+                    {admin && <label className={labelCls}>Lo que pagaste por la guía<input name="label_cost" inputMode="decimal" placeholder="0.00" className={`${inputCls} tabular`} /><span className={helpCls}>Entra en Finanzas como costo de envío.</span></label>}
+                  </ActionForm>
+                ))}
                 {can.deliver && <ActionForm action={setStatus} submitLabel="Marcar como entregado" primary={!can.ship}>{hidden}<input type="hidden" name="to" value="delivered" /></ActionForm>}
               </div>
             </Card>

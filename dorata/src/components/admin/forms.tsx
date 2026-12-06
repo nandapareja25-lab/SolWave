@@ -24,13 +24,17 @@ function restore(form: HTMLFormElement | null, snap: [string, string][]) {
  * Los editores de una sola cosa (producto, categoría…) usan la barra fija SaveBar.
  * Avisa "Cambios sin guardar" (y antes de salir), muestra el resultado en lenguaje simple y bloquea el doble envío.
  */
-export function ActionForm({ action, children, submitLabel = "Guardar", className = "", primary = false, danger = false }: {
+export function ActionForm({ action, children, submitLabel = "Guardar", className = "", primary = false, danger = false, icon, disabled = false }: {
   action: (prev: ActionResult, form: FormData) => Promise<ActionResult>;
   children: React.ReactNode; submitLabel?: string; className?: string;
   /** Acciones que no dependen de cambios (ej. "Publicar versión"): siempre botón principal. */
   primary?: boolean;
   /** Acción irreversible (borrar datos): botón rojo. */
   danger?: boolean;
+  /** Ícono propio de la acción (comprar, cotizar…) en lugar del de guardar. */
+  icon?: React.ReactNode;
+  /** Bloquea el envío (ej. nada seleccionado). */
+  disabled?: boolean;
 }) {
   const [state, formAction, pending] = useActionState<ActionResult, FormData>(action, null);
   const [dirty, setDirty] = useState(false);
@@ -57,8 +61,8 @@ export function ActionForm({ action, children, submitLabel = "Guardar", classNam
       className={`grid gap-4 ${className}`}>
       {children}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={pending} className={`${danger ? btnDanger : dirty || primary ? btnPrimary : btnSecondary.replace("border-ink", "border-line")} w-full sm:w-auto`}>
-          {pending ? <Loader2 aria-hidden="true" size={16} className="animate-spin motion-reduce:animate-none" /> : danger ? <Trash2 aria-hidden="true" size={16} /> : dirty || primary ? <Save aria-hidden="true" size={16} /> : <Check aria-hidden="true" size={16} />}
+        <button type="submit" disabled={pending || disabled} className={`${danger ? btnDanger : dirty || primary ? btnPrimary : btnSecondary.replace("border-ink", "border-line")} w-full sm:w-auto`}>
+          {pending ? <Loader2 aria-hidden="true" size={16} className="animate-spin motion-reduce:animate-none" /> : danger ? <Trash2 aria-hidden="true" size={16} /> : icon ? icon : dirty || primary ? <Save aria-hidden="true" size={16} /> : <Check aria-hidden="true" size={16} />}
           {submitLabel}
         </button>
         {shown ? (

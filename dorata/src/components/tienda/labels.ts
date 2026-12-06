@@ -22,6 +22,13 @@ export async function cartLabels(): Promise<CartLabels> {
     error: t("error"), secureNote: t("secureNote"), previewNote: t("previewNote"),
     giftTitle: t("giftTitle"), giftBoxIncluded: t("giftBoxIncluded"), giftEach: t("giftEach"), giftSoldOut: t("giftSoldOut"),
     giftLine: t.raw("giftLine") as string, jewelrySubtotal: t("jewelrySubtotal"),
+    taxNote: t("taxNote"), estimatedTotal: t("estimatedTotal"),
+    delivery: {
+      deliveryTitle: t("deliveryTitle"), shipOption: t("shipOption"), pickupOption: t("pickupOption"), zipLabel: t("zipLabel"),
+      zipHelp: t("zipHelp"), calculating: t("calculating"), shippingLine: t("shippingLine"), shippingEta: t.raw("shippingEta") as string,
+      free: t("free"), freeHint: t.raw("freeHint") as string, zipInvalid: t("zipInvalid"), shipUnavailable: t("shipUnavailable"),
+      zipNeeded: t("zipNeeded"), pickupLine: t.raw("pickupLine") as string, pickupDefault: t("pickupDefault"),
+    },
   };
 }
 

@@ -147,7 +147,7 @@ h1, h2, h3 { text-wrap: balance; }
 /* Botones de acción: principal rosado de marca, secundario de contorno fino. Esquinas 8px, compactos. */
 .btn-primary { background: var(--pink); color: var(--ink); }
 .btn-primary:hover { background: color-mix(in srgb, var(--pink) 86%, var(--ink)); }
-.btn-primary:disabled { background: var(--line); color: var(--ink-3); }
+.btn-primary:disabled { background: color-mix(in srgb, var(--ink) 10%, var(--surface)); color: var(--ink-3); }
 .btn-secondary { background: var(--surface); color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
 .btn-secondary:hover { background: var(--pink-soft); border-color: var(--pink); }
 /* Títulos en Shantell Sans: grosor 600 (femenino y legible; el 800 se ve pesado), tipo oración, sin cursiva falsa */

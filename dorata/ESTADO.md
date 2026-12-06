@@ -1,5 +1,5 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
-Última actualización: 2026-12-05 (noche) | Fase actual: rediseño + catálogo real PUBLICADOS en maxlojewelry.com (modo Catálogo, sin cobros) · siguiente: claves de servidor en Cloudflare → abrir venta
+Última actualización: 2026-12-06 | Fase actual: rediseño + catálogo real PUBLICADOS en maxlojewelry.com (modo Catálogo, sin cobros) · siguiente: claves de servidor en Cloudflare → abrir venta
 ## ▶ PENDIENTES REALES (verificado 5-dic, sesión 8) — lista única, reemplaza a las anteriores
 HECHO y verificado: catálogo y fotos auditadas · galería · banner · filtros · botones de acción compactos (principal rosado,
 secundario contorno, 8px) · bolsa de regalo $2.99 en cada ficha (en catálogo se informa; con venta activa es casilla que la suma
@@ -19,6 +19,18 @@ Dueña:
     Sin foto de cadena: 6411-7248, 6411-7358, 6410-6323.
 Agente (cuando 1–3 estén): verificar secretos por nombre, correr sincronización desde el servidor, cambiar modo tienda a venta,
  revisar /pedido/gracias con el primer pedido real. Sin Sandbox ni compras de prueba (orden de la dueña).
+▶ 6-dic (sesión 13): ENVÍOS EASYPOST CONSTRUIDOS (pruebas OK; en PRODUCCIÓN los métodos siguen INACTIVOS → la clienta no ve cambios).
+  Carrito: código postal → tarifa USPS Ground Advantage (cotizada en servidor, caché por ZIP3+peso+caja, tope mensual) o «Recoger
+  gratis». El precio del envío lo fija la BD (checkout_start) con la cotización vigente; si el ZIP cambia en Stripe → alerta en el pedido.
+  Panel: Pedido › Etiqueta USPS (tarifa real vs cobrado, confirmar y comprar, PDF, reembolso) · Pedidos › Etiquetas USPS (lote:
+  cotizar, comprar con total en vivo, imprimir) · Configuración › Envíos (estado, origen, cajas, recogida, avanzado: consumo/tope/
+  renovar tarifas). Webhook /api/easypost/webhook (firma HMAC) → enviado/entregado + correo; reembolsos → Contabilidad (cuenta 1020).
+  Migración 20261213000046 aplicada en TEST y PROD. Revisor (3 rondas): usabilidad 28-30/40, craft 9-11/20 → NO pasa el gate;
+  lo que falta es del estilo global del panel/tienda (movimiento, profundidad), pendiente como tarea aparte. Capturas: docs/capturas/envios/.
+  FALTA (dueña): cuenta EasyPost plan sin mensualidad (confirmar precios antes de recargar) · EASYPOST_API_KEY y
+  EASYPOST_WEBHOOK_SECRET como Secret en Cloudflare · webhook en EasyPost → https://maxlojewelry.com/api/easypost/webhook ·
+  dirección de origen, medidas/peso reales de la caja, zona de recogida. Agente después: cotización real de prueba (sin comprar).
+  NO comprar etiquetas reales ni abrir venta sin autorización.
 ▶ 6-dic (sesión 12c): CLAVES COMPLETAS en Cloudflare (STRIPE_SECRET_KEY, SUPABASE_SECRET_KEY, RESEND_API_KEY, STRIPE_WEBHOOK_SECRET,
   STORE_PREVIEW_TOKEN) + EMAIL_FROM ahora en wrangler vars (las publicaciones ya no la borran; verificado tras deploy).
   payments_ready=true · email_ready=true (correo de prueba recibido) · Email Routing activo (MX Cloudflare). store_mode=catalog.

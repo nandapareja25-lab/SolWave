@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { AlertTriangle, ChevronLeft, ChevronRight, Plus, ShoppingBag } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ChevronRight, Plus, ShoppingBag, Truck } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
-import { PageHeader, btnPrimary } from "@/components/admin/ui";
+import { PageHeader, btnPrimary, btnSecondary } from "@/components/admin/ui";
 import { formatUSD } from "@/lib/money";
 import { CHANNEL_LABEL, STATUS_LABEL, statusTone, type Channel, type OrderStatus } from "@/lib/orders";
 
@@ -51,7 +51,10 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   return (
     <>
       <PageHeader title="Pedidos" description="Ventas de la tienda web y las que registras de Instagram, WhatsApp, TikTok o en persona."
-        actions={role !== "staff" ? <Link href="/admin/pedidos/nueva" className={btnPrimary}><Plus aria-hidden="true" size={16} /> Registrar venta manual</Link> : undefined} />
+        actions={role !== "staff" ? <>
+          <Link href="/admin/pedidos/etiquetas" className={btnSecondary}><Truck aria-hidden="true" size={16} /> Etiquetas USPS</Link>
+          <Link href="/admin/pedidos/nueva" className={btnPrimary}><Plus aria-hidden="true" size={16} /> Registrar venta manual</Link>
+        </> : undefined} />
 
       {(attention ?? 0) > 0 && (
         <p role="status" className="mb-4 flex items-start gap-2 rounded-[4px] border border-danger/40 bg-danger/5 px-4 py-3 text-[14px] text-danger">

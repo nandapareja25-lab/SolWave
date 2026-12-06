@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BadgeCheck, Gift, Loader2, Minus, Plus, ShieldCheck, Trash2, Lock } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Sheet } from "@/components/ui/Sheet";
@@ -9,6 +9,7 @@ import { MAX_QTY, useCart } from "./CartProvider";
 import { ProductImage } from "./ProductImage";
 import type { StoreAddon } from "@/server/types";
 import { cartIdForCheckout } from "./analytics";
+import { CartDelivery, type DeliveryConfig, type DeliveryLabels, type DeliveryState } from "./CartDelivery";
 
 export type CartLabels = {
   title: string; close: string; emptyTitle: string; emptyBody: string; emptyCta: string; subtotal: string;
@@ -17,9 +18,10 @@ export type CartLabels = {
   removed: string; undo: string; trustCert: string; trustWarranty: string;
   discountLabel: string; emailLabel: string; emailHelp: string; opening: string; error: string; secureNote: string; previewNote: string;
   giftTitle: string; giftBoxIncluded: string; giftEach: string; giftSoldOut: string; giftLine: string; jewelrySubtotal: string;
+  delivery: DeliveryLabels; taxNote: string; estimatedTotal: string;
 };
 
-export function CartDrawer({ labels, checkoutEnabled, preview = false, certificatesReady, packagingNote, giftBag }: { labels: CartLabels; checkoutEnabled: boolean; preview?: boolean; certificatesReady: boolean; packagingNote: string | null; giftBag: StoreAddon | null }) {
+export function CartDrawer({ labels, checkoutEnabled, preview = false, certificatesReady, packagingNote, giftBag, delivery }: { labels: CartLabels; checkoutEnabled: boolean; preview?: boolean; certificatesReady: boolean; packagingNote: string | null; giftBag: StoreAddon | null; delivery: DeliveryConfig | null }) {
   const { lines, open, setOpen, setQty, remove, subtotalCents, lastRemoved, undoRemove, clearRemoved, giftBags, setGiftBags, count } = useCart();
   const bagMax = giftBag ? Math.min(count * giftBag.maxPerItem, giftBag.available) : 0;
   const bags = giftBag ? Math.min(giftBags, bagMax) : 0;
@@ -29,6 +31,10 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
   const [error, setError] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [email, setEmail] = useState("");
+  const [ship, setShip] = useState<DeliveryState | null>(null);
+  const onDelivery = useCallback((s: DeliveryState) => setShip(s), []);
+  const deliveryOn = !!delivery && checkoutEnabled;
+  const canPay = checkoutEnabled && (!deliveryOn || !!ship?.ready);
 
   // Volvió atrás desde la página de pago (?carrito=1): se reabre el carrito, intacto.
   useEffect(() => {
@@ -42,7 +48,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
   useEffect(() => { setError(null); }, [lines]);
 
   async function pay() {
-    if (busy) return; // sin doble cobro por doble toque
+    if (busy || !canPay) return; // sin doble cobro por doble toque
     setBusy(true); setError(null);
     try {
       const res = await fetch("/api/checkout", {
@@ -50,6 +56,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
         body: JSON.stringify({ items: lines.map((l) => ({ variantId: l.variantId, quantity: l.qty })),
           discountCode: code.trim() || undefined, email: email.trim() || undefined, cartId: cartIdForCheckout() ?? undefined,
           addons: giftBag && bags > 0 ? [{ code: giftBag.code, quantity: bags }] : undefined,
+          delivery: deliveryOn && ship ? { mode: ship.mode, zip: ship.mode === "ship" ? ship.zip : undefined } : undefined,
           locale: document.documentElement.lang === "en" ? "en" : "es" }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; message?: string };
@@ -82,11 +89,15 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
           <div className="flex justify-between"><span>{labels.giftLine.replace("{n}", String(bags))}</span><span className="tabular">{formatUSD(bagsCents)}</span></div>
         </div>
       )}
+      {deliveryOn && delivery && (
+        <CartDelivery config={delivery} labels={labels.delivery} jewelryCents={subtotalCents} onChange={onDelivery}
+          items={lines.map((l) => ({ variantId: l.variantId, quantity: l.qty }))} />
+      )}
       <div className="flex items-baseline justify-between">
-        <span className="text-[15px]">{labels.subtotal}</span>
-        <span className="tabular text-[20px] font-semibold">{formatUSD(subtotalCents + bagsCents)}</span>
+        <span className="text-[15px]">{deliveryOn && ship?.shippingCents != null ? labels.estimatedTotal : labels.subtotal}</span>
+        <span className="tabular text-[20px] font-semibold">{formatUSD(subtotalCents + bagsCents + (deliveryOn && ship?.shippingCents != null ? ship.shippingCents : 0))}</span>
       </div>
-      <p className="mt-1 text-[13px] text-ink-2">{labels.shippingNote}</p>
+      <p className="mt-1 text-[13px] text-ink-2">{deliveryOn ? (ship?.ready ? labels.taxNote : ship?.mode === "ship" ? labels.delivery.zipNeeded : labels.taxNote) : labels.shippingNote}</p>
       {checkoutEnabled && (
         <details className="mt-3 text-[14px]">
           <summary className="min-h-11 cursor-pointer content-center font-medium text-ink-2 underline underline-offset-4">{labels.discountLabel}</summary>
@@ -104,7 +115,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
         </details>
       )}
       {error && <p role="alert" className="mt-3 rounded-[16px] bg-danger/10 px-3 py-2 text-[14px] text-danger">{error}</p>}
-      <button type="button" onClick={pay} disabled={!checkoutEnabled || busy} aria-busy={busy} aria-describedby={checkoutEnabled ? undefined : "checkout-soon"}
+      <button type="button" onClick={pay} disabled={!canPay || busy} aria-busy={busy} aria-describedby={checkoutEnabled ? undefined : "checkout-soon"}
         className="press mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-[8px] btn-primary text-[14px] font-semibold disabled:cursor-not-allowed">
         {busy ? <><Loader2 aria-hidden="true" size={16} className="animate-spin motion-reduce:animate-none" /> {labels.opening}</>
               : <><Lock aria-hidden="true" size={16} /> {labels.checkout}</>}
