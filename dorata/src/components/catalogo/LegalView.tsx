@@ -1,17 +1,18 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { FileClock, ShieldCheck } from "lucide-react";
 import { renderMarkdown } from "@/lib/markdown";
 import { getWarrantyPolicies } from "@/server/catalog";
 import type { LegalPage } from "@/server/types";
-import { definedByDuration, formatWarranty as years } from "@/lib/warranty";
+import { formatPolicy, hasDuration } from "@/lib/warranty";
 
 
 export async function LegalView({ page }: { page: LegalPage }) {
   const t = await getTranslations("legal");
   const all = page.kind === "warranty" ? await getWarrantyPolicies() : [];
-  const warranties = definedByDuration(all);
+  const warranties = all.filter(hasDuration);
+  const lang = (await getLocale()) === "en" ? "en" : "es";
   const date = page.effectiveAt
-    ? new Intl.DateTimeFormat("es-US", { dateStyle: "long", timeZone: "America/New_York" }).format(new Date(page.effectiveAt))
+    ? new Intl.DateTimeFormat(lang === "en" ? "en-US" : "es-US", { dateStyle: "long", timeZone: "America/New_York" }).format(new Date(page.effectiveAt))
     : null;
 
   return (
@@ -21,40 +22,34 @@ export async function LegalView({ page }: { page: LegalPage }) {
         {page.versionLabel && <>{t("version", { version: page.versionLabel })} · </>}
         {date && t("updated", { date })}
       </p>
+      {page.fallback && <p className="mt-4 rounded-[16px] bg-pink-soft px-4 py-3 text-[14px] text-ink-2">{t("fallback")}</p>}
       {page.inReview && (
         <p className="mt-4 flex items-start gap-2 rounded-[16px] border border-pink bg-pink-soft px-4 py-3 text-[14px] text-ink-2">
           <FileClock aria-hidden="true" size={18} className="mt-0.5 shrink-0 text-gold" /> {t("inReview")}
         </p>
       )}
 
-      {page.kind === "warranty" && (
-        <div className="mt-6">
-          <p className="text-[15px] text-ink-2">{t("warrantyIntro")}</p>
-          <div className="mt-4 grid grid-cols-2 gap-2">
+      {page.kind === "warranty" && warranties.length > 0 && (
+        <section aria-labelledby="warranty-terms" className="mt-6">
+          <h2 id="warranty-terms" className="text-[15px] text-ink-2">{t("warrantyIntro")}</h2>
+          <ul className="mt-4 grid gap-2">
             {warranties.map((w) => (
-              <div key={w.code} className="bg-pink-soft rounded-[16px] p-5">
-                <ShieldCheck aria-hidden="true" size={20} className="text-gold" strokeWidth={1.5} />
-                <p className="mt-2 font-display text-[28px] leading-none text-ink">{years(w.months)}</p>
-                <p className="mt-2 text-[13px] leading-[1.4] text-on-dark-2">{w.categoryNames.map((n, i) => (i === 0 ? n : n.toLowerCase())).join(", ").replace(/, ([^,]*)$/, " y $1")}</p>
-              </div>
+              <li key={w.code} className="bg-pink-soft flex items-start gap-4 rounded-[16px] p-4">
+                <ShieldCheck aria-hidden="true" size={20} className="mt-1 shrink-0 text-gold" strokeWidth={1.5} />
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-baseline justify-between gap-3">
+                    <span className="text-[15px] font-semibold text-ink">{w.name}</span>
+                    <span className="shrink-0 font-display text-[22px] leading-none text-ink">{formatPolicy(w, lang)}</span>
+                  </p>
+                  <p className="mt-1 text-[13px] leading-[1.45] text-ink-2">{w.summary}</p>
+                </div>
+              </li>
             ))}
-          </div>
-          {warranties[0] && (
-            <div className="prose-legal">
-              <h2>{t("componentsTitle")}</h2>
-              <p>{t("componentsBody", { long: years(warranties.at(-1)?.months) })}</p>
-              <p>{t("setsNote", { short: years(warranties[0].months) })}</p>
-              <blockquote>{t("returnsSeparate")}</blockquote>
-              <h2>{t("covers")}</h2>
-              <div dangerouslySetInnerHTML={{ __html: renderMarkdown(warranties[0].coverageMd) }} />
-              <h2>{t("excludes")}</h2>
-              <div dangerouslySetInnerHTML={{ __html: renderMarkdown(warranties[0].exclusionsMd) }} />
-            </div>
-          )}
-        </div>
+          </ul>
+        </section>
       )}
 
-      {page.bodyMd && <div className="prose-legal mt-6" dangerouslySetInnerHTML={{ __html: renderMarkdown(page.bodyMd) }} />}
+      {page.bodyMd && <div lang={page.fallback ? "es" : undefined} className="prose-legal mt-6" dangerouslySetInnerHTML={{ __html: renderMarkdown(page.bodyMd) }} />}
     </article>
   );
 }

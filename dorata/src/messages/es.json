@@ -256,13 +256,15 @@
     "pickupFree": "Mejor lo recojo (gratis)",
     "localShortNote": "Agrega piezas o elige recogida gratis para continuar.",
     "nearDays": "Días disponibles: {days}. Te escribimos por WhatsApp al número que dejes al pagar para acordar el día y la hora.",
-    "dayNames": "dom,lun,mar,mié,jue,vie,sáb"
+    "dayNames": "dom,lun,mar,mié,jue,vie,sáb",
+    "shipNotContiguous": "Por ahora enviamos solo a los 48 estados continentales: no a Alaska, Hawái, Puerto Rico, territorios ni direcciones militares.",
+    "shipZipHelp": "Escribe tu código postal: enviamos a los 48 estados continentales."
   },
   "footer": {
     "shop": "Tienda",
     "help": "Ayuda",
     "legal": "Legal",
-    "privacyPrefs": "Preferencias de privacidad",
+    "privacyPrefs": "Preferencias de cookies",
     "rights": "© {year} MAFER STUDIO LLC. Todos los derechos reservados.",
     "demo": "Vista de demostración: catálogo y precios de ejemplo.",
     "social": "Redes sociales",
@@ -277,7 +279,10 @@
     "terms": "Términos y condiciones",
     "privacy": "Política de privacidad",
     "cookies": "Política de cookies",
-    "operator": "MAXLO Jewelry es una marca operada por MAFER STUDIO LLC, New Jersey, Estados Unidos."
+    "operator": "MAXLO Jewelry es una marca operada por MAFER STUDIO LLC, New Jersey, Estados Unidos.",
+    "refunds": "Reembolsos",
+    "siteTerms": "Términos de uso del sitio",
+    "businessInfo": "Información comercial"
   },
   "cookies": {
     "title": "Tu privacidad",
@@ -336,13 +341,8 @@
     "updated": "Última actualización: {date}",
     "version": "Versión {version}",
     "inReview": "Documento en preparación. Su texto final está en revisión.",
-    "warrantyIntro": "Así protegemos el color de tus piezas.",
-    "covers": "Qué cubre",
-    "excludes": "Qué no cubre",
-    "componentsTitle": "Piezas con componentes distintos",
-    "componentsBody": "En las pulseras artesanales Maxlo, la balinería de oro laminado conserva su garantía de color de {long}. El hilo, el neopreno y el armado no tienen esa misma garantía: sus condiciones se publicarán aquí cuando estén definidas.",
-    "setsNote": "Los sets compuestos por piezas terminadas llevan {short} de garantía, salvo que un componente tenga expresamente otra.",
-    "returnsSeparate": "La garantía cubre el color y el proceso de laminado. Los cambios y devoluciones se rigen por su propia política."
+    "warrantyIntro": "Plazos de garantía de MAXLO, contados desde la fecha de compra.",
+    "fallback": "Esta política aún no está disponible en este idioma; se muestra la versión en español."
   },
   "system": {
     "offline": "Sin conexión. Algunas acciones esperarán a que vuelvas a estar en línea.",

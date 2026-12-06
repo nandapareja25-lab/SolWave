@@ -39,7 +39,7 @@ const ALWAYS_PUBLIC = new Set([
 ]);
 export const isAlwaysPublic = (path: string) => ALWAYS_PUBLIC.has(path);
 
-export const PREVIEW_COOKIE = "dorata_preview";
+export const PREVIEW_COOKIE = "maxlo_preview";
 
 async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));

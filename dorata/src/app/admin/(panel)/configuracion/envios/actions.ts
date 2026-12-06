@@ -75,8 +75,12 @@ export async function saveShippingMethod(_p: ActionResult, form: FormData): Prom
   const { error: e2 } = await auth.sb.from("shipping_method_translations").upsert({ shipping_method_id: id, locale: "es", name, description: description || null });
   const { error: e3 } = nameEn ? await auth.sb.from("shipping_method_translations").upsert({ shipping_method_id: id, locale: "en", name: nameEn }) : { error: null };
   if (e1 || e2 || e3) return fail("No se pudo guardar. Inténtalo de nuevo.");
+  // La política de envíos se republica sola (nueva versión en el historial) si estos datos cambiaron su texto.
+  const { data: synced, error: es } = await auth.sb.rpc("sync_shipping_policy");
   refreshStore(); revalidatePath(PAGE);
-  return done(active ? "Guardado y visible en la tienda." : "Guardado (inactivo: no se ofrece todavía).");
+  const policy = es ? " Ojo: la política de envíos no se pudo actualizar; revísala en Políticas."
+    : Array.isArray(synced) && synced.length ? " La política de envíos se actualizó (nueva versión en el historial)." : "";
+  return done((active ? "Guardado y visible en la tienda." : "Guardado (inactivo: no se ofrece todavía).") + policy);
 }
 
 export async function saveOrigin(_p: ActionResult, form: FormData): Promise<ActionResult> {

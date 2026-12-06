@@ -256,13 +256,15 @@
     "pickupFree": "I'll pick up instead (free)",
     "localShortNote": "Add pieces or choose free pickup to continue.",
     "nearDays": "Available days: {days}. We'll text you on WhatsApp at the number you enter at checkout to set the day and time.",
-    "dayNames": "Sun,Mon,Tue,Wed,Thu,Fri,Sat"
+    "dayNames": "Sun,Mon,Tue,Wed,Thu,Fri,Sat",
+    "shipNotContiguous": "For now we only ship to the 48 contiguous states, not to Alaska, Hawaii, Puerto Rico, U.S. territories or military addresses.",
+    "shipZipHelp": "Enter your ZIP code. We ship to the 48 contiguous states."
   },
   "footer": {
     "shop": "Shop",
     "help": "Help",
     "legal": "Legal",
-    "privacyPrefs": "Privacy preferences",
+    "privacyPrefs": "Cookie preferences",
     "rights": "© {year} MAFER STUDIO LLC. All rights reserved.",
     "demo": "Demo view: sample catalog and prices.",
     "social": "Social",
@@ -277,7 +279,10 @@
     "terms": "Terms and conditions",
     "privacy": "Privacy policy",
     "cookies": "Cookie policy",
-    "operator": "MAXLO Jewelry is a brand operated by MAFER STUDIO LLC, New Jersey, United States."
+    "operator": "MAXLO Jewelry is a brand operated by MAFER STUDIO LLC, New Jersey, United States.",
+    "refunds": "Refunds",
+    "siteTerms": "Website terms of use",
+    "businessInfo": "Business information"
   },
   "cookies": {
     "title": "Your privacy",
@@ -336,13 +341,8 @@
     "updated": "Last updated: {date}",
     "version": "Version {version}",
     "inReview": "Document in preparation. The final text is under review.",
-    "warrantyIntro": "Here's how we protect the color of your pieces.",
-    "covers": "What's covered",
-    "excludes": "What's not covered",
-    "componentsTitle": "Pieces with different components",
-    "componentsBody": "On MAXLO handmade bracelets, the gold-layered beads keep their {long} color warranty. The cord, neoprene and assembly don't carry that same warranty; their terms will be posted here once defined.",
-    "setsNote": "Sets made of finished pieces carry a {short} warranty, unless a component expressly has a different one.",
-    "returnsSeparate": "The warranty covers the color and the layering process. Exchanges and returns follow their own policy."
+    "warrantyIntro": "MAXLO warranty periods, counted from the purchase date.",
+    "fallback": "This policy isn't available in English yet, so the Spanish version is shown."
   },
   "system": {
     "offline": "You're offline. Some actions will wait until you're back online.",

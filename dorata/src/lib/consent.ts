@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const CONSENT_COOKIE = "dorata_consent";
+export const CONSENT_COOKIE = "maxlo_consent";
 export const CONSENT_MAX_AGE_SECONDS = 60 * 60 * 24 * 365; // 12 meses (declarado en la política de cookies)
 
 export type ConsentCategories = { analytics: boolean; marketing: boolean; personalization: boolean };

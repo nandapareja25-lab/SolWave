@@ -1,11 +1,12 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { migrateLegacyStorage } from "@/lib/legacy-storage";
 import type { ImageRef } from "@/server/types";
 import { syncCart, track } from "./analytics";
 
 /**
- * Carrito local (localStorage "dorata_cart", declarado en la política de cookies como esencial).
+ * Carrito local (localStorage "maxlo_cart", declarado en la política de cookies como esencial).
  * Solo guarda qué piezas y cuántas; el precio que vale es SIEMPRE el que recalcula el servidor al pagar (fase 4).
  */
 export type CartLine = {
@@ -42,11 +43,12 @@ type Ctx = {
 };
 
 const CartContext = createContext<Ctx | null>(null);
-const KEY = "dorata_cart";
+const KEY = "maxlo_cart";
 const BAGS_KEY = "maxlo_gift_bags";
 export const MAX_QTY = 10;
 
 function read(): CartLine[] {
+  migrateLegacyStorage();
   try {
     const raw = window.localStorage.getItem(KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : [];

@@ -1,16 +1,17 @@
 "use client";
 
 import { CONSENT_COOKIE, parseConsent } from "@/lib/consent";
+import { migrateLegacyStorage } from "@/lib/legacy-storage";
 
 /**
  * Analítica propia (Supabase). Reglas:
  *  - Visitas/eventos SOLO si la persona aceptó "analítica" y el navegador NO envía GPC ni Do Not Track.
  *  - Carrito: esencial (se sincroniza siempre), con un id aleatorio sin datos personales.
  */
-export const CONSENT_CHANGED_EVENT = "dorata:consent-changed";
-const SID_KEY = "dorata_sid";
-const CART_ID_KEY = "dorata_cart_id";
-const ATTR_KEY = "dorata_attr"; // origen de la visita (solo durante la pestaña: sessionStorage)
+export const CONSENT_CHANGED_EVENT = "maxlo:consent-changed";
+const SID_KEY = "maxlo_sid";
+const CART_ID_KEY = "maxlo_cart_id";
+const ATTR_KEY = "maxlo_attr"; // origen de la visita (solo durante la pestaña: sessionStorage)
 
 type TrackEvent = { type: "page_view" | "product_view" | "add_to_cart" | "remove_from_cart" | "heartbeat"; path?: string; productId?: string; variantId?: string; quantity?: number };
 
@@ -23,11 +24,12 @@ export function analyticsAllowed(): boolean {
   if (typeof window === "undefined") return false;
   const nav = navigator as Navigator & { globalPrivacyControl?: boolean; doNotTrack?: string | null };
   if (nav.globalPrivacyControl === true || nav.doNotTrack === "1") return false;
+  migrateLegacyStorage();
   return parseConsent(readCookie(CONSENT_COOKIE))?.a === true;
 }
 
 const store = {
-  get(k: string, session = false) { try { return (session ? sessionStorage : localStorage).getItem(k); } catch { return null; } },
+  get(k: string, session = false) { migrateLegacyStorage(); try { return (session ? sessionStorage : localStorage).getItem(k); } catch { return null; } },
   set(k: string, v: string, session = false) { try { (session ? sessionStorage : localStorage).setItem(k, v); } catch { /* bloqueado */ } },
   del(k: string) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch { /* bloqueado */ } },
 };

@@ -110,6 +110,8 @@ export type LegalPage = LegalPageSummary & {
   versionLabel: string | null;
   effectiveAt: string | null;
   inReview: boolean;
+  /** true = se pidió otro idioma y se muestra la versión en español. */
+  fallback?: boolean;
 };
 
 export type StoreModeInfo = {

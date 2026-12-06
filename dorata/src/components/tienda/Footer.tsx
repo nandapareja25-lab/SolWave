@@ -20,8 +20,8 @@ export async function Footer() {
 
   const shop: Item[] = [{ href: "/tienda", label: t("allJewelry") }, ...categories.map((c) => ({ href: `/${c.slug}`, label: c.name }))];
   const help = keep([{ href: "/mi-pedido", label: t("myOrder") }, { href: "/contacto", label: t("contact") }, page("faq", t("faq")),
-    page("warranty", t("warranty")), page("shipping", t("shipping")), page("returns", t("returns")), page("care", t("care"))]);
-  const legalLinks = keep([page("terms", t("terms")), page("privacy", t("privacy")), page("cookies", t("cookies"))]);
+    page("warranty", t("warranty")), page("shipping", t("shipping")), page("returns", t("returns")), page("refunds", t("refunds")), page("care", t("care"))]);
+  const legalLinks = keep([page("terms", t("terms")), page("site_terms", t("siteTerms")), page("privacy", t("privacy")), page("cookies", t("cookies")), page("contact", t("businessInfo"))]);
   const social = [
     { href: settings.social.instagram, label: "Instagram", Icon: InstagramIcon },
     { href: settings.social.tiktok, label: "TikTok", Icon: TikTokIcon },

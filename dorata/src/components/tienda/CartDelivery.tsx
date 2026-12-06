@@ -1,5 +1,6 @@
 "use client";
 
+import { isContiguousZip } from "@/lib/zip-region";
 import { useEffect, useRef, useState } from "react";
 import { Home, Loader2, MapPin, Truck } from "lucide-react";
 import { formatUSD } from "@/lib/money";
@@ -13,7 +14,7 @@ export type DeliveryConfig = {
 export type DeliveryLabels = {
   deliveryTitle: string; shipOption: string; pickupOption: string; zipLabel: string; zipHelp: string; calculating: string;
   shippingLine: string; shippingEta: string; free: string; freeHint: string; zipInvalid: string; shipUnavailable: string;
-  zipNeeded: string; pickupLine: string; pickupDefault: string;
+  zipNeeded: string; shipNotContiguous: string; shipZipHelp: string; pickupLine: string; pickupDefault: string;
   localOption: string; localArea: string; deliverChoice: string; pickupChoice: string; localZipLabel: string;
   localInside: string; localOutside: string; localBlocked: string;
   localMin: string; localMinShort: string; localInsideShort: string; pickupFree: string; localShortNote: string; nearDays: string; dayNames: string;
@@ -45,7 +46,7 @@ export function CartDelivery({ config, labels, items, jewelryCents, onChange }: 
   // Cotiza cuando hay 5 dígitos (y vuelve a cotizar si cambian las piezas, porque cambia el peso).
   useEffect(() => {
     if (mode !== "ship" || !config.ship || config.flatCents != null) return;
-    if (!/^\d{5}$/.test(zip)) { setQuote({ status: "idle" }); return; }
+    if (!/^\d{5}$/.test(zip) || !isContiguousZip(zip)) { setQuote({ status: "idle" }); return; }
     const id = ++seq.current;
     setQuote({ status: "loading" });
     const t = setTimeout(async () => {
@@ -68,7 +69,10 @@ export function CartDelivery({ config, labels, items, jewelryCents, onChange }: 
   const inside = !!config.local && zipOk && config.local.zips.includes(zip);
   const minLocal = config.local?.minCents ?? null;
   const short = mode === "local" && minLocal != null && jewelryCents < minLocal;
-  const ready = mode === "pickup" ? true : mode === "local" ? inside && !short : flat != null || (quote.status === "ok" && zipOk);
+  // USPS solo a los 48 estados continentales: el ZIP es obligatorio también con tarifa fija.
+  const contiguous = zipOk && isContiguousZip(zip);
+  const ready = mode === "pickup" ? true : mode === "local" ? inside && !short : contiguous && (flat != null || quote.status === "ok");
+  useEffect(() => { if (mode === "ship" && contiguous && flat != null) { try { window.localStorage.setItem(ZIP_KEY, zip); } catch { /* sin almacenamiento */ } } }, [mode, zip, contiguous, flat]);
   useEffect(() => { if (mode === "local" && zipOk) { try { window.localStorage.setItem(ZIP_KEY, zip); } catch { /* sin almacenamiento */ } } }, [mode, zip, zipOk]);
   const outside = mode === "local" && zipOk && !inside;
   useEffect(() => { onChange({ mode, zip, shippingCents, ready, outside, short }); }, [mode, zip, shippingCents, ready, outside, short, onChange]);
@@ -91,6 +95,14 @@ export function CartDelivery({ config, labels, items, jewelryCents, onChange }: 
   const days = (config.days ?? []).slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map((d) => names[d]).filter(Boolean).join(", ");
   const localEta = config.local?.etaMin != null && config.local?.etaMax != null ? `${config.local.etaMin}–${config.local.etaMax}` : "1–3";
 
+  const zipField = (
+    <label className="grid gap-1 text-[13px] font-medium">{labels.zipLabel}
+      <input value={zip} onChange={(e) => setZip(e.target.value.replace(/\D/g, "").slice(0, 5))} inputMode="numeric" autoComplete="postal-code"
+        maxLength={5} pattern="\d{5}" placeholder="Ej. 33101" aria-describedby="zip-help"
+        aria-invalid={quote.status === "invalid_zip" || (zipOk && !contiguous) || undefined}
+        className="tabular h-11 rounded-[8px] border border-line bg-ivory px-3 text-[15px] tracking-wider placeholder:tracking-normal placeholder:text-ink-3" />
+    </label>
+  );
   return (
     <fieldset className="mb-3 grid gap-2">
       <legend className="mb-1 text-[13px] font-semibold">{labels.deliveryTitle}</legend>
@@ -130,6 +142,9 @@ export function CartDelivery({ config, labels, items, jewelryCents, onChange }: 
         </div>
       ) : tab === "ship" && config.ship && flat != null ? (
         <>
+          {zipField}
+          {zipOk && !contiguous && <p role="alert" className="text-[13px] text-danger">{labels.shipNotContiguous}</p>}
+          {!zipOk && <p id="zip-help" className="text-[13px] text-ink-2">{labels.shipZipHelp}</p>}
           <p className="flex items-baseline justify-between gap-2 text-[13px]">
             <span>{labels.shippingLine}{eta && <span className="block text-ink-2">{eta}</span>}</span>
             <span className="tabular shrink-0 font-semibold">{shippingCents === 0 ? labels.free : formatUSD(shippingCents ?? flat)}</span>
@@ -138,12 +153,7 @@ export function CartDelivery({ config, labels, items, jewelryCents, onChange }: 
         </>
       ) : tab === "ship" && config.ship ? (
         <>
-          <label className="grid gap-1 text-[13px] font-medium">{labels.zipLabel}
-            <input value={zip} onChange={(e) => setZip(e.target.value.replace(/\D/g, "").slice(0, 5))} inputMode="numeric" autoComplete="postal-code"
-              maxLength={5} pattern="\d{5}" placeholder="Ej. 33101" aria-describedby="zip-help"
-              aria-invalid={quote.status === "invalid_zip" || undefined}
-              className="tabular h-11 rounded-[8px] border border-line bg-ivory px-3 text-[15px] tracking-wider placeholder:tracking-normal placeholder:text-ink-3" />
-          </label>
+          {zipField}
           <div id="zip-help" aria-live="polite" className="text-[13px]">
             {quote.status === "loading" && <span className="flex items-center gap-2 text-ink-2"><Loader2 aria-hidden="true" size={14} className="animate-spin motion-reduce:animate-none" />{labels.calculating}</span>}
             {quote.status === "ok" && shippingCents != null && (
@@ -154,7 +164,7 @@ export function CartDelivery({ config, labels, items, jewelryCents, onChange }: 
             )}
             {quote.status === "invalid_zip" && <span role="alert" className="text-danger">{labels.zipInvalid}</span>}
             {(quote.status === "unavailable" || quote.status === "inactive") && <span role="alert" className="text-danger">{labels.shipUnavailable}</span>}
-            {quote.status === "idle" && <span className="text-ink-2">{labels.zipHelp}</span>}
+            {quote.status === "idle" && (zipOk && !contiguous ? <span role="alert" className="text-danger">{labels.shipNotContiguous}</span> : <span className="text-ink-2">{labels.shipZipHelp}</span>)}
           </div>
           {config.freeOverCents != null && !free && <FreeHint text={labels.freeHint} amount={config.freeOverCents} jewelry={jewelryCents} />}
         </>

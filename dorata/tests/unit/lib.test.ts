@@ -138,6 +138,13 @@ describe("markdown de políticas", () => {
     expect(html).toContain("<blockquote>[REQUIERE REVISIÓN LEGAL]</blockquote>");
     expect(html).toContain('<a href="/garantia">garantía</a>');
   });
+  it("tablas y listas numeradas", () => {
+    const html = renderMarkdown("| Método | Costo |\n|---|---|\n| USPS | <b>$9.50</b> |\n\n1. Escríbenos\n2. Envía la pieza");
+    expect(html).toContain('<th scope="col">Método</th>');
+    expect(html).toContain("<td>&lt;b&gt;$9.50&lt;/b&gt;</td>");
+    expect(html).toContain("<ol><li>Escríbenos</li><li>Envía la pieza</li></ol>");
+    expect(html).not.toContain("|---");
+  });
 });
 
 describe("WhatsApp", () => {
@@ -273,5 +280,19 @@ describe("periods", () => {
   it("parsePeriod rechaza valores inválidos", () => {
     expect(parsePeriod("x", "-3")).toEqual({ key: "7d", offset: 0 });
     expect(parsePeriod("mes", "2")).toEqual({ key: "mes", offset: 2 });
+  });
+});
+
+import { isContiguousZip, isOutsideContiguous } from "@/lib/zip-region";
+describe("envíos a los 48 estados continentales", () => {
+  it("acepta ZIP continentales y rechaza AK, HI, PR, militares y territorios", () => {
+    for (const z of ["07801", "33101", "10001", "90210", "00501", "98101"]) expect(isContiguousZip(z)).toBe(true);
+    for (const z of ["99501", "96813", "00901", "00802", "09001", "34001", "96201", "96910", "96799", "1234"]) expect(isContiguousZip(z)).toBe(false);
+  });
+  it("detecta estados fuera de los 48 en la dirección de Stripe", () => {
+    expect(isOutsideContiguous("US", "NJ")).toBe(false);
+    expect(isOutsideContiguous("US", "ak")).toBe(true);
+    expect(isOutsideContiguous("US", "AE")).toBe(true);
+    expect(isOutsideContiguous("PR", "PR")).toBe(true);
   });
 });

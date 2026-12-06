@@ -7,9 +7,9 @@ export function formatWarranty(months: number | null | undefined, lang: "es" | "
 }
 
 /** Duración de una política que puede medirse en meses o en días (hilo/neopreno: 30 días). */
-export function formatPolicy(p: { months: number | null; days?: number | null } | null | undefined): string {
-  if (p?.months == null && p?.days != null) return `${p.days} ${p.days === 1 ? "día" : "días"}`;
-  return formatWarranty(p?.months);
+export function formatPolicy(p: { months: number | null; days?: number | null } | null | undefined, lang: "es" | "en" = "es"): string {
+  if (p?.months == null && p?.days != null) return lang === "en" ? `${p.days} ${p.days === 1 ? "day" : "days"}` : `${p.days} ${p.days === 1 ? "día" : "días"}`;
+  return formatWarranty(p?.months, lang);
 }
 
 /** ¿La política tiene una duración definida (en meses o días)? */

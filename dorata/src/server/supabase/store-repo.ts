@@ -91,8 +91,8 @@ async function categoryRows() {
   return rest<CategoryRow[]>("categories?select=id,image_path,is_visible,show_in_nav,sort_order,auto_rule,default_warranty_policy_id,category_translations(locale,name,slug,description)&order=sort_order");
 }
 
-function toPolicy(p: PolicyRow, categoryNames: string[]): WarrantyPolicy | null {
-  const t = p.warranty_policy_translations.find((x) => x.locale === "es");
+function toPolicy(p: PolicyRow, categoryNames: string[], l: Lang = "es"): WarrantyPolicy | null {
+  const t = pick(p.warranty_policy_translations, l);
   if (!t) return null;
   return { code: p.code, months: p.duration_months, days: p.duration_days, name: t.name, summary: t.summary, coverageMd: t.coverage_md, exclusionsMd: t.exclusions_md, categoryNames };
 }
@@ -129,7 +129,7 @@ export async function sbWarranties(): Promise<WarrantyPolicy[]> {
   return policies.flatMap((p) => {
     const names = cats.filter((c) => c.default_warranty_policy_id === p.id && !c.auto_rule)
       .map((c) => pick(c.category_translations, l)?.name).filter((n): n is string => !!n);
-    const pol = toPolicy(p, names);
+    const pol = toPolicy(p, names, l);
     return pol ? [pol] : [];
   });
 }
@@ -175,7 +175,7 @@ export async function sbProducts(): Promise<ProductDetail[]> {
     rest<ProductRow[]>(`products?select=${PRODUCT_SELECT}&status=eq.active&order=published_at.desc.nullslast`),
     policyRows(), lang(),
   ]);
-  const policyById = new Map(policies.map((p) => [p.id, toPolicy(p, [])] as const));
+  const policyById = new Map(policies.map((p) => [p.id, toPolicy(p, [], l)] as const));
   const variantIds = rows.flatMap((r) => r.product_variants.filter((v) => v.is_active).map((v) => v.id));
   const availability = variantIds.length
     ? await rest<{ variant_id: string; available: boolean; low_stock: boolean }[]>("rpc/variant_availability", { method: "POST", body: { p_variant_ids: variantIds } })
@@ -231,19 +231,22 @@ export async function sbProducts(): Promise<ProductDetail[]> {
 // ---------- políticas ----------
 type LegalListRow = { kind: string; slug: string; title: string; show_in_footer: boolean; has_published_version: boolean };
 type LegalRow = { kind: string; slug: string; title: string; body_md: string | null; version_label: string | null;
-  effective_at: string | null; legal_review_status: string | null } | null;
+  effective_at: string | null; legal_review_status: string | null; locale: string | null } | null;
 
 export async function sbLegalPages(): Promise<LegalPageSummary[]> {
-  const rows = await rest<LegalListRow[]>("rpc/public_legal_pages", { method: "POST", body: { p_locale: "es" } });
+  const rows = await rest<LegalListRow[]>("rpc/public_legal_pages", { method: "POST", body: { p_locale: await lang() } });
   return rows.filter((r) => r.has_published_version).map(({ kind, slug, title, show_in_footer }) => ({ kind, slug, title, inFooter: show_in_footer }));
 }
 
 export async function sbLegalPage(slug: string): Promise<LegalPage | null> {
-  const r = await rest<LegalRow>("rpc/public_legal_page", { method: "POST", body: { p_slug: slug, p_locale: "es" } });
+  const l = await lang();
+  const r = await rest<LegalRow>("rpc/public_legal_page", { method: "POST", body: { p_slug: slug, p_locale: l } });
   if (!r) return null;
   return {
     kind: r.kind, slug: r.slug, title: r.title, bodyMd: r.body_md ?? "",
     versionLabel: r.version_label, effectiveAt: r.effective_at,
+    // Se pidió inglés pero solo existe la versión en español: se muestra con un aviso.
+    fallback: l !== "es" && r.locale === "es",
     // Sin versión publicada, o publicada pero sin aprobación legal → se muestra el aviso "en preparación".
     inReview: !r.body_md || r.legal_review_status !== "approved",
   };

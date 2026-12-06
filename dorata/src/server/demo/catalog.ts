@@ -45,8 +45,8 @@ export const DEMO_WARRANTIES: WarrantyPolicy[] = [
 ];
 const W1 = DEMO_WARRANTIES[0]!;
 const W4 = DEMO_WARRANTIES[1]!;
-/** Hilo/neopreno y armado: sin duración hasta que la dueña la defina. */
-export const WEAR: WarrantyPolicy = { code: "wear_components", months: null, name: "Hilo, neopreno y armado", summary: "No incluidos en la garantía de 4 años de la balinería. Condiciones por definir.", coverageMd: "[Pendiente de definir por Maxlo]", exclusionsMd: "[Pendiente de definir por Maxlo]", categoryNames: [] };
+/** Hilo y neopreno: 30 días por defectos de fabricación. */
+export const WEAR: WarrantyPolicy = { code: "wear_components", months: null, days: 30, name: "Hilo y neopreno", summary: "30 días por defectos de fabricación. Es independiente de la garantía de color de la balinería.", coverageMd: "- Defectos de fabricación del hilo o del neopreno, durante 30 días desde la compra.", exclusionsMd: "- Desgaste natural o estiramiento por el uso.", categoryNames: [] };
 
 const cat = (id: string, slug: string, name: string, illustration: Category["image"]["illustration"], autoRule: Category["autoRule"] = null, tint?: string): Category => ({
   id, slug, name, description: null, autoRule, showInNav: true,
@@ -121,7 +121,7 @@ export const DEMO_PRODUCTS: ProductDetail[] = seeds.map((s) => {
 const legal = (kind: string, slug: string, title: string, bodyMd: string): LegalPage => ({ kind, slug, title, bodyMd, versionLabel: null, effectiveAt: null, inReview: true });
 export const DEMO_LEGAL: LegalPage[] = [
   legal("privacy", "privacidad", "Política de Privacidad", "## Quiénes somos\n[Razón social, nombre comercial, contacto de privacidad]\n\n## Qué datos recogemos y para qué\n[Pedidos, entrega, soporte, garantías, obligaciones fiscales, prevención de fraude, comunicaciones autorizadas]\n\n## Con quién los compartimos\n[Stripe (pagos), transportistas, proveedores de email y hosting]\n\n## No vendemos tu información personal\n\n## Tus derechos y cómo ejercerlos\n[Formulario de privacidad · plazos · derechos por estado]\n\n## Menores de edad\n[La tienda no está dirigida a niños; no recogemos intencionalmente datos de menores]\n\n## Cambios a esta política\n\n> [REQUIERE REVISIÓN LEGAL]"),
-  legal("cookies", "cookies", "Política de Cookies", "## Qué son las cookies\n\n## Categorías\nEsenciales · Analíticas · Marketing · Personalización\n\n## Lista de cookies\n- **dorata_consent** (Maxlo, esencial, 12 meses): guarda tus preferencias de cookies.\n- **dorata_cart** (Maxlo, esencial, almacenamiento local): recuerda tu carrito en este dispositivo.\n\n## Cómo cambiar tus preferencias\nUsa el enlace \"Preferencias de privacidad\" al final de cada página.\n\n> [REQUIERE REVISIÓN LEGAL]"),
+  legal("cookies", "cookies", "Política de Cookies", "## Qué son las cookies\n\n## Categorías\nEsenciales · Analíticas · Marketing · Personalización\n\n## Lista de cookies\n- **maxlo_consent** (Maxlo, esencial, 12 meses): guarda tus preferencias de cookies.\n- **maxlo_cart** (Maxlo, esencial, almacenamiento local): recuerda tu carrito en este dispositivo.\n\n## Cómo cambiar tus preferencias\nUsa el enlace \"Preferencias de cookies\" al final de cada página.\n\n> [REQUIERE REVISIÓN LEGAL]"),
   legal("terms", "terminos-y-condiciones", "Términos y Condiciones", "> [REQUIERE REVISIÓN LEGAL]"),
   legal("site_terms", "terminos-de-uso", "Términos de uso del sitio", "> [REQUIERE REVISIÓN LEGAL]"),
   legal("shipping", "envios", "Política de Envíos", "[Métodos, costos y tiempos se muestran desde Configuración › Envíos]\n\n> [REQUIERE REVISIÓN]"),

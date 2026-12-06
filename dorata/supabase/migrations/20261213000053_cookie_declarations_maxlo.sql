@@ -1,0 +1,18 @@
+-- Registro de cookies y almacenamiento con los nombres reales (maxlo_*). Los nombres dorata_* se migran solos
+-- en el navegador de la clienta (src/lib/legacy-storage.ts).
+update public.cookie_declarations set name = 'maxlo_consent', purpose = '{"es":"Guarda lo que elegiste en el aviso de cookies y un identificador técnico del consentimiento.","en":"Stores your cookie choices and a technical consent ID."}'::jsonb where name = 'dorata_consent';
+update public.cookie_declarations set name = 'maxlo_cart', purpose = '{"es":"Recuerda las piezas de tu carrito en este dispositivo.","en":"Remembers the pieces in your cart on this device."}'::jsonb where name = 'dorata_cart';
+update public.cookie_declarations set name = 'maxlo_cart_id', purpose = '{"es":"Identificador aleatorio de tu carrito para guardar las piezas y reservarlas al pagar. No contiene datos personales.","en":"Random cart ID used to save your pieces and reserve them at checkout. It contains no personal data."}'::jsonb where name = 'dorata_cart_id';
+update public.cookie_declarations set name = 'maxlo_sid', purpose = '{"es":"Identificador aleatorio de tu visita para contar visitas y páginas vistas de forma agregada. Solo si aceptas las estadísticas.","en":"Random visit ID used to count visits and page views in aggregate. Only if you accept statistics."}'::jsonb where name = 'dorata_sid';
+update public.cookie_declarations set provider = 'Maxlo (Supabase)', purpose = '{"es":"Mantiene la sesión del equipo de MAXLO en el panel de administración. Las clientas no tienen cuenta.","en":"Keeps the MAXLO team signed in to the admin panel. Customers do not have accounts."}'::jsonb, duration = 'Hasta cerrar sesión' where name = 'sb-auth-token';
+insert into public.cookie_declarations (name, provider, category, storage, purpose, duration, is_active)
+select v.name, case when v.name = 'maxlo_consent' then 'Maxlo (copia en el navegador)' else 'Maxlo' end, v.category::public.cookie_category, v.storage, v.purpose::jsonb, v.duration, true
+from (values
+  ('maxlo_consent', 'essential', 'local_storage', '{"es":"Copia de tus preferencias de cookies por si el navegador de Instagram o TikTok borra la cookie.","en":"Copy of your cookie choices in case the Instagram or TikTok browser deletes the cookie."}', '12 meses'),
+  ('maxlo_gift_bags', 'essential', 'local_storage', '{"es":"Recuerda cuántas bolsas de regalo agregaste al carrito.","en":"Remembers how many gift bags you added to your cart."}', 'Hasta vaciar el carrito'),
+  ('maxlo_attr', 'analytics', 'session_storage', '{"es":"Recuerda de dónde llegaste (por ejemplo, Instagram) durante la visita. Solo si aceptas las estadísticas.","en":"Remembers where you came from (for example, Instagram) during the visit. Only if you accept statistics."}', 'Se borra al cerrar la pestaña'),
+  ('maxlo_zip', 'essential', 'local_storage', '{"es":"Recuerda el código postal que escribiste para calcular el envío.","en":"Remembers the ZIP code you entered to calculate shipping."}', 'Hasta que lo borres'),
+  ('maxlo_favs', 'essential', 'local_storage', '{"es":"Guarda las piezas que marcas como favoritas en este dispositivo.","en":"Saves the pieces you mark as favorites on this device."}', 'Hasta que las quites'),
+  ('maxlo_preview', 'essential', 'cookie', '{"es":"Solo para el equipo de MAXLO: permite ver la tienda antes de abrirla.","en":"MAXLO team only: lets the team preview the store before it opens."}', '12 horas')
+) as v(name, category, storage, purpose, duration)
+where not exists (select 1 from public.cookie_declarations c where c.name = v.name and c.storage = v.storage);

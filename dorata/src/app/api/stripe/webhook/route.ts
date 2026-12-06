@@ -1,3 +1,4 @@
+import { isOutsideContiguous } from "@/lib/zip-region";
 import { verifyStripeSignature } from "@/lib/stripe-signature";
 import { callSecretRpc } from "@/server/supabase/rpc";
 import { sessionForOrder } from "@/server/stripe";
@@ -35,6 +36,12 @@ export async function POST(req: Request) {
         const r = await callSecretRpc<{ order_id: string; created: boolean }>("checkout_complete", { p: s.rpc });
         outcome = "processed";
         if (r.created) await sendOrderEmail(r.order_id, "confirmation"); // nunca lanza error
+        // USPS solo a los 48 estados continentales: si Stripe recibió otra dirección, se marca para revisar (no se despacha solo).
+        const a = s.rpc.shipping_address as { state?: string | null; country?: string | null } | null;
+        if (r.created && a && isOutsideContiguous(a.country, a.state)) {
+          await callSecretRpc("order_flag_attention", { p_order: r.order_id,
+            p_reason: `Dirección fuera de los 48 estados continentales (${a.state ?? a.country ?? "?"}): contactar a la clienta antes de despachar` }).catch(() => {});
+        }
       } // sin pagar todavía (pago diferido): llegará async_payment_succeeded
     } else {
       const checkout = await callSecretRpc<string | null>("checkout_by_session", { p_session: sessionId });

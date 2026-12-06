@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { migrateLegacyStorage } from "@/lib/legacy-storage";
 import { X } from "lucide-react";
 import { CONSENT_CHANGED_EVENT } from "./analytics";
 import { Link } from "@/i18n/navigation";
@@ -14,7 +15,7 @@ export type CookieLabels = Record<
   "title" | "body" | "policy" | "acceptAll" | "rejectAll" | "configure" | "close" | "current" | "save" | "saved" | "essential" | "essentialBody" |
   "analytics" | "analyticsBody" | "marketing" | "marketingBody" | "personalization" | "personalizationBody" | "gpc", string>;
 
-export const OPEN_PRIVACY_EVENT = "dorata:open-privacy";
+export const OPEN_PRIVACY_EVENT = "maxlo:open-privacy";
 
 function readCookie(name: string): string | null {
   const m = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
@@ -53,6 +54,7 @@ function loadIntegrations(list: TrackingIntegration[], c: ConsentCategories) {
 const LS_KEY = "maxlo_consent";
 /** Cookie primero; copia en localStorage por si el navegador interno (Instagram/TikTok) descarta la cookie. */
 function readStored() {
+  migrateLegacyStorage();
   const fromCookie = parseConsent(readCookie(CONSENT_COOKIE));
   if (fromCookie) return fromCookie;
   try { return parseConsent(localStorage.getItem(LS_KEY)); } catch { return null; }

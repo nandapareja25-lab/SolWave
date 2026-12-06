@@ -1,3 +1,4 @@
+import { isContiguousZip } from "@/lib/zip-region";
 import { z } from "zod";
 import { json, sameOrigin } from "@/server/security/request-guard";
 import { allowRequest, clientIp, hashKey } from "@/server/security/rate-limit";
@@ -26,6 +27,8 @@ const MESSAGES: Record<string, string> = {
   INSUFFICIENT_STOCK: "Una de tus piezas ya no tiene suficientes unidades. Ajusta la cantidad e inténtalo de nuevo.",
   VARIANT_UNAVAILABLE: "Una de tus piezas ya no está disponible. Quítala del carrito para continuar.",
   NO_SHIPPING: "Por ahora no tenemos envíos disponibles. Escríbenos y te ayudamos.",
+  SHIP_ZIP_REQUIRED: "Escribe tu código postal en el carrito para calcular el envío.",
+  SHIP_NOT_CONTIGUOUS: "Por ahora enviamos solo a los 48 estados continentales (no a Alaska, Hawái, Puerto Rico, territorios ni direcciones militares).",
   DISCOUNT_INVALID: "Ese código no existe, ya venció o todavía no está activo.",
   DISCOUNT_EXHAUSTED: "Ese código ya alcanzó su límite de usos.",
   DISCOUNT_MIN_SUBTOTAL: "Tu compra todavía no alcanza el mínimo para ese código.",
@@ -45,6 +48,8 @@ const MESSAGES_EN: Record<string, string> = {
   INSUFFICIENT_STOCK: "One of your pieces no longer has enough units. Adjust the quantity and try again.",
   VARIANT_UNAVAILABLE: "One of your pieces is no longer available. Remove it from your bag to continue.",
   NO_SHIPPING: "Shipping isn’t available right now. Message us and we’ll help.",
+  SHIP_ZIP_REQUIRED: "Enter your ZIP code in the cart to calculate shipping.",
+  SHIP_NOT_CONTIGUOUS: "For now we only ship to the 48 contiguous states (not Alaska, Hawaii, Puerto Rico, U.S. territories or military addresses).",
   DISCOUNT_INVALID: "That code doesn’t exist, has expired or isn’t active yet.",
   DISCOUNT_EXHAUSTED: "That code has reached its usage limit.",
   DISCOUNT_MIN_SUBTOTAL: "Your order doesn’t reach the minimum for that code yet.",
@@ -86,6 +91,12 @@ export async function POST(req: Request) {
 
   const d = parsed.data;
   const delivery = d.delivery ?? { mode: "ship" as const };
+  // USPS solo a los 48 estados continentales: el carrito exige el ZIP y aquí se vuelve a comprobar.
+  if (!d.delivery) return json(409, { message: msg("NO_SHIPPING") });
+  if (delivery.mode === "ship") {
+    if (!delivery.zip) return json(422, { message: msg("SHIP_ZIP_REQUIRED") });
+    if (!isContiguousZip(delivery.zip)) return json(422, { message: msg("SHIP_NOT_CONTIGUOUS") });
+  }
   // Envío USPS: se asegura una cotización vigente (caché o EasyPost) antes de que la base calcule el total.
   if (delivery.mode === "ship" && delivery.zip) {
     await cartShipping(delivery.zip, d.items.map((i) => ({ variant_id: i.variantId, quantity: i.quantity })), L).catch(() => null);
