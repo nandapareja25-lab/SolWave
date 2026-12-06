@@ -19,6 +19,12 @@ Dueña:
     Sin foto de cadena: 6411-7248, 6411-7358, 6410-6323.
 Agente (cuando 1–3 estén): verificar secretos por nombre, correr sincronización desde el servidor, cambiar modo tienda a venta,
  revisar /pedido/gracias con el primer pedido real. Sin Sandbox ni compras de prueba (orden de la dueña).
+▶ 6-dic (sesión 12): ACCESO DE LA DUEÑA. Proyecto Supabase real = «dorata» (org «Quotronex»). Dueña mariafcuevas05@gmail.com
+  creada en dorata → rol owner (user_roles), login + TOTP verificados (sesión aal2). Cuenta técnica qa-admin@dorata.test
+  DESACTIVADA (sin rol, sin sesiones/tokens/MFA, baneada, contraseña aleatoria); no se borró porque 218 registros inmutables
+  (costos, movimientos, compras) la citan como autora. Cloudflare: STRIPE_SECRET_KEY (clave restringida MAXLO-Cloudflare, 14
+  permisos) + SUPABASE_SECRET_KEY presentes; falta confirmar que la de Supabase sea de «dorata» y botón «Verificar Stripe».
+  Clave «maxlo» (agente) quedó expuesta en un nombre de secreto ya borrado; la dueña decidió mantenerla.
 ▶ 5-dic (sesión 11): ART-7347 FABRICADA ×1 (admin_fabricate, materiales descontados: herraje 7347 queda 0; stock pulsera 1;
   receta conservada). Sigue borrador hasta fotos. Webhook live we_1UjQ… habilitado + STRIPE_WEBHOOK_SECRET en Cloudflare ✓.
   Claves: guiar a la dueña UNA POR UNA en Cloudflare (orden: STRIPE_SECRET_KEY → SUPABASE_SECRET_KEY → RESEND_API_KEY+EMAIL_FROM).
