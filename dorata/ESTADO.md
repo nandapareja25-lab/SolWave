@@ -513,3 +513,8 @@ publicar" bajo el título de Productos.
 - Buzones hola@/pedidos@/garantias@ confirmados por la dueña (pendiente cerrado).
 - Oro laminado (dato de la dueña): proveedores colombianos; base metálica + capa antialérgica libre de níquel + tres capas de oro 18K + barniz protector. Sin micras, %, ni "Gold Filled".
 - En curso P1: devoluciones desde Mi pedido, correos MAXLO (todos con vista previa en el panel), página de gracias rediseñada (solo muestra éxito con pago confirmado; datos protegidos). Luego P2 (Cartier, piedras, oro laminado, empaque por producto).
+
+## CHECKPOINT 7-dic (correcciones fiscales aprobadas)
+- F1+F2 hechas (commits 6950efc migración 62 + 63 aplicadas en PRUEBAS y REAL; 297124c código): impuesto NJ por fecha de cobro (29-dic-2026, sin tocar el registro); antes de esa fecha MAXLO asume y se acumula (no es exenta); recogida Dover → NJ en Stripe Tax sin calle; venta manual (recogida/local/envío, códigos, quién paga, certificado, comprobante); reembolsos separan impuesto; ST-50, declaraciones, pagos, comisiones Stripe Tax, estimación de impuestos sobre ingresos (porcentajes VACÍOS hasta que la dueña los dé), exportes CSV.
+- Decisión: NO tocar el pedido #1001 (venta 6403-7437, recogida en efectivo registrada como envío, sin impuesto acumulado $5.30) hasta que la dueña confirme.
+- Siguiente: revisor visual + deploy → F3 (envío gratis $89.99 en todos lados, WhatsApp flotante, barra de anuncios EN, ondas) → F4 pruebas + informe.
