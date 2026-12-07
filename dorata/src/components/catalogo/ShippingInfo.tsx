@@ -13,7 +13,7 @@ export async function ShippingInfo({ delivery, returnsHref, faqHref }: { deliver
   const rows: { Icon: typeof Truck; title: string; body: string }[] = [];
   if (delivery.ship && delivery.flatCents != null) rows.push({
     Icon: Truck, title: t("shipStandard", { flat: formatUSD(delivery.flatCents) }),
-    body: [delivery.freeOverCents != null && t("shipFree", { amount: formatUSD(delivery.freeOverCents) }), delivery.etaMin != null && delivery.etaMax != null && t("shipEta", { min: delivery.etaMin, max: delivery.etaMax })].filter(Boolean).join(" · "),
+    body: [delivery.freeOverCents != null && t("shipFree", { amount: formatUSD(delivery.freeOverCents).replace(".00", "") }), delivery.etaMin != null && delivery.etaMax != null && t("shipEta", { min: delivery.etaMin, max: delivery.etaMax })].filter(Boolean).join(" · "),
   });
   if (delivery.pickup?.area) rows.push({ Icon: Store, title: t("shipPickup"), body: delivery.pickup.area });
   if (delivery.local?.area && delivery.local.radius != null) rows.push({ Icon: MapPin, title: t("shipLocal"), body: t("shipLocalBody", { radius: delivery.local.radius, area: delivery.local.area }) });
