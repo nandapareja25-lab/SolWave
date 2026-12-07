@@ -71,11 +71,12 @@
   cajitas, 1 movimiento, contabilidad sin duplicar). Cookies maxlo_* ya estaban. Permiso temporal anon checkout_receipt REVOCADO.
   Al activar ventas (con OK): aplicar migr. 50–58 a PROD, sincronizar nombres a Stripe, publicar políticas, desplegar.
   Datos ficticios TEST: material «PRUEBA Caja blanca de joyería» (10 u), pedido 1003 empacado.
-## ▶ 7-dic · Intercambio de dijes (hecho) + combinación 6403-7437 (EN ESPERA de la dueña)
-- Hecho en PROD: 5d733cb8 → 6419-7254 "Cadena Cubanita con dije rondel verde" $84.99 (costo 19,11); a5f9b31f → 6403-6443 "Cadena Caracol con dije San Benito" $69.99 (costo 14,70). Cadenas y sus fotos intercambiadas, nombres/enlaces ES+EN, redirecciones de enlaces viejos, nueva versión de costo (historial intacto), Stripe (nombre/foto/metadata sku) y feed verificados. Inventario sin cambios (1 y 1). Sin compras nuevas.
-- Arreglo de código 6329c35: redirecciones de productos conservan /en (antes daban 404). Las URLs de producto usan el slug ES en ambos idiomas.
-- Pendiente decisión: la clienta quiere 6403-7437 (Caracol + San Benito diamantado) a $79.99. Propuesta: intercambiar dijes entre 6403-6443 y 6401-7437 → 6403-7437 (costo 16,17) y 6401-6443 Singapur + San Benito (costo 14,70, $69.99). NO aplicado; NO registrar venta ni descontar inventario hasta confirmar pago.
-- Pendientes de esta sesión: auditoría financiera/fiscal (solo lectura), cierre de la optimización ConvertMate (revisor-visual + informe).
+## ▶ 7-dic · Reorganización definitiva de conjuntos (HECHA) + Stripe Tax + auditoría financiera
+- Conjuntos en PROD: 6419-7254 Cubanita + rondel verde $84.99 (costo 19,11) · 6401-6443 Singapur + San Benito $69.99 (costo 14,70; dije 6443 PROVISIONAL) · 6403-7437 Caracol + San Benito diamantado $79.99 (costo 16,17). Mismos ids de producto/variante (Merchant Center conserva ids), precios Stripe iguales (metadata sku actualizada), fotos de cadenas movidas, redirecciones de slugs viejos, inventario 1/1/1 sin cambios. Venta de la clienta (6403-7437) NO registrada: esperar confirmación de pago.
+- Fix 6329c35: redirecciones de producto conservan /en; URLs de producto usan slug ES en ambos idiomas.
+- Stripe Tax: activo, oficina Dover NJ, registro NJ PROGRAMADO desde 29-dic-2026 (la dueña decidió mantener esa fecha el 7-dic). Hasta entonces la clienta no paga tax y MAXLO lo asume (6800 contra 2100 por sales_tax_accruals).
+- Hallazgos sin corregir (propuesta pendiente de OK): (1) recogida en Dover calcula el impuesto por la dirección de facturación, no por Dover; (2) ventas manuales no tienen campo de impuesto y sin dirección no generan el devengo NJ; (3) reembolsos cargan todo a 4095, también el impuesto cobrado (2100 no baja); (4) resumen financiero no resta el impuesto asumido; (5) no se registra la tarifa de Stripe Tax (0,5 %); (6) no hay reserva de impuesto sobre la renta ni SE tax; (7) no hay desglose por venta; (8) no hay forma de marcar el tax como declarado/pagado; (9) sticker y material de envío sin costo.
+- Optimización: revisor-visual 29/40 · 11/20 · copy 14/20 (NO LISTA). Corregido 12907c4: rotación de anuncios sin encimarse, franja alineada arriba, "tus", "Ordenar". Pendiente: identidad (ondas/radios 16-20), botón WhatsApp tapa contenido, titular del hero vs avatar, ARTESANAL en todas (decisión de la dueña).
 
 ## ▶ PENDIENTES REALES (verificado 5-dic, sesión 8) — lista única, reemplaza a las anteriores
 HECHO y verificado: catálogo y fotos auditadas · galería · banner · filtros · botones de acción compactos (principal rosado,
