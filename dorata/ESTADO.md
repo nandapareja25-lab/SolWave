@@ -71,6 +71,12 @@
   cajitas, 1 movimiento, contabilidad sin duplicar). Cookies maxlo_* ya estaban. Permiso temporal anon checkout_receipt REVOCADO.
   Al activar ventas (con OK): aplicar migr. 50–58 a PROD, sincronizar nombres a Stripe, publicar políticas, desplegar.
   Datos ficticios TEST: material «PRUEBA Caja blanca de joyería» (10 u), pedido 1003 empacado.
+## ▶ 7-dic · Intercambio de dijes (hecho) + combinación 6403-7437 (EN ESPERA de la dueña)
+- Hecho en PROD: 5d733cb8 → 6419-7254 "Cadena Cubanita con dije rondel verde" $84.99 (costo 19,11); a5f9b31f → 6403-6443 "Cadena Caracol con dije San Benito" $69.99 (costo 14,70). Cadenas y sus fotos intercambiadas, nombres/enlaces ES+EN, redirecciones de enlaces viejos, nueva versión de costo (historial intacto), Stripe (nombre/foto/metadata sku) y feed verificados. Inventario sin cambios (1 y 1). Sin compras nuevas.
+- Arreglo de código 6329c35: redirecciones de productos conservan /en (antes daban 404). Las URLs de producto usan el slug ES en ambos idiomas.
+- Pendiente decisión: la clienta quiere 6403-7437 (Caracol + San Benito diamantado) a $79.99. Propuesta: intercambiar dijes entre 6403-6443 y 6401-7437 → 6403-7437 (costo 16,17) y 6401-6443 Singapur + San Benito (costo 14,70, $69.99). NO aplicado; NO registrar venta ni descontar inventario hasta confirmar pago.
+- Pendientes de esta sesión: auditoría financiera/fiscal (solo lectura), cierre de la optimización ConvertMate (revisor-visual + informe).
+
 ## ▶ PENDIENTES REALES (verificado 5-dic, sesión 8) — lista única, reemplaza a las anteriores
 HECHO y verificado: catálogo y fotos auditadas · galería · banner · filtros · botones de acción compactos (principal rosado,
 secundario contorno, 8px) · bolsa de regalo $2.99 en cada ficha (en catálogo se informa; con venta activa es casilla que la suma
