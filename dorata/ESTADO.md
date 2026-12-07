@@ -1,5 +1,13 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
 Última actualización: 2026-12-06 | Fase actual: 🟢 TIENDA EN MODO VENTA (store_mode=live desde 6-dic 22:14 ET) · siguiente: fotos de pulseras/candongas para publicarlas, Merchant Center
+▶ 7-dic (sesión 18) AVISOS DE PEDIDOS AL CELULAR (Web Push, sin servicios pagos): panel instalable (admin.webmanifest + íconos
+  corona + appleWebApp), service worker /admin-sw.js (scope /admin/), tarjeta «Avisos de pedidos» en Configuración (activar,
+  prueba, desactivar; guía iPhone «Agregar a inicio» / permiso bloqueado). Webhook Stripe → notifyNewOrder SOLO con pedido creado
+  y pagado (sin datos de la clienta en el aviso). Cifrado RFC 8291 + VAPID con WebCrypto (src/lib/web-push.ts, 3 tests).
+  Migr. 20261213000060 (TEST+PROD): admin_push_subscriptions con RLS propia+aal2, push_targets/push_result solo service_role.
+  Claves: VAPID_PUBLIC_KEY en wrangler vars; VAPID_PRIVATE_KEY creada y guardada directo como secreto en Cloudflare (nunca impresa).
+  Verificado: tsc ✓ tests 127 ✓ build ✓ deploy ✓; tarjeta a 375 en entorno de pruebas. Pendiente: prueba real en el iPhone de la
+  dueña (el push de Chrome está bloqueado en este entorno); el ícono viejo debe borrarse y volver a agregarse.
 ▶ 6-dic (sesión 17d) FOTOS DE CADENAS completas en los 15 sets: 6410 = cadena rolo (IMG_4608/4609 del 1.er zip, confirmada por la
   dueña) en 6410-6323; 3x1 6411 = IMG_4864/4865/4866 (Archivo_3.zip) en 6411-7248 y 6411-7358, intercaladas dije→cadena.
   Misma técnica: política anon temporal de rutas exactas (21 archivos), borrada al terminar (0 políticas tmp_). Foto principal
