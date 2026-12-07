@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { localeAlternates } from "@/lib/seo";
 import { preload } from "react-dom";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowRight, BadgeCheck, Gift, Hand, Package, Sparkles } from "lucide-react";
@@ -16,6 +18,15 @@ import { definedByDuration } from "@/lib/warranty";
 import type { ProductCard as Card } from "@/server/types";
 
 export const revalidate = 60;
+
+/** «Más vendidos» queda apagado hasta tener suficientes ventas reales (decisión de la dueña, 7-dic-2026).
+ * La sección y su cálculo siguen en el código: para mostrarla otra vez basta con poner true. */
+const SHOW_BEST_SELLERS = false;
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  return { alternates: localeAlternates(locale, "/") };
+}
 
 /** Encabezado de sección compacto: título a la izquierda, «Ver todo» a la derecha. */
 function Heading({ id, title, href, link }: { id: string; title: string; href?: string; link?: string }) {
@@ -117,7 +128,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {/* 5 · Más vendidos: solo con ventas reales */}
-      {home.bestSellers.length > 0 && (
+      {SHOW_BEST_SELLERS && home.bestSellers.length > 0 && (
         <section aria-labelledby="best-title" className="mx-auto max-w-7xl px-4 pt-10 md:px-6 md:pt-14">
           <Heading id="best-title" title={t("bestTitle")} href="/tienda" link={t("seeAll")} />
           <Grid items={home.bestSellers.slice(0, 4)} />
@@ -131,7 +142,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             // eslint-disable-next-line @next/next/no-img-element -- foto subida desde el panel (ya optimizada)
             ? <img src={giftBag.imageUrl} alt={giftBag.name} width={640} height={640} loading="lazy" className="aspect-[4/3] w-full bg-surface object-cover md:aspect-auto md:h-full" />
             : giftImage && <ProductImage image={giftImage} className="hidden md:block md:h-full md:min-h-[300px]" />}
-          <div className="p-6 md:self-center md:p-10">
+          <div className="ondas-br ondas-soft p-6 pb-10 md:self-center md:p-10">
             <h2 id="gift-title" className="font-display text-[24px] leading-tight md:text-[30px]">{t("giftTitle")}</h2>
             <ul className="mt-4 grid gap-2 text-[15px]">
               <li className="flex items-center gap-2.5"><Package aria-hidden="true" size={18} className="shrink-0 text-gold" />{t("giftBoxIncluded")}</li>

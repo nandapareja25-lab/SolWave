@@ -35,7 +35,7 @@ export async function Footer() {
   );
 
   return (
-    <footer className="bg-pink-soft px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-10 md:px-6">
+    <footer className="ondas-br ondas-soft bg-pink-soft px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-10 md:px-6">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Logo logoUrl={settings.logoUrl} tone="dark" size="sm" />

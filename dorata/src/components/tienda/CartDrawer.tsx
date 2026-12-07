@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BadgeCheck, Gift, Loader2, Minus, Plus, ShieldCheck, Trash2, Lock } from "lucide-react";
+import { BadgeCheck, Check, Gift, Loader2, Minus, Plus, ShieldCheck, Tag, Trash2, Lock, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Sheet } from "@/components/ui/Sheet";
 import { formatUSD } from "@/lib/money";
@@ -16,13 +16,14 @@ export type CartLabels = {
   shippingNote: string; checkout: string; checkoutSoon: string; remove: string; policies: string;
   decrease: string; increase: string; quantity: string;
   removed: string; undo: string; trustCert: string; trustWarranty: string;
-  discountLabel: string; discountShipNote: string; emailLabel: string; emailHelp: string; opening: string; error: string; secureNote: string; previewNote: string;
+  discountLabel: string; couponApply: string; couponApplying: string; couponApplied: string; couponRemove: string; couponLine: string; couponFreeShip: string; couponEmailHint: string; emailLabel: string; emailHelp: string; opening: string; error: string; secureNote: string; previewNote: string;
   giftTitle: string; giftBoxIncluded: string; giftEach: string; giftSoldOut: string; giftLine: string; jewelrySubtotal: string;
   delivery: DeliveryLabels; taxNote: string; estimatedTotal: string;
 };
 
 export function CartDrawer({ labels, checkoutEnabled, preview = false, certificatesReady, packagingNote, giftBag, delivery }: { labels: CartLabels; checkoutEnabled: boolean; preview?: boolean; certificatesReady: boolean; packagingNote: string | null; giftBag: StoreAddon | null; delivery: DeliveryConfig | null }) {
-  const { lines, open, setOpen, setQty, remove, subtotalCents, lastRemoved, undoRemove, clearRemoved, giftBags, setGiftBags, count } = useCart();
+  const { lines, open, setOpen, setQty, remove, subtotalCents, lastRemoved, undoRemove, clearRemoved, giftBags, setGiftBags, count, coupon, couponError, couponBusy, applyCoupon, removeCoupon } = useCart();
+  const discountCents = coupon ? Math.min(coupon.amountCents, subtotalCents) : 0;
   const bagMax = giftBag ? Math.min(count * giftBag.maxPerItem, giftBag.available) : 0;
   const bags = giftBag ? Math.min(giftBags, bagMax) : 0;
   const bagsCents = giftBag ? bags * giftBag.priceCents : 0;
@@ -30,6 +31,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [code, setCode] = useState("");
+  useEffect(() => { if (coupon) setCode(coupon.code); else if (couponError) setCode(couponError.code); }, [coupon, couponError]);
   const [email, setEmail] = useState("");
   const [ship, setShip] = useState<DeliveryState | null>(null);
   const onDelivery = useCallback((s: DeliveryState) => setShip(s), []);
@@ -54,7 +56,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
       const res = await fetch("/api/checkout", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ items: lines.map((l) => ({ variantId: l.variantId, quantity: l.qty })),
-          discountCode: code.trim() || undefined, email: email.trim() || undefined, cartId: cartIdForCheckout() ?? undefined,
+          discountCode: coupon?.code ?? (code.trim() || undefined), email: email.trim() || undefined, cartId: cartIdForCheckout() ?? undefined,
           addons: giftBag && bags > 0 ? [{ code: giftBag.code, quantity: bags }] : undefined,
           delivery: deliveryOn && ship ? { mode: ship.mode, zip: ship.mode !== "pickup" && /^\d{5}$/.test(ship.zip) ? ship.zip : undefined } : undefined,
           locale: document.documentElement.lang === "en" ? "en" : "es" }),
@@ -90,27 +92,51 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
         </div>
       )}
       {deliveryOn && delivery && (
-        <CartDelivery config={delivery} labels={labels.delivery} jewelryCents={subtotalCents} onChange={onDelivery}
+        <CartDelivery config={delivery} labels={labels.delivery} jewelryCents={subtotalCents} discountCents={discountCents} couponFreeShip={!!coupon?.freeShipping} onChange={onDelivery}
           items={lines.map((l) => ({ variantId: l.variantId, quantity: l.qty }))} />
+      )}
+      {coupon && discountCents > 0 && (
+        <div className="mb-1 flex justify-between text-[14px] text-success">
+          <span className="flex items-center gap-1.5"><Tag aria-hidden="true" size={14} />{labels.couponLine.replace("{code}", coupon.code)}</span>
+          <span className="tabular">−{formatUSD(discountCents)}</span>
+        </div>
       )}
       <div className="flex items-baseline justify-between">
         <span className="text-[15px]">{deliveryOn && ship?.shippingCents != null ? labels.estimatedTotal : labels.subtotal}</span>
-        <span className="tabular text-[20px] font-semibold">{formatUSD(subtotalCents + bagsCents + (deliveryOn && ship?.shippingCents != null ? ship.shippingCents : 0))}</span>
+        <span className="tabular text-[20px] font-semibold">{formatUSD(subtotalCents - discountCents + bagsCents + (deliveryOn && ship?.shippingCents != null ? ship.shippingCents : 0))}</span>
       </div>
       <p className="mt-1 text-[13px] text-ink-2">{deliveryOn ? (ship?.ready ? labels.taxNote : ship?.outside ? labels.delivery.localBlocked : ship?.short ? labels.delivery.localShortNote : ship?.mode !== "pickup" ? labels.delivery.zipNeeded : labels.taxNote) : labels.shippingNote}</p>
       {checkoutEnabled && (
-        <details className="mt-3 text-[14px]">
-          <summary className="min-h-11 cursor-pointer content-center font-medium text-ink-2 underline underline-offset-4">{labels.discountLabel}</summary>
+        <details className="mt-3 text-[14px]" open={!!coupon || !!couponError || undefined}>
+          <summary className="min-h-11 cursor-pointer content-center font-medium text-ink-2 underline underline-offset-4">{coupon ? labels.couponApplied.replace("{code}", coupon.code) : labels.discountLabel}</summary>
           <div className="grid gap-3 pb-1 pt-2">
-            <label className="grid gap-1 text-[13px] font-medium">{labels.discountLabel}
-              <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={40} autoCapitalize="characters" autoComplete="off"
-                className="h-11 rounded-[16px] border border-line bg-ivory px-3 text-[15px] uppercase tracking-wide" />
-              {code.trim() && <span className="font-normal text-ink-3">{labels.discountShipNote}</span>}
-            </label>
+            {coupon ? (
+              <div className="flex items-center justify-between gap-3 rounded-[16px] border border-line bg-ivory px-3 py-2">
+                <span className="flex min-w-0 items-center gap-2 text-[14px]"><Check aria-hidden="true" size={16} className="shrink-0 text-success" />
+                  <span className="min-w-0 truncate"><span className="font-semibold tracking-wide">{coupon.code}</span> · <span className="tabular">−{formatUSD(coupon.amountCents)}</span>{coupon.freeShipping ? ` · ${labels.couponFreeShip}` : ""}</span></span>
+                <button type="button" onClick={() => { removeCoupon(); setCode(""); }} className="press inline-flex min-h-11 shrink-0 items-center gap-1 text-[13px] text-ink-2 underline underline-offset-4">
+                  <X aria-hidden="true" size={14} />{labels.couponRemove}</button>
+              </div>
+            ) : (
+              <div className="grid gap-1">
+                <label htmlFor="cart-coupon" className="text-[13px] font-medium">{labels.discountLabel}</label>
+                <div className="flex gap-2">
+                  <input id="cart-coupon" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={40} autoCapitalize="characters" autoComplete="off"
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void applyCoupon(code, email); } }}
+                    aria-invalid={!!couponError || undefined} aria-describedby={couponError ? "cart-coupon-error" : undefined}
+                    className="h-11 min-w-0 flex-1 rounded-[16px] border border-line bg-ivory px-3 text-[15px] uppercase tracking-wide" />
+                  <button type="button" onClick={() => void applyCoupon(code, email)} disabled={!code.trim() || couponBusy} aria-busy={couponBusy}
+                    className="press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-[8px] border border-ink px-4 text-[14px] font-semibold disabled:opacity-50">
+                    {couponBusy ? <><Loader2 aria-hidden="true" size={14} className="animate-spin motion-reduce:animate-none" />{labels.couponApplying}</> : labels.couponApply}
+                  </button>
+                </div>
+                {couponError?.message && <p id="cart-coupon-error" role="alert" className="text-[13px] text-danger">{couponError.message}</p>}
+              </div>
+            )}
             <label className="grid gap-1 text-[13px] font-medium">{labels.emailLabel}
               <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" inputMode="email" autoComplete="email" maxLength={254}
                 className="h-11 rounded-[16px] border border-line bg-ivory px-3 text-[15px]" />
-              <span className="font-normal text-ink-3">{labels.emailHelp}</span>
+              <span className="font-normal text-ink-3">{couponError?.reason === "DISCOUNT_NEEDS_EMAIL" ? labels.couponEmailHint : labels.emailHelp}</span>
             </label>
           </div>
         </details>

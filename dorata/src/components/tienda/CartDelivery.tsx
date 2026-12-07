@@ -4,6 +4,7 @@ import { isContiguousZip } from "@/lib/zip-region";
 import { useEffect, useRef, useState } from "react";
 import { Home, Loader2, MapPin, Truck } from "lucide-react";
 import { formatUSD } from "@/lib/money";
+import { qualifiesFreeShipping } from "@/lib/free-shipping";
 
 export type DeliveryConfig = {
   ship: boolean; freeOverCents: number | null; etaMin: number | null; etaMax: number | null; flatCents: number | null;
@@ -28,9 +29,13 @@ const ZIP_KEY = "maxlo_zip";
  * Entrega en el carrito: código postal → tarifa USPS al instante (calculada en el servidor), o recogida local gratis.
  * El precio que vale es el que vuelve a calcular el servidor al pagar; aquí solo se muestra.
  */
-export function CartDelivery({ config, labels, items, jewelryCents, onChange }: {
+export function CartDelivery({ config, labels, items, jewelryCents, discountCents = 0, couponFreeShip = false, onChange }: {
   config: DeliveryConfig; labels: DeliveryLabels; items: { variantId: string; quantity: number }[];
-  jewelryCents: number; onChange: (s: DeliveryState) => void;
+  /** Subtotal de joyas antes del descuento (el mínimo de entrega local se mide así, igual que al pagar). */
+  jewelryCents: number;
+  /** Descuento validado del código: el envío gratis se mide DESPUÉS del descuento, igual que al pagar. */
+  discountCents?: number; couponFreeShip?: boolean;
+  onChange: (s: DeliveryState) => void;
 }) {
   const nearOn = !!config.local || !!config.pickup;
   const [tab, setTab] = useState<"ship" | "near">(config.ship ? "ship" : "near");
@@ -62,7 +67,8 @@ export function CartDelivery({ config, labels, items, jewelryCents, onChange }: 
     return () => clearTimeout(t);
   }, [zip, sig, mode, config.ship, config.flatCents]);
 
-  const free = config.freeOverCents != null && jewelryCents >= config.freeOverCents;
+  const afterDiscount = Math.max(0, jewelryCents - discountCents);
+  const free = qualifiesFreeShipping(jewelryCents, discountCents, config.freeOverCents, couponFreeShip);
   const flat = config.flatCents;
   const shippingCents = mode === "pickup" || mode === "local" ? 0 : flat != null ? (free ? 0 : flat) : quote.status === "ok" && quote.rateCents != null ? (free ? 0 : quote.rateCents) : null;
   const zipOk = /^\d{5}$/.test(zip);
@@ -149,7 +155,7 @@ export function CartDelivery({ config, labels, items, jewelryCents, onChange }: 
             <span>{labels.shippingLine}{eta && <span className="block text-ink-2">{eta}</span>}</span>
             <span className="tabular shrink-0 font-semibold">{shippingCents === 0 ? labels.free : formatUSD(shippingCents ?? flat)}</span>
           </p>
-          {config.freeOverCents != null && !free && <FreeHint text={labels.freeHint} amount={config.freeOverCents} jewelry={jewelryCents} />}
+          {config.freeOverCents != null && !free && <FreeHint text={labels.freeHint} amount={config.freeOverCents} jewelry={afterDiscount} />}
         </>
       ) : tab === "ship" && config.ship ? (
         <>
@@ -166,7 +172,7 @@ export function CartDelivery({ config, labels, items, jewelryCents, onChange }: 
             {(quote.status === "unavailable" || quote.status === "inactive") && <span role="alert" className="text-danger">{labels.shipUnavailable}</span>}
             {quote.status === "idle" && (zipOk && !contiguous ? <span role="alert" className="text-danger">{labels.shipNotContiguous}</span> : <span className="text-ink-2">{labels.shipZipHelp}</span>)}
           </div>
-          {config.freeOverCents != null && !free && <FreeHint text={labels.freeHint} amount={config.freeOverCents} jewelry={jewelryCents} />}
+          {config.freeOverCents != null && !free && <FreeHint text={labels.freeHint} amount={config.freeOverCents} jewelry={afterDiscount} />}
         </>
       ) : config.pickup && (
         <p className="text-[13px] text-ink-2">

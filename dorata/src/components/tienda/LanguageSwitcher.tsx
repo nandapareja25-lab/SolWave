@@ -4,6 +4,7 @@ import { useLocale } from "next-intl";
 import { useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { usePathname, useRouter } from "@/i18n/navigation";
+import { rememberLocale } from "@/lib/locale-memory";
 
 const LANGS = [{ code: "es", short: "ES", name: "Español" }, { code: "en", short: "EN", name: "English" }] as const;
 
@@ -16,7 +17,7 @@ export function LanguageSwitcher({ label, className = "" }: { label: string; cla
   const [pending, start] = useTransition();
   const go = (code: "es" | "en") => {
     if (code === locale) return;
-    try { document.cookie = `NEXT_LOCALE=${code}; Path=/; Max-Age=31536000; SameSite=Lax`; } catch { /* sin cookies: igual cambia por la URL */ }
+    rememberLocale(code);
     const q = search.toString();
     start(() => router.replace(`${pathname}${q ? `?${q}` : ""}${location.hash}`, { locale: code, scroll: false }));
   };

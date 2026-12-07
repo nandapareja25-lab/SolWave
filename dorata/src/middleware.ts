@@ -2,6 +2,7 @@ import createIntlMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { routing } from "@/i18n/routing";
+import { detectHomeLocale, LANG_COOKIE } from "@/lib/locale-detect";
 import { decideRoute } from "@/lib/store-mode";
 import { fetchStoreMode, hashPreviewToken, isAlwaysPublic, PREVIEW_COOKIE, previewCookieValue } from "@/server/store-mode";
 
@@ -11,7 +12,7 @@ const intl = createIntlMiddleware(routing);
  * 1) Vista previa: /?vista_previa=TOKEN (STORE_PREVIEW_TOKEN) deja a la dueña ver la tienda real
  *    aunque esté en Próximamente o Mantenimiento.
  * 2) Modo de la tienda (desde el panel): reescribe a /proximamente o /mantenimiento.
- * 3) Idioma (next-intl): español sin prefijo.
+ * 3) Idioma (next-intl): español sin prefijo; la portada abre en el idioma guardado o el del navegador.
  */
 /** Panel: refresca la sesión (cookies) y saca a quien no haya iniciado sesión. */
 async function adminMiddleware(req: NextRequest) {
@@ -53,6 +54,19 @@ export default async function middleware(req: NextRequest) {
     return res;
   }
   const hasPreview = !!expected && req.cookies.get(PREVIEW_COOKIE)?.value === expected;
+
+  // Portada sin prefijo: idioma guardado o del navegador. Solo aquí; los enlaces directos se abren tal cual.
+  if (req.nextUrl.pathname === "/" && (req.method === "GET" || req.method === "HEAD")) {
+    const want = detectHomeLocale({ cookie: req.cookies.get(LANG_COOKIE)?.value, acceptLanguage: req.headers.get("accept-language"), userAgent: req.headers.get("user-agent") });
+    if (want === "en") {
+      const to = req.nextUrl.clone();
+      to.pathname = "/en"; // conserva ?utm_source=… y demás parámetros
+      const res = NextResponse.redirect(to, 307);
+      res.headers.set("Cache-Control", "private, no-store");
+      res.headers.set("Vary", "Accept-Language, Cookie");
+      return res;
+    }
+  }
 
   const { mode } = await fetchStoreMode();
   // Inglés vive en /en/…: el modo de la tienda se decide sobre la ruta sin el prefijo.

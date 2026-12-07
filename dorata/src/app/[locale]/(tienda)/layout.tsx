@@ -7,6 +7,7 @@ import { CartDrawer } from "@/components/tienda/CartDrawer";
 import { CookieConsent } from "@/components/tienda/CookieConsent";
 import { AnalyticsTracker } from "@/components/tienda/AnalyticsTracker";
 import { WhatsAppFab } from "@/components/tienda/WhatsAppFab";
+import { LocaleMemory } from "@/components/tienda/LocaleMemory";
 import { OfflineNotice } from "@/components/tienda/OfflineNotice";
 import { getAnnouncement, getCookiePolicyVersion, getLegalPages, getStoreAddons, getStoreModeInfo, getStoreSettings, getTrackingConfig } from "@/server/catalog";
 import { cookieLabels, cartLabels } from "@/components/tienda/labels";
@@ -36,6 +37,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <CookieConsent labels={await cookieLabels()} policyVersion={policyVersion} integrations={integrations} policyHref={legal.some((p) => p.slug === "cookies") ? "/cookies" : null} />
       <WhatsAppFab e164={settings.whatsappE164} message={tPg("waHello")} label={tPg("waLabel")} />
       <OfflineNotice label={tSys("offline")} />
+      <LocaleMemory />
     </CartProvider>
   );
 }

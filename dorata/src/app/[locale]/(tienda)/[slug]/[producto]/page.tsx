@@ -1,5 +1,6 @@
 import { configuredSiteUrl } from "@/lib/site";
 import type { Metadata } from "next";
+import { localeAlternates } from "@/lib/seo";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BadgeCheck, Gift, MessageCircle, ShieldCheck, Truck } from "lucide-react";
@@ -24,14 +25,15 @@ import { whatsappLink } from "@/lib/whatsapp";
 type Params = { locale: string; slug: string; producto: string };
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
-  const { slug, producto } = await params;
+  const { locale, slug, producto } = await params;
   const p = await getProduct(slug, producto);
   if (!p) return {};
-  const url = `/${p.categorySlug}/${p.slug}`;
+  const alternates = localeAlternates(locale, `/${p.categorySlug}/${p.slug}`);
+  const url = alternates.canonical as string;
   return {
     title: p.name,
     description: p.shortDescription ?? undefined,
-    alternates: { canonical: url },
+    alternates,
     openGraph: { title: p.name, description: p.shortDescription ?? undefined, url, type: "website" },
   };
 }
@@ -130,7 +132,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
 
           {/* Garantía: tarjeta destacada solo cuando la pieza tiene garantía con nombre */}
           {p.warrantyComponents.length > 0 ? (
-            <div className="rise rise-4 bg-pink-soft mt-6 rounded-[16px] p-5">
+            <div className="rise rise-4 bloque-garantia mt-6 p-5">
               <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2"><ShieldCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {t("components")}</p>
               <ul className="mt-3 grid gap-3">
                 {p.warrantyComponents.map((c) => (
@@ -146,7 +148,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
               {warrantyPage && <Link href="/garantia" className="mt-3 inline-flex min-h-11 items-center text-[15px] font-semibold text-ink underline decoration-pink decoration-2 underline-offset-4">{t("warrantyLink")}</Link>}
             </div>
           ) : p.warranty ? (
-            <div className="rise rise-4 bg-pink-soft mt-6 rounded-[16px] p-5">
+            <div className="rise rise-4 bloque-garantia mt-6 p-5">
               <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2"><ShieldCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {t("warranty")}</p>
               <p className="mt-3 flex items-baseline justify-between gap-3"><span className="font-display text-[22px] leading-[1.3]">{p.warranty.name}</span>{hasDuration(p.warranty) && <span className="shrink-0 font-display text-[22px] leading-none text-ink">{formatPolicy(p.warranty, locale === "en" ? "en" : "es")}</span>}</p>
               <p className="mt-1 text-[15px] leading-[1.5] text-on-dark-2">{p.warranty.summary}</p>

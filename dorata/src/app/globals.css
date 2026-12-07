@@ -169,6 +169,11 @@ h1, h2, h3 { text-wrap: balance; }
 .ondas-sm { background-size: min(30%, 120px) auto; }
 /* Solo la onda inferior: la superior chocaba con el logo del encabezado. */
 .ondas-br { background-image: var(--wave-br); background-position: right bottom; background-repeat: no-repeat; background-size: min(34%, 200px) auto; }
+/* Versión discreta (tienda, 7-dic): onda más pequeña para no competir con el texto. */
+.ondas-soft { background-size: min(28%, 140px) auto; }
+/* Bloque de garantía: el ÚNICO con marco dorado fino redondeado (como las tarjetas de garantía), con una onda pequeña en la esquina. */
+.bloque-garantia { position: relative; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); background-color: var(--pink-soft);
+  background-image: var(--wave-br); background-position: right bottom; background-repeat: no-repeat; background-size: min(30%, 110px) auto; }
 /* Píldora rosa detrás de palabras clave (como «Autenticidad y Garantía») */
 .marca { background: var(--pink); color: var(--ink); padding: 0 .28em .04em; border-radius: 999px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 /* Separador dorado con corazón: <div class="hr-corazon"><span></span><svg…/><span></span></div> */

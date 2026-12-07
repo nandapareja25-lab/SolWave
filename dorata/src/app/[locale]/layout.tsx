@@ -1,4 +1,5 @@
 import { configuredSiteUrl } from "@/lib/site";
+import { ogLocale } from "@/lib/seo";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { fontVariables } from "@/lib/fonts";
@@ -21,8 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     ...(site ? { metadataBase: new URL(site) } : {}),
     title: { default: t("title"), template: "%s · Maxlo" },
     description: t("description"),
-    openGraph: { siteName: "Maxlo", locale: "es_US", type: "website", title: t("title"), description: t("description") },
-    ...(site ? { alternates: { canonical: "/" } } : {}),
+    openGraph: { siteName: "Maxlo", locale: ogLocale(locale), type: "website", title: t("title"), description: t("description") },
     robots: { index: true, follow: true },
   };
 }
