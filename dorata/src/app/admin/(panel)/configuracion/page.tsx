@@ -5,6 +5,7 @@ import { ActionForm } from "@/components/admin/forms";
 import { BUSINESS_TIMEZONES, tzLabel, utcToWallTime } from "@/lib/tz";
 import { StoreModeFields, type ReadinessCheck } from "@/components/admin/StoreModeFields";
 import { saveReturnAddress } from "../pedidos/actions";
+import { PushToggle } from "@/components/admin/PushToggle";
 import { saveAnalyticsSettings, saveGeneral, saveStoreMode, saveTaxMode, testEmail, testInbound, verifyStripe } from "./actions";
 
 export const metadata = { title: "Configuración" };
@@ -24,6 +25,10 @@ export default async function StoreConfigPage() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
+      <Card id="avisos" title="Avisos de pedidos en tu celular" step={1}>
+        <PushToggle publicKey={process.env.VAPID_PUBLIC_KEY ?? null} />
+      </Card>
+
       <Card id="estado" title="Estado de la tienda" step={1}>
         <ActionForm action={saveStoreMode} submitLabel="Guardar estado de la tienda">
           <StoreModeFields mode={s.store_mode} liveAt={utcToWallTime(s.live_at, tz)} maintenance={(s.maintenance_message as Record<string, string>)?.es ?? ""} timezone={tz}

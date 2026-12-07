@@ -3,6 +3,7 @@ import { verifyStripeSignature } from "@/lib/stripe-signature";
 import { callSecretRpc } from "@/server/supabase/rpc";
 import { sessionForOrder } from "@/server/stripe";
 import { sendOrderEmail } from "@/server/email";
+import { notifyNewOrder } from "@/server/push";
 
 /**
  * Avisos de Stripe. Solo se aceptan con firma válida (secreto STRIPE_WEBHOOK_SECRET) y cada evento
@@ -35,7 +36,10 @@ export async function POST(req: Request) {
       if (s.paid) {
         const r = await callSecretRpc<{ order_id: string; created: boolean }>("checkout_complete", { p: s.rpc });
         outcome = "processed";
-        if (r.created) await sendOrderEmail(r.order_id, "confirmation"); // nunca lanza error
+        if (r.created) await Promise.all([
+          sendOrderEmail(r.order_id, "confirmation"), // nunca lanza error
+          notifyNewOrder(r.order_id), // aviso al celular del equipo; nunca lanza error
+        ]);
         // USPS solo a los 48 estados continentales: si Stripe recibió otra dirección, se marca para revisar (no se despacha solo).
         const a = s.rpc.shipping_address as { state?: string | null; country?: string | null } | null;
         if (r.created && a && isOutsideContiguous(a.country, a.state)) {
