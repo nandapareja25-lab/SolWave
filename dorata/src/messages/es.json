@@ -245,6 +245,7 @@
     "trustCert": "Certificado de autenticidad incluido",
     "trustWarranty": "Con garantía de color",
     "discountLabel": "Código de descuento (opcional)",
+    "discountShipNote": "Con código, el envío gratis cuenta después del descuento: el total exacto se confirma en la página de pago.",
     "emailLabel": "Tu correo (opcional)",
     "emailHelp": "Te sirve para los códigos de primera compra. Stripe también te lo pedirá para tu recibo.",
     "opening": "Abriendo el pago seguro…",

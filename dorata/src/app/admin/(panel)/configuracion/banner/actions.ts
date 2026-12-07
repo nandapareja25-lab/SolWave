@@ -27,7 +27,7 @@ const campaignSchema = z.object({
   rotate_interval_seconds: z.coerce.number().int().min(2).max(60),
   repeat: z.boolean(),
   link_url: link, link_label: z.string().trim().max(40),
-  messages: z.array(z.object({ text: z.string().trim().max(140, "Cada mensaje puede tener hasta 140 caracteres."), link_url: link, link_label: z.string().trim().max(40) })).max(8),
+  messages: z.array(z.object({ text: z.string().trim().max(140, "Cada mensaje puede tener hasta 140 caracteres."), text_en: z.string().trim().max(140, "Cada mensaje puede tener hasta 140 caracteres.").default(""), link_url: link, link_label: z.string().trim().max(40) })).max(8),
   countdown_enabled: z.boolean(),
   countdown_target_at: wall,
   countdown_text: z.string().trim().max(140),

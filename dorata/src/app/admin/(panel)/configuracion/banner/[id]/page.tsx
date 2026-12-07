@@ -25,7 +25,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
       id: "", internal_name: "", is_active: false, priority: 10, timezone: defaultTz,
       starts_at: utcToWallTime(new Date().toISOString(), defaultTz), ends_at: "",
       style: "black", bg_color: "", text_color: "", motion: "static", marquee_speed: 40, rotate_interval_seconds: 5, repeat: true,
-      link_url: "", link_label: "", messages: [{ text: "", link_url: "", link_label: "" }],
+      link_url: "", link_label: "", messages: [{ text: "", text_en: "", link_url: "", link_label: "" }],
       countdown_enabled: false, countdown_target_at: "", countdown_text: "", countdown_end_behavior: "hide",
       after_text: "", after_link_url: "", after_link_label: "",
     };
@@ -39,14 +39,14 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
     const tr = ((c.announcement_campaign_translations ?? []) as { locale: string; countdown_text: string | null; after_text: string | null; after_link_label: string | null }[]).find((t) => t.locale === "es");
     const msgs = ((c.announcement_messages ?? []) as { position: number; link_url: string | null; announcement_message_translations: { locale: string; text: string; link_label: string | null }[] }[])
       .sort((a, b) => a.position - b.position)
-      .map((m) => { const t = m.announcement_message_translations.find((x) => x.locale === "es"); return { text: t?.text ?? "", link_url: m.link_url ?? "", link_label: t?.link_label ?? "" }; });
+      .map((m) => { const t = m.announcement_message_translations.find((x) => x.locale === "es"); const en = m.announcement_message_translations.find((x) => x.locale === "en"); return { text: t?.text ?? "", text_en: en?.text ?? "", link_url: m.link_url ?? "", link_label: t?.link_label ?? "" }; });
     initial = {
       id: c.id, internal_name: c.internal_name, is_active: c.is_active, priority: c.priority, timezone: tz,
       starts_at: utcToWallTime(c.starts_at, tz), ends_at: utcToWallTime(c.ends_at, tz),
       style: c.style, bg_color: c.bg_color ?? "", text_color: c.text_color ?? "", motion: c.motion,
       marquee_speed: c.marquee_speed, rotate_interval_seconds: c.rotate_interval_seconds, repeat: c.repeat,
       link_url: c.link_url ?? "", link_label: (c.link_label as Record<string, string>)?.es ?? "",
-      messages: msgs.length ? msgs : [{ text: "", link_url: "", link_label: "" }],
+      messages: msgs.length ? msgs : [{ text: "", text_en: "", link_url: "", link_label: "" }],
       countdown_enabled: c.countdown_enabled, countdown_target_at: utcToWallTime(c.countdown_target_at, tz),
       countdown_text: tr?.countdown_text ?? "", countdown_end_behavior: c.countdown_end_behavior,
       after_text: tr?.after_text ?? "", after_link_url: c.after_link_url ?? "", after_link_label: tr?.after_link_label ?? "",

@@ -16,7 +16,7 @@ export type CartLabels = {
   shippingNote: string; checkout: string; checkoutSoon: string; remove: string; policies: string;
   decrease: string; increase: string; quantity: string;
   removed: string; undo: string; trustCert: string; trustWarranty: string;
-  discountLabel: string; emailLabel: string; emailHelp: string; opening: string; error: string; secureNote: string; previewNote: string;
+  discountLabel: string; discountShipNote: string; emailLabel: string; emailHelp: string; opening: string; error: string; secureNote: string; previewNote: string;
   giftTitle: string; giftBoxIncluded: string; giftEach: string; giftSoldOut: string; giftLine: string; jewelrySubtotal: string;
   delivery: DeliveryLabels; taxNote: string; estimatedTotal: string;
 };
@@ -105,6 +105,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
             <label className="grid gap-1 text-[13px] font-medium">{labels.discountLabel}
               <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={40} autoCapitalize="characters" autoComplete="off"
                 className="h-11 rounded-[16px] border border-line bg-ivory px-3 text-[15px] uppercase tracking-wide" />
+              {code.trim() && <span className="font-normal text-ink-3">{labels.discountShipNote}</span>}
             </label>
             <label className="grid gap-1 text-[13px] font-medium">{labels.emailLabel}
               <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" inputMode="email" autoComplete="email" maxLength={254}

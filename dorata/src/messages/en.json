@@ -245,6 +245,7 @@
     "trustCert": "Certificate of authenticity included",
     "trustWarranty": "Backed by a color warranty",
     "discountLabel": "Discount code (optional)",
+    "discountShipNote": "With a code, free shipping counts after the discount: the exact total is confirmed on the payment page.",
     "emailLabel": "Your email (optional)",
     "emailHelp": "Needed for first-order codes. Stripe will also ask for it to send your receipt.",
     "opening": "Opening secure checkout…",

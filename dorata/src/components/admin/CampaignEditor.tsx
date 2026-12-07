@@ -97,7 +97,7 @@ export function CampaignEditor({ initial, pages }: { initial: CampaignInput; pag
   const formRef = useRef<HTMLFormElement>(null);
   useSaveShortcut(formRef);
   const set = <K extends keyof CampaignInput>(k: K, v: CampaignInput[K]) => { setMsg(null); setD((x) => ({ ...x, [k]: v })); };
-  const setMsgAt = (i: number, k: "text" | "link_url" | "link_label", v: string) => {
+  const setMsgAt = (i: number, k: "text" | "text_en" | "link_url" | "link_label", v: string) => {
     setMsg(null); setD((x) => ({ ...x, messages: x.messages.map((m, j) => (j === i ? { ...m, [k]: v } : m)) }));
   };
   // El texto del contador se guarda como "antes {countdown} después"; la dueña solo ve dos campos normales.
@@ -167,12 +167,16 @@ export function CampaignEditor({ initial, pages }: { initial: CampaignInput; pag
                   <textarea rows={2} aria-label={`Texto del mensaje ${i + 1}`} maxLength={140} value={m.text} onChange={(e) => setMsgAt(i, "text", e.target.value.replace(/\n/g, " "))} placeholder="Ej: ✦ Envío gratis este fin de semana ✦" className={`resize-none ${areaCls}`} />
                   <span className={`${helpCls} text-right tabular`}>{m.text.length}/140</span>
                 </label>
+                <label className={labelCls}>En inglés (tienda en inglés)
+                  <textarea rows={2} aria-label={`Texto en inglés del mensaje ${i + 1}`} maxLength={140} value={m.text_en ?? ""} onChange={(e) => setMsgAt(i, "text_en", e.target.value.replace(/\n/g, " "))} placeholder="Ej: ✦ Free shipping this weekend ✦" className={`resize-none ${areaCls}`} />
+                  <span className={helpCls}>Si lo dejas vacío, la tienda en inglés muestra el texto en español.</span>
+                </label>
                 <LinkFields idPrefix={`Mensaje ${i + 1}`} pages={pages} url={m.link_url} label={m.link_label} onUrl={(v) => setMsgAt(i, "link_url", v)} onLabel={(v) => setMsgAt(i, "link_label", v)} />
               </li>
             ))}
           </ol>
           {d.messages.length < 8 && (
-            <button type="button" onClick={() => setD((x) => ({ ...x, messages: [...x.messages, { text: "", link_url: "", link_label: "" }] }))} className="press mt-3 inline-flex h-11 items-center gap-2 rounded-full border border-line px-4 text-[14px]">
+            <button type="button" onClick={() => setD((x) => ({ ...x, messages: [...x.messages, { text: "", text_en: "", link_url: "", link_label: "" }] }))} className="press mt-3 inline-flex h-11 items-center gap-2 rounded-full border border-line px-4 text-[14px]">
               <Plus aria-hidden="true" size={16} />Agregar mensaje
             </button>
           )}
