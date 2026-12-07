@@ -6,6 +6,7 @@ import { BadgeCheck, Gift, MessageCircle, ShieldCheck, Truck } from "lucide-reac
 import { InstagramIcon as Instagram } from "@/components/brand/SocialIcons";
 import { formatPolicy, hasDuration } from "@/lib/warranty";
 import { Link } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 import { ProductCard } from "@/components/tienda/ProductCard";
 import { SectionHeading } from "@/components/tienda/SectionHeading";
 import { AddToCart } from "@/components/catalogo/AddToCart";
@@ -38,13 +39,15 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 export default async function ProductPage({ params }: { params: Promise<Params> }) {
   const { locale, slug, producto } = await params;
   setRequestLocale(locale);
+  // Las redirecciones conservan el idioma (/en/...); sin esto, una dirección vieja en inglés abría la página en español.
+  const prefix = locale === routing.defaultLocale ? "" : `/${locale}`;
   const p = await getProduct(slug, producto);
   if (!p) {
     const moved = await getProductRedirect(producto);
-    if (moved && moved !== producto) permanentRedirect(`/${slug}/${moved}`);
+    if (moved && moved !== producto) permanentRedirect(`${prefix}/${slug}/${moved}`);
     notFound();
   }
-  if (p.categorySlug !== slug) permanentRedirect(`/${p.categorySlug}/${p.slug}`); // URL canónica única
+  if (p.categorySlug !== slug) permanentRedirect(`${prefix}/${p.categorySlug}/${p.slug}`); // URL canónica única
 
   const [t, related, settings, mode, warrantyPage, legal, delivery] = await Promise.all([getTranslations("product"), getRelated(p), getStoreSettings(), getStoreModeInfo(), hasLegalPage("garantia"), getLegalPages(), deliveryConfig(locale === "en" ? "en" : "es")]);
   const legalHref = (kind: string) => { const x = legal.find((l) => l.kind === kind); return x ? `/${x.slug}` : null; };
