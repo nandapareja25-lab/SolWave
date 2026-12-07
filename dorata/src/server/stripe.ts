@@ -50,8 +50,22 @@ export type StartedCheckout = {
 export type TaxMode = "undecided" | "stripe_tax" | "manual_rates" | "not_collected";
 
 /** Crea la página de pago de Stripe con lo que calculó la base (precios, descuento, envíos). */
-export async function createCheckoutSession(c: StartedCheckout, o: { site: string; locale: "es" | "en"; taxMode: TaxMode }): Promise<{ id: string; url: string }> {
+export type TaxLocation = { city: string; state: string; postal_code: string; country: "US" };
+
+export async function createCheckoutSession(c: StartedCheckout, o: { site: string; locale: "es" | "en"; taxMode: TaxMode; pickupTaxLocation?: TaxLocation | null }): Promise<{ id: string; url: string }> {
   const stax = o.taxMode === "stripe_tax";
+  // Recogida en Dover: el impuesto corresponde al lugar de entrega (NJ), no a la dirección de facturación de la clienta.
+  // Se crea una clienta en Stripe cuya dirección de entrega es SOLO ciudad, estado y código postal del punto de recogida
+  // (nunca la calle): Stripe Tax la usa para calcular, y no se muestra en la página de pago.
+  let customer: string | undefined;
+  if (stax && c.delivery_mode === "pickup" && o.pickupTaxLocation) {
+    const cu = await stripe<{ id: string }>("POST", "/customers", {
+      email: c.email ?? undefined,
+      shipping: { name: o.locale === "en" ? "Local pickup" : "Recogida local", address: o.pickupTaxLocation },
+      metadata: { checkout_id: c.checkout_id, purpose: "pickup_tax_location" },
+    }, `pickup-customer-${c.checkout_id}`);
+    customer = cu.id;
+  }
   let coupon: string | undefined;
   if (c.discount_cents > 0) {
     const cp = await stripe<{ id: string }>("POST", "/coupons", {
@@ -65,7 +79,10 @@ export async function createCheckoutSession(c: StartedCheckout, o: { site: strin
   const s = await stripe<{ id: string; url: string }>("POST", "/checkout/sessions", {
     mode: "payment",
     client_reference_id: c.checkout_id,
-    customer_email: c.email ?? undefined,
+    customer,
+    customer_email: customer ? undefined : c.email ?? undefined,
+    // Con clienta creada, la dirección de facturación se guarda en su ficha; la de entrega (recogida) no cambia.
+    customer_update: customer ? { address: "auto", name: "auto" } : undefined,
     locale: o.locale,
     line_items: [...c.lines.map((l) => ({
       quantity: l.quantity,

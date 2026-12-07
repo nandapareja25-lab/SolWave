@@ -41,6 +41,11 @@ const refresh = (id?: string) => { revalidatePath("/admin/pedidos"); if (id) rev
 const cents = (v: FormDataEntryValue | null) => { const s = String(v ?? "").trim(); return s === "" ? 0 : parseDollarsToCents(s) ?? Number.NaN; };
 
 // ---------- Venta manual ----------
+const addressSchema = z.object({
+  line1: z.string().trim().max(120), city: z.string().trim().max(60),
+  state: z.string().trim().toUpperCase().regex(/^([A-Z]{2})?$/, "Escribe el estado con 2 letras (ej. NJ)."),
+  postal_code: z.string().trim().regex(/^(\d{5})?$/, "El código postal debe tener 5 números."),
+});
 const manualSchema = z.object({
   channel: z.enum(["instagram", "tiktok", "whatsapp", "in_person", "other"]),
   customer_name: z.string().trim().min(1, "Escribe el nombre de la clienta.").max(120),
@@ -50,25 +55,78 @@ const manualSchema = z.object({
   note: z.string().trim().max(500),
   paid: z.enum(["yes", "no"]),
   method_label: z.string().trim().max(40),
+  delivery_mode: z.enum(["pickup", "local", "ship"]),
+  tax_payer: z.enum(["customer", "maxlo"]),
+  discount_code: z.string().trim().max(40),
+  issue_certificate: z.enum(["yes", "no"]),
   items: z.array(z.object({ variant_id: z.string().uuid(), quantity: z.number().int().min(1).max(50), unit_price_cents: z.number().int().min(1) })).min(1, "Agrega al menos una pieza.").max(30),
 });
 
+type ManualQuote = {
+  subtotal_cents: number; discount_cents: number; shipping_cents: number; delivery_mode: string;
+  tax: { state: string | null; taxable: boolean; rate: number; due_cents: number; collectible: boolean; collect_from: string | null };
+  tax_payer: "customer" | "maxlo" | null; tax_cents: number; tax_absorbed_cents: number; total_cents: number;
+  discount: { code: string; amount_cents: number; free_shipping: boolean } | null;
+};
+export type QuoteResult = { ok: true; quote: ManualQuote } | { ok: false; message: string };
+
+const QUOTE_ERR: Record<string, string> = {
+  DISCOUNT_INVALID: "Ese código no existe, venció o no está activo.",
+  DISCOUNT_EXHAUSTED: "Ese código ya alcanzó su límite de usos.",
+  DISCOUNT_MIN_SUBTOTAL: "La compra no alcanza el mínimo de ese código.",
+  DISCOUNT_NEEDS_EMAIL: "Ese código pide el correo de la clienta.",
+  DISCOUNT_FIRST_ORDER: "Ese código es solo para la primera compra de esa clienta.",
+  DISCOUNT_NOT_APPLICABLE: "Ese código no aplica a estas piezas.",
+  DISCOUNT_TOO_HIGH: "El descuento no puede ser mayor que el valor de las piezas.",
+  ADDRESS_REQUIRED: "Para envío escribe al menos el estado de la dirección.",
+};
+const quoteMsg = (e: { message: string }) => { const k = Object.keys(QUOTE_ERR).find((c) => e.message.includes(c)); return k ? QUOTE_ERR[k]! : msg(e); };
+
+function manualPayload(form: FormData): { ok: true; p: Record<string, unknown>; certificate: boolean } | { ok: false; message: string } {
+  let items: unknown;
+  try { items = JSON.parse(String(form.get("items") ?? "[]")); } catch { return { ok: false, message: "Agrega al menos una pieza." }; }
+  const raw = Object.fromEntries(form) as Record<string, string>;
+  const d = manualSchema.safeParse({ ...raw, items, email: raw.email ?? "", phone: raw.phone ?? "", instagram: raw.instagram ?? "", note: raw.note ?? "",
+    method_label: raw.method_label ?? "", discount_code: raw.discount_code ?? "", tax_payer: raw.tax_payer || "customer",
+    delivery_mode: raw.delivery_mode || "pickup", issue_certificate: raw.issue_certificate === "yes" ? "yes" : "no" });
+  if (!d.success) return { ok: false, message: d.error.issues[0]?.message ?? "Revisa los datos." };
+  const a = addressSchema.safeParse({ line1: raw.line1 ?? "", city: raw.city ?? "", state: raw.state ?? "", postal_code: raw.postal_code ?? "" });
+  if (!a.success) return { ok: false, message: a.error.issues[0]?.message ?? "Revisa la dirección." };
+  if (d.data.delivery_mode === "ship" && (!a.data.state || !a.data.postal_code)) return { ok: false, message: "Para envío escribe el estado y el código postal." };
+  const discount = cents(form.get("discount")), shipping = cents(form.get("shipping")), fee = cents(form.get("fee"));
+  if ([discount, shipping, fee].some((n) => Number.isNaN(n) || n < 0)) return { ok: false, message: "Revisa los montos: usa números como 12.50." };
+  const { issue_certificate, ...rest } = d.data;
+  return { ok: true, certificate: issue_certificate === "yes", p: {
+    ...rest, paid: d.data.paid === "yes", discount_code: d.data.discount_code || null,
+    discount_cents: d.data.discount_code ? 0 : discount, shipping_cents: d.data.delivery_mode === "pickup" ? 0 : shipping,
+    fee_cents: d.data.paid === "yes" && fee > 0 ? fee : null,
+    address: d.data.delivery_mode === "pickup" ? null : { ...a.data, country: "US" },
+  } };
+}
+
+/** Vista previa: la misma cuenta que hará la base al guardar (impuesto, descuento, envío). */
+export async function quoteManualOrder(form: FormData): Promise<QuoteResult> {
+  const auth = await adminAction("admin"); if (!auth.ok) return { ok: false, message: auth.error };
+  const m = manualPayload(form); if (!m.ok) return m;
+  const { data, error } = await auth.sb.rpc("admin_manual_order_quote", { p: m.p });
+  if (error) return { ok: false, message: quoteMsg(error) };
+  return { ok: true, quote: data as ManualQuote };
+}
+
 export async function createManualOrder(_p: ActionResult, form: FormData): Promise<ActionResult> {
   const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
-  let items: unknown;
-  try { items = JSON.parse(String(form.get("items") ?? "[]")); } catch { return fail("Agrega al menos una pieza."); }
-  const raw = Object.fromEntries(form) as Record<string, string>;
-  const d = manualSchema.safeParse({ ...raw, items, email: raw.email ?? "", phone: raw.phone ?? "", instagram: raw.instagram ?? "", note: raw.note ?? "", method_label: raw.method_label ?? "" });
-  if (!d.success) return fail(d.error.issues[0]?.message ?? "Revisa los datos.");
-  const discount = cents(form.get("discount")), shipping = cents(form.get("shipping")), fee = cents(form.get("fee"));
-  if ([discount, shipping, fee].some((n) => Number.isNaN(n) || n < 0)) return fail("Revisa los montos: usa números como 12.50.");
-  const { data, error } = await auth.sb.rpc("admin_create_manual_order", { p: {
-    ...d.data, paid: d.data.paid === "yes", discount_cents: discount, shipping_cents: shipping,
-    fee_cents: d.data.paid === "yes" && fee > 0 ? fee : null,
-  } });
-  if (error) return fail(msg(error));
+  const m = manualPayload(form); if (!m.ok) return fail(m.message);
+  const { data, error } = await auth.sb.rpc("admin_create_manual_order", { p: m.p });
+  if (error) return fail(quoteMsg(error));
+  const orderId = (data as { order_id: string }).order_id;
+  // La tarjeta de autenticidad se emite con la misma función del pedido; si falla, el pedido queda registrado igual.
+  let certNote = "";
+  if (m.certificate && m.p.paid) {
+    const { error: ce } = await auth.sb.rpc("issue_certificates", { p_order_id: orderId });
+    if (ce) certNote = "&certificado=pendiente";
+  }
   refresh();
-  redirect(`/admin/pedidos/${(data as { order_id: string }).order_id}?nuevo=1`);
+  redirect(`/admin/pedidos/${orderId}?nuevo=1${certNote}`);
 }
 
 // ---------- Acciones de un pedido ----------

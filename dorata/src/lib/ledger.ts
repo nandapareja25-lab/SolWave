@@ -43,3 +43,10 @@ export function toCsv(rows: LedgerRow[]): string {
   const body = rows.map((r) => [cell(r.date), cell(KIND_LABEL[r.kind]), cell(r.reference), cell(r.description), usd(r.amountCents), r.taxCents ? usd(r.taxCents) : "", r.shippingCents ? usd(r.shippingCents) : "", cell(r.note ?? "")].join(","));
   return "﻿" + [head.join(","), ...body].join("\r\n") + "\r\n";
 }
+
+/** Tabla CSV genérica (montos en centavos → dólares; textos protegidos contra fórmulas de Excel). */
+export function csvTable(head: string[], rows: (string | number | null | undefined | { cents: number | null | undefined })[][]): string {
+  const fmt = (v: (typeof rows)[number][number]) =>
+    v == null ? "" : typeof v === "object" ? (v.cents == null ? "" : usd(v.cents)) : typeof v === "number" ? String(v) : cell(v);
+  return "﻿" + [head.map(cell).join(","), ...rows.map((r) => r.map(fmt).join(","))].join("\r\n") + "\r\n";
+}

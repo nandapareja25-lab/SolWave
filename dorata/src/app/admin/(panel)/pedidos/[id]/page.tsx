@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, ArrowLeft, Award, CheckCircle2, XCircle, Clock, ExternalLink, Gift, RotateCcw, ShieldCheck, ChevronDown } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Award, CheckCircle2, XCircle, Clock, ExternalLink, Gift, Receipt, RotateCcw, ShieldCheck, ChevronDown } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
 import { Card, PageHeader, areaCls, helpCls, inputCls, labelCls } from "@/components/admin/ui";
 import { ActionForm } from "@/components/admin/forms";
@@ -34,10 +34,10 @@ type Event = { id: number; type: string; message: string | null; created_at: str
 const when = (s: string) => new Date(s).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
 const addr = (a: Record<string, string | null>) => [a.name, a.line1, a.line2, [a.city, a.state, a.postal_code].filter(Boolean).join(", "), a.country].filter(Boolean);
 
-export default async function OrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ nuevo?: string }> }) {
+export default async function OrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ nuevo?: string; certificado?: string }> }) {
   const { sb, role } = await requireAdmin("staff");
   const { id } = await params;
-  const { nuevo } = await searchParams;
+  const { nuevo, certificado } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const [{ data: o }, { data: items }, { data: events }, { data: ships }, { data: types }, { data: certs }, { data: rets }, { data: refunds }, { data: adds }, { data: draft }] = await Promise.all([
     sb.from("orders").select("id,order_number,channel,status,payment_status,customer_name,email,phone_e164,shipping_address,subtotal_cents,discount_cents,shipping_cents,tax_cents,total_cents,refunded_cents,discount_code,shipping_method_name,payment_provider,payment_method_label,customer_note,needs_attention,attention_reason,placed_at,packaged_at,warranty_reserve_cents,restocked_at,delivered_at,delivery_mode,quoted_zip,quoted_label_cents,zip_mismatch").eq("id", id).maybeSingle(),
@@ -55,6 +55,8 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const hasReturnAddress = !!priv?.return_address;
   if (!o) notFound();
   const order = o as Order;
+  const { data: finRaw } = role !== "staff" ? await sb.rpc("admin_order_financials", { p_order: id }) : { data: null };
+  const fin = finRaw as Financials | null;
   const can = orderActions(order);
   /** Con EasyPost conectado, la etiqueta USPS es el camino principal; marcar el envío a mano queda plegado. */
   const labelFlow = easypostConfigured() && order.delivery_mode === "ship" && order.channel !== "in_person";
@@ -75,9 +77,11 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     <>
       <Link href="/admin/pedidos" className="press mb-3 inline-flex min-h-11 items-center gap-1 text-[14px] text-ink-2"><ArrowLeft aria-hidden="true" size={16} /> Pedidos</Link>
       <PageHeader eyebrow={`${CHANNEL_LABEL[order.channel]} · ${when(order.placed_at)}`} title={`Pedido #${order.order_number}`}
-        description={<span className="font-semibold text-ink">{STATUS_LABEL[order.status]} · {PAYMENT_LABEL[order.payment_status]}</span>} />
+        description={<span className="font-semibold text-ink">{STATUS_LABEL[order.status]} · {PAYMENT_LABEL[order.payment_status]}</span>}
+        actions={<Link href={`/admin/pedidos/${order.id}/comprobante`} className="press inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-[14px]"><Receipt aria-hidden="true" size={16} /> Comprobante</Link>} />
 
       {nuevo && <p role="status" className="mb-4 flex items-center gap-2 rounded-[4px] bg-success/10 px-4 py-3 text-[14px] text-success"><CheckCircle2 aria-hidden="true" size={18} /> Venta registrada. El inventario ya se descontó.</p>}
+      {certificado === "pendiente" && <p role="alert" className="mb-4 flex items-center gap-2 rounded-[4px] border border-danger/40 bg-danger/5 px-4 py-3 text-[14px] text-danger"><AlertTriangle aria-hidden="true" size={18} /> La tarjeta de autenticidad no se pudo emitir. Regístrala abajo en «Certificados físicos».</p>}
       {order.needs_attention && (
         <p role="alert" className="mb-4 flex items-start gap-2 rounded-[4px] border border-danger/40 bg-danger/5 px-4 py-3 text-[14px] text-danger">
           <AlertTriangle aria-hidden="true" size={18} className="mt-0.5 shrink-0" /> Revisar: {order.attention_reason ?? "hay algo que no cuadra"}.
@@ -119,12 +123,14 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
               {addons.length > 0 && <div className="flex justify-between"><dt className="text-ink-2">Bolsas de regalo</dt><dd className="tabular">{formatUSD(addons.reduce((t, a) => t + a.line_total_cents, 0))}</dd></div>}
               {order.discount_cents > 0 && <div className="flex justify-between"><dt className="text-ink-2">Descuento{order.discount_code ? ` (${order.discount_code})` : ""}</dt><dd className="tabular">−{formatUSD(order.discount_cents)}</dd></div>}
               <div className="flex justify-between"><dt className="text-ink-2">Envío{order.shipping_method_name ? ` · ${order.shipping_method_name}` : ""}</dt><dd className="tabular">{formatUSD(order.shipping_cents)}</dd></div>
-              {order.tax_cents > 0 && <div className="flex justify-between"><dt className="text-ink-2">Sales tax</dt><dd className="tabular">{formatUSD(order.tax_cents)}</dd></div>}
+              {order.tax_cents > 0 && <div className="flex justify-between"><dt className="text-ink-2">Sales tax (pagado por la clienta)</dt><dd className="tabular">{formatUSD(order.tax_cents)}</dd></div>}
               <div className="flex justify-between text-[17px] font-semibold"><dt>Total</dt><dd className="tabular">{formatUSD(order.total_cents)}</dd></div>
               {order.refunded_cents > 0 && <div className="flex justify-between text-danger"><dt>Reembolsado</dt><dd className="tabular">−{formatUSD(order.refunded_cents)}</dd></div>}
               {admin && order.warranty_reserve_cents > 0 && <p className={helpCls}>Reserva de garantía apartada: {formatUSD(order.warranty_reserve_cents)}</p>}
             </dl>
           </Card>
+
+          {fin && fin.paid_at && <FinancialCard f={fin} />}
 
           <Card title="Clienta y entrega">
             <div className="grid gap-4 text-[14px] sm:grid-cols-2">
@@ -374,5 +380,45 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         </div>
       </div>
     </>
+  );
+}
+
+type Financials = {
+  paid_at: string | null; tax_payer: "customer" | "maxlo" | null; tax_state: string | null; tax_status: string | null;
+  tax_collected_cents: number; tax_absorbed_cents: number; tax_due_cents: number | null; refunded_cents: number; refunded_tax_cents: number;
+  net_revenue_cents: number; cogs_cents: number; packaging_cents: number; label_cents: number; payment_fee_cents: number;
+  profit_cents: number; warranty_reserve_cents: number; profit_after_reserve_cents: number; margin_pct: number | null;
+};
+const TAX_STATUS: Record<string, string> = { pending: "por declarar", filed: "declarado", paid: "pagado al estado" };
+
+/** Lo que dejó esta venta: ingreso sin impuestos, costos reales y ganancia (solo administradoras). */
+function FinancialCard({ f }: { f: Financials }) {
+  const row = (label: string, v: number, opts: { neg?: boolean; strong?: boolean; muted?: boolean } = {}) => (
+    <div className={`flex justify-between ${opts.strong ? "text-[16px] font-semibold" : ""} ${opts.muted ? "text-[13px] text-ink-2" : ""}`}>
+      <dt className={opts.strong ? "" : "text-ink-2"}>{label}</dt><dd className="tabular">{opts.neg && v > 0 ? "−" : ""}{formatUSD(Math.abs(v))}{!opts.neg && v < 0 ? " (pérdida)" : ""}</dd>
+    </div>
+  );
+  return (
+    <Card title="Desglose financiero" collapsible defaultOpen summary={`Ganancia ${formatUSD(f.profit_cents)}${f.margin_pct != null ? ` · ${f.margin_pct} %` : ""}`}>
+      <dl className="grid gap-1 text-[14px]">
+        {row("Ingreso neto (sin impuesto ni reembolsos)", f.net_revenue_cents, { strong: true })}
+        {f.refunded_cents > 0 && row(`Reembolsado (incluye ${formatUSD(f.refunded_tax_cents)} de impuesto devuelto)`, f.refunded_cents, { muted: true })}
+        {row("Costo de las joyas", f.cogs_cents, { neg: true })}
+        {f.packaging_cents > 0 && row("Empaque", f.packaging_cents, { neg: true })}
+        {f.label_cents > 0 && row("Etiqueta de envío", f.label_cents, { neg: true })}
+        {row("Comisión real de pago", f.payment_fee_cents, { neg: true })}
+        {f.tax_absorbed_cents > 0 && row("Impuesto que asume MAXLO", f.tax_absorbed_cents, { neg: true })}
+        <div className="my-1 border-t border-line" />
+        {row("Ganancia de la venta", f.profit_cents, { strong: true })}
+        {f.warranty_reserve_cents > 0 && row("Reserva de garantía (se aparta, no es gasto)", f.warranty_reserve_cents, { muted: true })}
+        {f.warranty_reserve_cents > 0 && row("Ganancia después de la reserva", f.profit_after_reserve_cents)}
+      </dl>
+      {f.tax_state && (
+        <p className={`${helpCls} mt-3`}>Sales tax {f.tax_state}: {formatUSD(f.tax_due_cents ?? 0)} en total
+          {f.tax_collected_cents > 0 ? ` · ${formatUSD(f.tax_collected_cents)} lo pagó la clienta` : ""}
+          {f.tax_absorbed_cents > 0 ? ` · ${formatUSD(f.tax_absorbed_cents)} lo asume MAXLO` : ""}
+          {f.tax_status ? ` · ${TAX_STATUS[f.tax_status] ?? f.tax_status}` : ""}. Lo cobrado a la clienta no es ingreso: se le debe al estado.</p>
+      )}
+    </Card>
   );
 }

@@ -14,6 +14,7 @@ const TABS = [
   { href: "/admin/finanzas/empaques", label: "Empaques" },
   { href: "/admin/finanzas/publicidad", label: "Publicidad" },
   { href: "/admin/finanzas/contabilidad", label: "Contabilidad" },
+  { href: "/admin/finanzas/impuestos", label: "Impuestos" },
   { href: "/admin/finanzas/mercado", label: "Mercado" },
   { href: "/admin/finanzas/ajustes", label: "Ajustes" },
 ];

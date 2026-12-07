@@ -12,7 +12,8 @@ type Overview = {
   initial_cents: number; additional_cents: number; accumulated_cents: number; initial_closed_at: string | null;
   materials_stock_cents: number; tools_cents: number; paid_orders: number; sales_cents: number; gross_cents: number; net_cents: number;
   recovered_cents: number; pending_recovery_cents: number; reserve_cents: number; reserve_used_cents: number; reserve_available_cents: number;
-  available_cents: number; expenses_cents: number;
+  available_cents: number; expenses_cents: number; fees_cents: number; sales_tax_absorbed_cents: number; sales_tax_pending_cents: number;
+  income_tax_reserve_cents: number | null; available_after_reserves_cents: number;
 };
 type Breakdown = { phase: string; grp: string; supplier_name: string | null; amount_usd: number };
 const GROUP: Record<string, string> = { packaging: "Empaques y presentación", bracelet_raw: "Hilos y materia prima de pulseras", tools: "Herramientas y organización", other: "Otros ajustes" };
@@ -166,7 +167,7 @@ export default async function FinanceSummaryPage() {
             <ul className="grid gap-2 pb-2 text-[14px] text-ink-2">
               <li><strong className="text-ink">Ventas:</strong> lo cobrado, sin impuestos y descontando devoluciones.</li>
               <li><strong className="text-ink">Ganancia bruta:</strong> ventas menos el costo de las joyas vendidas.</li>
-              <li><strong className="text-ink">Ganancia neta:</strong> la bruta menos comisiones, envíos, empaque usado y <Link href="/admin/finanzas/gastos" className="underline underline-offset-4">gastos</Link>.</li>
+              <li><strong className="text-ink">Ganancia neta:</strong> la bruta menos comisiones reales, envíos, empaque usado, sales tax que asuma MAXLO y <Link href="/admin/finanzas/gastos" className="underline underline-offset-4">gastos</Link>.</li>
               <li><strong className="text-ink">Disponible para reinvertir:</strong> lo recuperado, menos lo que ya reinvertiste y menos la reserva.</li>
               <li><strong className="text-ink">Reserva de garantías:</strong> no es un gasto; solo cuenta como gasto lo que uses al atender una garantía.</li>
             </ul>
@@ -178,8 +179,10 @@ export default async function FinanceSummaryPage() {
             <dl>
               <Row label="Ventas totales" cents={o.sales_cents ?? 0} help="Cobrado, sin impuestos y descontando devoluciones." />
               <Row label="Ganancia bruta" cents={o.gross_cents ?? 0} help="Ventas menos el costo de las joyas vendidas." />
+              <Row label="Comisiones reales de pago" cents={o.fees_cents ?? 0} help="Las que cobró cada pago (Stripe, incluido Stripe Tax)." />
+              {(o.sales_tax_absorbed_cents ?? 0) > 0 && <Row label="Sales tax que asumió MAXLO" cents={o.sales_tax_absorbed_cents} help="Impuesto de ventas que no se cobró a la clienta: sale de tu ganancia." />}
               <Row label="Ganancia neta" cents={o.net_cents ?? 0} strong tone={(o.net_cents ?? 0) < 0 ? "text-danger" : ""}
-                help={<>Bruta menos comisiones, envíos, empaque usado y <Link href="/admin/finanzas/gastos" className="underline underline-offset-4">gastos</Link> ({formatUSDTagged(o.expenses_cents ?? 0)} registrados).</>} />
+                help={<>Bruta menos comisiones, envíos, empaque usado, impuesto asumido y <Link href="/admin/finanzas/gastos" className="underline underline-offset-4">gastos</Link> ({formatUSDTagged(o.expenses_cents ?? 0)} registrados).</>} />
             </dl>
           </Card>
 
@@ -187,6 +190,9 @@ export default async function FinanceSummaryPage() {
             <dl>
               <Row label="Disponible para reinvertir" cents={o.available_cents ?? 0} strong tone={(o.available_cents ?? 0) < 0 ? "text-danger" : ""}
                 help="Lo recuperado, menos lo que ya reinvertiste y menos la reserva de garantías." />
+              <Row label="Sales tax por remitir al estado" cents={o.sales_tax_pending_cents ?? 0} help={<>No es tuyo: ya está fuera de tus ventas. <Link href="/admin/finanzas/impuestos" className="underline underline-offset-4">Ver impuestos</Link></>} />
+              <Row label="Disponible después de reservas" cents={o.available_after_reserves_cents ?? 0}
+                help={o.income_tax_reserve_cents == null ? <>Reserva para impuestos sobre ingresos sin definir. <Link href="/admin/finanzas/impuestos" className="underline underline-offset-4">Definir %</Link></> : `Descuenta ${formatUSDTagged(o.income_tax_reserve_cents)} de reserva para impuestos sobre ingresos (estimación).`} />
               <div className="mt-3 border-t border-line pt-3">
                 <p className="text-[14px] font-semibold">Reserva para garantías <span className="font-normal text-ink-2">({s.warrantyPct ?? "—"} % de cada venta)</span></p>
                 <Row label="Reservado" cents={o.reserve_cents ?? 0} />

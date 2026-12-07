@@ -3,7 +3,7 @@ import { z } from "zod";
 import { json, sameOrigin } from "@/server/security/request-guard";
 import { allowRequest, clientIp, hashKey } from "@/server/security/rate-limit";
 import { callSecretRpc, RpcError } from "@/server/supabase/rpc";
-import { createCheckoutSession, type StartedCheckout } from "@/server/stripe";
+import { createCheckoutSession, type StartedCheckout, type TaxLocation } from "@/server/stripe";
 import { checkoutAccess, taxMode } from "@/server/checkout";
 import { cartShipping } from "@/server/shipping";
 
@@ -117,7 +117,9 @@ export async function POST(req: Request) {
 
   const site = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? new URL(req.url).origin;
   try {
-    const s = await createCheckoutSession(started, { site, locale: L, taxMode: tax });
+    const pickupTaxLocation = delivery.mode === "pickup" && tax === "stripe_tax"
+      ? await callSecretRpc<TaxLocation | null>("checkout_pickup_tax_location", {}) : null;
+    const s = await createCheckoutSession(started, { site, locale: L, taxMode: tax, pickupTaxLocation });
     await callSecretRpc("checkout_attach_session", { p_checkout: started.checkout_id, p_session: s.id });
     return json(200, { url: s.url });
   } catch (e) {
