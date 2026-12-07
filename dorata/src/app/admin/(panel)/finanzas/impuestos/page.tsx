@@ -99,7 +99,7 @@ export default async function TaxesPage({ searchParams }: { searchParams: Promis
             <Row label="Impuesto neto a pagar" cents={s.net_tax_cents} strong />
           </dl>
           <div className="grid content-start gap-4">
-            <a href={exp(`tipo=st50&anio=${year}&trimestre=${quarter}`)} className="press inline-flex h-11 w-fit items-center gap-2 rounded-full border border-line bg-surface px-4 text-[14px]"><Download aria-hidden="true" size={16} /> Descargar datos del ST-50</a>
+            <a href={exp(`tipo=st50&anio=${year}&trimestre=${quarter}`)} className="press inline-flex h-11 w-fit items-center gap-2 rounded-[8px] border border-line bg-surface px-4 text-[14px]"><Download aria-hidden="true" size={16} /> Descargar datos del ST-50</a>
             {!s.filing ? (
               <ActionForm action={recordFiling} submitLabel="Anotar declaración presentada" icon={<FileCheck2 aria-hidden="true" size={16} />}>
                 <input type="hidden" name="year" value={year} /><input type="hidden" name="quarter" value={quarter} />
@@ -156,7 +156,7 @@ export default async function TaxesPage({ searchParams }: { searchParams: Promis
         <div className="grid gap-6 md:grid-cols-2">
           <dl>
             <Row label="Ganancia contable del año" cents={e.net_profit_cents} help={`Ingresos ${formatUSDTagged(e.revenue_cents)} − costos y gastos ${formatUSDTagged(e.expenses_cents)}, según la contabilidad.`} />
-            <Row label="Self-Employment Tax (estimado)" cents={e.se_tax_cents} help={e.se_tax_cents > 0 ? "15,3 % sobre el 92,35 % de la ganancia (regla federal)." : "Solo aplica si la base llega a US$400 en el año."} />
+            <Row label="Impuesto de trabajo independiente (Self-Employment Tax, estimado)" cents={e.se_tax_cents} help={e.se_tax_cents > 0 ? "15,3 % sobre el 92,35 % de la ganancia (regla federal)." : "Solo aplica si la base llega a US$400 en el año."} />
             <Row label={`Impuesto federal${e.federal_pct != null ? ` (${e.federal_pct} %)` : ""}`} cents={e.federal_cents} muted={e.federal_pct == null} />
             <Row label={`Impuesto estatal${e.state_pct != null ? ` (${e.state_pct} %)` : ""}`} cents={e.state_cents} muted={e.state_pct == null} />
             <Row label={`Reserva para impuestos${e.reserve_pct != null ? ` (${e.reserve_pct} % de la ganancia)` : ""}`} cents={e.reserve_cents} strong />

@@ -39,9 +39,9 @@ export function Card({ title, children, className = "", step = 0, aside, collaps
   return (
     <section id={id} className={`${cls} p-4 md:p-6`} style={style}>
       {(title || aside) && (
-        <div className="mb-4 flex items-center justify-between gap-3">
-          {title && <h2 className={headCls}>{title}</h2>}
-          {aside && <div className="shrink-0 whitespace-nowrap">{aside}</div>}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          {title && <h2 className={`min-w-0 ${headCls}`}>{title}</h2>}
+          {aside && <div className="min-w-0 max-w-full sm:shrink-0 sm:whitespace-nowrap">{aside}</div>}
         </div>
       )}
       {children}

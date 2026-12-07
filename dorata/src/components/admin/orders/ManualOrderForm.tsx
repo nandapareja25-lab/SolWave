@@ -144,12 +144,12 @@ export function ManualOrderForm({ variants }: { variants: SellableVariant[] }) {
             <fieldset className="grid gap-2">
               <legend className="mb-1 text-[13px] font-medium text-ink-2">Descuento</legend>
               <div className="flex gap-2 text-[13px]">
-                <button type="button" onClick={() => setUseCode(false)} aria-pressed={!useCode} className={`press h-10 rounded-full border px-3 ${!useCode ? "border-gold-deep bg-gold/10 font-medium" : "border-line"}`}>Monto</button>
+                <button type="button" onClick={() => setUseCode(false)} aria-pressed={!useCode} className={`press h-10 rounded-full border px-3 ${!useCode ? "border-gold-deep bg-gold/10 font-medium" : "border-line"}`}>Monto fijo ($)</button>
                 <button type="button" onClick={() => setUseCode(true)} aria-pressed={useCode} className={`press h-10 rounded-full border px-3 ${useCode ? "border-gold-deep bg-gold/10 font-medium" : "border-line"}`}>Código de la tienda</button>
               </div>
               {useCode
                 ? <input key="code" name="discount_code" maxLength={40} placeholder="BIENVENIDA10" aria-label="Código de descuento" className={`${inputCls} uppercase`} />
-                : <input key="amt" name="discount" inputMode="decimal" placeholder="0.00" aria-label="Descuento en dólares" className={`${inputCls} tabular`} />}
+                : <span className="relative block"><span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ink-2">$</span><input key="amt" name="discount" inputMode="decimal" placeholder="0.00" aria-label="Descuento en dólares" className={`${inputCls} tabular pl-7`} /></span>}
               <span className={helpCls}>{useCode ? "Se valida igual que en la página: vigencia, límites y piezas." : "Solo descuentos que tú autorizas."}</span>
             </fieldset>
 

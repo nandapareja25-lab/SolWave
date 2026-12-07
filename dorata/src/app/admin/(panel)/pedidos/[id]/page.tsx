@@ -77,7 +77,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     <>
       <Link href="/admin/pedidos" className="press mb-3 inline-flex min-h-11 items-center gap-1 text-[14px] text-ink-2"><ArrowLeft aria-hidden="true" size={16} /> Pedidos</Link>
       <PageHeader eyebrow={`${CHANNEL_LABEL[order.channel]} · ${when(order.placed_at)}`} title={`Pedido #${order.order_number}`}
-        description={<span className="font-semibold text-ink">{STATUS_LABEL[order.status]} · {PAYMENT_LABEL[order.payment_status]}</span>}
+        description={<span className="font-semibold text-ink">{STATUS_LABEL[order.status]}{order.status === "paid" && order.payment_status === "paid" ? "" : ` · ${PAYMENT_LABEL[order.payment_status]}`}</span>}
         actions={<Link href={`/admin/pedidos/${order.id}/comprobante`} className="press inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-[14px]"><Receipt aria-hidden="true" size={16} /> Comprobante</Link>} />
 
       {nuevo && <p role="status" className="mb-4 flex items-center gap-2 rounded-[4px] bg-success/10 px-4 py-3 text-[14px] text-success"><CheckCircle2 aria-hidden="true" size={18} /> Venta registrada. El inventario ya se descontó.</p>}
@@ -141,9 +141,9 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
                 <p className="mt-2 text-ink-2">Pago: {order.payment_method_label ?? (order.payment_provider === "stripe" ? "Stripe" : "manual")}</p>
               </div>
               <div>
-                {order.delivery_mode === "pickup" && <p className="mb-1 font-semibold">Recogida local · coordina el día por WhatsApp</p>}
+                {order.delivery_mode === "pickup" && <p className="mb-1 font-semibold">Recogida en Dover{order.delivered_at ? " · entregada" : " · coordina el día por WhatsApp"}</p>}
                 {order.delivery_mode === "local" && <p className="mb-1 font-semibold">Entrega local gratis · llévalo tú y coordina por WhatsApp</p>}
-                {order.shipping_address ? addr(order.shipping_address).map((l, i) => <p key={i}>{l}</p>) : <p className="text-ink-2">{order.channel === "in_person" ? "Entrega en persona" : order.delivery_mode === "pickup" ? "Sin dirección (no hace falta)" : "Sin dirección registrada"}</p>}
+                {order.shipping_address ? addr(order.shipping_address).map((l, i) => <p key={i}>{l}</p>) : <p className="text-ink-2">{order.delivery_mode === "pickup" ? "Sin dirección (no hace falta)" : order.channel === "in_person" ? "Entrega en persona" : "Sin dirección registrada"}</p>}
                 {order.delivery_mode === "pickup" && paid && !order.delivered_at && order.email && (
                   <div className="mt-3">
                     <ActionForm action={remindPickup} submitLabel="Enviar recordatorio de recogida">
@@ -169,7 +169,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
               {((events ?? []) as Event[]).map((e) => (
                 <li key={e.id} className="grid grid-cols-[132px_1fr] gap-3 text-[14px]">
                   <span className="whitespace-nowrap text-[13px] text-ink-2">{when(e.created_at)}</span>
-                  <span>{e.message ?? (e.to_status ? STATUS_LABEL[e.to_status] : e.type)}</span>
+                  <span>{e.message ? eventText(e.message) : e.to_status ? STATUS_LABEL[e.to_status] : e.type}</span>
                 </li>
               ))}
             </ol>
@@ -421,4 +421,13 @@ function FinancialCard({ f }: { f: Financials }) {
       )}
     </Card>
   );
+}
+
+/** Mensajes guardados con valores internos → texto legible. */
+function eventText(m: string): string {
+  const manual = /^Venta manual por (\w+)$/.exec(m);
+  if (manual) return `Venta manual · ${CHANNEL_LABEL[manual[1] as Channel] ?? manual[1]}`;
+  const cards = /^(\d+) tarjeta\(s\) de autenticidad emitida\(s\)$/.exec(m);
+  if (cards) return cards[1] === "1" ? "1 tarjeta de autenticidad emitida" : `${cards[1]} tarjetas de autenticidad emitidas`;
+  return m;
 }
