@@ -61,7 +61,7 @@ export function QuickView({ data, labels }: { data: QuickViewData; labels: Quick
               <div className="mt-2 grid gap-2">
                 {data.line && data.available && (
                   <button type="button" onClick={() => { add(data.line!); setDone(true); setTimeout(() => setDone(false), 1400); }}
-                    className="press flex h-11 items-center justify-center gap-2 rounded-[8px] btn-primary text-[14px] font-semibold">
+                    className="press flex h-11 items-center justify-center gap-2 rounded-[8px] btn-buy text-[14px] font-semibold">
                     {done && <Check aria-hidden="true" size={18} />}{done ? labels.added : labels.add}
                   </button>
                 )}

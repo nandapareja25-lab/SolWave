@@ -95,7 +95,26 @@
     "viewCategory": "Shop",
     "favoritesTitle": "Your favorites",
     "favoritesEmpty": "No saved pieces yet. Tap the heart on the ones you love.",
-    "favoritesCta": "See all jewelry"
+    "favoritesCta": "See all jewelry",
+    "trustFreeShipTitle": "FREE shipping from {amount}",
+    "trustFreeShipBody": "Standard {flat} · {min}–{max} business days",
+    "trustPickupTitle": "Free pickup",
+    "trustPickupBody": "In {area}",
+    "trustLocalTitle": "Free local delivery",
+    "trustLocalBody": "Within {radius} miles of {area} · {min}–{max} days",
+    "trustWarrantyTitle": "Color warranty",
+    "trustWarrantyBody": "{short} jewelry · {long} beads",
+    "trustCertTitle": "Certificate of authenticity",
+    "trustCertBody": "Each certificate covers up to 3 pieces",
+    "trustTitle": "Shop with confidence",
+    "diffTitle": "What makes MAXLO different",
+    "diffOriginTitle": "18K gold-layered from Colombia",
+    "diffOriginBody": "We work with Colombian suppliers of gold-layered jewelry.",
+    "diffHandmadeTitle": "Bracelets made by MAXLO",
+    "diffHandmadeBody": "The ones tagged “Handmade” are put together by us, one by one.",
+    "diffGiftTitle": "Box and certificate",
+    "diffGiftBody": "Every piece arrives in its box; each certificate covers up to 3 pieces.",
+    "diffHandmadeCta": "See bracelets"
   },
   "product": {
     "new": "New",
@@ -121,7 +140,7 @@
     "measurements": "Measurements",
     "color": "Color",
     "shipping": "Shipping",
-    "certificate": "Includes a certificate of authenticity with your order number.",
+    "certificate": "Includes a certificate of authenticity with your order number (each certificate covers up to 3 pieces).",
     "warranty": "Warranty",
     "warrantyLink": "What the warranty covers",
     "noWarranty": "Message us and we'll confirm the warranty for this piece before you buy.",
@@ -153,7 +172,18 @@
     "noPhoto": "Photo coming soon",
     "giftAdd": "Add a gift bag",
     "giftLater": "You can add it when you check out.",
-    "giftSoldOut": "Gift bag sold out for now."
+    "giftSoldOut": "Gift bag sold out for now.",
+    "shipTitle": "Shipping and returns",
+    "shipStandard": "Standard shipping {flat}",
+    "shipFree": "FREE from {amount} (after discounts)",
+    "shipEta": "{min}–{max} business days",
+    "shipPickup": "Free pickup",
+    "shipLocal": "Free local delivery",
+    "shipLocalBody": "Within {radius} miles of {area}",
+    "returnsTitle": "Exchanges and returns",
+    "returnsBody": "14 days from delivery, per the policy.",
+    "returnsLink": "See the policy",
+    "faqLink": "FAQ"
   },
   "category": {
     "count": "{count, plural, one {# piece} other {# pieces}}",
@@ -194,7 +224,9 @@
       "artesanal": "Handmade"
     },
     "breadcrumb": "Breadcrumb",
-    "home": "Home"
+    "home": "Home",
+    "warrantyLine": "Color warranty ({short} jewelry · {long} beads) plus manufacturing defects.",
+    "warrantyLink": "What it covers"
   },
   "cart": {
     "title": "Your bag",

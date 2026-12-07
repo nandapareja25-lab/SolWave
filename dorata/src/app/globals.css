@@ -150,6 +150,11 @@ h1, h2, h3 { text-wrap: balance; }
 .btn-primary { background: var(--pink); color: var(--ink); }
 .btn-primary:hover { background: color-mix(in srgb, var(--pink) 86%, var(--ink)); }
 .btn-primary:disabled { background: color-mix(in srgb, var(--ink) 10%, var(--surface)); color: var(--ink-3); }
+/* Botones de COMPRA (agregar al carrito, pagar): negros con texto blanco, decisión de la dueña 7-dic. Foco rosado. */
+.btn-buy { background: var(--ink); color: var(--on-ink); }
+.btn-buy:hover { background: color-mix(in srgb, var(--ink) 84%, var(--surface)); }
+.btn-buy:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+.btn-buy:disabled { background: color-mix(in srgb, var(--ink) 10%, var(--surface)); color: var(--ink-3); }
 .btn-secondary { background: var(--surface); color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
 .btn-secondary:hover { background: var(--pink-soft); border-color: var(--pink); }
 /* Títulos en Shantell Sans: grosor 600 (femenino y legible; el 800 se ve pesado), tipo oración, sin cursiva falsa */

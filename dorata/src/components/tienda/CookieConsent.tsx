@@ -115,7 +115,7 @@ export function CookieConsent({ labels, policyVersion, integrations, policyHref 
 
   // La X cierra sin aceptar nada opcional: si nunca había elegido, queda "solo esenciales"; si ya había elegido, se respeta su selección.
   const close = () => { if (hasPrior) { setVisible(false); setExpanded(false); } else persist("reject_all", categoriesFor("reject_all")); };
-  const choice = "press btn-secondary h-10 rounded-[8px] bg-surface px-4 text-[13px] font-semibold text-ink";
+  const choice = "press btn-secondary h-11 rounded-[8px] bg-surface px-4 text-[13px] font-semibold text-ink";
   const policy = policyHref && <Link href={policyHref} className="whitespace-nowrap text-ink underline decoration-pink decoration-2 underline-offset-[3px]">{labels.policy}</Link>;
 
   if (expanded) return (

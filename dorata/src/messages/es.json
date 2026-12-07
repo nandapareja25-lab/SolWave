@@ -95,7 +95,26 @@
     "viewCategory": "Ver",
     "favoritesTitle": "Tus favoritos",
     "favoritesEmpty": "Aún no guardas joyas. Toca el corazón de las que te encanten.",
-    "favoritesCta": "Ver todas las joyas"
+    "favoritesCta": "Ver todas las joyas",
+    "trustFreeShipTitle": "Envío GRATIS desde {amount}",
+    "trustFreeShipBody": "Estándar {flat} · {min}–{max} días hábiles",
+    "trustPickupTitle": "Recogida gratis",
+    "trustPickupBody": "En {area}",
+    "trustLocalTitle": "Entrega local gratis",
+    "trustLocalBody": "Hasta {radius} millas de {area} · {min}–{max} días",
+    "trustWarrantyTitle": "Garantía de color",
+    "trustWarrantyBody": "{short} joyas · {long} balinería",
+    "trustCertTitle": "Certificado de autenticidad",
+    "trustCertBody": "Cada certificado cubre hasta 3 joyas",
+    "trustTitle": "Compra con tranquilidad",
+    "diffTitle": "Lo que hace única a MAXLO",
+    "diffOriginTitle": "Oro laminado 18K de Colombia",
+    "diffOriginBody": "Trabajamos con proveedores colombianos de joyería en oro laminado.",
+    "diffHandmadeTitle": "Pulseras hechas por MAXLO",
+    "diffHandmadeBody": "Las que llevan la etiqueta «Artesanal» las armamos nosotras, una a una.",
+    "diffGiftTitle": "Cajita y certificado",
+    "diffGiftBody": "Cada joya llega en su cajita; cada certificado cubre hasta 3 joyas.",
+    "diffHandmadeCta": "Ver pulseras"
   },
   "product": {
     "new": "Nuevo",
@@ -121,7 +140,7 @@
     "measurements": "Medidas",
     "color": "Color",
     "shipping": "Envío",
-    "certificate": "Incluye certificado de autenticidad con tu número de orden.",
+    "certificate": "Incluye certificado de autenticidad con tu número de orden (cada certificado cubre hasta 3 joyas).",
     "warranty": "Garantía",
     "warrantyLink": "Qué cubre la garantía",
     "noWarranty": "Escríbenos y te confirmamos la garantía de esta pieza antes de comprar.",
@@ -153,7 +172,18 @@
     "noPhoto": "Foto muy pronto",
     "giftAdd": "Agregar bolsa de regalo",
     "giftLater": "Podrás agregarla al momento de comprar.",
-    "giftSoldOut": "Bolsa de regalo agotada por ahora."
+    "giftSoldOut": "Bolsa de regalo agotada por ahora.",
+    "shipTitle": "Envíos y devoluciones",
+    "shipStandard": "Envío estándar {flat}",
+    "shipFree": "GRATIS desde {amount} (después de descuentos)",
+    "shipEta": "{min}–{max} días hábiles",
+    "shipPickup": "Recogida gratis",
+    "shipLocal": "Entrega local gratis",
+    "shipLocalBody": "Hasta {radius} millas de {area}",
+    "returnsTitle": "Cambios y devoluciones",
+    "returnsBody": "14 días desde la entrega, según la política.",
+    "returnsLink": "Ver la política",
+    "faqLink": "Preguntas frecuentes"
   },
   "category": {
     "count": "{count, plural, one {# pieza} other {# piezas}}",
@@ -194,7 +224,9 @@
       "artesanal": "Artesanales"
     },
     "breadcrumb": "Ruta",
-    "home": "Inicio"
+    "home": "Inicio",
+    "warrantyLine": "Garantía de color ({short} joyas · {long} balinería) y de defectos de fabricación.",
+    "warrantyLink": "Qué cubre"
   },
   "cart": {
     "title": "Tu carrito",

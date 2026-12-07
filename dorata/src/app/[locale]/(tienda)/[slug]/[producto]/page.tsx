@@ -9,12 +9,14 @@ import { Link } from "@/i18n/navigation";
 import { ProductCard } from "@/components/tienda/ProductCard";
 import { SectionHeading } from "@/components/tienda/SectionHeading";
 import { AddToCart } from "@/components/catalogo/AddToCart";
+import { ShippingInfo } from "@/components/catalogo/ShippingInfo";
+import { deliveryConfig } from "@/server/shipping";
 import { NewsletterForm } from "@/components/tienda/NewsletterForm";
 import { newsletterLabels } from "@/components/tienda/labels";
 import { TrackProductView } from "@/components/tienda/AnalyticsTracker";
 import { ProductGallery } from "@/components/catalogo/ProductGallery";
 import { VariantProvider } from "@/components/catalogo/VariantContext";
-import { getProduct, getProductRedirect, getRelated, getStoreAddons, getStoreModeInfo, getStoreSettings, hasLegalPage } from "@/server/catalog";
+import { getProduct, getProductRedirect, getRelated, getStoreAddons, getStoreModeInfo, getStoreSettings, getLegalPages, hasLegalPage } from "@/server/catalog";
 import { discountPercent } from "@/lib/money";
 import { whatsappLink } from "@/lib/whatsapp";
 
@@ -44,7 +46,8 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   }
   if (p.categorySlug !== slug) permanentRedirect(`/${p.categorySlug}/${p.slug}`); // URL canónica única
 
-  const [t, related, settings, mode, warrantyPage] = await Promise.all([getTranslations("product"), getRelated(p), getStoreSettings(), getStoreModeInfo(), hasLegalPage("garantia")]);
+  const [t, related, settings, mode, warrantyPage, legal, delivery] = await Promise.all([getTranslations("product"), getRelated(p), getStoreSettings(), getStoreModeInfo(), hasLegalPage("garantia"), getLegalPages(), deliveryConfig(locale === "en" ? "en" : "es")]);
+  const legalHref = (kind: string) => { const x = legal.find((l) => l.kind === kind); return x ? `/${x.slug}` : null; };
   const pct = discountPercent(p.priceCents, p.compareAtCents);
   const firstSku = p.variants[0]?.sku ?? "";
   const details = ([[t("material"), p.material], [t("measurements"), p.measurements], [p.variants.some((x) => x.swatch) ? t("metalColor") : t("color"), p.color]] as const)
@@ -158,6 +161,8 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             {settings.packagingNote && <li className="flex gap-3"><Gift aria-hidden="true" size={18} className="shrink-0 text-gold" strokeWidth={1.5} />{settings.packagingNote}</li>}
             {p.shippingNotes && <li className="flex gap-3"><Truck aria-hidden="true" size={18} className="shrink-0 text-gold" strokeWidth={1.5} />{p.shippingNotes}</li>}
           </ul>
+
+          {mode.canSell && delivery && <ShippingInfo delivery={delivery} returnsHref={legalHref("returns")} faqHref={legalHref("faq")} />}
 
           {/* Sin datos cargados no se muestra el título "Detalles" vacío. */}
           {details.length > 0 && (

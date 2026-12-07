@@ -116,7 +116,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
       )}
       {error && <p role="alert" className="mt-3 rounded-[16px] bg-danger/10 px-3 py-2 text-[14px] text-danger">{error}</p>}
       <button type="button" onClick={pay} disabled={!canPay || busy} aria-busy={busy} aria-describedby={checkoutEnabled ? undefined : "checkout-soon"}
-        className="press mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-[8px] btn-primary text-[14px] font-semibold disabled:cursor-not-allowed">
+        className="press mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-[8px] btn-buy text-[14px] font-semibold disabled:cursor-not-allowed">
         {busy ? <><Loader2 aria-hidden="true" size={16} className="animate-spin motion-reduce:animate-none" /> {labels.opening}</>
               : <><Lock aria-hidden="true" size={16} /> {labels.checkout}</>}
       </button>

@@ -1,9 +1,10 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ProductCard } from "@/components/tienda/ProductCard";
-import { listProducts } from "@/server/catalog";
+import { getWarrantyPolicies, hasLegalPage, listProducts } from "@/server/catalog";
+import { definedByDuration, formatWarranty } from "@/lib/warranty";
 import { cleanQuery, SEARCH_MAX } from "@/lib/search";
-import { Search as SearchIcon, X } from "lucide-react";
+import { Search as SearchIcon, ShieldCheck, X } from "lucide-react";
 import { ShopToolbar } from "./ShopToolbar";
 import type { Category, ProductQuery } from "@/server/types";
 
@@ -30,6 +31,11 @@ export async function CategoryView({ category, basePath, search, collection = fa
   const products = await listProducts({ ...base, type: tipo });
   const present = category && !collection ? new Set((await listProducts({ categorySlug: category.slug })).flatMap((p) => p.tags)) : new Set<string>();
   const types = TYPE_TAGS.filter((k) => present.has(k));
+  // Línea de garantía: qué cubre (pérdida de color y defectos de fabricación) con las duraciones reales del panel.
+  const [policies, warrantyPage] = await Promise.all([getWarrantyPolicies(), hasLegalPage("garantia")]);
+  const byLen = definedByDuration(policies);
+  const lang = (await getLocale()) === "en" ? "en" : "es";
+  const warrantyLine = byLen.length >= 2 ? t("warrantyLine", { short: formatWarranty(byLen[0]!.months, lang), long: formatWarranty(byLen.at(-1)!.months, lang) }) : null;
   const title = query ? t("resultsFor", { query }) : category?.name ?? t("allProducts");
   const qs = (next: Partial<Search>) => {
     const merged = { ...search, ...next };
@@ -57,6 +63,12 @@ export async function CategoryView({ category, basePath, search, collection = fa
           <h1 className="font-display text-[26px] leading-tight md:text-[34px]">{title}</h1>
           <p className="shrink-0 pb-1 text-[13px] text-ink-2" aria-live="polite">{t("count", { count: products.length })}</p>
         </div>
+        {warrantyLine && (
+          <p className="mt-2 flex items-start gap-2 text-[13px] leading-snug text-ink-2">
+            <ShieldCheck aria-hidden="true" size={16} strokeWidth={1.6} className="mt-px shrink-0 text-gold-deep" />
+            <span>{warrantyLine}{warrantyPage && <>{" "}<Link href="/garantia" className="font-semibold text-ink underline decoration-pink decoration-2 underline-offset-4">{t("warrantyLink")}</Link></>}</span>
+          </p>
+        )}
       </header>
 
       <div className="mx-auto max-w-7xl md:px-2">

@@ -1,15 +1,18 @@
+import { preload } from "react-dom";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowRight, Gift, Lock, MessageCircle, Package, ShieldCheck, Truck } from "lucide-react";
+import { ArrowRight, BadgeCheck, Gift, Hand, Package, Sparkles } from "lucide-react";
 import { InstagramIcon as Instagram, TikTokIcon as Music2 } from "@/components/brand/SocialIcons";
 import { Link } from "@/i18n/navigation";
 import { ProductImage } from "@/components/tienda/ProductImage";
 import { ProductCard } from "@/components/tienda/ProductCard";
 import { HeroBanners } from "@/components/tienda/HeroBanners";
+import { TrustStrip } from "@/components/tienda/TrustStrip";
+import { deliveryConfig } from "@/server/shipping";
 import { NewsletterForm } from "@/components/tienda/NewsletterForm";
 import { newsletterLabels } from "@/components/tienda/labels";
 import { getBanners, getCategories, getHome, getStoreAddons, getStoreModeInfo, getStoreSettings, getWarrantyPolicies, listProducts } from "@/server/catalog";
 import { formatUSD } from "@/lib/money";
-import { definedByDuration, formatWarranty } from "@/lib/warranty";
+import { definedByDuration } from "@/lib/warranty";
 import type { ProductCard as Card } from "@/server/types";
 
 export const revalidate = 60;
@@ -27,7 +30,7 @@ function Heading({ id, title, href, link }: { id: string; title: string; href?: 
 function Grid({ items }: { items: Card[] }) {
   return (
     <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-4 md:gap-x-5 md:gap-y-8">
-      {items.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 2} />)}
+      {items.map((p) => <ProductCard key={p.id} product={p} />)}
     </div>
   );
 }
@@ -36,8 +39,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   setRequestLocale(locale);
   const lang = locale === "en" ? "en" : "es";
-  const [t, home, categories, warranties, settings, mode, addons, banners, all] = await Promise.all([
+  const [t, home, categories, warranties, settings, mode, addons, banners, all, delivery] = await Promise.all([
     getTranslations("home"), getHome(), getCategories(), getWarrantyPolicies(), getStoreSettings(), getStoreModeInfo(), getStoreAddons(), getBanners(), listProducts(),
+    deliveryConfig(lang),
   ]);
   const giftBag = addons.find((a) => a.code === "gift_bag") ?? null;
   const tiles = categories.filter((c) => !c.autoRule).slice(0, 3);
@@ -50,14 +54,21 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   // Foto del bloque de regalos: la de la bolsa si la dueña la subió; si no, una pieza real distinta a la del hero.
   const giftImage = all.filter((p) => p.image.url && p.image.url !== heroImage?.url).at(-1)?.image ?? null;
 
-  // Franja compacta de garantías y beneficios: solo lo que hoy es cierto.
-  const benefits = [
-    shortW && longW && { Icon: ShieldCheck, title: t("benefitWarrantyShort"), body: `${formatWarranty(shortW.months, lang)} · ${formatWarranty(longW.months, lang)}` },
-    { Icon: Package, title: t("benefitBoxTitle"), body: t("benefitBoxBody") },
-    settings.whatsappE164 && { Icon: MessageCircle, title: t("benefitWhatsTitle"), body: "WhatsApp" },
-    mode.shippingReady && { Icon: Truck, title: t("benefitShipTitle"), body: t("trustShipping") },
-    mode.canSell && { Icon: Lock, title: t("benefitPayTitle"), body: "Apple Pay · Google Pay" },
-  ].filter(Boolean) as { Icon: typeof ShieldCheck; title: string; body: string }[];
+  // Bloque de diferenciación (al final): 3 ideas que solo MAXLO puede decir, sin repetir la franja de confianza.
+  const bracelets = categories.find((c) => /pulsera|bracelet/i.test(c.slug));
+  const different = [
+    { Icon: Sparkles, title: t("diffOriginTitle"), body: t("diffOriginBody") },
+    { Icon: Hand, title: t("diffHandmadeTitle"), body: t("diffHandmadeBody"), href: bracelets ? `/${bracelets.slug}` : null },
+    { Icon: BadgeCheck, title: t("diffGiftTitle"), body: t("diffGiftBody") },
+  ];
+
+  // La foto del primer banner es lo más grande de la portada en el celular: se pide al navegador antes que todo lo demás.
+  const first = banners[0];
+  if (first?.imageMobile) {
+    const split = first.imageDesktop && first.imageDesktop !== first.imageMobile;
+    preload(first.imageMobile, { as: "image", fetchPriority: "high", ...(split ? { media: "(max-width: 767px)" } : {}) });
+    if (split) preload(first.imageDesktop, { as: "image", fetchPriority: "high", media: "(min-width: 768px)" });
+  }
 
   return (
     <>
@@ -67,6 +78,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         banners={banners.length > 0 ? banners : heroImage?.url ? [{ id: "fallback", title: t("heroFallbackTitle"), subtitle: t("heroFallbackSub"), ctaLabel: t("heroCta"), href: "/tienda",
           imageDesktop: heroImage.url, imageMobile: heroImage.url, textTone: "light", showText: true, textPosition: "left", textPositionMobile: "bottom" }] : []}
         labels={{ prev: lang === "en" ? "Previous" : "Anterior", next: lang === "en" ? "Next" : "Siguiente", slide: "MAXLO" }} />
+      <TrustStrip delivery={mode.canSell ? delivery : null} warranty={shortW && longW ? { short: shortW.months, long: longW.months } : null} lang={lang} />
 
       {/* 2 · Categorías grandes con foto */}
       {tiles.length > 0 && (
@@ -132,19 +144,22 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* 7 · Franja compacta de garantías y beneficios */}
-      {benefits.length > 0 && (
-        <section aria-label={t("benefitsTitle")} className="mx-auto mt-10 max-w-7xl px-4 md:mt-14 md:px-6">
-          <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-[18px] border border-line bg-line md:grid-cols-4">
-            {benefits.slice(0, 4).map(({ Icon, title, body }) => (
-              <li key={title} className="flex items-center gap-3 bg-surface p-4">
-                <Icon aria-hidden="true" size={22} strokeWidth={1.5} className="shrink-0 text-gold" />
-                <div className="min-w-0"><p className="text-[14px] font-bold leading-tight">{title}</p><p className="mt-0.5 text-[12.5px] leading-tight text-ink-2">{body}</p></div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {/* 7 · Lo que hace única a MAXLO */}
+      <section aria-labelledby="diff-title" className="mx-auto mt-10 max-w-7xl px-4 md:mt-14 md:px-6">
+        <h2 id="diff-title" className="mb-4 font-display text-[22px] leading-tight md:mb-6 md:text-[28px]">{t("diffTitle")}</h2>
+        <ul className="grid gap-3 md:grid-cols-3 md:gap-5">
+          {different.map(({ Icon, title, body, href }) => (
+            <li key={title} className="flex gap-4 rounded-[14px] border border-line bg-surface p-4 md:flex-col md:p-6">
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-pink-soft"><Icon aria-hidden="true" size={20} strokeWidth={1.6} className="text-gold-deep" /></span>
+              <div className="min-w-0">
+                <p className="text-[15px] font-bold leading-tight md:text-[17px]">{title}</p>
+                <p className="mt-1 text-[14px] leading-snug text-ink-2">{body}</p>
+                {href && <Link href={href} className="mt-2 inline-flex min-h-11 items-center gap-1 text-[14px] font-bold underline decoration-pink decoration-2 underline-offset-4">{t("diffHandmadeCta")}<ArrowRight aria-hidden="true" size={15} /></Link>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {/* 8 · Redes y correo, en una sola franja */}
       {(settings.social.instagram || settings.social.tiktok || settings.newsletterEnabled) && (

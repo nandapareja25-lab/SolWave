@@ -6,6 +6,7 @@ export type JewelKind = "chain" | "hoops" | "studs" | "clover" | "beads" | "thre
 export type ImageRef = {
   url: string | null;          // foto real (Storage). null → ilustración de respaldo
   thumb?: string | null;       // miniatura (400 px) para la galería de la ficha
+  srcSet?: string | null;      // tarjetas: variantes 400w/800w para que el celular baje la más liviana
   illustration: JewelKind;
   tint?: string;               // color del hilo en ilustraciones de pulsera de hilo
   alt: string;

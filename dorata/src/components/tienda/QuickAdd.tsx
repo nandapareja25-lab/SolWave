@@ -13,7 +13,7 @@ export function QuickAdd({ line, label, addedLabel }: { line: Omit<CartLine, "qt
       type="button"
       onClick={() => { add(line); setDone(true); setTimeout(() => setDone(false), 1400); }}
       aria-label={done ? addedLabel : label}
-      className={`press absolute bottom-2 right-2 z-[2] grid size-11 place-items-center rounded-full shadow-[0_2px_8px_rgba(40,30,15,.14)] ${done ? "shine bg-pink text-ink" : "bg-surface text-ink"}`}
+      className={`press absolute bottom-2 right-2 z-[2] grid size-11 place-items-center rounded-full shadow-[0_2px_8px_rgba(40,30,15,.14)] ${done ? "shine bg-pink text-ink" : "btn-buy"}`}
     >
       {done ? <Check aria-hidden="true" size={18} strokeWidth={2} /> : <Plus aria-hidden="true" size={18} strokeWidth={1.75} />}
     </button>

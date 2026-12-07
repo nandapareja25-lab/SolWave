@@ -12,7 +12,9 @@ export async function ProductCard({ product, priority }: { product: Card; priori
   const [t, mode] = await Promise.all([getTranslations("product"), getStoreModeInfo()]);
   const href = `/${product.categorySlug}/${product.slug}`;
   const pct = discountPercent(product.priceCents, product.compareAtCents);
-  const badges = [product.isNew && t("new"), pct && `−${pct}%`, product.tags?.includes("artesanal") && t("handmade")].filter(Boolean) as string[];
+  // Máximo 2 etiquetas sobre la foto; «Agotado» primero. Sin «Última unidad»: presentación sin presión (decisión de la dueña).
+  const soldOut = !product.available ? t("soldOut") : null;
+  const badges = ([soldOut, product.isNew && t("new"), pct && `−${pct}%`, product.tags?.includes("artesanal") && t("handmade")].filter(Boolean) as string[]).slice(0, 2);
   const canQuickBuy = mode.canSell && product.available && product.variantCount === 1;
   return (
     <article className="group relative min-w-0">
@@ -22,7 +24,7 @@ export async function ProductCard({ product, priority }: { product: Card; priori
         </Link>
         {badges.length > 0 && (
           <div className="pointer-events-none absolute left-2 top-2 z-[2] flex flex-col items-start gap-1">
-            {badges.map((b, i) => <span key={b} className={`rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-[.06em] ${i === 0 && product.isNew ? "bg-surface text-ink" : "bg-pink text-ink"}`}>{b}</span>)}
+            {badges.map((b, i) => <span key={b} className={`rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-[.06em] ${b === soldOut ? "bg-ink/80 text-on-ink" : b === t("new") ? "bg-surface text-ink" : "bg-pink text-ink"}`}>{b}</span>)}
           </div>
         )}
         <FavoriteButton id={product.id} name={product.name} addLabel={t("favAdd")} removeLabel={t("favRemove")} />

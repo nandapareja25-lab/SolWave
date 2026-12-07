@@ -1,0 +1,4 @@
+# Solo los archivos con huella (nombre cambia en cada versión): nunca cambian, se guardan 1 año.
+# HTML, datos, precios, inventario, carrito y API NO pasan por aquí (siguen sin caché).
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable

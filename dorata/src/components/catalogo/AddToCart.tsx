@@ -86,7 +86,7 @@ export function AddToCart({ product, labels, canSell, giftBag = null }: {
           <button type="button" onClick={() => setQty((q) => Math.min(MAX_QTY, q + 1))} disabled={qty >= MAX_QTY || !v.available} aria-label={labels.increase} className="press grid h-12 w-10 place-items-center text-ink-2 disabled:opacity-40"><Plus aria-hidden="true" size={16} /></button>
         </div>
         <button type="button" onClick={onAdd} disabled={!v.available}
-          className={`press btn-primary flex h-12 flex-1 items-center justify-center gap-2 rounded-[8px] text-[14px] font-semibold tracking-[.01em] disabled:cursor-not-allowed ${added ? "shine" : ""}`}>
+          className={`press btn-buy flex h-12 flex-1 items-center justify-center gap-2 rounded-[8px] text-[14px] font-semibold tracking-[.01em] disabled:cursor-not-allowed ${added ? "shine" : ""}`}>
           {added ? <Check aria-hidden="true" size={18} /> : <ShoppingBag aria-hidden="true" size={18} strokeWidth={1.75} />}
           {!v.available ? labels.soldOut : added ? labels.added : labels.addToCart}
         </button>

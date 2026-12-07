@@ -170,6 +170,12 @@ function mediaUrl(m: ProductRow["product_media"][number], size: "400" | "800" | 
   return publicStorageUrl("product-media", m.variants?.[size] ?? m.variants?.["800"] ?? m.storage_path);
 }
 
+/** 400w/800w solo si existen ambas variantes (si falta una, la tarjeta usa la de 800 como siempre). */
+function cardSrcSet(m: ProductRow["product_media"][number]): string | null {
+  const a = m.variants?.["400"], b = m.variants?.["800"];
+  return a && b ? `${publicStorageUrl("product-media", a)} 400w, ${publicStorageUrl("product-media", b)} 800w` : null;
+}
+
 export async function sbProducts(): Promise<ProductDetail[]> {
   const [rows, policies, l] = await Promise.all([
     rest<ProductRow[]>(`products?select=${PRODUCT_SELECT}&status=eq.active&order=published_at.desc.nullslast`),
@@ -198,7 +204,7 @@ export async function sbProducts(): Promise<ProductDetail[]> {
     const images: ImageRef[] = media.length
       ? media.map((m) => ({ url: mediaUrl(m, "1600"), thumb: mediaUrl(m, "400"), illustration, alt: m.alt?.[l] || m.alt?.es || t.name, variantId: m.variant_id }))
       : [{ url: null, illustration, alt: t.name }];
-    const cardImage: ImageRef = media[0] ? { url: mediaUrl(media[0], "800"), illustration, alt: media[0].alt?.[l] || media[0].alt?.es || t.name } : images[0]!;
+    const cardImage: ImageRef = media[0] ? { url: mediaUrl(media[0], "800"), srcSet: cardSrcSet(media[0]), illustration, alt: media[0].alt?.[l] || media[0].alt?.es || t.name } : images[0]!;
 
     const warranty = policyById.get(r.warranty_policy_id ?? r.category?.default_warranty_policy_id ?? "") ?? null;
     const components: WarrantyComponent[] = [...r.product_warranty_components].sort((a, b) => a.position - b.position)
