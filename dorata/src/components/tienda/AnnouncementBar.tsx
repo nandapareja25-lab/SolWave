@@ -159,7 +159,7 @@ export function AnnouncementBar({ announcement, labels, serverNow }: { announcem
                 <div
                   key={i}
                   aria-hidden={i !== rotIndex || undefined}
-                  className={`absolute inset-x-10 flex items-center justify-center truncate transition-[opacity,transform] duration-[320ms] ease-[var(--ease-out)] ${i === rotIndex ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`}
+                  className={`absolute inset-x-10 flex items-center justify-center truncate transition-[opacity,transform] ease-[var(--ease-out)] ${i === rotIndex ? "opacity-100 duration-[280ms] delay-[160ms]" : "pointer-events-none translate-y-2 opacity-0 duration-[140ms]"}`}
                 >
                   <ItemContent item={it} countdown={countdown} />
                 </div>

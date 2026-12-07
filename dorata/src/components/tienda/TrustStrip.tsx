@@ -29,7 +29,7 @@ export async function TrustStrip({ delivery, warranty, lang }: { delivery: Deliv
     <section aria-label={t("trustTitle")} className="border-b border-line bg-surface">
       <ul className={`mx-auto grid max-w-7xl grid-cols-2 gap-x-3 gap-y-3 px-4 py-4 md:gap-x-6 md:px-6 md:py-5 ${items.length >= 5 ? "md:grid-cols-5" : "md:grid-cols-4"}`}>
         {items.map(({ Icon, title, body, wide }) => (
-          <li key={title} className={`flex min-w-0 items-center gap-2.5 ${wide && odd ? "col-span-2 md:col-span-1" : ""}`}>
+          <li key={title} className={`flex min-w-0 items-start gap-2.5 ${wide && odd ? "col-span-2 md:col-span-1" : ""}`}>
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-pink-soft"><Icon aria-hidden="true" size={18} strokeWidth={1.6} className="text-gold-deep" /></span>
             <div className="min-w-0">
               <p className="text-[13px] font-bold leading-tight md:text-[14px]">{title}</p>
