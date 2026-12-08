@@ -581,3 +581,4 @@ publicar" bajo el título de Productos.
 - Variantes traducidas en los correos (product_variant_translations).
 - Tarea 'automations-send' (pg_cron + pg_net, cada 10 min) CREADA y APAGADA (active=false). Los 3 correos siguen apagados, no hay dirección comercial y GTM está apagado.
 - PENDIENTE: volver a pasar el revisor visual por correos y panel; revisar textos mezclados ES/EN en las plantillas.
+- PRUEBA DE ENVÍO $6.99 (aprobada por la dueña): 2026-12-08 → 2027-01-05 (4 semanas). shipping_methods.standard 950→699; FAQ ES/EN v1.3. Sin cambios: precios, 10% bienvenida, gratis ≥$89.99 tras descuento, recogida/entrega local gratis. Merchant Center: la tarifa se cambia a mano en la cuenta de Google (el feed no lleva envío). Medir: embudo carrito→pago y margen (Finanzas › Publicidad: envío cobrado vs etiquetas + empaque).
