@@ -7,11 +7,14 @@ export function campaignSlug(name: string): string {
 
 export const UTM_SOURCE: Record<string, string> = { meta: "instagram", google: "google", tiktok: "tiktok", pinterest: "pinterest", influencer: "influencer", other: "otro" };
 
-/** Enlace listo para pegar en el anuncio. La web clasifica la visita como "pagada" por utm_medium=paid. */
+/**
+ * Enlace listo para pegar en el anuncio. La web clasifica la visita como "pagada" por utm_medium (paid/cpc).
+ * Google Ads usa la convención utm_medium=cpc; además Google agrega solo su gclid (lo reconocemos sin guardarlo).
+ */
 export function adLink(site: string, platform: string, slug: string): string {
   const u = new URL(site.replace(/\/+$/, "") + "/");
   u.searchParams.set("utm_source", UTM_SOURCE[platform] ?? "otro");
-  u.searchParams.set("utm_medium", "paid");
+  u.searchParams.set("utm_medium", platform === "google" ? "cpc" : "paid");
   u.searchParams.set("utm_campaign", slug);
   return u.toString();
 }

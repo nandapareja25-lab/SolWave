@@ -155,7 +155,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
         {busy ? <><Loader2 aria-hidden="true" size={16} className="animate-spin motion-reduce:animate-none" /> {labels.opening}</>
               : <><Lock aria-hidden="true" size={16} /> {labels.checkout}</>}
       </button>
-      {checkoutEnabled && <p className="mt-2 text-center text-[12px] text-ink-2">{labels.secureNote}</p>}
+      {checkoutEnabled && <p className="mt-2 text-balance text-center text-[12px] text-ink-2">{labels.secureNote}</p>}
       {preview && <p className="mt-2 rounded-[16px] bg-pink-soft px-3 py-2 text-center text-[12px] font-semibold text-ink">{labels.previewNote}</p>}
       {!checkoutEnabled && <p id="checkout-soon" className="mt-2 text-center text-[13px] text-ink-2">{labels.checkoutSoon}</p>}
     </div>
@@ -196,26 +196,25 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
             </li>
           ))}
           {giftBag && (
-            <li className="py-4">
-              <section aria-labelledby="gift-title" className="rounded-[16px] border border-pink bg-pink-soft/60 p-3">
-                <div className="flex gap-3">
-                  {giftBag.imageUrl && <img src={giftBag.imageUrl} alt="" width={72} height={72} loading="lazy" className="size-[72px] shrink-0 rounded-[12px] bg-surface object-cover" />}
+            <li className="py-3">
+              {/* Bolsa de regalo compacta: una fila (foto, nombre y precio, cantidad); el detalle se lee en una línea. */}
+              <section aria-labelledby="gift-title" className="rounded-[12px] border border-pink bg-pink-soft/60 p-2.5">
+                <div className="flex items-center gap-3">
+                  {giftBag.imageUrl ? <img src={giftBag.imageUrl} alt="" width={48} height={48} loading="lazy" className="size-12 shrink-0 rounded-[8px] bg-surface object-cover" />
+                    : <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-[8px] bg-surface text-gold-deep"><Gift size={22} /></span>}
                   <div className="min-w-0 flex-1">
-                    <h3 id="gift-title" className="font-display text-[17px] leading-tight">{labels.giftTitle}</h3>
-                    <p className="mt-1 text-[13px] leading-[1.45] text-ink-2">{giftBag.description}</p>
+                    <h3 id="gift-title" className="text-[14px] font-semibold leading-tight">{labels.giftTitle}</h3>
+                    <p className="mt-0.5 text-[13px]"><span className="tabular font-semibold">{formatUSD(giftBag.priceCents)}</span> <span className="text-ink-2">{labels.giftEach}</span></p>
                   </div>
-                </div>
-                <div className="mt-3 flex items-center justify-between gap-3">
-                  <p className="text-[14px]"><span className="tabular font-semibold">{formatUSD(giftBag.priceCents)}</span> <span className="text-ink-2">{labels.giftEach}</span></p>
                   {bagMax > 0 ? (
-                    <div className="flex items-center rounded-[6px] border border-line bg-surface" role="group" aria-label={`${giftBag.name}: ${labels.quantity}`}>
+                    <div className="flex shrink-0 items-center rounded-[6px] border border-line bg-surface" role="group" aria-label={`${giftBag.name}: ${labels.quantity}`}>
                       <button type="button" onClick={() => setGiftBags(bags - 1)} disabled={bags <= 0} aria-label={`${labels.decrease}: ${giftBag.name}`} className="press grid size-11 place-items-center disabled:opacity-40"><Minus aria-hidden="true" size={16} /></button>
-                      <span className="tabular w-6 text-center text-[15px]" aria-live="polite">{bags}</span>
+                      <span className="tabular w-5 text-center text-[15px]" aria-live="polite">{bags}</span>
                       <button type="button" onClick={() => setGiftBags(bags + 1)} disabled={bags >= bagMax} aria-label={`${labels.increase}: ${giftBag.name}`} className="press grid size-11 place-items-center disabled:opacity-40"><Plus aria-hidden="true" size={16} /></button>
                     </div>
-                  ) : <span className="text-[13px] text-ink-2">{labels.giftSoldOut}</span>}
+                  ) : <span className="shrink-0 text-[13px] text-ink-2">{labels.giftSoldOut}</span>}
                 </div>
-                <p className="mt-2 text-[12px] text-ink-2">{labels.giftBoxIncluded}</p>
+                <p className="mt-1.5 text-[12px] leading-[1.4] text-ink-2">{giftBag.description} {labels.giftBoxIncluded}</p>
               </section>
             </li>
           )}

@@ -6,7 +6,9 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 
 type Opt = { key: string; label: string };
-const href = (p: string, o: number) => `/admin/analitica?p=${p}${o ? `&o=${o}` : ""}`;
+type Custom = { d1: string; d2: string } | null;
+const href = (p: string, o: number, c: Custom = null) =>
+  `/admin/analitica?p=${p}${p === "rango" && c ? `&d1=${c.d1}&d2=${c.d2}` : ""}${o ? `&o=${o}` : ""}`;
 
 /** Ícono que se cambia por "cargando" mientras el enlace tocado está navegando. */
 const PendingCtx = createContext<(v: boolean) => void>(() => {});
@@ -18,37 +20,63 @@ function Pending({ children }: { children: React.ReactNode }) {
   return pending ? <Loader2 size={18} aria-label="Cargando" className="animate-spin motion-reduce:animate-none" /> : <>{children}</>;
 }
 
-/** Selector de período con fechas reales y ← →. El botón tocado muestra que está cargando. */
-export function PeriodNav({ options, active, offset, label, isCurrent, children }: {
-  options: Opt[]; active: string; offset: number; label: string; isCurrent: boolean; children: React.ReactNode;
+/** Selector de período (Hoy, Ayer, 7 días, 30 días, Fechas) con fechas reales y ← →. */
+export function PeriodNav({ options, active, offset, label, isCurrent, custom, today, children }: {
+  options: Opt[]; active: string; offset: number; label: string; isCurrent: boolean; custom: Custom; today: string; children: React.ReactNode;
 }) {
   const [pending, setPending] = useState(false);
+  const [open, setOpen] = useState(active === "rango");
+  const [d1, setD1] = useState(custom?.d1 ?? today);
+  const [d2, setD2] = useState(custom?.d2 ?? today);
+  const router = useRouter();
+  const [busy, start] = useTransition();
+  const apply = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!d1 || !d2 || d2 < d1) return;
+    start(() => router.push(href("rango", 0, { d1, d2 }), { scroll: false }));
+  };
+  const chip = (on: boolean) => `press inline-flex h-11 min-w-0 items-center justify-center rounded-full border px-1 text-[13px] sm:px-5 sm:text-[14px] ${on ? "border-ink bg-ink font-semibold text-on-ink" : "border-line bg-surface text-ink"}`;
   return (
     <PendingCtx.Provider value={setPending}>
       <nav aria-label="Período" className="rise mb-4 grid gap-3">
-        <div className="grid grid-cols-4 gap-2 sm:flex">
+        <div className="grid grid-cols-5 gap-1.5 sm:flex sm:gap-2">
           {options.map((k) => (
-            <Link key={k.key} href={href(k.key, 0)} scroll={false} aria-current={k.key === active ? "page" : undefined}
-              className={`press inline-flex h-11 items-center justify-center rounded-full border px-2 text-[14px] sm:px-5 ${k.key === active ? "border-ink bg-ink font-semibold text-on-ink" : "border-line bg-surface text-ink"}`}>
-              <Pending>{k.label}</Pending>
+            <Link key={k.key} href={href(k.key, 0)} scroll={false} aria-current={k.key === active ? "page" : undefined} className={chip(k.key === active)}>
+              <Pending><span className="truncate">{k.label}</span></Pending>
             </Link>
           ))}
+          <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={chip(active === "rango")}>
+            <span className="truncate">Fechas</span>
+          </button>
         </div>
+        {open && (
+          <form onSubmit={apply} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-end gap-2 rounded-[8px] border border-line bg-surface p-3 sm:flex">
+            <label className="grid gap-1 text-[13px] font-semibold text-ink-2">Desde
+              <input type="date" required value={d1} max={today} onChange={(e) => setD1(e.target.value)} className="h-11 min-w-0 rounded-[8px] border border-line bg-surface px-2 text-[14px] text-ink" />
+            </label>
+            <label className="grid gap-1 text-[13px] font-semibold text-ink-2">Hasta
+              <input type="date" required value={d2} min={d1} max={today} onChange={(e) => setD2(e.target.value)} className="h-11 min-w-0 rounded-[8px] border border-line bg-surface px-2 text-[14px] text-ink" />
+            </label>
+            <button type="submit" disabled={busy || !d1 || !d2 || d2 < d1} className="press col-span-2 inline-flex h-11 items-center justify-center gap-2 rounded-[8px] btn-primary px-5 text-[14px] font-semibold disabled:opacity-60">
+              {busy && <Loader2 size={16} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />}Ver estas fechas
+            </button>
+          </form>
+        )}
         <div className="flex items-center justify-between gap-2 rounded-[4px] border border-line bg-surface p-1">
-          <Link href={href(active, offset + 1)} scroll={false} aria-label="Período anterior" className="press grid size-11 place-items-center rounded-full text-ink hover:bg-ivory">
+          <Link href={href(active, offset + 1, custom)} scroll={false} aria-label="Período anterior" className="press grid size-11 place-items-center rounded-full text-ink hover:bg-ivory">
             <Pending><ChevronLeft size={20} aria-hidden="true" /></Pending>
           </Link>
           <div className="min-w-0 text-center">
             <p className="truncate text-[14px] font-semibold tabular" aria-live="polite">{label}</p>
-            {!isCurrent && (
-              <Link href={href(active, 0)} scroll={false} className="inline-flex min-h-11 items-center px-2 text-[13px] text-ink-2 underline underline-offset-2 hover:text-ink">
-                <Pending>Volver a hoy</Pending>
+            {offset > 0 && (
+              <Link href={href(active, 0, custom)} scroll={false} className="inline-flex min-h-11 items-center px-2 text-[13px] text-ink-2 underline underline-offset-2 hover:text-ink">
+                <Pending>{active === "rango" ? "Volver a las fechas elegidas" : "Volver al período actual"}</Pending>
               </Link>
             )}
           </div>
-          {isCurrent
+          {isCurrent || offset === 0
             ? <span aria-hidden="true" className="grid size-11 place-items-center text-ink-3/25"><ChevronRight size={20} /></span>
-            : <Link href={href(active, offset - 1)} scroll={false} aria-label="Período siguiente" className="press grid size-11 place-items-center rounded-full text-ink hover:bg-ivory">
+            : <Link href={href(active, offset - 1, custom)} scroll={false} aria-label="Período siguiente" className="press grid size-11 place-items-center rounded-full text-ink hover:bg-ivory">
                 <Pending><ChevronRight size={20} aria-hidden="true" /></Pending>
               </Link>}
         </div>

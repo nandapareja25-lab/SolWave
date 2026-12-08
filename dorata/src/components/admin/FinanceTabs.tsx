@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
 
 const TABS = [
@@ -23,10 +23,17 @@ const TABS = [
 export function FinanceTabs() {
   const path = usePathname();
   const ref = useRef<HTMLUListElement>(null);
-  useEffect(() => { const box = ref.current; const el = box?.querySelector<HTMLElement>("[aria-current=page]"); if (box && el) box.scrollLeft = el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2; }, [path]);
+  const [more, setMore] = useState({ left: false, right: true });
+  const measure = () => { const b = ref.current; if (b) setMore({ left: b.scrollLeft > 4, right: b.scrollLeft + b.clientWidth < b.scrollWidth - 4 }); };
+  // Centra la pestaña actual midiendo en pantalla (no con offsetLeft, que depende del contenedor y la dejaba cortada).
+  useEffect(() => {
+    const box = ref.current; const el = box?.querySelector<HTMLElement>("[aria-current=page]");
+    if (box && el) { const b = box.getBoundingClientRect(), e = el.getBoundingClientRect(); box.scrollLeft += e.left - b.left - (b.width - e.width) / 2; }
+    measure();
+  }, [path]);
   return (
     <nav aria-label="Secciones de finanzas" className="relative -mx-4 mb-5 sm:mx-0">
-      <ul ref={ref} className="flex gap-2 overflow-x-auto pl-4 pr-14 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+      <ul ref={ref} onScroll={measure} className="flex scroll-px-4 gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
         {TABS.map((t) => {
           const on = t.href === "/admin/finanzas" ? path === t.href : path.startsWith(t.href);
           return (
@@ -39,7 +46,8 @@ export function FinanceTabs() {
           );
         })}
       </ul>
-      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 flex w-14 items-center justify-end bg-gradient-to-l from-ivory from-40% pr-1 text-ink-2 sm:hidden"><ChevronRight size={18} /></span>
+      {more.left && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-ivory sm:hidden" />}
+      {more.right && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 flex w-12 items-center justify-end bg-gradient-to-l from-ivory from-40% pr-1 text-ink-2 sm:hidden"><ChevronRight size={18} /></span>}
     </nav>
   );
 }

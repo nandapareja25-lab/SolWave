@@ -4,6 +4,7 @@ import { json, sameOrigin } from "@/server/security/request-guard";
 import { allowRequest } from "@/server/security/rate-limit";
 import { callPublicRpc, supabasePublicConfig } from "@/server/supabase/rpc";
 import { cfLocation } from "@/server/analytics/geo";
+import { safeCampaign, safePath } from "@/lib/privacy-params";
 
 /**
  * Registro de visitas (analítica propia, en Supabase). El navegador SOLO llama aquí si la persona aceptó la
@@ -28,6 +29,8 @@ const body = z.object({
     utmSource: z.string().max(60).optional(),
     utmMedium: z.string().max(60).optional(),
     utmCampaign: z.string().max(80).optional(),
+    gad: z.literal("1").optional(),
+    gml: z.literal("1").optional(),
   }).optional(),
 });
 
@@ -46,7 +49,7 @@ export async function POST(req: Request) {
 
   const d = parsed.data;
   const own = (() => { try { return new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "").hostname; } catch { return null; } })();
-  const src = classifySource({ referrer: d.meta?.referrer, utmSource: d.meta?.utmSource, utmMedium: d.meta?.utmMedium, ownHost: own });
+  const src = classifySource({ referrer: d.meta?.referrer, utmSource: d.meta?.utmSource, utmMedium: d.meta?.utmMedium, ownHost: own, googleAdClick: d.meta?.gad === "1", merchantListing: d.meta?.gml === "1" });
   const dev = parseDevice(ua);
   const loc = await cfLocation(req);
 
@@ -54,9 +57,9 @@ export async function POST(req: Request) {
     const sid = await callPublicRpc<string>("track_activity", { p: {
       session_id: d.sid,
       visitor_id: d.vid ?? null,
-      meta: { landing_path: d.meta?.landing ?? null, source: src.source, medium: src.medium, campaign: d.meta?.utmCampaign ?? null,
+      meta: { landing_path: safePath(d.meta?.landing), source: src.source, medium: src.medium, campaign: safeCampaign(d.meta?.utmCampaign),
         referrer_domain: src.referrerDomain, device: dev.device, browser: dev.browser, country: loc.country, region: loc.region, city: loc.city },
-      events: d.events.map((e) => ({ type: e.type, path: e.path ?? null, product_id: e.productId ?? null, variant_id: e.variantId ?? null, quantity: e.quantity ?? null })),
+      events: d.events.map((e) => ({ type: e.type, path: safePath(e.path), product_id: e.productId ?? null, variant_id: e.variantId ?? null, quantity: e.quantity ?? null })),
     } });
     return json(200, { sid });
   } catch (e) {

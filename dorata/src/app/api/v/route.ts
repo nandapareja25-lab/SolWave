@@ -4,6 +4,7 @@ import { json, sameOrigin } from "@/server/security/request-guard";
 import { allowRequest } from "@/server/security/rate-limit";
 import { callSecretRpc } from "@/server/supabase/rpc";
 import { cfLocation } from "@/server/analytics/geo";
+import { safeCampaign, safePath } from "@/lib/privacy-params";
 
 /**
  * Conteo anónimo y agregado de visitas (sin cookies). No recibe ni guarda identificadores, IP ni nada del navegador:
@@ -20,6 +21,8 @@ const body = z.discriminatedUnion("kind", [
     utmSource: z.string().max(60).optional(),
     utmMedium: z.string().max(60).optional(),
     utmCampaign: z.string().max(80).optional(),
+    googleAdClick: z.boolean().optional(),
+    merchantListing: z.boolean().optional(),
   }),
   z.object({ kind: z.literal("view"), path, locale: z.enum(["es", "en"]) }),
   z.object({ kind: z.literal("product"), productId: z.string().uuid() }),
@@ -40,12 +43,12 @@ export async function POST(req: Request) {
   let p: Record<string, unknown>;
   if (d.kind === "entry") {
     const own = (() => { try { return new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "").hostname; } catch { return null; } })();
-    const src = classifySource({ referrer: d.referrer, utmSource: d.utmSource, utmMedium: d.utmMedium, ownHost: own });
+    const src = classifySource({ referrer: d.referrer, utmSource: d.utmSource, utmMedium: d.utmMedium, ownHost: own, googleAdClick: d.googleAdClick, merchantListing: d.merchantListing });
     const loc = await cfLocation(req);
-    p = { kind: "entry", path: d.path, locale: d.locale, source: src.source, medium: src.medium,
-      campaign: d.utmCampaign?.trim().toLowerCase() || null, device: parseDevice(ua).device, ...loc };
+    p = { kind: "entry", path: safePath(d.path), locale: d.locale, source: src.source, medium: src.medium,
+      campaign: safeCampaign(d.utmCampaign), device: parseDevice(ua).device, ...loc };
   } else if (d.kind === "view") {
-    p = { kind: "view", path: d.path, locale: d.locale };
+    p = { kind: "view", path: safePath(d.path), locale: d.locale };
   } else {
     p = { kind: "product", product_id: d.productId };
   }

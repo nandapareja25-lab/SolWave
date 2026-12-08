@@ -81,6 +81,9 @@ function attribution() {
     const v = u.searchParams.get(k);
     if (v) a[key] = v.slice(0, 60);
   }
+  // Marcas automáticas de Google: solo se envía "sí", nunca el valor (es un identificador del clic).
+  if (["gclid", "gbraid", "wbraid"].some((k) => u.searchParams.has(k))) a.gad = "1";
+  if (u.searchParams.has("srsltid")) a.gml = "1";
   store.set(ATTR_KEY, JSON.stringify(a), true);
   return a;
 }
@@ -131,7 +134,10 @@ export function trackAnonView(path: string) {
       const u = new URL(location.href);
       const utm = (k: string, max: number) => u.searchParams.get(k)?.slice(0, max) || undefined;
       sendAnon({ kind: "entry", path, locale, referrer: ref,
-        utmSource: utm("utm_source", 60), utmMedium: utm("utm_medium", 60), utmCampaign: utm("utm_campaign", 80) });
+        utmSource: utm("utm_source", 60), utmMedium: utm("utm_medium", 60), utmCampaign: utm("utm_campaign", 80),
+        // Solo "sí/no": nunca se envía ni guarda el valor de gclid/gbraid/wbraid/srsltid.
+        googleAdClick: ["gclid", "gbraid", "wbraid"].some((k) => u.searchParams.has(k)) || undefined,
+        merchantListing: u.searchParams.has("srsltid") || undefined });
     }
   }
   sendAnon({ kind: "view", path, locale });

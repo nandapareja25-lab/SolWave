@@ -1,5 +1,13 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
 Última actualización: 2026-12-06 | Fase actual: 🟢 TIENDA EN MODO VENTA (store_mode=live desde 6-dic 22:14 ET) · siguiente: fotos de pulseras/candongas para publicarlas, Merchant Center
+▶ 8-dic (sesión 19b) ÚLTIMA RONDA ANALÍTICA/PUBLICIDAD/CARRITO: migr. 67 en TEST+PROD (conteo anónimo por DÍA, limpieza de
+  campaña/ruta en BD, ad_campaigns.budget_cents, tabla ad_platform_reports = cifras que copia la dueña, NO es gasto; admin_analytics_extra).
+  Analítica: filtros hoy/ayer/7/30/fechas; KPIs online vs todo el negocio; conversión solo con bases compatibles; Google Ads (gclid,
+  solo bandera) vs Google orgánico vs Shopping gratis (srsltid, aprox.). Publicidad: Instagram vs Google, presupuesto, cifras de la
+  plataforma separadas de MAXLO, CPC estimado si no hay pagos, guía tras crear campaña. Carrito: bolsa de regalo en una fila.
+  Pestañas de Finanzas centradas. Revisor (antes de arreglos funcionales): analítica 27/40·13/20, publicidad 26/40·12/20,
+  carrito 32/40·14/20 — corregidos los defectos funcionales; no se persigue puntaje estético (pedido de la dueña).
+  TEST tiene 2 campañas PRUEBA con cifras. #1001, fiscal, precios, Stripe, inventario sin tocar.
 ▶ 8-dic (sesión 19) ANALÍTICA A+B+C PUBLICADA: commit cf51ca5 · build Cloudflare 16f8d263 ✓ · migr. 66 en TEST+PROD.
   Conteo anónimo /api/v (totales por hora, sin cookies/IP/ID; GPC/DNT y «No contar este dispositivo» lo apagan) verificado en vivo
   (país/estado/ciudad, celular, fuente pagada; campaña prueba-qa* = prueba). Visitante recurrente maxlo_vid solo con permiso.

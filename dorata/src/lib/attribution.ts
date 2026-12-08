@@ -3,7 +3,7 @@
  * Solo se guarda el resultado (p. ej. "instagram" + "celular"), nunca el texto completo del navegador ni la IP.
  */
 export type Source = "tiktok" | "instagram" | "facebook" | "google" | "pinterest" | "youtube" | "whatsapp" | "email" | "bing" | "directo" | "otro";
-export type Medium = "organico" | "pago" | "social" | "referido" | "email" | "directo";
+export type Medium = "organico" | "pago" | "social" | "referido" | "email" | "directo" | "shopping";
 
 const RULES: [Source, RegExp][] = [
   ["tiktok", /(^|\.)tiktok\.com$|^vm\.tiktok\.com$/],
@@ -33,12 +33,22 @@ export function refererHost(ref: string | null | undefined): string | null {
  * Prioridad: etiquetas utm de la campaña → sitio de donde vino → directo.
  * Visitas desde la propia tienda (ownHost) cuentan como directo.
  */
-export function classifySource(input: { referrer?: string | null; utmSource?: string | null; utmMedium?: string | null; ownHost?: string | null }): { source: Source; medium: Medium; referrerDomain: string | null } {
+export function classifySource(input: {
+  referrer?: string | null; utmSource?: string | null; utmMedium?: string | null; ownHost?: string | null;
+  /** El enlace traía gclid/gbraid/wbraid (clic en un anuncio de Google). Solo se recibe "sí/no", nunca el valor. */
+  googleAdClick?: boolean;
+  /** El enlace traía srsltid (enlace de producto de Google Merchant Center: fichas gratuitas). Solo "sí/no". */
+  merchantListing?: boolean;
+}): { source: Source; medium: Medium; referrerDomain: string | null } {
   const host = refererHost(input.referrer);
   const referrerDomain = host && host !== input.ownHost?.replace(/^www\./, "") ? host : null;
   const utm = (input.utmSource ?? "").trim().toLowerCase();
   const um = (input.utmMedium ?? "").trim().toLowerCase();
-  const paid = /cpc|ppc|paid|ads?$|pago/.test(um);
+  const paid = /cpc|ppc|paid|ads?$|pago/.test(um) || (!!input.googleAdClick && (!utm || UTM_ALIASES[utm] === "google"));
+  // Clic en anuncio de Google sin etiquetas utm: Google Ads (no orgánico).
+  if (input.googleAdClick && !utm) return { source: "google", medium: "pago", referrerDomain };
+  // Ficha de producto de Merchant Center sin etiquetas: Google Shopping gratis (distinto de la búsqueda orgánica y de Ads).
+  if (input.merchantListing && !utm && !paid) return { source: "google", medium: "shopping", referrerDomain };
 
   let source: Source | null = utm ? UTM_ALIASES[utm] ?? (utm ? "otro" : null) : null;
   if (!source && referrerDomain) source = RULES.find(([, re]) => re.test(referrerDomain))?.[0] ?? "otro";

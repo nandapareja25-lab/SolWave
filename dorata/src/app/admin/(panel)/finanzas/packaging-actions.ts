@@ -118,6 +118,11 @@ export async function assignPackaging(_p: ActionResult, form: FormData): Promise
 }
 
 // ---------- Publicidad ----------
+/** "1,200.50" / "120,50" / "$80" → "1200.50" / "120.50" / "80". */
+function budgetText(v: FormDataEntryValue | null): string {
+  const t = String(v ?? "").trim().replace(/[$\s]/g, "");
+  return /,\d{1,2}$/.test(t) && !t.includes(".") ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
+}
 const PLATFORMS = ["meta", "google", "tiktok", "pinterest", "influencer", "other"] as const;
 
 export async function saveAdCampaign(_p: ActionResult, form: FormData): Promise<ActionResult> {
@@ -130,12 +135,15 @@ export async function saveAdCampaign(_p: ActionResult, form: FormData): Promise<
     ends_on: form.get("ends_on") ?? "", notes: form.get("notes") ?? "" });
   if (!s.success) return fail(s.error.issues[0]?.message ?? "Revisa la campaña: nombre, plataforma y fecha de inicio.");
   if (s.data.ends_on && s.data.ends_on < s.data.starts_on) return fail("La fecha de fin no puede ser antes del inicio.");
+  const rawBudget = budgetText(form.get("budget"));
+  if (rawBudget && !/^\d{1,6}(\.\d{1,2})?$/.test(rawBudget)) return fail("Escribe el presupuesto en dólares, por ejemplo 50 o 120.50.");
   const slug = await freeSlug(auth.sb, campaignSlug(s.data.name));
   const { error } = await auth.sb.from("ad_campaigns").insert({ name: s.data.name, platform: s.data.platform, starts_on: s.data.starts_on,
-    ends_on: s.data.ends_on || null, notes: s.data.notes || null, created_by: auth.user.id, utm_campaign: slug });
+    ends_on: s.data.ends_on || null, notes: s.data.notes || null, created_by: auth.user.id, utm_campaign: slug,
+    budget_cents: rawBudget ? Math.round(Number(rawBudget) * 100) : null });
   if (error) return fail(financeError(error.message));
   refresh();
-  return { ok: true, message: "Campaña creada. Copia su enlace para el anuncio y registra lo que pagues en Gastos › Publicidad." };
+  return { ok: true, message: "Campaña creada. Abajo tienes su enlace y los pasos para usarlo en el anuncio." };
 }
 
 /** Nombre de campaña libre para el enlace: "sets-navidad", "sets-navidad-2"… */
@@ -169,4 +177,58 @@ export async function deleteAdCampaign(id: string): Promise<Res> {
   if (error) return fail(financeError(error.message));
   refresh();
   return { ok: true, message: "Campaña eliminada (queda en la auditoría)." };
+}
+
+/** Presupuesto que la dueña asignó a la campaña (referencia; el gasto real sigue saliendo de Gastos). Vacío = sin presupuesto. */
+export async function setCampaignBudget(_p: ActionResult, form: FormData): Promise<ActionResult> {
+  const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
+  const id = String(form.get("id") ?? "");
+  if (!uuid.safeParse(id).success) return fail("No válida.");
+  const raw = budgetText(form.get("budget"));
+  if (raw && !/^\d{1,6}(\.\d{1,2})?$/.test(raw)) return fail("Escribe el presupuesto en dólares, por ejemplo 50 o 120.50.");
+  const cents = raw ? Math.round(Number(raw) * 100) : null;
+  const { error } = await auth.sb.from("ad_campaigns").update({ budget_cents: cents }).eq("id", id);
+  if (error) return fail(financeError(error.message));
+  refresh();
+  return { ok: true, message: cents === null ? "Presupuesto quitado." : "Presupuesto guardado." };
+}
+
+/** Cifras que reporta Instagram o Google para comparar con lo que mide MAXLO. No es un gasto: el gasto real va en Gastos. */
+export async function saveAdReport(_p: ActionResult, form: FormData): Promise<ActionResult> {
+  const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
+  const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Elige las fechas del reporte.");
+  const count = (max: number) => z.string().trim().transform((v) => v.replace(/[.,\s]/g, "")).refine((v) => v === "" || (/^\d+$/.test(v) && Number(v) <= max), "Escribe solo números enteros.");
+  const s = z.object({
+    campaign_id: uuid, period_start: date, period_end: date,
+    impressions: count(1_000_000_000), reach: count(1_000_000_000), link_clicks: count(100_000_000), reported_purchases: count(1_000_000),
+    reported_spend: z.string().trim().max(12), notes: z.string().trim().max(300),
+  }).safeParse(Object.fromEntries(["campaign_id", "period_start", "period_end", "impressions", "reach", "link_clicks", "reported_purchases", "reported_spend", "notes"].map((k) => [k, String(form.get(k) ?? "")])));
+  if (!s.success) return fail(s.error.issues[0]?.message ?? "Revisa los datos del reporte.");
+  const d = s.data;
+  if (d.period_end < d.period_start) return fail("La fecha final no puede ser antes de la inicial.");
+  // Fechas que se cruzan con otro reporte de la misma campaña sumarían dos veces las mismas impresiones.
+  const { data: clash } = await auth.sb.from("ad_platform_reports").select("id").eq("campaign_id", d.campaign_id)
+    .lte("period_start", d.period_end).gte("period_end", d.period_start).limit(1);
+  if (clash?.length) return fail("Ya anotaste cifras para parte de esas fechas. Elige días que no se repitan, o borra el reporte anterior.");
+  const spend = d.reported_spend ? money(d.reported_spend) : null;
+  if (spend !== null && (Number.isNaN(spend))) return fail("Escribe el gasto que muestra la plataforma en dólares, por ejemplo 35.20.");
+  const n = (v: string) => (v === "" ? null : Number(v));
+  if ([d.impressions, d.reach, d.link_clicks, d.reported_purchases].every((v) => v === "") && spend === null) return fail("Escribe al menos una cifra del reporte.");
+  const { error } = await auth.sb.from("ad_platform_reports").insert({
+    campaign_id: d.campaign_id, period_start: d.period_start, period_end: d.period_end, impressions: n(d.impressions), reach: n(d.reach),
+    link_clicks: n(d.link_clicks), reported_purchases: n(d.reported_purchases), reported_spend_cents: spend === null ? null : Math.round(spend * 100),
+    notes: d.notes || null, created_by: auth.user.id,
+  });
+  if (error) return fail(financeError(error.message));
+  refresh();
+  return { ok: true, message: "Reporte guardado. No se suma a tus gastos: es solo para comparar." };
+}
+
+export async function deleteAdReport(id: string): Promise<Res> {
+  const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
+  if (!uuid.safeParse(id).success) return fail("No válido.");
+  const { error } = await auth.sb.from("ad_platform_reports").delete().eq("id", id);
+  if (error) return fail(financeError(error.message));
+  refresh();
+  return { ok: true, message: "Reporte eliminado (queda en la auditoría)." };
 }
