@@ -575,3 +575,9 @@ publicar" bajo el título de Productos.
 ## CHECKPOINT 8-dic (analítica A+B+C aprobada, en construcción)
 - Plan: migr. 66 = tabla agregada analytics_anon_hourly + pulso por minuto (sin ids/cookies/IP; GPC/DNT/dispositivo propio = no cuenta) + track_anon; sesiones con visitor_id (solo con permiso), is_returning, city, is_test (campaña prueba-qa); latido ya no crea sesiones; ad_campaigns.utm_campaign; admin_analytics ampliado; admin_ad_results (atribución SOLO con evidencia: sesión con permiso con esa campaña, mismo visitante ≤7 días, o código de descuento de la campaña). Gasto = expenses.campaign_id (sin duplicar).
 - Políticas ES/EN se actualizan ANTES de activar el conteo anónimo. Diseño: carrito (solo total+botón fijos), traducciones, historial vs certificado, desbordes; botones negros se mantienen.
+
+## Sesión 23 (2026-12-08) — correcciones aprobadas (migración 073, aplicada en TEST y PROD)
+- Recordatorios: máx. 2 por correo cada 48 h sin importar el dispositivo; prioriza el carrito más reciente (los avisos pendientes de carritos anteriores pasan a 'superseded'); candado contra ejecuciones simultáneas + índice único de pendientes por (tipo, correo) + revisión final antes de enviar. Probado en TEST: 2 avisos solo para el carrito nuevo, 0 para el de 5 días y 0 en la segunda ejecución.
+- Variantes traducidas en los correos (product_variant_translations).
+- Tarea 'automations-send' (pg_cron + pg_net, cada 10 min) CREADA y APAGADA (active=false). Los 3 correos siguen apagados, no hay dirección comercial y GTM está apagado.
+- PENDIENTE: volver a pasar el revisor visual por correos y panel; revisar textos mezclados ES/EN en las plantillas.
