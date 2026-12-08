@@ -1,8 +1,14 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
 Última actualización: 2026-12-06 | Fase actual: 🟢 TIENDA EN MODO VENTA (store_mode=live desde 6-dic 22:14 ET) · siguiente: fotos de pulseras/candongas para publicarlas, Merchant Center
-▶ 8-dic (sesión 19, EN CURSO) ANALÍTICA A+B+C: migr. 20261213000066 aplicada SOLO en TEST (falta PROD). Código listo sin commit:
-  /api/v conteo anónimo, panel Analítica, Publicidad (enlace UTM + resultados), carrito (detalles arriba del pie), traducciones,
-  arreglo certificados en pedido. Falta: tests+build, pruebas Playwright, migr. 66 en PROD, deploy, verificación, revisor, informe.
+▶ 8-dic (sesión 19) ANALÍTICA A+B+C PUBLICADA: commit cf51ca5 · build Cloudflare 16f8d263 ✓ · migr. 66 en TEST+PROD.
+  Conteo anónimo /api/v (totales por hora, sin cookies/IP/ID; GPC/DNT y «No contar este dispositivo» lo apagan) verificado en vivo
+  (país/estado/ciudad, celular, fuente pagada; campaña prueba-qa* = prueba). Visitante recurrente maxlo_vid solo con permiso.
+  Pruebas QA marcadas is_test (nada borrado). Políticas cookies ES 1.2/EN 1.1 y privacidad ES 1.2/EN 1.1 (el aviso de cookies
+  vuelve a salir a todas). Publicidad: enlace UTM por campaña + CPA/ROAS/ganancia, atribución solo con evidencia.
+  Carrito: detalles dentro del scroll; EN traducido (nota de empaque bilingüe + campo EN en Configuración). Certificados en pedido arreglado.
+  Revisor: carrito 32/40·13/20, analítica 23/40·11/20, publicidad 28/40·13/20 → NO pasan gate. Pendiente (diseño): analítica más
+  corta con Ventas de héroe y rótulos «web»/«todas»; guía de Publicidad tras crear campaña; pestañas cortadas; bolsa de regalo más liviana.
+  #1001, fiscal 29-dic y reservas sin tocar. /en/privacy da 404 (la ruta real es /en/privacidad).
 ▶ 7-dic (sesión 18) AVISOS DE PEDIDOS AL CELULAR (Web Push, sin servicios pagos): panel instalable (admin.webmanifest + íconos
   corona + appleWebApp), service worker /admin-sw.js (scope /admin/), tarjeta «Avisos de pedidos» en Configuración (activar,
   prueba, desactivar; guía iPhone «Agregar a inicio» / permiso bloqueado). Webhook Stripe → notifyNewOrder SOLO con pedido creado
