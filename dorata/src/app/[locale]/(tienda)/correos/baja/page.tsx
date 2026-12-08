@@ -3,7 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CheckCircle2, MailX } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { callPublicRpcCoded } from "@/server/supabase/rpc";
-import { unsubscribe } from "./actions";
+import { unsubscribe, unsubscribeAutomation } from "./actions";
+import { SubmitButton } from "./SubmitButton";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
@@ -12,16 +13,20 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default async function UnsubscribePage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ t?: string; listo?: string }> }) {
+export default async function UnsubscribePage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ t?: string; a?: string; listo?: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { t, listo } = await searchParams;
+  const { t, a, listo } = await searchParams;
+  // `a` = avisos automáticos (carrito / reseña); `t` = novedades. Son listas distintas.
+  const auto = !t && !!a;
   const tr = await getTranslations("pages");
   type Sub = { status: "subscribed" | "unsubscribed"; email: string } | null;
   let sub: Sub = null;
   let failed = false;
   if (t && UUID.test(t)) {
     try { sub = await callPublicRpcCoded<Sub>("public_marketing_status", { p_token: t }); } catch { failed = true; }
+  } else if (auto && UUID.test(a)) {
+    try { sub = await callPublicRpcCoded<Sub>("public_automation_status", { p_token: a }); } catch { failed = true; }
   }
   const out = listo === "1" || sub?.status === "unsubscribed";
 
@@ -39,20 +44,20 @@ export default async function UnsubscribePage({ params, searchParams }: { params
         ) : !sub ? (
           <>
             <h1 className="rise rise-1 mt-6 font-display text-h2">{tr("unsubBadT")}</h1>
-            <p className="mt-3 text-[15px] leading-[1.55] text-ink-2">{tr("unsubBadB")}</p>
+            <p className="mt-3 text-[15px] leading-[1.55] text-ink-2">{tr(auto ? "unsubAutoBadB" : "unsubBadB")}</p>
           </>
         ) : out ? (
           <>
-            <h1 className="rise rise-1 mt-6 font-display text-h2">{tr("unsubDoneT")}</h1>
-            <p className="mt-3 text-[15px] leading-[1.55] text-ink-2">{tr("unsubDoneB", { email: sub.email })}</p>
+            <h1 className="rise rise-1 mt-6 font-display text-h2">{tr(auto ? "unsubAutoDoneT" : "unsubDoneT")}</h1>
+            <p className="mt-3 text-[15px] leading-[1.55] text-ink-2">{tr(auto ? "unsubAutoDoneB" : "unsubDoneB", { email: sub.email })}</p>
           </>
         ) : (
           <>
-            <h1 className="rise rise-1 mt-6 font-display text-h2">{tr("unsubAskT")}</h1>
-            <p className="mt-3 text-[15px] leading-[1.55] text-ink-2">{tr.rich("unsubAskB", { email: sub.email, b: (c) => <strong className="text-ink">{c}</strong> })}</p>
-            <form action={unsubscribe} className="mt-8 w-full">
-              <input type="hidden" name="t" value={t} />
-              <button type="submit" className="press h-11 w-full rounded-[8px] btn-primary text-[14px] font-semibold">{tr("unsubYes")}</button>
+            <h1 className="rise rise-1 mt-6 font-display text-h2">{tr(auto ? "unsubAutoAskT" : "unsubAskT")}</h1>
+            <p className="mt-3 text-[15px] leading-[1.55] text-ink-2">{tr.rich(auto ? "unsubAutoAskB" : "unsubAskB", { email: sub.email, b: (c) => <strong className="text-ink">{c}</strong> })}</p>
+            <form action={auto ? unsubscribeAutomation : unsubscribe} className="mt-8 w-full">
+              {auto ? <><input type="hidden" name="a" value={a} /><input type="hidden" name="locale" value={locale} /></> : <input type="hidden" name="t" value={t} />}
+              <SubmitButton label={tr("unsubYes")} />
             </form>
           </>
         )}

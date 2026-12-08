@@ -1,5 +1,15 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
 Última actualización: 2026-12-08 | Fase actual: 🟢 TIENDA EN MODO VENTA (store_mode=live desde 6-dic 22:14 ET) · siguiente: fotos de pulseras/candongas para publicarlas, Merchant Center
+▶ 8-dic (sesión 22) ENTREGA B — RECUPERACIÓN DE CARRITO + RESEÑAS (TODO APAGADO). Migr. 72 en TEST+PROD.
+  PROD verificado: 3 automatizaciones off, business_address NULL, casilla del carrito oculta, 0 correos en cola.
+  Apagada = no se programa nada; al apagar, lo pendiente queda 'held' y nunca sale. Reseñas solo de entregas DESPUÉS de encender.
+  Tienda: casilla voluntaria DESMARCADA en carrito (solo si recordatorio 1 encendido + dirección comercial) → /api/cart/contact;
+  /carrito/recuperar?t= (restaura piezas a precio de hoy); /correos/baja?a= (baja de avisos, distinta del boletín) + List-Unsubscribe 1 clic.
+  Panel /admin/automatizaciones: dirección comercial (aviso: no la casa) + enlace de reseñas, encender/tiempo por correo, resultados,
+  vista previa con piezas reales. Finanzas › Publicidad: «¿Cuánto queda después de todo?» (admin_margin_after_ads; publicidad = solo gastos registrados).
+  FALTA para que salga algo: (1) aprobar diseños; (2) aprobar docs/BORRADOR-POLITICAS-2026-12.md (cookies 1.3/1.2, privacidad 1.3/1.2);
+  (3) dirección postal COMERCIAL; (4) cron de envío (POST /api/automations/run, p.ej. pg_net cada 10 min) — NO creado.
+  TEST: admin_set_automation/admin_set_marketing_contact con versión anterior (sin «held al apagar»); reaplicar si se prueba ahí.
 ▶ 8-dic (sesión 21) CONVERSIÓN PUBLICADA: commit 601f35d · build Cloudflare e0e75434 ✓ · migr. 68–71 en TEST+PROD.
   Hero más bajo, productos arriba, cookies compacto, idioma por enlace (?lang, respeta elección manual), generador UTM,
   tarjeta BIENVENIDA10 en carrito (public_store_offer), aviso «abrir en Chrome/Safari» solo en Instagram/Facebook/TikTok,

@@ -22,9 +22,10 @@ export type CartLabels = {
   delivery: DeliveryLabels; taxNote: string; estimatedTotal: string;
   inApp: InAppLabels;
   offerEmail: string; offerEmailLabel: string; offerFirst: string; offerAny: string; offerBody: string; offerMin: string; offerUse: string; offerLeft: string;
+  recovery: { label: string; help: string; email: string; saved: string; error: string; invalid: string };
 };
 
-export function CartDrawer({ labels, checkoutEnabled, preview = false, certificatesReady, packagingNote, giftBag, delivery, offer = null }: { labels: CartLabels; checkoutEnabled: boolean; preview?: boolean; certificatesReady: boolean; packagingNote: string | null; giftBag: StoreAddon | null; delivery: DeliveryConfig | null; offer?: StoreOffer | null }) {
+export function CartDrawer({ labels, checkoutEnabled, preview = false, certificatesReady, packagingNote, giftBag, delivery, offer = null, recovery = false }: { labels: CartLabels; checkoutEnabled: boolean; preview?: boolean; certificatesReady: boolean; packagingNote: string | null; giftBag: StoreAddon | null; delivery: DeliveryConfig | null; offer?: StoreOffer | null; recovery?: boolean }) {
   const { lines, open, setOpen, setQty, remove, subtotalCents, lastRemoved, undoRemove, clearRemoved, giftBags, setGiftBags, count, coupon, couponError, couponBusy, applyCoupon, removeCoupon } = useCart();
   const discountCents = coupon ? Math.min(coupon.amountCents, subtotalCents) : 0;
   const bagMax = giftBag ? Math.min(count * giftBag.maxPerItem, giftBag.available) : 0;
@@ -184,6 +185,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
           </div>
         </details>
       )}
+      {checkoutEnabled && recovery && <RecoveryOptIn labels={labels.recovery} email={email} setEmail={setEmail} />}
       <p className="mt-4 text-center text-[12px] leading-[1.5] text-ink-3">{labels.policies}</p>
     </div>
   );
@@ -273,5 +275,65 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
       )}
       {details}
     </Sheet>
+  );
+}
+
+/**
+ * Aviso de carrito: casilla DESMARCADA por defecto, voluntaria. Solo aparece cuando la dueña activó los
+ * recordatorios (y hay dirección comercial), para no prometer correos que no se envían.
+ */
+function RecoveryOptIn({ labels, email, setEmail }: { labels: CartLabels["recovery"]; email: string; setEmail: (v: string) => void }) {
+  const [on, setOn] = useState(false);
+  const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const sent = useRef<string>(""); // último permiso guardado: "cartId|correo|true/false"
+  const [touched, setTouched] = useState(false);
+  const valid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+
+  const save = useCallback(async (consent: boolean, addr: string, retry = true) => {
+    const cartId = cartIdForCheckout();
+    if (!cartId) { if (retry) setTimeout(() => void save(consent, addr, false), 1500); return; } // el carrito se registra tras ~1 s
+    const key = `${cartId}|${addr}|${consent}`;
+    if (sent.current === key) return;
+    setState("saving");
+    try {
+      const res = await fetch("/api/cart/contact", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cartId, email: addr, consent, locale: document.documentElement.lang === "en" ? "en" : "es" }) });
+      if (!res.ok) throw new Error();
+      sent.current = key;
+      setState(consent ? "saved" : "idle");
+    } catch { setState("error"); }
+  }, []);
+
+  // Guarda al marcar con un correo válido (con una pequeña espera mientras escribe); al desmarcar, retira el permiso.
+  useEffect(() => {
+    const addr = email.trim().toLowerCase();
+    if (on && valid) { const id = setTimeout(() => void save(true, addr), 800); return () => clearTimeout(id); }
+  }, [on, valid, email, save]);
+  // Al desmarcar se retira el permiso con el correo que se guardó (aunque después lo haya borrado o cambiado).
+  useEffect(() => {
+    if (on || !sent.current.endsWith("|true")) return;
+    const saved = sent.current.split("|")[1];
+    if (saved) void save(false, saved);
+  }, [on, save]);
+
+  return (
+    <div className="mt-3 border-t border-line pt-3 text-[14px]">
+      <label className="flex min-h-11 cursor-pointer items-start gap-3">
+        <input type="checkbox" checked={on} onChange={(e) => { setOn(e.target.checked); if (!e.target.checked) setState("idle"); }}
+          className="mt-0.5 size-5 shrink-0 accent-[var(--ink)]" aria-describedby="recovery-help" />
+        <span className="leading-[1.45]">{labels.label}
+          <span id="recovery-help" className="mt-1 block text-[12px] leading-[1.5] text-ink-2">{labels.help}</span></span>
+      </label>
+      {on && (
+        <div className="mt-2 grid gap-1 pl-8">
+          <label htmlFor="recovery-email" className="text-[13px] font-medium">{labels.email}</label>
+          <input id="recovery-email" value={email} onChange={(e) => { setEmail(e.target.value); setState("idle"); }} onBlur={() => setTouched(true)} type="email" inputMode="email" autoComplete="email" maxLength={254}
+            aria-invalid={state === "error" || (touched && !!email.trim() && !valid) || undefined} className="h-11 rounded-[16px] border border-line bg-surface px-3 text-[15px]" />
+          <p aria-live="polite" className={`min-h-[18px] text-[12px] ${state === "error" || (touched && !valid) ? "text-danger" : "text-success"}`}>
+            {state === "saving" ? <Loader2 aria-hidden="true" size={12} className="inline animate-spin motion-reduce:animate-none" /> : state === "saved" ? <><Check aria-hidden="true" size={12} className="inline" /> {labels.saved}</> : state === "error" ? labels.error : touched && !valid ? labels.invalid : null}
+          </p>
+        </div>
+      )}
+    </div>
   );
 }

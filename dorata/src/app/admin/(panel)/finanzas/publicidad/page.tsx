@@ -8,6 +8,7 @@ import { CampaignDates } from "@/components/admin/finance/CampaignDates";
 import { CountUp } from "@/components/admin/CountUp";
 import { CampaignLink } from "@/components/admin/finance/CampaignLink";
 import { LinkBuilder } from "@/components/admin/finance/LinkBuilder";
+import { MARGIN_RANGES, MarginAfterAds, type Margin, type MarginRange } from "@/components/admin/finance/MarginAfterAds";
 import { getCategories, listProducts } from "@/server/catalog";
 import { formatUSDTagged } from "@/lib/money";
 import { adLink } from "@/lib/utm";
@@ -83,9 +84,14 @@ function ReportForm({ campaignId, today, platform }: { campaignId: string; today
 }
 
 /** Publicidad = gastos reales (Gastos › Publicidad) + lo que mide MAXLO + lo que reporta cada plataforma, por separado. */
-export default async function AdsPage() {
+export default async function AdsPage({ searchParams }: { searchParams: Promise<{ margen?: string }> }) {
   const { sb } = await requireAdmin("admin");
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
+  const sp = await searchParams;
+  const range: MarginRange = sp.margen && sp.margen in MARGIN_RANGES ? (sp.margen as MarginRange) : "30";
+  const nyToday = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  const from = range === "todo" ? "2020-01-01" : range === "mes" ? `${nyToday.slice(0, 8)}01` : new Date(Date.now() - 29 * 864e5).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  const { data: marginRaw } = await sb.rpc("admin_margin_after_ads", { p_from: from, p_to: nyToday });
   const [cats, prods, { data }, { data: spend }, { data: loose }, { data: resultsRaw }, { data: repRaw }] = await Promise.all([
     getCategories(), listProducts(),
     sb.from("ad_campaigns").select("id,name,platform,starts_on,ends_on,notes,utm_campaign,budget_cents").order("starts_on", { ascending: false }),
@@ -135,6 +141,8 @@ export default async function AdsPage() {
           {camps.length > 0 && <Link href="/admin/finanzas/gastos?cat=ads#nuevo-gasto" className={`${btnPrimary} mt-4 w-full sm:w-auto`}><Plus aria-hidden="true" size={16} /> Registrar un pago de publicidad</Link>}
           {looseCents > 0 && <p className={`mt-3 ${helpCls}`}>{usd(looseCents)} registrados sin campaña (cuentan en el total, no en ninguna plataforma).</p>}
         </Card>
+
+        {marginRaw && <MarginAfterAds m={marginRaw as Margin} range={range} step={2} />}
 
         <Card title="Instagram vs Google" step={2}>
           <div className="grid gap-4 md:grid-cols-2">

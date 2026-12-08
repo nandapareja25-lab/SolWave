@@ -57,7 +57,8 @@ function logo(o: EmailCtx): string {
     : `<span style="font-family:${F.display};font-weight:600;font-size:26px;color:${C.ink}">Maxlo</span><br><span style="font-family:${F.text};font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:${C.gold}">${tr(o).tagline}</span>`;
 }
 
-export function layout(title: string, intro: string, body: string, o: EmailCtx): string {
+/** `footer` = líneas extra al pie (p. ej. dirección comercial y baja en los correos automáticos). */
+export function layout(title: string, intro: string, body: string, o: EmailCtx, footer = ""): string {
   const help = [o.store.whatsapp && `WhatsApp ${esc(o.store.whatsapp)}`, o.store.contact_email && esc(o.store.contact_email)].filter(Boolean).join(" · ");
   const t = tr(o);
   return `<!doctype html><html lang="${o.locale === "en" ? "en" : "es"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title><link href="${F.link}" rel="stylesheet"></head>
@@ -70,7 +71,7 @@ export function layout(title: string, intro: string, body: string, o: EmailCtx):
 <tr><td style="padding:0 24px 16px;font-family:${F.text};font-size:15px;line-height:1.55;color:${C.ink}">${intro}</td></tr>
 ${body}
 <tr><td style="padding:20px 24px 28px;font-family:${F.text};font-size:13px;line-height:1.5;color:${C.soft}">
-${t.help}${help ? `${t.helpOr}${help}` : ""}.<br>${esc(o.store.legal_name ?? "MAXLO")}</td></tr>
+${t.help}${help ? `${t.helpOr}${help}` : ""}.<br>${esc(o.store.legal_name ?? "MAXLO")}${footer}</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -117,14 +118,14 @@ export function orderShippedEmail(o: OrderEmail) {
 }
 
 /** Envía por Resend. Devuelve true si se aceptó. */
-export async function sendEmail(to: string, subject: string, html: string, idempotencyKey?: string): Promise<boolean> {
+export async function sendEmail(to: string, subject: string, html: string, idempotencyKey?: string, headers?: Record<string, string>): Promise<boolean> {
   if (!emailConfigured()) return false;
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json",
       ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}) },
     body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [to], subject, html,
-      ...(process.env.EMAIL_REPLY_TO ? { reply_to: process.env.EMAIL_REPLY_TO } : {}) }),
+      ...(process.env.EMAIL_REPLY_TO ? { reply_to: process.env.EMAIL_REPLY_TO } : {}), ...(headers ? { headers } : {}) }),
   });
   if (!res.ok) console.error("email_failed", res.status);
   return res.ok;

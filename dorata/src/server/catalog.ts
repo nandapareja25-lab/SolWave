@@ -58,6 +58,8 @@ export const getStoreAddons = cache(async (): Promise<StoreAddon[]> =>
     priceCents: 299, maxPerItem: 1, available: 50, imageUrl: null }]));
 
 /** Oferta que se muestra en el carrito (ej. bienvenida). Sin conexión o sin oferta: nada. */
+/** Casilla de "avísame por correo" en el carrito: solo si el primer recordatorio está activo y hay dirección comercial. */
+export const cartRecoveryEnabled = cache(async (): Promise<boolean> => (live() ? degrade("recovery", () => callPublicRpc<boolean>("public_cart_recovery_enabled", {}), false) : false));
 export const getStoreOffer = cache(async (): Promise<StoreOffer | null> => (live() ? degrade("offer", () => sbStoreOffer(), null) : null));
 
 export const getCategories = cache(async (): Promise<Category[]> =>

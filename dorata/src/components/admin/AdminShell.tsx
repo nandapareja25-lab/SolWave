@@ -4,12 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Boxes, Gem, Layers, LayoutDashboard, LineChart, LogOut, Mail, Menu, Percent, Settings, ShieldCheck, ShoppingBag, Tags, Users, Wallet, X, ExternalLink,
+  Boxes, Gem, Layers, LayoutDashboard, LineChart, LogOut, Mail, MailCheck, Menu, Percent, Settings, ShieldCheck, ShoppingBag, Tags, Users, Wallet, X, ExternalLink,
 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import type { NavItem } from "./nav";
 
-const ICONS = { Boxes, Gem, Layers, LayoutDashboard, LineChart, Mail, Percent, Settings, ShieldCheck, ShoppingBag, Tags, Users, Wallet } as const;
+const ICONS = { Boxes, Gem, Layers, LayoutDashboard, LineChart, Mail, MailCheck, Percent, Settings, ShieldCheck, ShoppingBag, Tags, Users, Wallet } as const;
 
 export function AdminShell({ nav, email, role, signOutAction, children }: {
   nav: NavItem[]; email: string; role: string; signOutAction: () => Promise<void>; children: React.ReactNode;

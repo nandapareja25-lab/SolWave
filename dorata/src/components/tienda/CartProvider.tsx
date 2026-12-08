@@ -59,6 +59,8 @@ type Ctx = {
   clearRemoved: () => void;
   /** Vacía el carrito (pago confirmado). */
   clear: () => void;
+  /** Recupera un carrito guardado (enlace del recordatorio): suma sus piezas a las que ya hay, sin contar como "agregar". */
+  restore: (lines: CartLine[]) => void;
   /** Bolsas de regalo elegidas (nunca más que joyas; empieza en 0, jamás preseleccionada). */
   giftBags: number;
   setGiftBags: (n: number) => void;
@@ -150,6 +152,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const clearRemoved = useCallback(() => setLastRemoved(null), []);
   const forgetCoupon = () => { couponInput.current = null; try { window.sessionStorage.removeItem(COUPON_KEY); } catch { /* sin almacenamiento */ } };
   const clear = useCallback(() => { setLines([]); setLastRemoved(null); setGiftBagsRaw(0); setCoupon(null); setCouponError(null); forgetCoupon(); }, []);
+  const restore = useCallback((incoming: CartLine[]) => {
+    const merge = (prev: CartLine[]) => {
+      const byId = new Map(prev.map((l) => [l.variantId, l]));
+      for (const l of incoming) byId.set(l.variantId, { ...l, qty: Math.max(1, Math.min(MAX_QTY, l.qty)) });
+      return [...byId.values()];
+    };
+    // Se escribe también en el almacenamiento: la carga inicial del carrito lee de ahí (puede correr después).
+    try { window.localStorage.setItem(KEY, JSON.stringify(merge(read()))); } catch { /* sin almacenamiento: queda en memoria */ }
+    setLines((prev) => merge(prev));
+    setOpen(true);
+  }, []);
 
   // Una sola consulta trae los nombres en el idioma actual y, si hay código, el descuento con los precios de la base.
   const sig = lines.map((l) => `${l.variantId}:${l.qty}`).join(",");
@@ -214,10 +227,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo<Ctx>(() => ({
-    lines, open, setOpen, add, setQty, remove, lastAddedAt, lastRemoved, undoRemove, clearRemoved, clear, giftBags, setGiftBags, count,
+    lines, open, setOpen, add, setQty, remove, lastAddedAt, lastRemoved, undoRemove, clearRemoved, clear, restore, giftBags, setGiftBags, count,
     subtotalCents: lines.reduce((n, l) => n + l.qty * l.priceCents, 0),
     coupon, couponError, couponBusy, applyCoupon, removeCoupon,
-  }), [lines, open, add, setQty, remove, lastAddedAt, lastRemoved, undoRemove, clearRemoved, clear, giftBags, setGiftBags, count, coupon, couponError, couponBusy, applyCoupon, removeCoupon]);
+  }), [lines, open, add, setQty, remove, lastAddedAt, lastRemoved, undoRemove, clearRemoved, clear, restore, giftBags, setGiftBags, count, coupon, couponError, couponBusy, applyCoupon, removeCoupon]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
