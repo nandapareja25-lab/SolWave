@@ -1,5 +1,10 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
 Última actualización: 2026-12-06 | Fase actual: 🟢 TIENDA EN MODO VENTA (store_mode=live desde 6-dic 22:14 ET) · siguiente: fotos de pulseras/candongas para publicarlas, Merchant Center
+▶ 8-dic (sesión 20) CONVERSIONES — campañas reales registradas en PROD (sin gasto): «Instagram Ads diciembre» (meta, 7–8 dic,
+  presupuesto $10, utm instagram-ads-diciembre) y «Joyas en Oro Laminado 18K» (google PMax $3/día, sin fin, utm joyas-en-oro-laminado-18k).
+  Auditoría entregada, ESPERA APROBACIÓN: (1) Google Ads no recibe ningún evento hoy (no hay etiqueta AW-, integraciones apagadas);
+  (2) carritos: localStorage + tabla carts con email/recovery_* preparados sin uso; Stripe expira a 30 min; sin recordatorios/enlace;
+  (3) métricas de recuperación; bloqueo legal: dirección postal para correos comerciales (CAN-SPAM), no la residencial.
 ▶ 8-dic (sesión 19b) ÚLTIMA RONDA ANALÍTICA/PUBLICIDAD/CARRITO: migr. 67 en TEST+PROD (conteo anónimo por DÍA, limpieza de
   campaña/ruta en BD, ad_campaigns.budget_cents, tabla ad_platform_reports = cifras que copia la dueña, NO es gasto; admin_analytics_extra).
   Analítica: filtros hoy/ayer/7/30/fechas; KPIs online vs todo el negocio; conversión solo con bases compatibles; Google Ads (gclid,
