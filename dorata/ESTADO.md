@@ -10,6 +10,10 @@
   FALTA para que salga algo: (1) aprobar diseños; (2) aprobar docs/BORRADOR-POLITICAS-2026-12.md (cookies 1.3/1.2, privacidad 1.3/1.2);
   (3) dirección postal COMERCIAL; (4) cron de envío (POST /api/automations/run, p.ej. pg_net cada 10 min) — NO creado.
   TEST: admin_set_automation/admin_set_marketing_contact con versión anterior (sin «held al apagar»); reaplicar si se prueba ahí.
+  Verificado en vivo (build 30caa49f, commit f42ccc8): enlaces inválidos ES/EN, baja, review→inicio, POST baja 404, contacto 403 sin origen,
+  casilla NO visible (recovery:false), GTM ausente. Capturas en docs/capturas/automatizaciones/. Políticas completas en docs/BORRADOR-POLITICAS-2026-12.md.
+  HALLAZGO (pendiente de aprobar arreglo): una misma clienta con 2 carritos (2 dispositivos) recibiría 2 juegos de avisos → limitar a 1 juego por correo cada 48 h.
+  Variante (p. ej. «Mediana 1.4 cm») sale en español en el correo inglés: las variantes no tienen traducción.
 ▶ 8-dic (sesión 21) CONVERSIÓN PUBLICADA: commit 601f35d · build Cloudflare e0e75434 ✓ · migr. 68–71 en TEST+PROD.
   Hero más bajo, productos arriba, cookies compacto, idioma por enlace (?lang, respeta elección manual), generador UTM,
   tarjeta BIENVENIDA10 en carrito (public_store_offer), aviso «abrir en Chrome/Safari» solo en Instagram/Facebook/TikTok,
