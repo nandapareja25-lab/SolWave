@@ -1,5 +1,14 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
-Última actualización: 2026-12-06 | Fase actual: 🟢 TIENDA EN MODO VENTA (store_mode=live desde 6-dic 22:14 ET) · siguiente: fotos de pulseras/candongas para publicarlas, Merchant Center
+Última actualización: 2026-12-08 | Fase actual: 🟢 TIENDA EN MODO VENTA (store_mode=live desde 6-dic 22:14 ET) · siguiente: fotos de pulseras/candongas para publicarlas, Merchant Center
+▶ 8-dic (sesión 21) CONVERSIÓN PUBLICADA: commit 601f35d · build Cloudflare e0e75434 ✓ · migr. 68–71 en TEST+PROD.
+  Hero más bajo, productos arriba, cookies compacto, idioma por enlace (?lang, respeta elección manual), generador UTM,
+  tarjeta BIENVENIDA10 en carrito (public_store_offer), aviso «abrir en Chrome/Safari» solo en Instagram/Facebook/TikTok,
+  línea de pago seguro en ficha, embudo 5 etapas (todas las visitas vs con permiso, nunca mezclados). Verificado en vivo.
+  GTM-W3RL7PMJ instalado con consentimiento pero APAGADO en PROD (is_enabled=false): la política de cookies dice «no usamos
+  publicidad» → falta aprobar texto nuevo + subir versión. Falta de la dueña: etiqueta de conversión de compra (Label) de Ads.
+  Contenedor GTM trae «datos proporcionados por el usuario» automático → recomendar apagarlo.
+  PRECIOS/ENVÍO: propuesta en docs/ANALISIS-PRECIOS-ENVIO-2026-12.md (NO aplicada): no subir precios; probar envío $6.99.
+  Siguiente: entrega B (recuperación de carritos + reseñas, envíos apagados).
 ▶ 8-dic (sesión 20) CONVERSIONES — campañas reales registradas en PROD (sin gasto): «Instagram Ads diciembre» (meta, 7–8 dic,
   presupuesto $10, utm instagram-ads-diciembre) y «Joyas en Oro Laminado 18K» (google PMax $3/día, sin fin, utm joyas-en-oro-laminado-18k).
   Auditoría entregada, ESPERA APROBACIÓN: (1) Google Ads no recibe ningún evento hoy (no hay etiqueta AW-, integraciones apagadas);
