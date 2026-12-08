@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { localeAlternates } from "@/lib/seo";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { BadgeCheck, Gift, MessageCircle, ShieldCheck, Truck } from "lucide-react";
+import { BadgeCheck, Gift, Lock, MessageCircle, ShieldCheck, Truck } from "lucide-react";
 import { InstagramIcon as Instagram } from "@/components/brand/SocialIcons";
 import { formatPolicy, hasDuration } from "@/lib/warranty";
 import { Link } from "@/i18n/navigation";
@@ -16,6 +16,7 @@ import { deliveryConfig } from "@/server/shipping";
 import { NewsletterForm } from "@/components/tienda/NewsletterForm";
 import { newsletterLabels } from "@/components/tienda/labels";
 import { TrackProductView } from "@/components/tienda/AnalyticsTracker";
+import { AdsViewItem } from "@/components/tienda/AdsEvents";
 import { ProductGallery } from "@/components/catalogo/ProductGallery";
 import { VariantProvider } from "@/components/catalogo/VariantContext";
 import { getProduct, getProductRedirect, getRelated, getStoreAddons, getStoreModeInfo, getStoreSettings, getLegalPages, hasLegalPage } from "@/server/catalog";
@@ -83,6 +84,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <TrackProductView productId={p.id} />
+      {p.variants[0] && <AdsViewItem item={{ item_id: p.variants[0].id, item_name: p.name, price: p.variants[0].priceCents / 100 }} />}
       <VariantProvider variants={p.variants}>
       <div className="mx-auto max-w-6xl md:grid md:grid-cols-2 md:gap-12 md:px-8 md:pt-8">
         {/* Galería: carrusel con miniaturas, flechas, deslizar y vista ampliada */}
@@ -165,6 +167,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             )}
             {settings.packagingNote && <li className="flex gap-3"><Gift aria-hidden="true" size={18} className="shrink-0 text-gold" strokeWidth={1.5} />{locale === "en" ? settings.packagingNote.en ?? settings.packagingNote.es : settings.packagingNote.es}</li>}
             {p.shippingNotes && <li className="flex gap-3"><Truck aria-hidden="true" size={18} className="shrink-0 text-gold" strokeWidth={1.5} />{p.shippingNotes}</li>}
+            {mode.canSell && <li className="flex gap-3"><Lock aria-hidden="true" size={18} className="shrink-0 text-gold" strokeWidth={1.5} />{t("payMethods")}</li>}
           </ul>
 
           {mode.canSell && delivery && <ShippingInfo delivery={delivery} returnsHref={legalHref("returns")} faqHref={legalHref("faq")} />}

@@ -31,3 +31,16 @@ export function detectHomeLocale(input: { cookie: string | undefined; acceptLang
   if (!lang) return null;
   return lang === "es" ? "es" : "en";
 }
+
+/**
+ * Idioma pedido por un enlace (?lang=es|en, p. ej. un anuncio en español). La elección manual guardada SIEMPRE gana:
+ * si la clienta ya eligió en el selector, el enlace no la cambia. Devuelve la ruta a la que hay que ir (sin ?lang)
+ * o null si no hay nada que hacer. No guarda ninguna cookie: un enlace no es una elección de la clienta.
+ */
+export function linkLocaleTarget(input: { pathname: string; lang: string | null; cookie: string | undefined }): { pathname: string } | null {
+  if (input.lang !== "es" && input.lang !== "en") return null;
+  const want = input.cookie === "es" || input.cookie === "en" ? input.cookie : input.lang;
+  const isEn = /^\/en(\/|$)/.test(input.pathname);
+  const bare = isEn ? input.pathname.replace(/^\/en/, "") || "/" : input.pathname;
+  return { pathname: want === "en" ? (bare === "/" ? "/en" : `/en${bare}`) : bare };
+}

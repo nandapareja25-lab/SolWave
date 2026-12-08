@@ -1,3 +1,5 @@
+import { trackedLink, LINK_CHANNELS } from "@/lib/utm";
+import { safeCampaign } from "@/lib/privacy-params";
 import { describe, expect, it } from "vitest";
 import { adLink, campaignSlug } from "@/lib/utm";
 import { classifySource } from "@/lib/attribution";
@@ -55,5 +57,28 @@ describe("nombres de canal", () => {
     expect(channelLabel("google", "shopping")).toBe("Google Shopping (fichas gratis)");
     expect(channelLabel("instagram", "pago")).toBe("Instagram (anuncios)");
     expect(channelRows([{ source: "instagram", medium: "social", count: 2 }, { source: "instagram", medium: "", count: 1 }])[0]).toMatchObject({ name: "Instagram", value: 3 });
+  });
+});
+
+describe("enlaces etiquetados por canal", () => {
+  const S = "https://maxlojewelry.com";
+  it("producto + historia de Instagram + español", () => {
+    expect(trackedLink(S, { path: "/aretes/topitos-trebol", channel: "instagram_stories", lang: "es" }))
+      .toBe("https://maxlojewelry.com/aretes/topitos-trebol?lang=es&utm_source=instagram&utm_medium=social&utm_campaign=historias");
+  });
+  it("campaña propia normalizada y sin idioma", () => {
+    expect(trackedLink(S, { path: "/cadenas-con-dije", channel: "google_ads", campaign: "Joyas en Oro Laminado 18K" }))
+      .toBe("https://maxlojewelry.com/cadenas-con-dije?utm_source=google&utm_medium=cpc&utm_campaign=joyas-en-oro-laminado-18k");
+  });
+  it("rutas externas o con parámetros no se cuelan", () => {
+    expect(trackedLink(S, { path: "//evil.com/x", channel: "whatsapp" })).toMatch(/^https:\/\/maxlojewelry\.com\/\?utm_source=whatsapp/);
+    expect(trackedLink(S, { path: "/aretes?x=1#y", channel: "whatsapp" })).toMatch(/^https:\/\/maxlojewelry\.com\/aretes\?utm_source/);
+  });
+  it("cada canal se clasifica como se espera y su campaña pasa el filtro de privacidad", () => {
+    for (const [k, ch] of Object.entries(LINK_CHANNELS)) {
+      const r = classifySource({ utmSource: ch.source, utmMedium: ch.medium });
+      expect(r.medium, k).toBe(ch.medium === "social" ? "social" : "pago");
+      expect(safeCampaign(ch.campaign)).toBe(ch.campaign);
+    }
   });
 });

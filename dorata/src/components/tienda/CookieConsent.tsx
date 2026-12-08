@@ -3,14 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { migrateLegacyStorage } from "@/lib/legacy-storage";
 import { X } from "lucide-react";
-import { CONSENT_CHANGED_EVENT } from "./analytics";
+import { CONSENT_CHANGED_EVENT, googleConsent, statsExcluded } from "./analytics";
 import { Link } from "@/i18n/navigation";
 import {
   applyGpc, categoriesFor, CONSENT_COOKIE, CONSENT_MAX_AGE_SECONDS, needsPrompt, parseConsent, serializeConsent,
   type ConsentAction, type ConsentCategories,
 } from "@/lib/consent";
 
-export type TrackingIntegration = { provider: "google_analytics" | "meta_pixel" | "tiktok_pixel" | "other"; public_id: string; category: "analytics" | "marketing" | "personalization" };
+export type TrackingIntegration = { provider: "google_analytics" | "google_tag_manager" | "meta_pixel" | "tiktok_pixel" | "other"; public_id: string; category: "analytics" | "marketing" | "personalization" };
 export type CookieLabels = Record<
   "title" | "body" | "policy" | "acceptAll" | "rejectAll" | "configure" | "close" | "current" | "save" | "saved" | "essential" | "essentialBody" |
   "analytics" | "analyticsBody" | "marketing" | "marketingBody" | "personalization" | "personalizationBody" | "gpc", string>;
@@ -31,12 +31,15 @@ function loadIntegrations(list: TrackingIntegration[], c: ConsentCategories) {
     const s = document.createElement("script");
     s.id = id;
     s.async = true;
-    if (it.provider === "google_analytics") {
-      const w = window as unknown as { dataLayer: unknown[]; gtag: (...a: unknown[]) => void };
-      w.dataLayer = w.dataLayer || [];
-      w.gtag = function gtag() { w.dataLayer.push(arguments); }; // eslint-disable-line prefer-rest-params
-      w.gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied" });
-      w.gtag("consent", "update", { analytics_storage: c.analytics ? "granted" : "denied", ad_storage: c.marketing ? "granted" : "denied", ad_user_data: c.marketing ? "granted" : "denied", ad_personalization: c.marketing ? "granted" : "denied" });
+    if (it.provider === "google_tag_manager") {
+      // Fragmento oficial de GTM (developers.google.com/tag-platform/tag-manager/datalayer), con el estado de
+      // consentimiento definido ANTES de cargar el contenedor. Los dispositivos del equipo no cargan publicidad.
+      if (!/^GTM-[A-Z0-9]{4,12}$/.test(it.public_id) || statsExcluded()) continue;
+      const w = googleConsent(c);
+      w.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+      s.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(it.public_id)}`;
+    } else if (it.provider === "google_analytics") {
+      const w = googleConsent(c);
       w.gtag("js", new Date());
       w.gtag("config", it.public_id, { anonymize_ip: true });
       s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(it.public_id)}`;
@@ -147,21 +150,18 @@ export function CookieConsent({ labels, policyVersion, integrations, policyHref 
     </div>
   );
 
-  // Franja pequeña y discreta: no bloquea la tienda ni reserva espacio.
+  // Franja compacta: texto + «Preferencias» en línea y dos botones IGUALES (rechazar es tan fácil como aceptar).
+  // Sin la X: cerrar equivalía a «Solo esenciales», que ya es un botón visible del mismo tamaño. Escape sigue cerrando igual.
   return (
     <div role="region" aria-label={labels.title} onKeyDown={(e) => { if (e.key === "Escape") close(); }}
-      className="slide-up fixed inset-x-2 bottom-2 z-50 rounded-[16px] border border-line bg-surface/95 py-2 pl-3 pr-1 shadow-[0_8px_24px_-14px_rgba(17,17,17,.3)] backdrop-blur md:inset-x-auto md:bottom-4 md:left-4 md:max-w-[560px]"
+      className="slide-up fixed inset-x-2 bottom-2 z-50 rounded-[14px] border border-line bg-surface/95 px-3 pt-2 shadow-[0_8px_24px_-14px_rgba(17,17,17,.3)] backdrop-blur md:inset-x-auto md:bottom-4 md:left-4 md:max-w-[520px]"
       style={{ paddingBottom: "max(8px, env(safe-area-inset-bottom))" }}>
-      <div className="flex items-start gap-1">
-        <p className="flex-1 pt-1.5 text-[12.5px] leading-[1.4] text-ink-2">{labels.body} {policy}</p>
-        <button type="button" onClick={close} aria-label={labels.close} className="press grid size-9 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-pink-soft hover:text-ink"><X aria-hidden="true" size={16} /></button>
-      </div>
-      <div className="mt-1.5 flex flex-wrap items-center gap-2 pr-2">
-        <button type="button" onClick={() => setExpanded(true)} aria-haspopup="dialog" className="press h-10 px-1 text-[13px] font-semibold text-ink underline decoration-pink decoration-2 underline-offset-4">{labels.configure}</button>
-        <span className="ml-auto flex gap-2">
-          <button type="button" onClick={() => persist("reject_all", categoriesFor("reject_all"))} className={choice}>{labels.rejectAll}</button>
-          <button type="button" onClick={() => persist("accept_all", categoriesFor("accept_all"))} className={choice}>{labels.acceptAll}</button>
-        </span>
+      <p className="text-[12px] leading-[1.35] text-ink-2">{labels.body} {policy} ·{" "}
+        <button type="button" onClick={() => setExpanded(true)} aria-haspopup="dialog" className="-my-2 inline py-2 font-semibold text-ink underline decoration-pink decoration-2 underline-offset-[3px]">{labels.configure}</button>
+      </p>
+      <div className="mt-1.5 grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => persist("reject_all", categoriesFor("reject_all"))} className={choice}>{labels.rejectAll}</button>
+        <button type="button" onClick={() => persist("accept_all", categoriesFor("accept_all"))} className={choice}>{labels.acceptAll}</button>
       </div>
     </div>
   );

@@ -89,11 +89,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         banners={banners.length > 0 ? banners : heroImage?.url ? [{ id: "fallback", title: t("heroFallbackTitle"), subtitle: t("heroFallbackSub"), ctaLabel: t("heroCta"), href: "/tienda",
           imageDesktop: heroImage.url, imageMobile: heroImage.url, textTone: "light", showText: true, textPosition: "left", textPositionMobile: "bottom" }] : []}
         labels={{ prev: lang === "en" ? "Previous" : "Anterior", next: lang === "en" ? "Next" : "Siguiente", slide: "MAXLO" }} />
-      <TrustStrip delivery={mode.canSell ? delivery : null} warranty={shortW && longW ? { short: shortW.months, long: longW.months } : null} lang={lang} />
 
-      {/* 2 · Categorías grandes con foto */}
+      {/* 2 · Novedades: lo primero después del banner, para ver joyas sin bajar mucho (venta desde anuncios) */}
+      {fresh.length > 0 && (
+        <section aria-labelledby="new-title" className="mx-auto max-w-7xl px-4 pt-8 md:px-6 md:pt-12">
+          <Heading id="new-title" title={t("newTitle")} href="/tienda?orden=nuevos" link={t("seeAll")} />
+          <Grid items={fresh.slice(0, 4)} />
+        </section>
+      )}
+
+      {/* Franja de confianza (envío, recogida, garantía, certificado) justo después de las primeras joyas */}
+      <div className="mt-8 border-t border-line md:mt-12"><TrustStrip delivery={mode.canSell ? delivery : null} warranty={shortW && longW ? { short: shortW.months, long: longW.months } : null} lang={lang} /></div>
+      {/* 3 · Categorías grandes con foto */}
       {tiles.length > 0 && (
-        <section aria-labelledby="cats-title" className="mx-auto max-w-7xl px-4 pt-8 md:px-6 md:pt-12">
+        <section aria-labelledby="cats-title" className="mx-auto max-w-7xl px-4 pt-10 md:px-6 md:pt-14">
           <Heading id="cats-title" title={t("shopByCategory")} />
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
             {tiles.map((c, i) => (
@@ -108,14 +117,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </li>
             ))}
           </ul>
-        </section>
-      )}
-
-      {/* 3 · Novedades */}
-      {fresh.length > 0 && (
-        <section aria-labelledby="new-title" className="mx-auto max-w-7xl px-4 pt-10 md:px-6 md:pt-14">
-          <Heading id="new-title" title={t("newTitle")} href="/tienda?orden=nuevos" link={t("seeAll")} />
-          <Grid items={fresh.slice(0, 4)} />
         </section>
       )}
 

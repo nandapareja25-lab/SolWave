@@ -62,7 +62,7 @@ export function HeroBanners({ banners, labels }: { banners: HomeBanner[]; labels
                   <source media="(min-width: 768px)" srcSet={b.imageDesktop} />
                   {/* eslint-disable-next-line @next/next/no-img-element -- imágenes ya optimizadas al subir */}
                   <img src={b.imageMobile} alt={text ? "" : b.title || labels.slide} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} decoding="async"
-                    className="aspect-[4/5] max-h-[72svh] w-full object-cover transition-transform duration-[1200ms] [transition-timing-function:cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.015] motion-reduce:transition-none md:aspect-[8/3] md:max-h-[580px]" />
+                    className="aspect-[1/1] max-h-[60svh] w-full object-cover transition-transform duration-[1200ms] [transition-timing-function:cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.015] motion-reduce:transition-none md:aspect-[8/3] md:max-h-[580px]" />
                 </picture>
                 {text && (
                   <div className={`absolute inset-0 flex flex-col px-6 md:justify-center md:px-0 ${b.textPositionMobile === "top" ? "justify-start pt-8" : "justify-end pb-11"} ${MOB_VEIL[b.textTone][b.textPositionMobile]} ${DESK_VEIL[b.textTone][b.textPosition]}`}>

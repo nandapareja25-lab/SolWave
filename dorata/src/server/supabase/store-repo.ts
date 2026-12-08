@@ -3,7 +3,7 @@ import { supabasePublicConfig } from "@/server/supabase/rpc";
 import { getLocale } from "next-intl/server";
 import { hasDuration } from "@/lib/warranty";
 import type { HomeBanner,
-  StoreAddon, Category, ImageRef, JewelKind, LegalPage, LegalPageSummary, ProductDetail, StoreSettings, Variant, WarrantyComponent, WarrantyPolicy,
+  StoreAddon, StoreOffer, Category, ImageRef, JewelKind, LegalPage, LegalPageSummary, ProductDetail, StoreSettings, Variant, WarrantyComponent, WarrantyPolicy,
 } from "@/server/types";
 
 /**
@@ -261,6 +261,15 @@ export async function sbLegalPage(slug: string): Promise<LegalPage | null> {
 // ---------- extras del carrito (bolsa de regalo) ----------
 type AddonRow = { code: string; name: Record<string, string>; description: Record<string, string>; price_cents: number;
   image_path: string | null; max_per_item: number; available: number };
+
+type OfferRow = { code: string; type: string; percent_off: string | number | null; amount_off_cents: number | null; min_subtotal_cents: number | null; first_order_only: boolean };
+export async function sbStoreOffer(): Promise<StoreOffer | null> {
+  const rows = await rest<OfferRow[]>("rpc/public_store_offer", { method: "POST", body: {} });
+  const r = rows[0];
+  if (!r) return null;
+  return { code: r.code, percentOff: r.percent_off == null ? null : Number(r.percent_off), amountOffCents: r.amount_off_cents,
+    freeShipping: r.type === "free_shipping", minSubtotalCents: r.min_subtotal_cents, firstOrderOnly: r.first_order_only };
+}
 
 export async function sbAddons(): Promise<StoreAddon[]> {
   const [rows, locale] = await Promise.all([rest<AddonRow[]>("rpc/public_store_addons", { method: "POST", body: {} }), lang()]);

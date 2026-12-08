@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useLocale } from "next-intl";
 import { migrateLegacyStorage } from "@/lib/legacy-storage";
 import type { ImageRef } from "@/server/types";
-import { syncCart, track } from "./analytics";
+import { adsEvent, cents, syncCart, track, trackAnonStep } from "./analytics";
 
 /**
  * Carrito local (localStorage "maxlo_cart", declarado en la política de cookies como esencial).
@@ -130,6 +130,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
     setLastAddedAt(Date.now());
     track([{ type: "add_to_cart", path: location.pathname, variantId: line.variantId, quantity: qty }]);
+    trackAnonStep("reach_cart");
+    adsEvent("add_to_cart", { currency: "USD", value: cents(line.priceCents * qty),
+      items: [{ item_id: line.variantId, item_name: line.name, item_variant: line.variantTitle ?? undefined, price: cents(line.priceCents), quantity: qty }] });
   }, [locale]);
   const setQty = useCallback((variantId: string, qty: number) => {
     setLines((prev) => prev.map((l) => (l.variantId === variantId ? { ...l, qty: Math.max(1, Math.min(MAX_QTY, qty)) } : l)));

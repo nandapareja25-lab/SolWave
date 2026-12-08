@@ -17,7 +17,7 @@ const body = z.object({
   sid: z.string().uuid().nullable(),
   vid: z.string().uuid().nullable().optional(),
   events: z.array(z.object({
-    type: z.enum(["page_view", "product_view", "add_to_cart", "remove_from_cart", "heartbeat"]),
+    type: z.enum(["page_view", "product_view", "add_to_cart", "remove_from_cart", "checkout_started", "heartbeat"]),
     path: path.optional(),
     productId: z.string().uuid().optional(),
     variantId: z.string().uuid().optional(),

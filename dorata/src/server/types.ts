@@ -136,6 +136,9 @@ export type ProductQuery = {
 export type { Announcement };
 
 /** Extra opcional del carrito (p. ej. bolsa de regalo). Precio y existencias los confirma la base al pagar. */
+/** Oferta visible en la tienda (Panel › Descuentos › "Mostrar en la tienda"). */
+export type StoreOffer = { code: string; percentOff: number | null; amountOffCents: number | null; freeShipping: boolean; minSubtotalCents: number | null; firstOrderOnly: boolean };
+
 export type StoreAddon = { code: string; name: string; description: string; priceCents: number; maxPerItem: number; available: number; imageUrl: string | null };
 
 /** Banner de portada (Panel › Configuración › Portada): foto para computadora y para celular. */

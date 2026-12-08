@@ -1,11 +1,12 @@
 import "server-only";
 import { cache } from "react";
+import { getLocale } from "next-intl/server";
 import { announcementSchema, type Announcement } from "@/lib/announcement";
 import { matchesSearch } from "@/lib/search";
 import { callPublicRpc, supabasePublicConfig } from "@/server/supabase/rpc";
-import { sbAddons, sbBanners, sbBestSellerIds, sbCategories, sbLegalPage, sbLegalPages, sbProducts, sbSettings, sbWarranties, sbCollections, sbProductRedirect } from "@/server/supabase/store-repo";
+import { sbStoreOffer, sbAddons, sbBanners, sbBestSellerIds, sbCategories, sbLegalPage, sbLegalPages, sbProducts, sbSettings, sbWarranties, sbCollections, sbProductRedirect } from "@/server/supabase/store-repo";
 import { DEMO_CATEGORIES, DEMO_LEGAL, DEMO_PRODUCTS, DEMO_SETTINGS, DEMO_WARRANTIES, demoAnnouncement } from "@/server/demo/catalog";
-import type { HomeBanner, StoreAddon, Category, LegalPage, LegalPageSummary, ProductCard, ProductDetail, ProductQuery, StoreSettings, WarrantyPolicy } from "@/server/types";
+import type { HomeBanner, StoreAddon, StoreOffer, Category, LegalPage, LegalPageSummary, ProductCard, ProductDetail, ProductQuery, StoreSettings, WarrantyPolicy } from "@/server/types";
 
 /**
  * Repositorio de la tienda. Con Supabase configurado (NEXT_PUBLIC_SUPABASE_URL + clave publicable)
@@ -20,6 +21,26 @@ const SAFE_SETTINGS: StoreSettings = {
   social: {}, socialHandle: null, testimonialsEnabled: false, newsletterEnabled: false, packagingNote: null, isDemo: false,
 };
 
+/**
+ * Memoria corta del catálogo público (30 s, por instancia del servidor): evita reconstruir productos, categorías y
+ * banners en cada visita. Solo guarda respuestas correctas y datos ya resueltos (nunca promesas compartidas entre
+ * solicitudes). Precio, stock y pago se vuelven a verificar en el servidor al pagar, así que nada se vende con datos viejos.
+ */
+const WARM_MS = 30_000;
+const warmStore = new Map<string, { at: number; value: unknown }>();
+function warm<T>(key: string, fn: () => Promise<T>): () => Promise<T> {
+  return async () => {
+    const k = `${key}:${await getLocale().catch(() => "es")}`; // los textos dependen del idioma
+    const hit = warmStore.get(k);
+    if (hit && Date.now() - hit.at < WARM_MS) return hit.value as T;
+    const value = await fn();
+    warmStore.set(k, { at: Date.now(), value });
+    return value;
+  };
+}
+const wSettings = warm("settings", sbSettings), wCategories = warm("categories", sbCategories), wWarranties = warm("warranties", sbWarranties);
+const wProducts = warm("products", sbProducts), wBanners = warm("banners", sbBanners), wCollections = warm("collections", sbCollections);
+
 async function degrade<T>(label: string, fn: () => Promise<T>, fallback: T): Promise<T> {
   try { return await fn(); } catch (e) {
     console.error(`${label}_degraded`, e instanceof Error ? e.message : "unknown");
@@ -28,7 +49,7 @@ async function degrade<T>(label: string, fn: () => Promise<T>, fallback: T): Pro
 }
 
 export const getStoreSettings = cache(async (): Promise<StoreSettings> =>
-  (live() ? degrade("settings", sbSettings, SAFE_SETTINGS) : DEMO_SETTINGS));
+  (live() ? degrade("settings", wSettings, SAFE_SETTINGS) : DEMO_SETTINGS));
 
 /** Extras del carrito. En demostración: la bolsa de regalo con datos de ejemplo. */
 export const getStoreAddons = cache(async (): Promise<StoreAddon[]> =>
@@ -36,8 +57,11 @@ export const getStoreAddons = cache(async (): Promise<StoreAddon[]> =>
     description: "Complementa tu joya con nuestra bolsa de regalo, decorada con un delicado lazo de satén rosa.",
     priceCents: 299, maxPerItem: 1, available: 50, imageUrl: null }]));
 
+/** Oferta que se muestra en el carrito (ej. bienvenida). Sin conexión o sin oferta: nada. */
+export const getStoreOffer = cache(async (): Promise<StoreOffer | null> => (live() ? degrade("offer", () => sbStoreOffer(), null) : null));
+
 export const getCategories = cache(async (): Promise<Category[]> =>
-  (live() ? degrade("categories", sbCategories, []) : DEMO_CATEGORIES));
+  (live() ? degrade("categories", wCategories, []) : DEMO_CATEGORIES));
 
 export const getNavCategories = cache(async (): Promise<Category[]> =>
   (await getCategories()).filter((c) => c.showInNav));
@@ -46,16 +70,16 @@ export async function getCategoryBySlug(slug: string): Promise<Category | null> 
   return (await getCategories()).find((c) => c.slug === slug) ?? null;
 }
 
-export const getCollections = cache(async (): Promise<Category[]> => (live() ? degrade("collections", sbCollections, []) : []));
+export const getCollections = cache(async (): Promise<Category[]> => (live() ? degrade("collections", wCollections, []) : []));
 export async function getCollectionBySlug(slug: string): Promise<Category | null> {
   return (await getCollections()).find((c) => c.slug === slug) ?? null;
 }
 
 export const getWarrantyPolicies = cache(async (): Promise<WarrantyPolicy[]> =>
-  (live() ? degrade("warranties", sbWarranties, []) : DEMO_WARRANTIES));
+  (live() ? degrade("warranties", wWarranties, []) : DEMO_WARRANTIES));
 
 /** Catálogo activo completo (una consulta por solicitud, con caché ISR). Suficiente para cientos de piezas. */
-const loadProducts = cache(async (): Promise<ProductDetail[]> => (live() ? sbProducts() : DEMO_PRODUCTS));
+const loadProducts = cache(async (): Promise<ProductDetail[]> => (live() ? wProducts() : DEMO_PRODUCTS));
 
 function toCard(p: ProductDetail): ProductCard {
   return {
@@ -96,7 +120,7 @@ export async function listProducts(q: ProductQuery = {}): Promise<ProductCard[]>
   return list.map(toCard);
 }
 
-export const getBanners = cache(async (): Promise<HomeBanner[]> => (live() ? degrade("banners", sbBanners, []) : []));
+export const getBanners = cache(async (): Promise<HomeBanner[]> => (live() ? degrade("banners", wBanners, []) : []));
 
 export async function getHome() {
   const all = await listProducts();
@@ -180,7 +204,7 @@ export async function getCookiePolicyVersion(): Promise<string> {
   }
 }
 
-export type PublicIntegration = { provider: "google_analytics" | "meta_pixel" | "tiktok_pixel" | "other"; public_id: string; category: "analytics" | "marketing" | "personalization" };
+export type PublicIntegration = { provider: "google_analytics" | "google_tag_manager" | "meta_pixel" | "tiktok_pixel" | "other"; public_id: string; category: "analytics" | "marketing" | "personalization" };
 
 /** Integraciones encendidas en el panel (solo IDs públicos). Sin Supabase: ninguna. */
 export async function getTrackingConfig(): Promise<PublicIntegration[]> {

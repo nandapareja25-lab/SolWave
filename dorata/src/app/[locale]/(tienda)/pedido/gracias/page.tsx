@@ -8,6 +8,7 @@ import { publicStorageUrl } from "@/server/supabase/store-repo";
 import { getStoreSettings } from "@/server/catalog";
 import { HeartRule } from "@/components/brand/HeartRule";
 import { InstagramIcon } from "@/components/brand/SocialIcons";
+import { AdsPurchase } from "@/components/tienda/AdsEvents";
 import { ClearCartOnPaid, CopyText, PendingStatus } from "@/components/tienda/CheckoutReturn";
 
 export const dynamic = "force-dynamic";
@@ -107,6 +108,7 @@ function Paid({ r, t, locale, wa, contact, instagram, handle }: { r: NonNullable
   return (
     <div className="relative overflow-hidden">
       <ClearCartOnPaid />
+      <AdsPurchase orderNumber={r.order_number!} valueCents={(r.subtotal_cents ?? 0) + (r.addons_cents ?? 0) - (r.discount_cents ?? 0)} />
       <Backdrop />
       <div className="relative mx-auto max-w-5xl px-4 pb-24 pt-10 md:pb-16 md:pt-14">
         {/* Encabezado de marca + confirmación */}

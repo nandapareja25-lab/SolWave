@@ -1,14 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BadgeCheck, Check, Gift, Loader2, Minus, Plus, ShieldCheck, Tag, Trash2, Lock, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Sheet } from "@/components/ui/Sheet";
 import { formatUSD } from "@/lib/money";
 import { MAX_QTY, useCart } from "./CartProvider";
 import { ProductImage } from "./ProductImage";
-import type { StoreAddon } from "@/server/types";
-import { cartIdForCheckout } from "./analytics";
+import type { StoreAddon, StoreOffer } from "@/server/types";
+import { adsEvent, cartIdForCheckout, cents, track, trackAnonStep } from "./analytics";
+import { InAppBrowserHint, type InAppLabels } from "./InAppBrowserHint";
 import { CartDelivery, type DeliveryConfig, type DeliveryLabels, type DeliveryState } from "./CartDelivery";
 
 export type CartLabels = {
@@ -19,9 +20,11 @@ export type CartLabels = {
   discountLabel: string; couponApply: string; couponApplying: string; couponApplied: string; couponRemove: string; couponLine: string; couponFreeShip: string; couponEmailHint: string; emailLabel: string; emailHelp: string; opening: string; error: string; secureNote: string; previewNote: string;
   giftTitle: string; giftBoxIncluded: string; giftEach: string; giftSoldOut: string; giftLine: string; jewelrySubtotal: string;
   delivery: DeliveryLabels; taxNote: string; estimatedTotal: string;
+  inApp: InAppLabels;
+  offerEmail: string; offerEmailLabel: string; offerFirst: string; offerAny: string; offerBody: string; offerMin: string; offerUse: string; offerLeft: string;
 };
 
-export function CartDrawer({ labels, checkoutEnabled, preview = false, certificatesReady, packagingNote, giftBag, delivery }: { labels: CartLabels; checkoutEnabled: boolean; preview?: boolean; certificatesReady: boolean; packagingNote: string | null; giftBag: StoreAddon | null; delivery: DeliveryConfig | null }) {
+export function CartDrawer({ labels, checkoutEnabled, preview = false, certificatesReady, packagingNote, giftBag, delivery, offer = null }: { labels: CartLabels; checkoutEnabled: boolean; preview?: boolean; certificatesReady: boolean; packagingNote: string | null; giftBag: StoreAddon | null; delivery: DeliveryConfig | null; offer?: StoreOffer | null }) {
   const { lines, open, setOpen, setQty, remove, subtotalCents, lastRemoved, undoRemove, clearRemoved, giftBags, setGiftBags, count, coupon, couponError, couponBusy, applyCoupon, removeCoupon } = useCart();
   const discountCents = coupon ? Math.min(coupon.amountCents, subtotalCents) : 0;
   const bagMax = giftBag ? Math.min(count * giftBag.maxPerItem, giftBag.available) : 0;
@@ -33,6 +36,20 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
   const [code, setCode] = useState("");
   useEffect(() => { if (coupon) setCode(coupon.code); else if (couponError) setCode(couponError.code); }, [coupon, couponError]);
   const [email, setEmail] = useState("");
+  const [askEmail, setAskEmail] = useState(false);
+  const couponBox = useRef<HTMLDetailsElement>(null);
+  const emailInput = useRef<HTMLInputElement>(null);
+  /** Oferta de bienvenida: si pide correo y aún no lo hay, se abre el campo en vez de mostrar un error. */
+  function applyOffer(c: string, needsEmail: boolean) {
+    setCode(c);
+    if (needsEmail && !/^\S+@\S+\.\S+$/.test(email.trim())) {
+      setAskEmail(true);
+      if (couponBox.current) couponBox.current.open = true;
+      setTimeout(() => emailInput.current?.focus(), 50);
+      return;
+    }
+    void applyCoupon(c, email);
+  }
   const [ship, setShip] = useState<DeliveryState | null>(null);
   const onDelivery = useCallback((s: DeliveryState) => setShip(s), []);
   const deliveryOn = !!delivery && checkoutEnabled;
@@ -52,6 +69,8 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
   async function pay() {
     if (busy || !canPay) return; // sin doble cobro por doble toque
     setBusy(true); setError(null);
+    trackAnonStep("reach_checkout"); // tocó "Pagar" (una vez por pestaña en el conteo anónimo)
+    track([{ type: "checkout_started", path: location.pathname }]);
     try {
       const res = await fetch("/api/checkout", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -62,7 +81,12 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
           locale: document.documentElement.lang === "en" ? "en" : "es" }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; message?: string };
-      if (res.ok && data.url) { window.location.assign(data.url); return; } // se queda "abriendo" hasta salir
+      if (res.ok && data.url) { // se queda "abriendo" hasta salir
+        const go = () => window.location.assign(data.url!);
+        const value = cents(subtotalCents + bagsCents - discountCents);
+        if (!adsEvent("begin_checkout", { currency: "USD", value, items: lines.map((l) => ({ item_id: l.variantId, item_name: l.name, price: cents(l.priceCents), quantity: l.qty })) }, go)) go();
+        return;
+      }
       setError(data.message ?? labels.error);
     } catch {
       setError(labels.error);
@@ -79,7 +103,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
   const undoToast = lastRemoved && (
     <div role="status" className="rise mx-4 mb-3 flex items-center justify-between gap-3 rounded-[16px] bg-ink px-4 py-2 text-[14px] text-on-ink">
       <span className="line-clamp-2">{labels.removed.replace("{name}", lastRemoved.line.name)}</span>
-      <button type="button" onClick={undoRemove} className="press min-h-11 shrink-0 font-semibold text-ink underline decoration-pink decoration-2 underline-offset-4">{labels.undo}</button>
+      <button type="button" onClick={undoRemove} className="press min-h-11 shrink-0 font-semibold text-on-ink underline decoration-pink decoration-2 underline-offset-4">{labels.undo}</button>
     </div>
   );
 
@@ -103,8 +127,30 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
           <span className="tabular">−{formatUSD(discountCents)}</span>
         </div>
       )}
+      {checkoutEnabled && <InAppBrowserHint labels={labels.inApp} />}
+      {checkoutEnabled && offer && !coupon && !askEmail && (() => {
+        const off = offer.percentOff != null ? `${Number(offer.percentOff)}%` : offer.amountOffCents != null ? formatUSD(offer.amountOffCents) : labels.couponFreeShip;
+        const left = offer.minSubtotalCents != null ? offer.minSubtotalCents - subtotalCents : 0;
+        return (
+          <div className="mt-3 rounded-[16px] border border-line bg-pink-soft/40 p-3">
+            <div className="flex items-start gap-3">
+              <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-pink-soft text-ink"><Tag size={16} /></span>
+              <p className="min-w-0 flex-1 text-[13px] leading-[1.45] text-ink-2">
+                <span className="block text-[14px] font-semibold text-ink">{offer.firstOrderOnly ? labels.offerFirst : labels.offerAny}</span>
+                {labels.offerBody.replace("{off}", off).replace("{code}", offer.code)}
+                {left > 0 ? ` · ${labels.offerLeft.replace("{left}", formatUSD(left))}` : ""}
+              </p>
+            </div>
+            {left <= 0 && (
+              <button type="button" onClick={() => applyOffer(offer.code, offer.firstOrderOnly)} disabled={couponBusy} aria-busy={couponBusy}
+                className="press mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-[8px] border border-ink text-[14px] font-semibold disabled:opacity-50">
+                {couponBusy ? <Loader2 aria-hidden="true" size={14} className="animate-spin motion-reduce:animate-none" /> : null}{labels.offerUse.replace("{code}", offer.code)}</button>
+            )}
+          </div>
+        );
+      })()}
       {checkoutEnabled && (
-        <details className="mt-2 text-[14px]" open={!!coupon || !!couponError || undefined}>
+        <details ref={couponBox} className="mt-2 text-[14px]" open={!!coupon || !!couponError || askEmail || undefined}>
           <summary className="min-h-11 cursor-pointer content-center font-medium text-ink-2 underline underline-offset-4">{coupon ? labels.couponApplied.replace("{code}", coupon.code) : labels.discountLabel}</summary>
           <div className="grid gap-3 pb-1 pt-2">
             {coupon ? (
@@ -130,10 +176,10 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
                 {couponError?.message && <p id="cart-coupon-error" role="alert" className="text-[13px] text-danger">{couponError.message}</p>}
               </div>
             )}
-            <label className="grid gap-1 text-[13px] font-medium">{labels.emailLabel}
-              <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" inputMode="email" autoComplete="email" maxLength={254}
+            <label className="grid gap-1 text-[13px] font-medium">{askEmail ? labels.offerEmailLabel : labels.emailLabel}
+              <input ref={emailInput} value={email} onChange={(e) => setEmail(e.target.value)} type="email" inputMode="email" autoComplete="email" maxLength={254}
                 className="h-11 rounded-[16px] border border-line bg-ivory px-3 text-[15px]" />
-              <span className="font-normal text-ink-3">{couponError?.reason === "DISCOUNT_NEEDS_EMAIL" ? labels.couponEmailHint : labels.emailHelp}</span>
+              <span className="font-normal text-ink-3">{couponError?.reason === "DISCOUNT_NEEDS_EMAIL" || askEmail ? labels.offerEmail : labels.emailHelp}</span>
             </label>
           </div>
         </details>

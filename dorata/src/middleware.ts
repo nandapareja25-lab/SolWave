@@ -2,7 +2,7 @@ import createIntlMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { routing } from "@/i18n/routing";
-import { detectHomeLocale, LANG_COOKIE } from "@/lib/locale-detect";
+import { detectHomeLocale, LANG_COOKIE, linkLocaleTarget } from "@/lib/locale-detect";
 import { decideRoute } from "@/lib/store-mode";
 import { fetchStoreMode, hashPreviewToken, isAlwaysPublic, PREVIEW_COOKIE, previewCookieValue } from "@/server/store-mode";
 
@@ -55,8 +55,24 @@ export default async function middleware(req: NextRequest) {
   }
   const hasPreview = !!expected && req.cookies.get(PREVIEW_COOKIE)?.value === expected;
 
+  // Enlace con idioma (?lang=es|en, de anuncios o WhatsApp): manda el enlace salvo que la clienta ya haya elegido a mano.
+  // Si hay que cambiar de idioma se redirige una vez (conservando utm_*); si ya está en el idioma correcto, sigue sin más.
+  const linkLang = req.nextUrl.searchParams.get("lang");
+  const linkTarget = linkLang !== null && (req.method === "GET" || req.method === "HEAD")
+    ? linkLocaleTarget({ pathname: req.nextUrl.pathname, lang: linkLang, cookie: req.cookies.get(LANG_COOKIE)?.value }) : null;
+  if (linkTarget && linkTarget.pathname !== req.nextUrl.pathname) {
+    const to = req.nextUrl.clone();
+    to.pathname = linkTarget.pathname;
+    const res = NextResponse.redirect(to, 307);
+    res.headers.set("Cache-Control", "private, no-store");
+    return res;
+  }
+  // Navegación dentro de la tienda (viene de una página nuestra): el idioma no se vuelve a adivinar,
+  // así quien entró por un anuncio en español no salta al inglés al tocar «Inicio».
+  const fromOwnSite = (() => { try { return new URL(req.headers.get("referer") ?? "").host === req.nextUrl.host; } catch { return false; } })();
+
   // Portada sin prefijo: idioma guardado o del navegador. Solo aquí; los enlaces directos se abren tal cual.
-  if (req.nextUrl.pathname === "/" && (req.method === "GET" || req.method === "HEAD")) {
+  if (req.nextUrl.pathname === "/" && !linkTarget && !fromOwnSite && (req.method === "GET" || req.method === "HEAD")) {
     const want = detectHomeLocale({ cookie: req.cookies.get(LANG_COOKIE)?.value, acceptLanguage: req.headers.get("accept-language"), userAgent: req.headers.get("user-agent") });
     if (want === "en") {
       const to = req.nextUrl.clone();

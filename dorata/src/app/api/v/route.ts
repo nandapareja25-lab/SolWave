@@ -26,6 +26,7 @@ const body = z.discriminatedUnion("kind", [
   }),
   z.object({ kind: z.literal("view"), path, locale: z.enum(["es", "en"]) }),
   z.object({ kind: z.literal("product"), productId: z.string().uuid() }),
+  z.object({ kind: z.enum(["reach_product", "reach_cart", "reach_checkout"]) }),
 ]);
 
 export async function POST(req: Request) {
@@ -49,8 +50,10 @@ export async function POST(req: Request) {
       campaign: safeCampaign(d.utmCampaign), device: parseDevice(ua).device, ...loc };
   } else if (d.kind === "view") {
     p = { kind: "view", path: safePath(d.path), locale: d.locale };
-  } else {
+  } else if (d.kind === "product") {
     p = { kind: "product", product_id: d.productId };
+  } else {
+    p = { kind: d.kind };
   }
 
   try {

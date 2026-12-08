@@ -7,6 +7,8 @@ import { ConfirmDelete } from "@/components/admin/finance/ConfirmDelete";
 import { CampaignDates } from "@/components/admin/finance/CampaignDates";
 import { CountUp } from "@/components/admin/CountUp";
 import { CampaignLink } from "@/components/admin/finance/CampaignLink";
+import { LinkBuilder } from "@/components/admin/finance/LinkBuilder";
+import { getCategories, listProducts } from "@/server/catalog";
 import { formatUSDTagged } from "@/lib/money";
 import { adLink } from "@/lib/utm";
 import { createCampaignLink, deleteAdCampaign, deleteAdReport, saveAdCampaign, saveAdReport, setCampaignBudget } from "../packaging-actions";
@@ -84,7 +86,8 @@ function ReportForm({ campaignId, today, platform }: { campaignId: string; today
 export default async function AdsPage() {
   const { sb } = await requireAdmin("admin");
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
-  const [{ data }, { data: spend }, { data: loose }, { data: resultsRaw }, { data: repRaw }] = await Promise.all([
+  const [cats, prods, { data }, { data: spend }, { data: loose }, { data: resultsRaw }, { data: repRaw }] = await Promise.all([
+    getCategories(), listProducts(),
     sb.from("ad_campaigns").select("id,name,platform,starts_on,ends_on,notes,utm_campaign,budget_cents").order("starts_on", { ascending: false }),
     sb.from("v_campaign_spend").select("campaign_id,spend_cents,entries"),
     sb.from("expenses").select("amount_usd_cents,expense_categories!inner(code)").eq("expense_categories.code", "ads").is("campaign_id", null).is("voided_at", null),
@@ -252,8 +255,17 @@ export default async function AdsPage() {
           {camps.length > 0 && <Disclosure label="Crear otra campaña" className="mt-2 border-t border-line pt-2 lg:hidden"><div className="pt-2">{form}</div></Disclosure>}
         </Card>
 
+        <Card title="Enlaces para redes y anuncios" step={4} collapsible summary="Producto o categoría + Instagram, historias, Marketplace, TikTok, WhatsApp o Google">
+          <LinkBuilder site={SITE} campaigns={camps.filter((c) => c.utm_campaign).map((c) => ({ slug: c.utm_campaign!, name: c.name }))}
+            destinations={[
+              { path: "/", name: "Portada", group: "Tienda" }, { path: "/tienda", name: "Toda la tienda", group: "Tienda" },
+              ...cats.filter((c) => !c.autoRule).map((c) => ({ path: `/${c.slug}`, name: c.name, group: "Categorías" })),
+              ...prods.map((p) => ({ path: `/${p.categorySlug}/${p.slug}`, name: p.name, group: "Productos" })),
+            ]} />
+        </Card>
+
         {camps.length > 0 && (
-          <Card title="Cómo usar el enlace en tus anuncios" step={4} collapsible defaultOpen={reports.length === 0} summary="Instagram y Google Ads, paso a paso">
+          <Card title="Cómo usar el enlace en tus anuncios" step={5} collapsible defaultOpen={reports.length === 0} summary="Instagram y Google Ads, paso a paso">
             <h3 className="text-[15px] font-semibold">Instagram</h3>
             <ol className="mt-2 grid gap-2 text-[14px] leading-[1.5]">
               {[
@@ -275,7 +287,7 @@ export default async function AdsPage() {
         )}
       </div>
 
-      <Card title="Crear campaña" step={5} className="max-lg:hidden">{form}</Card>
+      <Card title="Crear campaña" step={6} className="max-lg:hidden">{form}</Card>
     </div>
   );
 }

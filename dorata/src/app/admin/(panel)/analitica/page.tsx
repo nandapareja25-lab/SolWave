@@ -37,6 +37,14 @@ type Extra = {
   anon_channels: Channel[]; measured_channels: Channel[];
 };
 
+type FunnelGroup = { product: number; cart: number; checkout: number };
+type Funnel = {
+  anon: FunnelGroup & { entries: number; steps_since: string | null };
+  measured: FunnelGroup & { sessions: number; checkout_since: string | null };
+  web_orders: number;
+};
+const STAGES = ["Llegaron a la tienda", "Vieron un producto", "Agregaron al carrito", "Iniciaron el pago", "Compraron"] as const;
+
 const BASIS = { anon: "Conteo anónimo · aprox.", measured: "Solo visitas con permiso" } as const;
 function Basis({ b }: { b: keyof typeof BASIS }) {
   return <span className="inline-block rounded-[10px] bg-cream px-2.5 py-1 text-[12px] font-medium leading-snug text-ink-2">{BASIS[b]}</span>;
@@ -101,14 +109,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   const prevTo = range.isCurrent ? new Date(Date.parse(prevRange.fromIso) + Math.max(elapsed, 60_000)).toISOString() : prevRange.toIso;
 
   const vsLabel = `Antes (${prevRange.label})`;
-  const [cur, prev, ext, prevExt, prods, cats] = await Promise.all([
+  const [cur, prev, ext, prevExt, prods, cats, fun, prevFun] = await Promise.all([
     sb.rpc("admin_analytics", { p_from: range.fromIso, p_to: range.toIso }),
     sb.rpc("admin_analytics", { p_from: prevRange.fromIso, p_to: prevTo }),
     sb.rpc("admin_analytics_extra", { p_from: range.fromIso, p_to: range.toIso }),
     sb.rpc("admin_analytics_extra", { p_from: prevRange.fromIso, p_to: prevTo }),
     sb.from("product_translations").select("slug,name").eq("locale", "es"),
     sb.from("category_translations").select("slug,name").eq("locale", "es"),
+    sb.rpc("admin_funnel", { p_from: range.fromIso, p_to: range.toIso }),
+    sb.rpc("admin_funnel", { p_from: prevRange.fromIso, p_to: prevTo }),
   ]);
+  const fn = fun.error ? null : (fun.data as Funnel | null);
+  const pfn = prevFun.error ? null : (prevFun.data as Funnel | null);
   const d = cur.data as Data | null;
   const x = ext.data as Extra | null;
   const p = prev.error ? null : (prev.data as Data | null);
@@ -169,6 +181,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   const isEmpty = !hasAnon && m.sessions === 0 && d.carts.created === 0 && x.all_orders === 0 && (p?.anon.entries ?? 0) === 0 && (p?.measured.sessions ?? 0) === 0;
 
   const f = d.funnel;
+  // Embudo de 5 etapas en dos grupos que nunca se mezclan: cada % es sobre la primera etapa DEL MISMO grupo.
+  const groups = fn ? [
+    { key: "anon" as const, title: "Todas las visitas", basis: "anon" as const,
+      values: [fn.anon.entries, fn.anon.product, fn.anon.cart, fn.anon.checkout, x.online_orders],
+      prev: pfn && px ? [pfn.anon.entries, pfn.anon.product, pfn.anon.cart, pfn.anon.checkout, px.online_orders] : null,
+      since: fn.anon.steps_since },
+    { key: "measured" as const, title: "Visitas con permiso", basis: "measured" as const,
+      values: [fn.measured.sessions, fn.measured.product, fn.measured.cart, fn.measured.checkout, x.measured_orders],
+      prev: pfn && px ? [pfn.measured.sessions, pfn.measured.product, pfn.measured.cart, pfn.measured.checkout, px.measured_orders] : null,
+      since: fn.measured.checkout_since },
+  ] : [];
+  const sinceText = (iso: string | null) => iso ? new Intl.DateTimeFormat("es-US", { timeZone: tz, day: "numeric", month: "short" }).format(new Date(iso)) : null;
   const funnel = [
     { name: "Visitas con permiso", value: f.sessions },
     { name: "Vieron un producto", value: f.viewed_product },
@@ -235,7 +259,47 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
             </Card>
 
             {/* 3. Embudo de compra: todo del MISMO grupo (quienes aceptaron estadísticas) */}
-            <Card heading="title" title="Embudo de compra" step={2} aside={<Basis b="measured" />}>
+            <Card heading="title" title="Embudo de compra" step={2}>
+              {groups.length > 0 ? (
+                <div className="grid gap-5">
+                  {groups.map((g) => {
+                    const base = g.values[0]!;
+                    const startsAfter = g.since && Date.parse(range.fromIso) < Date.parse(g.since);
+                    return (
+                      <section key={g.key} aria-label={g.title} className="grid gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="text-[15px] font-semibold">{g.title}</h3>{g.key === "anon" && <Basis b={g.basis} />}
+                        </div>
+                        {g.prev && <p className="-mt-1 text-[12px] text-ink-2">Cantidad · % de llegadas · <span className="text-ink-3">gris: {vsLabel}</span></p>}
+                        {g.key === "anon" && base === 0 && g.values[4]! === 0 && <p className="rounded-[8px] bg-ivory p-3 text-[13px] text-ink-2">El conteo anónimo todavía no registra visitas en estas fechas.</p>}
+                        <ol className="grid gap-2.5">
+                          {STAGES.map((name, i) => {
+                            const v = g.values[i]!;
+                            const share = pct(v, base);
+                            return (
+                              <li key={name} className="grid gap-1">
+                                <div className="flex items-baseline justify-between gap-3 text-[14px]">
+                                  <span className="min-w-0 truncate">{name}</span>
+                                  <span className="shrink-0 tabular text-ink-2"><strong className="font-semibold text-ink">{v.toLocaleString("es-US")}</strong>{i > 0 && base > 0 ? ` · ${pctLabel(v, base)}` : ""}{g.prev ? <span className="text-ink-3"> · {g.prev[i]!.toLocaleString("es-US")}</span> : null}</span>
+                                </div>
+                                <div className="h-2 rounded-[2px] bg-cream" aria-hidden="true">
+                                  <div className="grow-x h-2 rounded-[2px] bg-ink-3/45" style={{ width: `${v > 0 ? Math.max(2, share) : 0}%`, ["--i" as string]: i }} />
+                                </div>
+                              </li>
+                            );
+                          })}
+                        </ol>
+                        {startsAfter && <p className="text-[12px] text-ink-2">{g.key === "anon" ? "Los pasos de producto, carrito y pago" : "«Iniciaron el pago»"} se cuentan desde el {sinceText(g.since)}; antes aparecen en 0.</p>}
+                        {!g.since && <p className="text-[12px] text-ink-2">{g.key === "anon" ? "Los pasos de producto, carrito y pago" : "«Iniciaron el pago»"} se empiezan a contar con esta actualización.</p>}
+                      </section>
+                    );
+                  })}
+                  <p className="flex items-start gap-2 rounded-[8px] bg-ivory p-3 text-[13px] leading-[1.5] text-ink-2">
+                    <Info size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
+                    <span>Los dos grupos no se mezclan. «Todas las visitas» cuenta visitas, no personas.{groups[0]!.values[0]! < 100 ? " Con menos de 100 visitas, compara cantidades, no %." : ""}</span>
+                  </p>
+                </div>
+              ) : (
               <ol className="grid gap-3">
                 {funnel.map((s, i) => {
                   const share = pct(s.value, f.sessions);
@@ -252,9 +316,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
                   );
                 })}
               </ol>
+              )}
               <div className="mt-4 rounded-[8px] bg-ivory p-3 text-[14px]">
-                <p className="text-[12px] font-semibold uppercase tracking-[.12em] text-ink-2">Otro dato: pago completado · todas las clientas web</p>
-                <p className="mt-1 tabular"><strong className="font-semibold">{x.checkouts_paid}</strong> de <strong className="font-semibold">{f.checkouts}</strong> pagos iniciados terminaron en compra{f.checkouts > 0 ? ` (${pctLabel(x.checkouts_paid, f.checkouts)})` : ""}. No es la conversión de visitas: mide solo a quienes llegaron a pagar.</p>
+                <p className="text-[12px] font-semibold uppercase tracking-[.12em] text-ink-2">Pagos que se completaron (registro de Stripe)</p>
+                <p className="mt-1 tabular"><strong className="font-semibold">{x.checkouts_paid}</strong> de <strong className="font-semibold">{f.checkouts}</strong> páginas de pago abiertas en Stripe terminaron en compra{f.checkouts > 0 ? ` (${pctLabel(x.checkouts_paid, f.checkouts)})` : ""}. Incluye a todas las clientas, por eso puede no coincidir con el embudo.</p>
               </div>
             </Card>
 

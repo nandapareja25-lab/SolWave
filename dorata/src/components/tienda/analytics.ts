@@ -19,7 +19,7 @@ const VID_KEY = "maxlo_vid"; // visitante recurrente (solo con permiso de estad�
 const NO_STATS_KEY = "maxlo_no_stats"; // dispositivos del equipo: no cuentan en ninguna estadística
 const VID_MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
 
-type TrackEvent = { type: "page_view" | "product_view" | "add_to_cart" | "remove_from_cart" | "heartbeat"; path?: string; productId?: string; variantId?: string; quantity?: number };
+type TrackEvent = { type: "page_view" | "product_view" | "add_to_cart" | "remove_from_cart" | "checkout_started" | "heartbeat"; path?: string; productId?: string; variantId?: string; quantity?: number };
 
 function readCookie(name: string): string | null {
   const m = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
@@ -146,6 +146,19 @@ export function trackAnonView(path: string) {
 export function trackAnonProduct(productId: string) {
   if (typeof window === "undefined" || privacySignal() || statsExcluded()) return;
   sendAnon({ kind: "product", productId });
+  trackAnonStep("reach_product");
+}
+
+/**
+ * Embudo anónimo: cada paso cuenta UNA vez por pestaña (marca local en sessionStorage, nada se envía para
+ * identificar a la persona). Así "llegaron al carrito" no se infla cuando alguien agrega 3 joyas.
+ */
+export function trackAnonStep(kind: "reach_product" | "reach_cart" | "reach_checkout") {
+  if (typeof window === "undefined" || privacySignal() || statsExcluded()) return;
+  const key = `maxlo_step_${kind}`;
+  if (store.get(key, true)) return;
+  store.set(key, "1", true);
+  sendAnon({ kind });
 }
 
 // ---------- Carrito (esencial) ----------
@@ -182,3 +195,53 @@ export function syncCart(items: { variantId: string; quantity: number }[]) {
     } catch { /* sin conexión: se reintenta en el próximo cambio */ lastPayload = ""; }
   }, 700);
 }
+
+// ---------- Google Ads vía Google Tag Manager (capa de datos) ----------
+/** Solo con permiso de "marketing", sin GPC/Do Not Track y fuera de los dispositivos del equipo. */
+export function marketingAllowed(): boolean {
+  if (typeof window === "undefined") return false;
+  if (privacySignal() || statsExcluded()) return false;
+  migrateLegacyStorage();
+  const fromCookie = parseConsent(readCookie(CONSENT_COOKIE));
+  if (fromCookie) return fromCookie.m === true;
+  try { return parseConsent(localStorage.getItem("maxlo_consent"))?.m === true; } catch { return false; }
+}
+
+type GoogleWindow = { dataLayer: unknown[]; gtag: (...a: unknown[]) => void; __maxloConsent?: boolean };
+/**
+ * Modo de consentimiento de Google: primero todo denegado y luego lo que la clienta aceptó. Debe quedar en el
+ * dataLayer ANTES de cualquier evento o del contenedor (GTM procesa la cola en orden).
+ */
+export function googleConsent(c: { analytics: boolean; marketing: boolean }): GoogleWindow {
+  const w = window as unknown as GoogleWindow;
+  w.dataLayer = w.dataLayer || [];
+  if (!w.gtag) w.gtag = function gtag() { w.dataLayer.push(arguments); }; // eslint-disable-line prefer-rest-params
+  if (!w.__maxloConsent) {
+    w.gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied" });
+    w.__maxloConsent = true;
+  }
+  w.gtag("consent", "update", { analytics_storage: c.analytics ? "granted" : "denied", ad_storage: c.marketing ? "granted" : "denied", ad_user_data: c.marketing ? "granted" : "denied", ad_personalization: c.marketing ? "granted" : "denied" });
+  return w;
+}
+
+export type AdsItem = { item_id: string; item_name?: string; item_variant?: string; price?: number; quantity?: number };
+type AdsEcommerce = { currency: "USD"; value?: number; transaction_id?: string; items: AdsItem[] };
+
+/**
+ * Envía un evento de comercio al dataLayer (formato estándar de Google: view_item, add_to_cart, begin_checkout,
+ * purchase). Sin permiso de marketing no se escribe nada. Si GTM aún no cargó, lo procesa al cargar.
+ */
+export function adsEvent(event: "view_item" | "add_to_cart" | "begin_checkout" | "purchase", ecommerce: AdsEcommerce, done?: () => void): boolean {
+  if (!marketingAllowed()) return false;
+  const w = window as unknown as { dataLayer: unknown[]; google_tag_manager?: unknown; __maxloConsent?: boolean };
+  if (!w.__maxloConsent) googleConsent({ analytics: analyticsAllowed(), marketing: true });
+  w.dataLayer.push({ ecommerce: null }); // limpia el objeto anterior (recomendación de Google)
+  if (!done) { w.dataLayer.push({ event, ecommerce }); return true; }
+  // Antes de salir a Stripe: se espera a que GTM procese el evento, como máximo 400 ms (nunca bloquea el pago).
+  let called = false;
+  const finish = () => { if (!called) { called = true; done(); } };
+  w.dataLayer.push({ event, ecommerce, eventCallback: finish, eventTimeout: 400 });
+  setTimeout(finish, w.google_tag_manager ? 450 : 0);
+  return true;
+}
+export const cents = (c: number) => Math.round(c) / 100;
