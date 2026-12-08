@@ -85,6 +85,6 @@ export async function importStripeTaxFees(): Promise<ActionResult> {
     if (data) added++;
   }
   refresh();
-  return done(list.length === 0 ? "Stripe todavía no tiene comisiones de Stripe Tax (empiezan cuando se cobre el impuesto)." :
-    added === 0 ? "No hay comisiones nuevas: todas ya estaban registradas." : `Se registraron ${added} ${added === 1 ? "comisión" : "comisiones"} de Stripe Tax.`);
+  return done(list.length === 0 ? "Stripe todavía no tiene comisiones por calcular impuestos (empiezan cuando se cobre el impuesto)." :
+    added === 0 ? "No hay comisiones nuevas: todas ya estaban registradas." : `Se registraron ${added} ${added === 1 ? "comisión" : "comisiones"} de Stripe por calcular impuestos.`);
 }

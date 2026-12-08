@@ -251,7 +251,7 @@ export async function AccountingViews({ sb, view, from, to, monthLabel }: { sb: 
       <div className="grid gap-4">
         {error && <p role="alert" className="text-[14px] text-danger">No pudimos cargar los impuestos. Recarga la página.</p>}
         <section aria-labelledby="tx" className={card}>
-          <h2 id="tx" className={lbl}><Landmark aria-hidden="true" size={14} className="mr-1 inline" />Sales tax por pagar (todo lo pendiente)</h2>
+          <h2 id="tx" className={lbl}><Landmark aria-hidden="true" size={14} className="mr-1 inline" />Impuesto sobre las ventas por pagar (todo lo pendiente)</h2>
           <p className="mt-3 font-display text-[40px] leading-none tabular">{short(r.pending_total_cents)}</p>
           <dl className="mt-4 divide-y divide-line text-[14px]">
             <div className="flex justify-between gap-4 py-2"><dt className="text-ink-2">Cobrado a clientas por Stripe</dt><dd className="tabular">{money(r.pending_collected_cents)}</dd></div>

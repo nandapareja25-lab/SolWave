@@ -17,7 +17,7 @@ export const DEMO_SETTINGS: StoreSettings = {
   social: { instagram: "https://www.instagram.com/maxlojewelry", tiktok: "https://www.tiktok.com/@maxlojewelry" },
   socialHandle: "@maxlojewelry",
   testimonialsEnabled: false, // sin testimonios reales → la sección no se muestra
-  packagingNote: "Tu pieza llega cuidadosamente presentada en estuche Maxlo.", // confirmado por la dueña
+  packagingNote: { es: "Tu pieza llega cuidadosamente presentada en estuche Maxlo.", en: "Your piece arrives carefully presented in a MAXLO jewelry box." }, // confirmado por la dueña
   newsletterEnabled: true,
   isDemo: true,
 };

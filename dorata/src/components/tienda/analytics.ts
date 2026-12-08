@@ -5,13 +5,19 @@ import { migrateLegacyStorage } from "@/lib/legacy-storage";
 
 /**
  * Analítica propia (Supabase). Reglas:
- *  - Visitas/eventos SOLO si la persona aceptó "analítica" y el navegador NO envía GPC ni Do Not Track.
+ *  - Conteo anónimo (sin cookies, sin identificadores): totales por hora de páginas, fuentes, dispositivo y ubicación
+ *    aproximada. Se apaga con GPC / Do Not Track y en los dispositivos del equipo ("No contar este dispositivo").
+ *  - Visitas/eventos detallados SOLO si la persona aceptó "analítica" y el navegador NO envía GPC ni Do Not Track.
+ *    Con ese permiso se guarda además un identificador aleatorio de visitante (maxlo_vid, 12 meses) para saber si vuelve.
  *  - Carrito: esencial (se sincroniza siempre), con un id aleatorio sin datos personales.
  */
 export const CONSENT_CHANGED_EVENT = "maxlo:consent-changed";
 const SID_KEY = "maxlo_sid";
 const CART_ID_KEY = "maxlo_cart_id";
 const ATTR_KEY = "maxlo_attr"; // origen de la visita (solo durante la pestaña: sessionStorage)
+const VID_KEY = "maxlo_vid"; // visitante recurrente (solo con permiso de estadísticas)
+const NO_STATS_KEY = "maxlo_no_stats"; // dispositivos del equipo: no cuentan en ninguna estadística
+const VID_MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
 
 type TrackEvent = { type: "page_view" | "product_view" | "add_to_cart" | "remove_from_cart" | "heartbeat"; path?: string; productId?: string; variantId?: string; quantity?: number };
 
@@ -20,10 +26,22 @@ function readCookie(name: string): string | null {
   return m ? m[1]! : null;
 }
 
+function privacySignal(): boolean {
+  const nav = navigator as Navigator & { globalPrivacyControl?: boolean; doNotTrack?: string | null };
+  return nav.globalPrivacyControl === true || nav.doNotTrack === "1";
+}
+
+/** Dispositivo del equipo de MAXLO marcado como "No contar este dispositivo". */
+export function statsExcluded(): boolean {
+  try { return localStorage.getItem(NO_STATS_KEY) === "1"; } catch { return false; }
+}
+export function setStatsExcluded(excluded: boolean) {
+  try { if (excluded) localStorage.setItem(NO_STATS_KEY, "1"); else localStorage.removeItem(NO_STATS_KEY); } catch { /* bloqueado */ }
+}
+
 export function analyticsAllowed(): boolean {
   if (typeof window === "undefined") return false;
-  const nav = navigator as Navigator & { globalPrivacyControl?: boolean; doNotTrack?: string | null };
-  if (nav.globalPrivacyControl === true || nav.doNotTrack === "1") return false;
+  if (privacySignal() || statsExcluded()) return false;
   migrateLegacyStorage();
   return parseConsent(readCookie(CONSENT_COOKIE))?.a === true;
 }
@@ -38,8 +56,20 @@ export function currentSid(): string | null {
   return analyticsAllowed() ? store.get(SID_KEY) : null;
 }
 
-/** Si la persona retira el permiso, se borra el identificador de visita. */
-export function forgetAnalytics() { store.del(SID_KEY); store.del(ATTR_KEY); }
+/** Si la persona retira el permiso, se borran los identificadores de visita y de visitante. */
+export function forgetAnalytics() { store.del(SID_KEY); store.del(ATTR_KEY); store.del(VID_KEY); }
+
+/** Identificador aleatorio de visitante: solo con permiso; se renueva al cumplir 12 meses. */
+function visitorId(): string | null {
+  const raw = store.get(VID_KEY);
+  try {
+    const v = raw ? (JSON.parse(raw) as { id?: string; t?: number }) : null;
+    if (v?.id && /^[0-9a-f-]{36}$/i.test(v.id) && typeof v.t === "number" && Date.now() - v.t < VID_MAX_AGE_MS) return v.id;
+  } catch { /* rehacer */ }
+  const id = crypto.randomUUID();
+  store.set(VID_KEY, JSON.stringify({ id, t: Date.now() }));
+  return id;
+}
 
 function attribution() {
   const saved = store.get(ATTR_KEY, true);
@@ -63,13 +93,53 @@ export function track(events: TrackEvent[]) {
     try {
       const res = await fetch("/api/t", {
         method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sid: store.get(SID_KEY), events, meta: attribution() }),
+        body: JSON.stringify({ sid: store.get(SID_KEY), vid: visitorId(), events, meta: attribution() }),
       });
       if (!res.ok) return;
       const { sid } = (await res.json()) as { sid: string | null };
       if (sid) store.set(SID_KEY, sid);
     } catch { /* la analítica nunca interrumpe la compra */ }
   });
+}
+
+// ---------- Conteo anónimo (sin cookies ni identificadores) ----------
+let anonEntrySent = false; // en memoria: se pierde al cerrar o recargar la pestaña, nunca se guarda
+
+function localeOf(path: string): "es" | "en" { return path === "/en" || path.startsWith("/en/") ? "en" : "es"; }
+
+function externalReferrer(): string | undefined {
+  const r = document.referrer;
+  if (!r) return undefined;
+  try { return new URL(r).host === location.host ? undefined : r.slice(0, 500); } catch { return undefined; }
+}
+
+function sendAnon(payload: Record<string, unknown>) {
+  try {
+    void fetch("/api/v", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).catch(() => {});
+  } catch { /* el conteo nunca interrumpe la tienda */ }
+}
+
+/** Cuenta una página vista de forma anónima; la primera de la pestaña que llega desde fuera cuenta también como llegada. */
+export function trackAnonView(path: string) {
+  if (typeof window === "undefined" || privacySignal() || statsExcluded()) return;
+  const locale = localeOf(path);
+  if (!anonEntrySent) {
+    anonEntrySent = true;
+    const ref = externalReferrer();
+    const ownNav = !!document.referrer && !ref; // vino de otra página de la tienda (recarga completa): no es una llegada nueva
+    if (!ownNav) {
+      const u = new URL(location.href);
+      const utm = (k: string, max: number) => u.searchParams.get(k)?.slice(0, max) || undefined;
+      sendAnon({ kind: "entry", path, locale, referrer: ref,
+        utmSource: utm("utm_source", 60), utmMedium: utm("utm_medium", 60), utmCampaign: utm("utm_campaign", 80) });
+    }
+  }
+  sendAnon({ kind: "view", path, locale });
+}
+
+export function trackAnonProduct(productId: string) {
+  if (typeof window === "undefined" || privacySignal() || statsExcluded()) return;
+  sendAnon({ kind: "product", productId });
 }
 
 // ---------- Carrito (esencial) ----------

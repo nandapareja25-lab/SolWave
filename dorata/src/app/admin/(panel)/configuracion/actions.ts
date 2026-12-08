@@ -55,6 +55,7 @@ const generalSchema = z.object({
   whatsapp_e164: z.string().trim().max(20).refine((v) => v === "" || /^\+[1-9][0-9]{6,14}$/.test(v), "Escribe el número con + y código de país. Ej: +1 305 555 0100"),
   instagram: optionalUrl, tiktok: optionalUrl, facebook: optionalUrl,
   packaging_note: z.string().trim().max(160),
+  packaging_note_en: z.string().trim().max(160).optional().default(""),
   timezone: z.string().trim().max(60),
   newsletter_enabled: z.string().optional(),
 });
@@ -69,7 +70,7 @@ export async function saveGeneral(_p: ActionResult, form: FormData): Promise<Act
   const { error } = await auth.sb.from("store_settings").update({
     contact_email: d.data.contact_email || null, privacy_email: d.data.privacy_email || null, legal_name: d.data.legal_name || null,
     whatsapp_e164: d.data.whatsapp_e164 || null, social_links: social,
-    packaging_note: d.data.packaging_note ? { es: d.data.packaging_note } : {},
+    packaging_note: d.data.packaging_note ? { es: d.data.packaging_note, ...(d.data.packaging_note_en ? { en: d.data.packaging_note_en } : {}) } : {},
     timezone: d.data.timezone, newsletter_enabled: d.data.newsletter_enabled === "on",
   }).eq("id", 1);
   if (error) return fail(error.message.includes("timezone") ? "Zona horaria no válida." : "No se pudo guardar. Inténtalo de nuevo.");
@@ -104,8 +105,8 @@ export async function saveTaxMode(_p: ActionResult, form: FormData): Promise<Act
   if (error) return fail("No se pudo guardar.");
   revalidatePath("/admin/configuracion");
   return done(d.data.tax_mode === "stripe_tax"
-    ? "Guardado: Stripe calculará el sales tax según la dirección de cada clienta. Recuerda activar Stripe Tax y tus registros estatales en Stripe."
-    : "Guardado: la tienda no suma sales tax. Confírmalo con tu contador.");
+    ? "Guardado: Stripe calculará el impuesto sobre las ventas según la dirección de cada clienta. Recuerda activar Stripe Tax y tus registros estatales en Stripe."
+    : "Guardado: la tienda no suma impuesto sobre las ventas. Confírmalo con tu contador.");
 }
 
 /** Comprueba la conexión con Stripe (sin mover dinero) y habilita el pago si funciona. */

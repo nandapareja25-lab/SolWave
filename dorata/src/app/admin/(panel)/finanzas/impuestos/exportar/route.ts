@@ -50,7 +50,7 @@ export async function GET(req: Request) {
     type R = { order_number: number; sale_date: string; state: string; delivery_mode: string; taxable_cents: number; rate: number; due_cents: number;
       collected_cents: number; absorbed_cents: number; reversed_cents: number; refunded_collected_cents: number; status: string; filed_period: string | null };
     csv = csvTable(["Pedido", "Fecha", "Estado", "Entrega", "Base gravable", "Tasa", "Impuesto total", "Cobrado a la clienta", "Asumido por MAXLO",
-      "Devuelto (cobrado)", "Revertido (asumido)", "Neto por remitir", "Situación", "Periodo declarado"],
+      "Devuelto (cobrado)", "Revertido (asumido)", "Neto por pagar", "Situación", "Periodo declarado"],
       ((data as { rows: R[] } | null)?.rows ?? []).map((r) => [r.order_number, r.sale_date, r.state, MODE[r.delivery_mode] ?? r.delivery_mode, c(r.taxable_cents),
         `${(r.rate * 100).toFixed(3)}%`, c(r.due_cents), c(r.collected_cents), c(r.absorbed_cents), c(r.refunded_collected_cents), c(r.reversed_cents),
         c(r.collected_cents - r.refunded_collected_cents + r.absorbed_cents - r.reversed_cents), STATUS[r.status] ?? r.status, r.filed_period]));

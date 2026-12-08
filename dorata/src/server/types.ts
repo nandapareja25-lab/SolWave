@@ -23,7 +23,7 @@ export type StoreSettings = {
   socialHandle: string | null;
   testimonialsEnabled: boolean;
   /** Texto de empaque configurable (null = no se menciona). */
-  packagingNote: string | null;
+  packagingNote: { es: string; en: string | null } | null;
   newsletterEnabled: boolean;
   isDemo: boolean;
 };

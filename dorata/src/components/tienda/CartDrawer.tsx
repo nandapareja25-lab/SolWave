@@ -83,8 +83,10 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
     </div>
   );
 
-  const footer = lines.length > 0 && (
-    <div className="border-t border-line bg-surface px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-4">
+  // Parte desplazable: detalle, entrega, cupón y correo. Fija abajo solo queda el total y el botón de pago,
+  // así los productos nunca quedan tapados.
+  const details = lines.length > 0 && (
+    <div className="grid gap-1 border-t border-line px-4 pb-6 pt-4">
       {bags > 0 && (
         <div className="mb-1 grid gap-1 text-[14px] text-ink-2">
           <div className="flex justify-between"><span>{labels.jewelrySubtotal}</span><span className="tabular">{formatUSD(subtotalCents)}</span></div>
@@ -101,13 +103,8 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
           <span className="tabular">−{formatUSD(discountCents)}</span>
         </div>
       )}
-      <div className="flex items-baseline justify-between">
-        <span className="text-[15px]">{deliveryOn && ship?.shippingCents != null ? labels.estimatedTotal : labels.subtotal}</span>
-        <span className="tabular text-[20px] font-semibold">{formatUSD(subtotalCents - discountCents + bagsCents + (deliveryOn && ship?.shippingCents != null ? ship.shippingCents : 0))}</span>
-      </div>
-      <p className="mt-1 text-[13px] text-ink-2">{deliveryOn ? (ship?.ready ? labels.taxNote : ship?.outside ? labels.delivery.localBlocked : ship?.short ? labels.delivery.localShortNote : ship?.mode !== "pickup" ? labels.delivery.zipNeeded : labels.taxNote) : labels.shippingNote}</p>
       {checkoutEnabled && (
-        <details className="mt-3 text-[14px]" open={!!coupon || !!couponError || undefined}>
+        <details className="mt-2 text-[14px]" open={!!coupon || !!couponError || undefined}>
           <summary className="min-h-11 cursor-pointer content-center font-medium text-ink-2 underline underline-offset-4">{coupon ? labels.couponApplied.replace("{code}", coupon.code) : labels.discountLabel}</summary>
           <div className="grid gap-3 pb-1 pt-2">
             {coupon ? (
@@ -119,7 +116,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
               </div>
             ) : (
               <div className="grid gap-1">
-                <label htmlFor="cart-coupon" className="text-[13px] font-medium">{labels.discountLabel}</label>
+                <label htmlFor="cart-coupon" className="sr-only">{labels.discountLabel}</label>
                 <div className="flex gap-2">
                   <input id="cart-coupon" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={40} autoCapitalize="characters" autoComplete="off"
                     onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void applyCoupon(code, email); } }}
@@ -141,16 +138,26 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
           </div>
         </details>
       )}
+      <p className="mt-4 text-center text-[12px] leading-[1.5] text-ink-3">{labels.policies}</p>
+    </div>
+  );
+
+  const footer = lines.length > 0 && (
+    <div className="border-t border-line bg-surface px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_16px_-12px_rgb(89_74_54/.25)]">
+      <div className="flex items-baseline justify-between">
+        <span className="text-[15px]">{deliveryOn && ship?.shippingCents != null ? labels.estimatedTotal : labels.subtotal}</span>
+        <span className="tabular text-[20px] font-semibold">{formatUSD(subtotalCents - discountCents + bagsCents + (deliveryOn && ship?.shippingCents != null ? ship.shippingCents : 0))}</span>
+      </div>
+      <p className="mt-1 text-[13px] text-ink-2">{deliveryOn ? (ship?.ready ? labels.taxNote : ship?.outside ? labels.delivery.localBlocked : ship?.short ? labels.delivery.localShortNote : ship?.mode !== "pickup" ? labels.delivery.zipNeeded : labels.taxNote) : labels.shippingNote}</p>
       {error && <p role="alert" className="mt-3 rounded-[16px] bg-danger/10 px-3 py-2 text-[14px] text-danger">{error}</p>}
       <button type="button" onClick={pay} disabled={!canPay || busy} aria-busy={busy} aria-describedby={checkoutEnabled ? undefined : "checkout-soon"}
-        className="press mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-[8px] btn-buy text-[14px] font-semibold disabled:cursor-not-allowed">
+        className="press mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-[8px] btn-buy text-[14px] font-semibold disabled:cursor-not-allowed">
         {busy ? <><Loader2 aria-hidden="true" size={16} className="animate-spin motion-reduce:animate-none" /> {labels.opening}</>
               : <><Lock aria-hidden="true" size={16} /> {labels.checkout}</>}
       </button>
       {checkoutEnabled && <p className="mt-2 text-center text-[12px] text-ink-2">{labels.secureNote}</p>}
       {preview && <p className="mt-2 rounded-[16px] bg-pink-soft px-3 py-2 text-center text-[12px] font-semibold text-ink">{labels.previewNote}</p>}
       {!checkoutEnabled && <p id="checkout-soon" className="mt-2 text-center text-[13px] text-ink-2">{labels.checkoutSoon}</p>}
-      <p className="mt-3 text-center text-[12px] leading-[1.5] text-ink-3">{labels.policies}</p>
     </div>
   );
 
@@ -219,6 +226,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
           </li>
         </ul>
       )}
+      {details}
     </Sheet>
   );
 }

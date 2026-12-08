@@ -1,17 +1,20 @@
 import { z } from "zod";
 import { classifySource, isBot, parseDevice } from "@/lib/attribution";
-import {json, sameOrigin } from "@/server/security/request-guard";
+import { json, sameOrigin } from "@/server/security/request-guard";
 import { allowRequest } from "@/server/security/rate-limit";
 import { callPublicRpc, supabasePublicConfig } from "@/server/supabase/rpc";
+import { cfLocation } from "@/server/analytics/geo";
 
 /**
  * Registro de visitas (analítica propia, en Supabase). El navegador SOLO llama aquí si la persona aceptó la
  * analítica; además, si el navegador envía "no rastrear" (GPC / DNT) no se guarda nada.
- * Se guarda: tipo de dispositivo, navegador, país/estado (de Cloudflare) y origen. Nunca IP ni texto del navegador.
+ * Se guarda: tipo de dispositivo, navegador, país/estado/ciudad (de Cloudflare), origen y el identificador aleatorio
+ * de visitante (maxlo_vid, solo con permiso). Nunca IP ni texto del navegador.
  */
 const path = z.string().max(300).regex(/^\/[^\s]*$/);
 const body = z.object({
   sid: z.string().uuid().nullable(),
+  vid: z.string().uuid().nullable().optional(),
   events: z.array(z.object({
     type: z.enum(["page_view", "product_view", "add_to_cart", "remove_from_cart", "heartbeat"]),
     path: path.optional(),
@@ -27,20 +30,6 @@ const body = z.object({
     utmCampaign: z.string().max(80).optional(),
   }).optional(),
 });
-
-async function cfLocation(req: Request): Promise<{ country: string | null; region: string | null }> {
-  const c = req.headers.get("cf-ipcountry");
-  const country = c && /^[A-Z]{2}$/.test(c) && c !== "XX" && c !== "T1" ? c : null;
-  let region = req.headers.get("cf-region");
-  if (!region) {
-    try {
-      const { getCloudflareContext } = await import("@opennextjs/cloudflare");
-      const cf = getCloudflareContext().cf as { region?: string } | undefined;
-      region = cf?.region ?? null;
-    } catch { region = null; }
-  }
-  return { country, region: country && region ? region.slice(0, 60) : null };
-}
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return json(403, { error: "forbidden" });
@@ -64,8 +53,9 @@ export async function POST(req: Request) {
   try {
     const sid = await callPublicRpc<string>("track_activity", { p: {
       session_id: d.sid,
+      visitor_id: d.vid ?? null,
       meta: { landing_path: d.meta?.landing ?? null, source: src.source, medium: src.medium, campaign: d.meta?.utmCampaign ?? null,
-        referrer_domain: src.referrerDomain, device: dev.device, browser: dev.browser, country: loc.country, region: loc.region },
+        referrer_domain: src.referrerDomain, device: dev.device, browser: dev.browser, country: loc.country, region: loc.region, city: loc.city },
       events: d.events.map((e) => ({ type: e.type, path: e.path ?? null, product_id: e.productId ?? null, variant_id: e.variantId ?? null, quantity: e.quantity ?? null })),
     } });
     return json(200, { sid });

@@ -1,5 +1,8 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
 Última actualización: 2026-12-06 | Fase actual: 🟢 TIENDA EN MODO VENTA (store_mode=live desde 6-dic 22:14 ET) · siguiente: fotos de pulseras/candongas para publicarlas, Merchant Center
+▶ 8-dic (sesión 19, EN CURSO) ANALÍTICA A+B+C: migr. 20261213000066 aplicada SOLO en TEST (falta PROD). Código listo sin commit:
+  /api/v conteo anónimo, panel Analítica, Publicidad (enlace UTM + resultados), carrito (detalles arriba del pie), traducciones,
+  arreglo certificados en pedido. Falta: tests+build, pruebas Playwright, migr. 66 en PROD, deploy, verificación, revisor, informe.
 ▶ 7-dic (sesión 18) AVISOS DE PEDIDOS AL CELULAR (Web Push, sin servicios pagos): panel instalable (admin.webmanifest + íconos
   corona + appleWebApp), service worker /admin-sw.js (scope /admin/), tarjeta «Avisos de pedidos» en Configuración (activar,
   prueba, desactivar; guía iPhone «Agregar a inicio» / permiso bloqueado). Webhook Stripe → notifyNewOrder SOLO con pedido creado
@@ -526,3 +529,7 @@ publicar" bajo el título de Productos.
 - Siguiente: build → commit → deploy → verificación en producción → revisor-visual → informe.
 - 8-dic: idioma/SEO/cupón PUBLICADOS (996ba0c, build 99f05ad2 ✓) y verificados en producción (14/14). Revisor: tienda 26-29/40·11-13/20, panel 25-27/40·12/20 → NO listas (pendiente ronda de diseño con su OK).
 - AUDITORÍA ANALÍTICA (sin cambios de código): causa principal = la analítica solo cuenta con "Aceptar todas" (opt-in); quien no toca el aviso o elige esenciales no se registra. Visitas de IG sí llegan con consentimiento pero sin UTM quedan como "social", no "pago". Bug menor: latido tras 30 min crea sesiones vacías (4). Sin "visitantes únicos" (no hay id de visitante). Zona horaria OK. 2 sesiones de prueba campaign='prueba-qa'. Esperando decisión de la dueña sobre conteo anónimo sin cookies.
+
+## CHECKPOINT 8-dic (analítica A+B+C aprobada, en construcción)
+- Plan: migr. 66 = tabla agregada analytics_anon_hourly + pulso por minuto (sin ids/cookies/IP; GPC/DNT/dispositivo propio = no cuenta) + track_anon; sesiones con visitor_id (solo con permiso), is_returning, city, is_test (campaña prueba-qa); latido ya no crea sesiones; ad_campaigns.utm_campaign; admin_analytics ampliado; admin_ad_results (atribución SOLO con evidencia: sesión con permiso con esa campaña, mismo visitante ≤7 días, o código de descuento de la campaña). Gasto = expenses.campaign_id (sin duplicar).
+- Políticas ES/EN se actualizan ANTES de activar el conteo anónimo. Diseño: carrito (solo total+botón fijos), traducciones, historial vs certificado, desbordes; botones negros se mantienen.

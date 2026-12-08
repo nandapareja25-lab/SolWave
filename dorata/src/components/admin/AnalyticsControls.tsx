@@ -80,3 +80,31 @@ export function RetryButton() {
     </button>
   );
 }
+
+/**
+ * "No contar este dispositivo": guarda una marca en este navegador (maxlo_no_stats) para que las visitas del equipo
+ * no entren en ninguna estadística (ni el conteo anónimo ni las visitas con permiso). Hay que activarlo en cada
+ * celular o computadora del equipo, y en cada navegador (Safari, Chrome, Instagram…).
+ */
+export function ExcludeDevice() {
+  const [state, setState] = useState<boolean | null>(null);
+  useEffect(() => { void import("@/components/tienda/analytics").then((m) => setState(m.statsExcluded())); }, []);
+  const toggle = async () => {
+    const m = await import("@/components/tienda/analytics");
+    m.setStatsExcluded(!m.statsExcluded());
+    if (m.statsExcluded()) m.forgetAnalytics();
+    setState(m.statsExcluded());
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-2">
+      <button type="button" role="switch" aria-checked={state === true} disabled={state === null} onClick={toggle}
+        className="press inline-flex min-h-11 items-center gap-2 rounded-[8px] border border-line bg-surface px-3 font-semibold text-ink disabled:opacity-60">
+        <span aria-hidden="true" className={`relative h-5 w-9 rounded-full transition-colors ${state ? "bg-ink" : "bg-ink-3/40"}`}>
+          <span className={`absolute top-0.5 size-4 rounded-full bg-surface transition-[left] ${state ? "left-[18px]" : "left-0.5"}`} />
+        </span>
+        No contar este dispositivo
+      </button>
+      <span>{state ? "Este navegador no suma en las estadísticas." : "Actívalo en cada celular y navegador que uses para revisar la tienda."}</span>
+    </div>
+  );
+}

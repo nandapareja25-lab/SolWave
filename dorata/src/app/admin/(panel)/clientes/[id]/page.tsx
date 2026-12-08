@@ -54,7 +54,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
           </div>
         ))}
       </dl>
-      <p className={`${helpCls} -mt-4 mb-6`}>Gastado = lo cobrado sin sales tax y menos reembolsos.</p>
+      <p className={`${helpCls} -mt-4 mb-6`}>Gastado = lo cobrado sin impuesto sobre las ventas y menos reembolsos.</p>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
         <div className="grid gap-6">

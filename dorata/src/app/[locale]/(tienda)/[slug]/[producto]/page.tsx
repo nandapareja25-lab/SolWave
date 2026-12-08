@@ -163,7 +163,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                 <span>{t("noWarranty")}{" "}<Link href="/contacto" className="font-semibold text-ink underline decoration-gold underline-offset-4">{t("noWarrantyContact")}</Link></span>
               </li>
             )}
-            {settings.packagingNote && <li className="flex gap-3"><Gift aria-hidden="true" size={18} className="shrink-0 text-gold" strokeWidth={1.5} />{settings.packagingNote}</li>}
+            {settings.packagingNote && <li className="flex gap-3"><Gift aria-hidden="true" size={18} className="shrink-0 text-gold" strokeWidth={1.5} />{locale === "en" ? settings.packagingNote.en ?? settings.packagingNote.es : settings.packagingNote.es}</li>}
             {p.shippingNotes && <li className="flex gap-3"><Truck aria-hidden="true" size={18} className="shrink-0 text-gold" strokeWidth={1.5} />{p.shippingNotes}</li>}
           </ul>
 

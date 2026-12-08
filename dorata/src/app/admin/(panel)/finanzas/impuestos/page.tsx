@@ -68,7 +68,7 @@ export default async function TaxesPage({ searchParams }: { searchParams: Promis
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
       {/* Obligaciones reales */}
       <Card className="filete-doble p-6! md:p-8! lg:col-span-2">
-        <p className={lbl}>Sales tax por remitir a New Jersey · obligación real</p>
+        <p className={lbl}>Impuesto sobre las ventas por pagar a New Jersey · obligación real</p>
         <p className="mt-3 font-display text-[44px] leading-none tabular">{formatUSDTagged(o.sales_tax_pending_cents ?? 0)}</p>
         <p className="mt-2 text-[14px] text-ink-2">
           {formatUSDTagged(r?.pending_collected_cents ?? 0)} cobrado a clientas · {formatUSDTagged(r?.pending_absorbed_cents ?? 0)} asumido por MAXLO. No es dinero tuyo: se le debe al estado.
@@ -79,15 +79,19 @@ export default async function TaxesPage({ searchParams }: { searchParams: Promis
         </p>
       </Card>
 
-      <Card title={`Declaración ST-50 · ${year} T${quarter}`} step={1} className="lg:col-span-2"
+      <Card title={`Declaración trimestral (formulario ST-50) · ${year} T${quarter}`} step={1} className="lg:col-span-2"
         aside={<span className={helpCls}>{day(s.period_start)} – {day(s.period_end)} · vence {day(s.due_on)}</span>}>
-        <nav aria-label="Trimestre" className="mb-4 flex flex-wrap gap-2">
-          {[1, 2, 3, 4].map((q) => (
-            <Link key={q} href={`?anio=${year}&t=${q}`} aria-current={q === quarter ? "page" : undefined}
-              className={`press flex h-10 items-center rounded-full border px-4 text-[14px] ${q === quarter ? "border-ink bg-ink font-semibold text-on-ink" : "border-line bg-surface"}`}>T{q}</Link>
-          ))}
-          {year > 2026 && <Link href={`?anio=${year - 1}&t=4`} className="press flex h-10 items-center rounded-full border border-line px-4 text-[14px]">← {year - 1}</Link>}
-          <Link href={`?anio=${year + 1}&t=1`} className="press flex h-10 items-center rounded-full border border-line px-4 text-[14px]">{year + 1} →</Link>
+        <nav aria-label="Trimestre" className="mb-4 grid gap-2">
+          <div className="grid grid-cols-4 gap-2 sm:flex">
+            {[1, 2, 3, 4].map((q) => (
+              <Link key={q} href={`?anio=${year}&t=${q}`} aria-current={q === quarter ? "page" : undefined}
+                className={`press flex h-11 items-center justify-center rounded-full border px-4 text-[14px] ${q === quarter ? "border-ink bg-ink font-semibold text-on-ink" : "border-line bg-surface"}`}>T{q}</Link>
+            ))}
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            {year > 2026 ? <Link href={`?anio=${year - 1}&t=4`} className="press flex h-11 items-center whitespace-nowrap rounded-full border border-line px-4 text-[14px]">← {year - 1}</Link> : <span />}
+            <Link href={`?anio=${year + 1}&t=1`} className="press flex h-11 items-center whitespace-nowrap rounded-full border border-line px-4 text-[14px]">{year + 1} →</Link>
+          </div>
         </nav>
         <div className="grid gap-6 md:grid-cols-2">
           <dl>
@@ -101,9 +105,9 @@ export default async function TaxesPage({ searchParams }: { searchParams: Promis
           <div className="grid content-start gap-4">
             <a href={exp(`tipo=st50&anio=${year}&trimestre=${quarter}`)} className="press inline-flex h-11 w-fit items-center gap-2 rounded-[8px] border border-line bg-surface px-4 text-[14px]"><Download aria-hidden="true" size={16} /> Descargar datos del ST-50</a>
             {!s.filing ? (
-              <ActionForm action={recordFiling} submitLabel="Anotar declaración presentada" icon={<FileCheck2 aria-hidden="true" size={16} />}>
+              <ActionForm action={recordFiling} submitLabel="Anotar declaración presentada" primary icon={<FileCheck2 aria-hidden="true" size={16} />}>
                 <input type="hidden" name="year" value={year} /><input type="hidden" name="quarter" value={quarter} />
-                <p className="text-[14px]">Cuando presentes el ST-50 en el portal de NJ, anótalo aquí. La app no presenta nada por ti.</p>
+                <p className="text-[14px]">Cuando presentes la declaración (ST-50) en el portal de NJ, anótalo aquí. La app no presenta nada por ti.</p>
                 <div className="grid grid-cols-2 gap-3">
                   <label className={labelCls}>Presentada el<input type="date" name="filed_on" required max={today()} className={inputCls} /></label>
                   <label className={labelCls}>Confirmación<input name="confirmation" maxLength={80} className={inputCls} /></label>
@@ -131,7 +135,7 @@ export default async function TaxesPage({ searchParams }: { searchParams: Promis
       </Card>
 
       <Card title="Historial de declaraciones y pagos" step={2}>
-        {filings.length === 0 ? <p className="text-[14px] text-ink-2">Todavía no anotas declaraciones. La primera del ST-50 es la del trimestre en que empezaste a vender.</p> : (
+        {filings.length === 0 ? <p className="text-[14px] text-ink-2">Todavía no anotas declaraciones. La primera declaración (ST-50) es la del trimestre en que empezaste a vender.</p> : (
           <ul className="divide-y divide-line">
             {filings.map((f) => (
               <li key={f.id} className="flex items-start justify-between gap-3 py-3 text-[14px]">
@@ -144,10 +148,10 @@ export default async function TaxesPage({ searchParams }: { searchParams: Promis
         )}
       </Card>
 
-      <Card title="Comisiones de Stripe Tax" step={3}>
+      <Card title="Comisiones de Stripe por calcular impuestos" step={3}>
         <p className="text-[14px]">Stripe cobra 0,5 % sobre las ventas donde calcula impuesto, aparte de la comisión normal. Se traen las cifras reales de Stripe, una sola vez cada una.</p>
         <p className={`mt-2 ${helpCls}`}>Registradas hasta hoy: <span className="tabular">{formatUSDTagged(o.stripe_tax_fees_cents ?? 0)}</span>.</p>
-        <ActionForm action={importStripeTaxFees} submitLabel="Traer comisiones de Stripe" primary icon={<ReceiptText aria-hidden="true" size={16} />} className="mt-3">{null}</ActionForm>
+        <ActionForm action={importStripeTaxFees} submitLabel="Traer comisiones de Stripe" icon={<ReceiptText aria-hidden="true" size={16} />} className="mt-3">{null}</ActionForm>
       </Card>
 
       {/* Estimaciones */}
@@ -156,7 +160,7 @@ export default async function TaxesPage({ searchParams }: { searchParams: Promis
         <div className="grid gap-6 md:grid-cols-2">
           <dl>
             <Row label="Ganancia contable del año" cents={e.net_profit_cents} help={`Ingresos ${formatUSDTagged(e.revenue_cents)} − costos y gastos ${formatUSDTagged(e.expenses_cents)}, según la contabilidad.`} />
-            <Row label="Impuesto de trabajo independiente (Self-Employment Tax, estimado)" cents={e.se_tax_cents} help={e.se_tax_cents > 0 ? "15,3 % sobre el 92,35 % de la ganancia (regla federal)." : "Solo aplica si la base llega a US$400 en el año."} />
+            <Row label="Impuesto de trabajo independiente (estimado)" cents={e.se_tax_cents} help={e.se_tax_cents > 0 ? "15,3 % sobre el 92,35 % de la ganancia (regla federal)." : "Solo aplica si la base llega a US$400 en el año."} />
             <Row label={`Impuesto federal${e.federal_pct != null ? ` (${e.federal_pct} %)` : ""}`} cents={e.federal_cents} muted={e.federal_pct == null} />
             <Row label={`Impuesto estatal${e.state_pct != null ? ` (${e.state_pct} %)` : ""}`} cents={e.state_cents} muted={e.state_pct == null} />
             <Row label={`Reserva para impuestos${e.reserve_pct != null ? ` (${e.reserve_pct} % de la ganancia)` : ""}`} cents={e.reserve_cents} strong />
@@ -177,7 +181,7 @@ export default async function TaxesPage({ searchParams }: { searchParams: Promis
 
       <Card title="Dinero disponible después de reservas" step={5}>
         <dl>
-          <Row label="Disponible para reinvertir" cents={o.available_cents ?? 0} help="Ya descuenta el sales tax (cobrado y asumido) y la reserva de garantías." />
+          <Row label="Disponible para reinvertir" cents={o.available_cents ?? 0} help="Ya descuenta el impuesto sobre las ventas (cobrado y asumido) y la reserva de garantías." />
           <Row label="Reserva para impuestos sobre ingresos" cents={o.income_tax_reserve_cents} help={o.income_tax_reserve_cents == null ? "Sin definir: escribe el % de reserva arriba." : "Estimación: se aparta, no es un gasto."} />
           <Row label="Disponible después de reservas" cents={o.available_after_reserves_cents ?? 0} strong />
         </dl>
@@ -187,8 +191,8 @@ export default async function TaxesPage({ searchParams }: { searchParams: Promis
         <ul className="grid gap-2 text-[14px]">
           {[
             [exp(`tipo=ventas&anio=${year}`), `Desglose de cada venta ${year}`],
-            [exp(`tipo=impuestos&anio=${year}`), `Sales tax por venta ${year}`],
-            [exp(`tipo=st50&anio=${year}&trimestre=${quarter}`), `Datos ST-50 ${year} T${quarter}`],
+            [exp(`tipo=impuestos&anio=${year}`), `Impuesto sobre las ventas por venta ${year}`],
+            [exp(`tipo=st50&anio=${year}&trimestre=${quarter}`), `Datos para la declaración ST-50 ${year} T${quarter}`],
             [exp("tipo=declaraciones"), "Declaraciones y pagos"],
             [`/admin/finanzas/contabilidad/exportar`, "Libro de caja del mes"],
           ].map(([href, label]) => (

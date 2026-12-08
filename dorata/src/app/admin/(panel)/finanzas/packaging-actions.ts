@@ -5,6 +5,8 @@ import { z } from "zod";
 import { adminAction } from "@/server/admin/auth";
 import { financeError } from "@/server/admin/finance";
 import type { ActionResult } from "@/components/admin/forms";
+import { campaignSlug } from "@/lib/utm";
+import type { supabaseServer } from "@/server/supabase/ssr";
 
 type Res = { ok: boolean; message: string } | null;
 const fail = (message: string): Res => ({ ok: false, message });
@@ -128,11 +130,35 @@ export async function saveAdCampaign(_p: ActionResult, form: FormData): Promise<
     ends_on: form.get("ends_on") ?? "", notes: form.get("notes") ?? "" });
   if (!s.success) return fail(s.error.issues[0]?.message ?? "Revisa la campaña: nombre, plataforma y fecha de inicio.");
   if (s.data.ends_on && s.data.ends_on < s.data.starts_on) return fail("La fecha de fin no puede ser antes del inicio.");
+  const slug = await freeSlug(auth.sb, campaignSlug(s.data.name));
   const { error } = await auth.sb.from("ad_campaigns").insert({ name: s.data.name, platform: s.data.platform, starts_on: s.data.starts_on,
-    ends_on: s.data.ends_on || null, notes: s.data.notes || null, created_by: auth.user.id });
+    ends_on: s.data.ends_on || null, notes: s.data.notes || null, created_by: auth.user.id, utm_campaign: slug });
   if (error) return fail(financeError(error.message));
   refresh();
-  return { ok: true, message: "Campaña creada. Registra lo que pagues en Gastos › Publicidad." };
+  return { ok: true, message: "Campaña creada. Copia su enlace para el anuncio y registra lo que pagues en Gastos › Publicidad." };
+}
+
+/** Nombre de campaña libre para el enlace: "sets-navidad", "sets-navidad-2"… */
+async function freeSlug(sb: Awaited<ReturnType<typeof supabaseServer>>, base: string): Promise<string> {
+  const { data } = await sb.from("ad_campaigns").select("utm_campaign").like("utm_campaign", `${base}%`);
+  const used = new Set(((data ?? []) as { utm_campaign: string | null }[]).map((r) => r.utm_campaign));
+  if (!used.has(base)) return base;
+  for (let i = 2; i < 100; i++) { const c = `${base.slice(0, 46)}-${i}`; if (!used.has(c)) return c; }
+  return `${base.slice(0, 40)}-${Date.now().toString(36)}`;
+}
+
+/** Campañas creadas antes de los enlaces: les asigna su nombre para el enlace (no se cambia después, para no romper anuncios). */
+export async function createCampaignLink(id: string): Promise<Res> {
+  const auth = await adminAction("admin"); if (!auth.ok) return fail(auth.error);
+  if (!uuid.safeParse(id).success) return fail("No válida.");
+  const { data: c } = await auth.sb.from("ad_campaigns").select("name,utm_campaign").eq("id", id).maybeSingle();
+  if (!c) return fail("No encontramos la campaña.");
+  if (c.utm_campaign) return { ok: true, message: "Esta campaña ya tiene su enlace." };
+  const slug = await freeSlug(auth.sb, campaignSlug(c.name as string));
+  const { error } = await auth.sb.from("ad_campaigns").update({ utm_campaign: slug }).eq("id", id).is("utm_campaign", null);
+  if (error) return fail(financeError(error.message));
+  refresh();
+  return { ok: true, message: "Enlace creado. Cópialo y pégalo en el anuncio." };
 }
 
 export async function deleteAdCampaign(id: string): Promise<Res> {

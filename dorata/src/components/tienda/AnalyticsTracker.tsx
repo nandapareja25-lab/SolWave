@@ -2,16 +2,18 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { CONSENT_CHANGED_EVENT, analyticsAllowed, forgetAnalytics, track } from "./analytics";
+import { CONSENT_CHANGED_EVENT, analyticsAllowed, forgetAnalytics, track, trackAnonProduct, trackAnonView } from "./analytics";
 
 /**
- * Cuenta visitas y páginas vistas (solo con consentimiento de analítica, sin GPC/DNT).
+ * Conteo anónimo de páginas (sin cookies ni identificadores, apagado con GPC/DNT) y, solo con consentimiento de
+ * analítica, la visita detallada.
  * Un "latido" cada 60 s mientras la pestaña está visible mantiene la visita activa (visitantes en este momento).
  */
 export function AnalyticsTracker() {
   const pathname = usePathname();
 
   useEffect(() => {
+    trackAnonView(pathname);
     track([{ type: "page_view", path: pathname }]);
   }, [pathname]);
 
@@ -29,6 +31,7 @@ export function AnalyticsTracker() {
 /** Marca que se vio la ficha de un producto (para "productos más vistos"). */
 export function TrackProductView({ productId }: { productId: string }) {
   useEffect(() => {
+    trackAnonProduct(productId);
     track([{ type: "product_view", path: location.pathname, productId }]);
   }, [productId]);
   return null;

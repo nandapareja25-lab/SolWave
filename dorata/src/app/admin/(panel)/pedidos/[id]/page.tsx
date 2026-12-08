@@ -45,7 +45,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     sb.from("order_events").select("id,type,message,created_at,to_status").eq("order_id", id).order("created_at", { ascending: false }),
     sb.from("shipments").select("id,provider,carrier,tracking_number,tracking_url,label_url,label_cost_cents,label_refund_cents,tracking_status,refund_status,shipped_at,created_at").eq("order_id", id).order("created_at"),
     sb.from("packaging_types").select("id,name").order("name"),
-    sb.from("authenticity_certificates").select("id,sequence,public_code,issued_on,certificate_items(id)").eq("order_id", id).order("sequence"),
+    sb.from("authenticity_certificates").select("id,sequence,public_code,issued_on,certificate_items(position)").eq("order_id", id).order("sequence"),
     sb.from("return_requests").select("id,request_number,order_item_id,kind,cause,reason,status,within_window,excluded_item,customer_pays_return,decision_notes,refund_due_on,created_at,source,ship_by,return_tracking,inspect_by,inspection_result,inspection_notes,return_shipping_cents,set_complete").eq("order_id", id).order("created_at", { ascending: false }),
     sb.from("refunds").select("id,amount_cents,created_at").eq("order_id", id).order("created_at", { ascending: false }),
     sb.from("order_addons").select("id,sku,name,quantity,unit_price_cents,line_total_cents").eq("order_id", id).order("created_at"),
@@ -78,7 +78,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       <Link href="/admin/pedidos" className="press mb-3 inline-flex min-h-11 items-center gap-1 text-[14px] text-ink-2"><ArrowLeft aria-hidden="true" size={16} /> Pedidos</Link>
       <PageHeader eyebrow={`${CHANNEL_LABEL[order.channel]} · ${when(order.placed_at)}`} title={`Pedido #${order.order_number}`}
         description={<span className="font-semibold text-ink">{STATUS_LABEL[order.status]}{order.status === "paid" && order.payment_status === "paid" ? "" : ` · ${PAYMENT_LABEL[order.payment_status]}`}</span>}
-        actions={<Link href={`/admin/pedidos/${order.id}/comprobante`} className="press inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-[14px]"><Receipt aria-hidden="true" size={16} /> Comprobante</Link>} />
+        actions={<Link href={`/admin/pedidos/${order.id}/comprobante`} className="press inline-flex h-11 items-center gap-2 rounded-[8px] border border-line bg-surface px-4 text-[14px]"><Receipt aria-hidden="true" size={16} /> Comprobante</Link>} />
 
       {nuevo && <p role="status" className="mb-4 flex items-center gap-2 rounded-[4px] bg-success/10 px-4 py-3 text-[14px] text-success"><CheckCircle2 aria-hidden="true" size={18} /> Venta registrada. El inventario ya se descontó.</p>}
       {certificado === "pendiente" && <p role="alert" className="mb-4 flex items-center gap-2 rounded-[4px] border border-danger/40 bg-danger/5 px-4 py-3 text-[14px] text-danger"><AlertTriangle aria-hidden="true" size={18} /> La tarjeta de autenticidad no se pudo emitir. Regístrala abajo en «Certificados físicos».</p>}
@@ -122,8 +122,8 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
               <div className="flex justify-between"><dt className="text-ink-2">Subtotal</dt><dd className="tabular">{formatUSD(order.subtotal_cents)}</dd></div>
               {addons.length > 0 && <div className="flex justify-between"><dt className="text-ink-2">Bolsas de regalo</dt><dd className="tabular">{formatUSD(addons.reduce((t, a) => t + a.line_total_cents, 0))}</dd></div>}
               {order.discount_cents > 0 && <div className="flex justify-between"><dt className="text-ink-2">Descuento{order.discount_code ? ` (${order.discount_code})` : ""}</dt><dd className="tabular">−{formatUSD(order.discount_cents)}</dd></div>}
-              <div className="flex justify-between"><dt className="text-ink-2">Envío{order.shipping_method_name ? ` · ${order.shipping_method_name}` : ""}</dt><dd className="tabular">{formatUSD(order.shipping_cents)}</dd></div>
-              {order.tax_cents > 0 && <div className="flex justify-between"><dt className="text-ink-2">Sales tax (pagado por la clienta)</dt><dd className="tabular">{formatUSD(order.tax_cents)}</dd></div>}
+              {(order.shipping_cents > 0 || order.delivery_mode !== "pickup") && <div className="flex justify-between gap-3"><dt className="min-w-0 text-ink-2">Envío{order.shipping_method_name ? ` · ${order.shipping_method_name}` : ""}</dt><dd className="tabular">{order.shipping_cents === 0 ? "Gratis" : formatUSD(order.shipping_cents)}</dd></div>}
+              {order.tax_cents > 0 && <div className="flex justify-between"><dt className="text-ink-2">Impuesto sobre las ventas (pagado por la clienta)</dt><dd className="tabular">{formatUSD(order.tax_cents)}</dd></div>}
               <div className="flex justify-between text-[17px] font-semibold"><dt>Total</dt><dd className="tabular">{formatUSD(order.total_cents)}</dd></div>
               {order.refunded_cents > 0 && <div className="flex justify-between text-danger"><dt>Reembolsado</dt><dd className="tabular">−{formatUSD(order.refunded_cents)}</dd></div>}
               {admin && order.warranty_reserve_cents > 0 && <p className={helpCls}>Reserva de garantía apartada: {formatUSD(order.warranty_reserve_cents)}</p>}
@@ -414,7 +414,7 @@ function FinancialCard({ f }: { f: Financials }) {
         {f.warranty_reserve_cents > 0 && row("Ganancia después de la reserva", f.profit_after_reserve_cents)}
       </dl>
       {f.tax_state && (
-        <p className={`${helpCls} mt-3`}>Sales tax {f.tax_state}: {formatUSD(f.tax_due_cents ?? 0)} en total
+        <p className={`${helpCls} mt-3`}>Impuesto sobre las ventas ({f.tax_state}): {formatUSD(f.tax_due_cents ?? 0)} en total
           {f.tax_collected_cents > 0 ? ` · ${formatUSD(f.tax_collected_cents)} lo pagó la clienta` : ""}
           {f.tax_absorbed_cents > 0 ? ` · ${formatUSD(f.tax_absorbed_cents)} lo asume MAXLO` : ""}
           {f.tax_status ? ` · ${TAX_STATUS[f.tax_status] ?? f.tax_status}` : ""}. Lo cobrado a la clienta no es ingreso: se le debe al estado.</p>

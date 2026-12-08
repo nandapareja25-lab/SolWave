@@ -2,7 +2,7 @@
 
 import { isContiguousZip } from "@/lib/zip-region";
 import { useEffect, useRef, useState } from "react";
-import { Home, Loader2, MapPin, Truck } from "lucide-react";
+import { Home, Loader2, MapPin, Truck, Check } from "lucide-react";
 import { formatUSD } from "@/lib/money";
 import { qualifiesFreeShipping } from "@/lib/free-shipping";
 
@@ -14,7 +14,7 @@ export type DeliveryConfig = {
 };
 export type DeliveryLabels = {
   deliveryTitle: string; shipOption: string; pickupOption: string; zipLabel: string; zipHelp: string; calculating: string;
-  shippingLine: string; shippingEta: string; free: string; freeHint: string; zipInvalid: string; shipUnavailable: string;
+  shippingLine: string; shippingEta: string; free: string; freeHint: string; freeUnlocked: string; zipInvalid: string; shipUnavailable: string;
   zipNeeded: string; shipNotContiguous: string; shipZipHelp: string; pickupLine: string; pickupDefault: string;
   localOption: string; localArea: string; deliverChoice: string; pickupChoice: string; localZipLabel: string;
   localInside: string; localOutside: string; localBlocked: string;
@@ -156,6 +156,7 @@ export function CartDelivery({ config, labels, items, jewelryCents, discountCent
             <span className="tabular shrink-0 font-semibold">{shippingCents === 0 ? labels.free : formatUSD(shippingCents ?? flat)}</span>
           </p>
           {config.freeOverCents != null && !free && <FreeHint text={labels.freeHint} amount={config.freeOverCents} jewelry={afterDiscount} />}
+          {free && <p role="status" className="flex items-center gap-1.5 text-[13px] font-medium text-success"><Check aria-hidden="true" size={14} className="shrink-0" />{labels.freeUnlocked}</p>}
         </>
       ) : tab === "ship" && config.ship ? (
         <>
@@ -173,6 +174,7 @@ export function CartDelivery({ config, labels, items, jewelryCents, discountCent
             {quote.status === "idle" && (zipOk && !contiguous ? <span role="alert" className="text-danger">{labels.shipNotContiguous}</span> : <span className="text-ink-2">{labels.shipZipHelp}</span>)}
           </div>
           {config.freeOverCents != null && !free && <FreeHint text={labels.freeHint} amount={config.freeOverCents} jewelry={afterDiscount} />}
+          {free && <p role="status" className="flex items-center gap-1.5 text-[13px] font-medium text-success"><Check aria-hidden="true" size={14} className="shrink-0" />{labels.freeUnlocked}</p>}
         </>
       ) : config.pickup && (
         <p className="text-[13px] text-ink-2">

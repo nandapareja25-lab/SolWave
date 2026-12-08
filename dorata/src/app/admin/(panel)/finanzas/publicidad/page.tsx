@@ -6,24 +6,59 @@ import { Card, Disclosure, btnPrimary, helpCls, inputCls, labelCls } from "@/com
 import { ConfirmDelete } from "@/components/admin/finance/ConfirmDelete";
 import { CampaignDates } from "@/components/admin/finance/CampaignDates";
 import { CountUp } from "@/components/admin/CountUp";
+import { CampaignLink } from "@/components/admin/finance/CampaignLink";
 import { formatUSDTagged } from "@/lib/money";
-import { deleteAdCampaign, saveAdCampaign } from "../packaging-actions";
+import { adLink } from "@/lib/utm";
+import { createCampaignLink, deleteAdCampaign, saveAdCampaign } from "../packaging-actions";
 
 export const metadata = { title: "Publicidad" };
 
 const PLATFORM: Record<string, string> = { meta: "Instagram / Facebook", google: "Google", tiktok: "TikTok", pinterest: "Pinterest", influencer: "Influencer", other: "Otra" };
-type Camp = { id: string; name: string; platform: string; starts_on: string; ends_on: string | null; notes: string | null };
+type Camp = { id: string; name: string; platform: string; starts_on: string; ends_on: string | null; notes: string | null; utm_campaign: string | null };
+type Result = { spend_cents: number; anon_entries: number; measured_sessions: number; carts: number; orders: number; orders_by_code: number; revenue_cents: number; profit_cents: number };
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://maxlojewelry.com";
+
+/** Resultados de una campaña: solo lo que tiene evidencia (enlace del anuncio, código de descuento o misma clienta con permiso). */
+function Results({ r }: { r: Result }) {
+  const spend = Number(r.spend_cents);
+  const cpa = r.orders > 0 && spend > 0 ? formatUSDTagged(Math.round(spend / r.orders)) : "—";
+  const roas = spend > 0 && r.revenue_cents > 0 ? `${(r.revenue_cents / spend).toLocaleString("es-US", { maximumFractionDigits: 2 })}×` : "—";
+  const after = Number(r.profit_cents) - spend;
+  const cells: [string, string, string?][] = [
+    ["Visitas", String(r.anon_entries), "conteo anónimo, aprox."],
+    ["Con permiso", String(r.measured_sessions), "sesiones medidas"],
+    ["Carritos", String(r.carts), "de visitas con permiso"],
+    ["Ventas atribuidas", String(r.orders), r.orders_by_code ? `${r.orders_by_code} por código` : undefined],
+    ["Ingresos", formatUSDTagged(Number(r.revenue_cents)), "netos de descuentos"],
+    ["Costo por venta", cpa, "CPA"],
+    ["Retorno", roas, "ROAS: ingresos ÷ inversión"],
+    ["Ganancia tras publicidad", formatUSDTagged(after), "ganancia de esas ventas − inversión"],
+  ];
+  return (
+    <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {cells.map(([t, v, h]) => (
+        <div key={t} className="min-w-0 rounded-[8px] bg-ivory p-2.5">
+          <dt className="text-[12px] font-semibold text-ink-2">{t}</dt>
+          <dd className={`mt-1 text-[16px] font-semibold leading-tight tabular ${t === "Ganancia tras publicidad" && after < 0 ? "text-danger" : ""}`}>{v}</dd>
+          {h && <dd className="text-[12px] leading-snug text-ink-2">{h}</dd>}
+        </div>
+      ))}
+    </dl>
+  );
+}
 const date = (s: string) => new Date(`${s}T12:00:00`).toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric" });
 
 /** Publicidad = gastos reales. Cada pago se registra en Gastos › Publicidad y se asocia a su campaña (una sola fuente). */
 export default async function AdsPage() {
   const { sb } = await requireAdmin("admin");
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
-  const [{ data }, { data: spend }, { data: loose }] = await Promise.all([
-    sb.from("ad_campaigns").select("id,name,platform,starts_on,ends_on,notes").order("starts_on", { ascending: false }),
+  const [{ data }, { data: spend }, { data: loose }, { data: resultsRaw }] = await Promise.all([
+    sb.from("ad_campaigns").select("id,name,platform,starts_on,ends_on,notes,utm_campaign").order("starts_on", { ascending: false }),
     sb.from("v_campaign_spend").select("campaign_id,spend_cents,entries"),
     sb.from("expenses").select("amount_usd_cents,expense_categories!inner(code)").eq("expense_categories.code", "ads").is("campaign_id", null).is("voided_at", null),
+    sb.rpc("admin_ad_results"),
   ]);
+  const results = (resultsRaw ?? {}) as Record<string, Result>;
   const camps = (data ?? []) as Camp[];
   const by = new Map(((spend ?? []) as { campaign_id: string; spend_cents: number; entries: number }[]).map((s) => [s.campaign_id, s]));
   const looseCents = ((loose ?? []) as { amount_usd_cents: number }[]).reduce((n, e) => n + e.amount_usd_cents, 0);
@@ -81,6 +116,8 @@ export default async function AdsPage() {
                       <Link href={`/admin/finanzas/gastos?cat=ads&campaign=${c.id}#nuevo-gasto`} className="press mt-1 inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold underline underline-offset-4">
                         <Plus aria-hidden="true" size={14} /> Registrar un pago
                       </Link>
+                      <CampaignLink id={c.id} link={c.utm_campaign ? adLink(SITE, c.platform, c.utm_campaign) : null} create={createCampaignLink} />
+                      {results[c.id] && <Results r={results[c.id]!} />}
                     </div>
                     <div className="flex shrink-0 items-start gap-2">
                       <span className="text-right">
@@ -96,9 +133,24 @@ export default async function AdsPage() {
           )}
           {camps.length > 0 && <Disclosure label="Crear otra campaña" className="mt-2 border-t border-line pt-2 lg:hidden"><div className="pt-2">{form}</div></Disclosure>}
         </Card>
+
+        <Card title="Cómo medir un anuncio de Instagram" step={3}>
+          <ol className="grid gap-3 text-[14px] leading-[1.5]">
+            {[
+              "Copia el enlace de la campaña (arriba). Lleva el nombre de la campaña y la marca «paid» para que la tienda sepa que la visita viene del anuncio.",
+              "En la app de Instagram toca «Promocionar» en la publicación, elige «Visitas a tu sitio web» y pega el enlace completo en la dirección web. No necesitas página de Facebook para esto (el Administrador de anuncios de Meta sí la pide).",
+              "Haz una prueba: abre el anuncio desde la vista previa y revisa en Analítica › Campañas que aparezca el nombre de la campaña. Si Instagram quitara el final del enlace, usa además un código de descuento con el mismo nombre de campaña: también cuenta como evidencia.",
+              "Un anuncio que ya está activo no cambia su enlace: hay que crear una promoción nueva con el enlace de la campaña.",
+              "Registra lo que pagues en Gastos › Publicidad eligiendo esta campaña. Aquí verás visitas, carritos, ventas, costo por venta y retorno.",
+            ].map((t, i) => (
+              <li key={i} className="flex items-start gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-gold/15 text-[13px] font-semibold text-gold-deep">{i + 1}</span><span className="min-w-0 pt-0.5">{t}</span></li>
+            ))}
+          </ol>
+          <p className={`mt-4 ${helpCls}`}>Una venta solo se atribuye a una campaña con evidencia: la clienta usó su código de descuento, o llegó por su enlace (con permiso de cookies) en la misma visita o en los 7 días anteriores. Si no hay evidencia, la venta no se asigna a ninguna campaña.</p>
+        </Card>
       </div>
 
-      <Card title="Crear campaña" step={3} className="max-lg:hidden">{form}</Card>
+      <Card title="Crear campaña" step={4} className="max-lg:hidden">{form}</Card>
     </div>
   );
 }

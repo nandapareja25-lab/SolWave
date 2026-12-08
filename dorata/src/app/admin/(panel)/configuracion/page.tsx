@@ -66,6 +66,10 @@ export default async function StoreConfigPage() {
             Texto de empaque (déjalo vacío para no mencionarlo)
             <textarea name="packaging_note" rows={2} maxLength={160} defaultValue={(s.packaging_note as Record<string, string>)?.es ?? ""} className={`resize-none ${areaCls}`} />
           </label>
+          <label className={labelCls}>
+            Texto de empaque en inglés (lo ven quienes compran en inglés)
+            <textarea name="packaging_note_en" rows={2} maxLength={160} defaultValue={(s.packaging_note as Record<string, string>)?.en ?? ""} className={`resize-none ${areaCls}`} />
+          </label>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className={labelCls}>
               Zona horaria del negocio
@@ -107,7 +111,7 @@ export default async function StoreConfigPage() {
             </div>
             <ActionForm action={saveTaxMode} submitLabel="Guardar impuestos">
               <fieldset className="grid gap-3">
-                <legend className="text-[14px] font-semibold">Sales tax</legend>
+                <legend className="text-[14px] font-semibold">Impuesto sobre las ventas</legend>
                 <label className="flex items-start gap-3 text-[14px]">
                   <input type="radio" name="tax_mode" value="stripe_tax" defaultChecked={b.tax_mode === "stripe_tax"} className="mt-1 size-5 accent-[var(--ink)]" required />
                   <span><b>Lo calcula Stripe Tax</b> según la dirección de envío y lo suma al total. Requiere activar Stripe Tax y tus registros estatales en Stripe (Stripe cobra una comisión por este servicio).</span>

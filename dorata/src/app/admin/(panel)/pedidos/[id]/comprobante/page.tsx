@@ -69,7 +69,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
           <div className="flex justify-between"><dt className="text-ink-2">Subtotal</dt><dd className="tabular">{formatUSD(o.subtotal_cents)}</dd></div>
           {o.discount_cents > 0 && <div className="flex justify-between"><dt className="text-ink-2">Descuento{o.discount_code ? ` (${o.discount_code})` : ""}</dt><dd className="tabular">−{formatUSD(o.discount_cents)}</dd></div>}
           {o.shipping_cents > 0 && <div className="flex justify-between"><dt className="text-ink-2">Envío</dt><dd className="tabular">{formatUSD(o.shipping_cents)}</dd></div>}
-          {o.tax_cents > 0 && <div className="flex justify-between"><dt className="text-ink-2">Sales tax</dt><dd className="tabular">{formatUSD(o.tax_cents)}</dd></div>}
+          {o.tax_cents > 0 && <div className="flex justify-between"><dt className="text-ink-2">Impuesto sobre las ventas</dt><dd className="tabular">{formatUSD(o.tax_cents)}</dd></div>}
           <div className="flex justify-between text-[17px] font-semibold"><dt>Total</dt><dd className="tabular">{formatUSD(o.total_cents)}</dd></div>
           {(refunds ?? []).map((r, i) => (
             <div key={i} className="flex justify-between text-danger"><dt>Reembolso {day(r.created_at)}</dt><dd className="tabular">−{formatUSD(r.amount_cents)}</dd></div>

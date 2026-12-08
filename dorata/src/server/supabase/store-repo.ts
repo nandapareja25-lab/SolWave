@@ -73,7 +73,7 @@ export async function sbSettings(): Promise<StoreSettings> {
     whatsappE164: s.whatsapp_e164, contactEmail: s.contact_email,
     social: { instagram: s.social_links?.instagram, tiktok: s.social_links?.tiktok, facebook: s.social_links?.facebook },
     socialHandle: handle, testimonialsEnabled: s.testimonials_enabled, newsletterEnabled: s.newsletter_enabled,
-    packagingNote: s.packaging_note?.es ?? null, isDemo: false,
+    packagingNote: s.packaging_note?.es ? { es: s.packaging_note.es, en: s.packaging_note.en || null } : null, isDemo: false,
   };
 }
 
