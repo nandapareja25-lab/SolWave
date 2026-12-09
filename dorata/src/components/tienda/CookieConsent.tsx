@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { migrateLegacyStorage } from "@/lib/legacy-storage";
 import { X } from "lucide-react";
-import { CONSENT_CHANGED_EVENT, googleConsent, statsExcluded } from "./analytics";
+import { CONSENT_CHANGED_EVENT, googleConsent, loadGoogleAds, statsExcluded } from "./analytics";
 import { Link } from "@/i18n/navigation";
 import {
   applyGpc, categoriesFor, CONSENT_COOKIE, CONSENT_MAX_AGE_SECONDS, needsPrompt, parseConsent, serializeConsent,
@@ -38,6 +38,7 @@ function loadIntegrations(list: TrackingIntegration[], c: ConsentCategories) {
       const w = googleConsent(c);
       w.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
       s.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(it.public_id)}`;
+      loadGoogleAds();
     } else if (it.provider === "google_analytics") {
       const w = googleConsent(c);
       w.gtag("js", new Date());

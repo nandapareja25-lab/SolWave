@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { adsEvent, cents, CONSENT_CHANGED_EVENT, type AdsItem } from "./analytics";
+import { adsEvent, adsPurchaseConversion, cents, CONSENT_CHANGED_EVENT, type AdsItem } from "./analytics";
 
 /** Repite el intento si la clienta acepta marketing estando ya en la página (el banner puede estar abierto). */
 function whenAllowed(send: () => boolean) {
@@ -29,6 +29,7 @@ export function AdsPurchase({ orderNumber, valueCents }: { orderNumber: number; 
     try { if (localStorage.getItem(key)) return; } catch { /* sin almacenamiento: Google Ads igual descarta repetidos por transaction_id */ }
     return whenAllowed(() => {
       const sent = adsEvent("purchase", { currency: "USD", value: cents(Math.max(0, valueCents)), transaction_id: String(orderNumber), items: [] });
+      if (sent) adsPurchaseConversion(cents(Math.max(0, valueCents)), String(orderNumber));
       if (sent) { try { localStorage.setItem(key, "1"); } catch { /* bloqueado */ } }
       return sent;
     });

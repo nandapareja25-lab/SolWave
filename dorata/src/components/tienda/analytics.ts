@@ -245,3 +245,30 @@ export function adsEvent(event: "view_item" | "add_to_cart" | "begin_checkout" |
   return true;
 }
 export const cents = (c: number) => Math.round(c) / 100;
+
+/** Conversión «Compra» de Google Ads (datos públicos: van en el código que ve el navegador). */
+export const GOOGLE_ADS_ID = "AW-18618187485";
+export const GOOGLE_ADS_PURCHASE = `${GOOGLE_ADS_ID}/fMXuCP_HosgdEN39661F`;
+
+/** Carga la etiqueta de Google Ads (guarda el clic del anuncio). Solo se llama con permiso de marketing. */
+export function loadGoogleAds() {
+  if (typeof document === "undefined" || document.getElementById("trk-google-ads")) return;
+  const w = window as unknown as GoogleWindow;
+  w.dataLayer = w.dataLayer || [];
+  if (!w.gtag) w.gtag = function gtag() { w.dataLayer.push(arguments); }; // eslint-disable-line prefer-rest-params
+  w.gtag("js", new Date());
+  w.gtag("config", GOOGLE_ADS_ID);
+  const s = document.createElement("script");
+  s.id = "trk-google-ads"; s.async = true;
+  s.src = `https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`;
+  document.head.appendChild(s);
+}
+
+/** Conversión de compra directa a Google Ads (además del evento «purchase» del dataLayer). */
+export function adsPurchaseConversion(value: number, transactionId: string): boolean {
+  if (!marketingAllowed()) return false;
+  loadGoogleAds();
+  const w = window as unknown as GoogleWindow;
+  w.gtag("event", "conversion", { send_to: GOOGLE_ADS_PURCHASE, value, currency: "USD", transaction_id: transactionId });
+  return true;
+}
