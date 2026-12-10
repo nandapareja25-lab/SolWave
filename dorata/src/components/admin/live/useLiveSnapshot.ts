@@ -8,10 +8,10 @@ export type LiveFeedItem = {
   id: number; at: string; kind: "page_view" | "product_view" | "add_to_cart" | "remove_from_cart" | "checkout_started" | "purchase";
   lid: string | null; path: string | null; quantity: number | null; value_cents: number | null; source: string | null; medium: string | null;
   device: string | null; country: string | null; region: string | null; city: string | null; product: string | null; variant: string | null;
-  order_number: number | null;
+  order_number: number | null; online: boolean;
 };
 export type LiveSnapshot = {
-  now: string; online: number; active_carts: number; active_carts_value_cents: number; checking_out: number; purchased_10m: number;
+  now: string; online: number; active_carts: number; active_carts_value_cents: number; checking_out: number; browsing: number; left_30m: number; purchased_10m: number;
   today: { visitors: number; page_views: number; product_views: number; adds: number; removes: number; checkouts: number; purchases: number;
     sales_cents: number; v_viewed: number; v_added: number; v_checkout: number; v_purchased: number };
   places: LivePlace[]; sources: { source: string; medium: string; n: number }[]; devices: { device: string; n: number }[];

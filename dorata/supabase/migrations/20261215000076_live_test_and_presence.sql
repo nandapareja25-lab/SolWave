@@ -1,0 +1,147 @@
+-- En vivo: (1) las visitas de prueba y del equipo (con sesión del panel) quedan marcadas como prueba y no cuentan;
+-- (2) el panel separa a quien está en línea AHORA de la actividad pasada, y cuenta «solo mirando» aparte de carritos y pago.
+-- Nada se borra: las pruebas se marcan (is_test) y siguen excluidas de todas las métricas.
+create or replace function public.live_track(p jsonb)
+returns void language plpgsql security definer set search_path = '' as $$
+declare
+  v_lid uuid;
+  v_kind text := p ->> 'kind';
+  v_m jsonb := coalesce(p -> 'meta', '{}'::jsonb);
+  v_product uuid;
+  v_variant uuid;
+  v_qty int;
+  v_value int;
+  v_cart uuid;
+  v_test boolean := public._is_test_campaign(v_m ->> 'campaign') or coalesce((p ->> 'test')::boolean, false);
+  v jsonb;
+begin
+  if coalesce(p ->> 'lid', '') !~ '^[0-9a-f-]{36}$' then return; end if;
+  v_lid := (p ->> 'lid')::uuid;
+  if v_kind is null or v_kind not in ('page_view', 'product_view', 'add_to_cart', 'remove_from_cart', 'checkout_started', 'heartbeat') then
+    raise exception 'INVALID_KIND';
+  end if;
+  if coalesce(p ->> 'cart_id', '') ~ '^[0-9a-f-]{36}$' then v_cart := (p ->> 'cart_id')::uuid; end if;
+  if coalesce(p ->> 'product_id', '') ~ '^[0-9a-f-]{36}$' then
+    select id into v_product from public.products where id = (p ->> 'product_id')::uuid;
+  end if;
+  if coalesce(p ->> 'variant_id', '') ~ '^[0-9a-f-]{36}$' then
+    select id, product_id, price_cents into v_variant, v_product, v_value from public.product_variants where id = (p ->> 'variant_id')::uuid;
+  end if;
+  v_qty := least(greatest(coalesce((p ->> 'quantity')::int, 1), 1), 50);
+
+  insert into public.live_visitors as lv (lid, path, product_id, cart_id, source, medium, campaign, device, country, region, city, lat, lon, locale, page_views, is_test)
+  values (v_lid, left(p ->> 'path', 300), case when v_kind = 'product_view' then v_product end, v_cart,
+          left(v_m ->> 'source', 40), left(v_m ->> 'medium', 40), left(v_m ->> 'campaign', 80), left(v_m ->> 'device', 20),
+          nullif(left(v_m ->> 'country', 2), ''), left(v_m ->> 'region', 60), left(v_m ->> 'city', 60),
+          round((v_m ->> 'lat')::numeric, 1), round((v_m ->> 'lon')::numeric, 1), left(v_m ->> 'locale', 5),
+          case when v_kind = 'page_view' then 1 else 0 end, v_test)
+  on conflict (lid) do update set
+    last_seen  = now(),
+    path       = coalesce(excluded.path, lv.path),
+    product_id = case when v_kind = 'product_view' then excluded.product_id when v_kind = 'page_view' then null else lv.product_id end,
+    cart_id    = coalesce(excluded.cart_id, lv.cart_id),
+    page_views = lv.page_views + excluded.page_views,
+    -- ubicación y origen: los de la primera actividad (como Shopify, por sesión)
+    country    = coalesce(lv.country, excluded.country),
+    region     = coalesce(lv.region, excluded.region),
+    city       = coalesce(lv.city, excluded.city),
+    lat        = coalesce(lv.lat, excluded.lat),
+    lon        = coalesce(lv.lon, excluded.lon),
+    source     = coalesce(lv.source, excluded.source),
+    medium     = coalesce(lv.medium, excluded.medium),
+    campaign   = coalesce(lv.campaign, excluded.campaign),
+    is_test    = lv.is_test or excluded.is_test;
+
+  if v_kind = 'heartbeat' then return; end if;
+  if v_kind in ('add_to_cart', 'remove_from_cart') and v_variant is null then return; end if;
+  -- el primer page_view en la misma ruta en menos de 2 s (recarga doble) no se repite
+  if v_kind = 'page_view' and exists (select 1 from public.live_events e where e.lid = v_lid and e.kind = 'page_view'
+      and e.path is not distinct from left(p ->> 'path', 300) and e.at > now() - interval '2 seconds') then return; end if;
+
+  select to_jsonb(lv) into v from public.live_visitors lv where lv.lid = v_lid;
+  insert into public.live_events (lid, kind, path, product_id, variant_id, quantity, value_cents, source, device, country, region, city, is_test)
+  values (v_lid, v_kind, left(p ->> 'path', 300), v_product, v_variant,
+          case when v_kind in ('add_to_cart', 'remove_from_cart') then v_qty end,
+          case when v_kind in ('add_to_cart', 'remove_from_cart') then v_value * v_qty end,
+          v ->> 'source', v ->> 'device', v ->> 'country', v ->> 'region', v ->> 'city', (v ->> 'is_test')::boolean);
+end $$;
+revoke all on function public.live_track(jsonb) from public, anon, authenticated;
+grant execute on function public.live_track(jsonb) to service_role;
+
+create or replace function public.live_snapshot()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_today timestamptz := date_trunc('day', now() at time zone 'America/New_York') at time zone 'America/New_York';
+  r jsonb;
+begin
+  if not public.is_admin() then raise exception 'FORBIDDEN'; end if;
+  with online as (
+    select * from public.live_visitors where last_seen > now() - interval '5 minutes' and not is_test
+  ), carts_on as (
+    select o.lid, c.subtotal_cents, c.item_count from online o join public.carts c on c.id = o.cart_id
+     where c.status = 'active' and c.item_count > 0 and not c.is_test
+  ), checking as (
+    select distinct e.lid from public.live_events e join online o on o.lid = e.lid
+     where e.kind = 'checkout_started' and e.at > now() - interval '10 minutes'
+       and not exists (select 1 from public.live_events p where p.lid = e.lid and p.kind = 'purchase' and p.at >= e.at)
+  ), today as (
+    select * from public.live_events where at >= v_today and not is_test
+  )
+  select jsonb_build_object(
+    'now', now(),
+    'online', (select count(*) from online),
+    'active_carts', (select count(*) from carts_on),
+    'active_carts_value_cents', (select coalesce(sum(subtotal_cents), 0) from carts_on),
+    'checking_out', (select count(*) from checking),
+    'browsing', (select count(*) from online o where not exists (select 1 from carts_on c where c.lid = o.lid) and not exists (select 1 from checking k where k.lid = o.lid)),
+    'left_30m', (select count(*) from public.live_visitors where last_seen <= now() - interval '5 minutes' and last_seen > now() - interval '30 minutes' and not is_test),
+    'purchased_10m', (select count(*) from public.live_events where kind = 'purchase' and at > now() - interval '10 minutes' and not is_test),
+    'today', jsonb_build_object(
+      'visitors', (select count(distinct lid) from public.live_visitors where last_seen >= v_today and not is_test),
+      'page_views', (select count(*) from today where kind = 'page_view'),
+      'product_views', (select count(*) from today where kind = 'product_view'),
+      'adds', (select count(*) from today where kind = 'add_to_cart'),
+      'removes', (select count(*) from today where kind = 'remove_from_cart'),
+      'checkouts', (select count(*) from today where kind = 'checkout_started'),
+      'purchases', (select count(*) from today where kind = 'purchase'),
+      'sales_cents', (select coalesce(sum(value_cents), 0) from today where kind = 'purchase'),
+      'v_viewed', (select count(distinct lid) from today where kind = 'product_view'),
+      'v_added', (select count(distinct lid) from today where kind = 'add_to_cart'),
+      'v_checkout', (select count(distinct lid) from today where kind = 'checkout_started'),
+      'v_purchased', (select count(*) from today where kind = 'purchase')
+    ),
+    'places', coalesce((select jsonb_agg(x order by x.n desc) from (
+      select country, region, city, lat, lon, count(*) n from online group by 1, 2, 3, 4, 5) x), '[]'::jsonb),
+    'sources', coalesce((select jsonb_agg(x order by x.n desc) from (
+      select coalesce(source, 'directo') source, coalesce(medium, '') medium, count(*) n from online group by 1, 2) x), '[]'::jsonb),
+    'devices', coalesce((select jsonb_agg(x order by x.n desc) from (
+      select coalesce(device, 'otro') device, count(*) n from online group by 1) x), '[]'::jsonb),
+    'viewing', coalesce((select jsonb_agg(x order by x.n desc) from (
+      select o.product_id, coalesce(t.name, '—') name, count(*) n from online o
+        left join public.product_translations t on t.product_id = o.product_id and t.locale = 'es'
+       where o.product_id is not null group by 1, 2 limit 8) x), '[]'::jsonb),
+    'feed', coalesce((select jsonb_agg(x order by x.at desc) from (
+      select e.id, e.at, e.kind, e.lid, e.path, e.quantity, e.value_cents, e.source, lv.medium, e.device, e.country, e.region, e.city,
+             t.name product, v.title variant, ord.order_number,
+             coalesce(lv.last_seen > now() - interval '5 minutes', false) online
+        from public.live_events e
+        left join public.live_visitors lv on lv.lid = e.lid
+        left join public.product_translations t on t.product_id = e.product_id and t.locale = 'es'
+        left join public.product_variants v on v.id = e.variant_id
+        left join public.orders ord on ord.id = e.order_id
+       where not e.is_test and e.at > now() - interval '24 hours'
+       order by e.at desc limit 60) x), '[]'::jsonb)
+  ) into r;
+  return r;
+end $$;
+revoke all on function public.live_snapshot() from public, anon;
+grant execute on function public.live_snapshot() to authenticated;
+
+-- Datos: las visitas automáticas de prueba hechas al publicar «En vivo» (10-dic-2026, desde el servidor de pruebas en
+-- Leesburg, Virginia, origen instagram forzado) se marcan como prueba. No se borra nada.
+update public.live_events e set is_test = true from public.live_visitors v
+ where v.lid = e.lid and v.city = 'Leesburg' and v.region = 'Virginia' and v.first_seen >= '2026-12-10' and v.first_seen < '2026-12-11';
+update public.carts c set is_test = true from public.live_visitors v
+ where v.cart_id = c.id and v.city = 'Leesburg' and v.region = 'Virginia' and v.first_seen >= '2026-12-10' and v.first_seen < '2026-12-11';
+update public.live_visitors set is_test = true
+ where city = 'Leesburg' and region = 'Virginia' and first_seen >= '2026-12-10' and first_seen < '2026-12-11';

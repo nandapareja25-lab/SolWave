@@ -121,6 +121,14 @@ function liveId(): string {
   return id;
 }
 
+/** Pruebas internas: abrir la tienda con ?maxlo_test=1 marca esta pestaña como prueba (no cuenta en las métricas reales). */
+function liveTest(): boolean {
+  try {
+    if (new URLSearchParams(location.search).get("maxlo_test") === "1") sessionStorage.setItem("maxlo_test", "1");
+    return sessionStorage.getItem("maxlo_test") === "1";
+  } catch { return false; }
+}
+
 let liveQueue: Promise<void> = Promise.resolve();
 function liveTrack(events: TrackEvent[]) {
   if (typeof window === "undefined" || events.length === 0) return;
@@ -130,7 +138,7 @@ function liveTrack(events: TrackEvent[]) {
       const a = attribution(analyticsAllowed());
       await fetch("/api/live", {
         method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lid: liveId(), cartId: cartIdForCheckout(), consent: analyticsAllowed(), locale: localeOf(location.pathname), events, meta: a }),
+        body: JSON.stringify({ lid: liveId(), cartId: cartIdForCheckout(), consent: analyticsAllowed(), test: liveTest() || undefined, locale: localeOf(location.pathname), events, meta: a }),
       });
     } catch { /* el conteo en vivo nunca interrumpe la compra */ }
   });

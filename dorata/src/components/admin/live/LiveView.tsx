@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CircleCheck, CreditCard, Eye, Gem, Minus, Plus, ShoppingCart, Wifi, WifiOff } from "lucide-react";
+import { CircleCheck, CreditCard, Eye, Gem, Minus, Plus, ShoppingCart, WifiOff } from "lucide-react";
 import { Card } from "@/components/admin/ui";
 import { CountUp } from "@/components/admin/CountUp";
 import { formatUSD } from "@/lib/money";
@@ -67,43 +67,35 @@ function LiveBody({ d, connected, updatedAt, now, stale, sample = false }: { d: 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       {sample && <p role="note" className="rounded-[8px] border border-warning/40 bg-warning/10 px-3 py-2 text-[14px] text-ink">Datos de ejemplo (vista previa de diseño).</p>}
-      {/* 1. Héroe (personas en línea) + compras: ahora y hoy */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <Card step={1} className="flex flex-col lg:self-start">
-          <div className="flex items-center gap-2">
-            <LiveDot on={d.online > 0} />
-            <h2 className="text-[12px] font-semibold uppercase tracking-[.14em] text-ink-2">Visitantes en línea ahora</h2>
-          </div>
-          <p className="mt-3 font-display text-[56px] leading-none tabular text-ink" aria-live="polite"><CountUp value={d.online} format="int" /></p>
-          <p className="mt-2 text-[14px] text-ink-2">Personas distintas, activas en los últimos 5 min</p>
-          <dl className="mt-4 flex gap-6 border-t border-line pt-3 text-[14px]">
-            <div><dt className="text-[12px] text-ink-3">Visitas hoy</dt><dd className="font-semibold tabular text-ink">{t.visitors}</dd></div>
-            <div><dt className="text-[12px] text-ink-3">Páginas vistas hoy</dt><dd className="font-semibold tabular text-ink">{t.page_views}</dd></div>
-          </dl>
-          <p className="mt-3 flex items-center gap-1.5 text-[12px] text-ink-3 lg:mt-auto lg:pt-4" aria-live="polite">
-            {live ? <Wifi aria-hidden="true" size={14} className="text-success" /> : <WifiOff aria-hidden="true" size={14} className="text-warning" />}
-            {live ? "En vivo: se actualiza solo" : "Reconectando…"}{updatedAt ? ` · ${ago(updatedAt.toISOString(), now)}` : ""}
-          </p>
-        </Card>
-        <div className="grid content-start gap-3 lg:gap-4">
-          <section aria-labelledby="now-h">
-            <h2 id="now-h" className="mb-2 text-[12px] font-semibold uppercase tracking-[.14em] text-ink-3">Ahora</h2>
-            <div className="grid grid-cols-2 gap-3 lg:gap-4">
-              <Metric i={2} icon={ShoppingCart} label="Con carrito" value={d.active_carts}
-                sub={d.active_carts > 0 ? <><strong className="font-semibold text-ink tabular">{formatUSD(d.active_carts_value_cents)}</strong> en carritos</> : "Nadie con carrito"} />
-              <Metric i={3} icon={CreditCard} label="En el pago" value={d.checking_out} sub="Abrieron el pago" />
-            </div>
-          </section>
-          <section aria-labelledby="today-h">
-            <h2 id="today-h" className="mb-2 text-[12px] font-semibold uppercase tracking-[.14em] text-ink-3">Hoy</h2>
-            <div className="grid grid-cols-2 gap-3 lg:gap-4">
-              <Metric i={4} icon={CircleCheck} label="Compras" value={t.purchases}
-                sub={<><strong className="font-semibold text-ink tabular">{formatUSD(t.sales_cents)}</strong>{d.purchased_10m > 0 ? ` · ${d.purchased_10m} reciente${d.purchased_10m === 1 ? "" : "s"}` : ""}</>} />
-              <Metric i={5} icon={Plus} label="Agregados" value={t.adds} sub={<>veces · {t.removes} quitada{t.removes === 1 ? "" : "s"}</>} />
-            </div>
-          </section>
+      {/* 1. Héroe tipo Shopify: cuántas personas hay ahora y en qué etapa están */}
+      <Card step={1} className="!p-0 overflow-hidden">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-3 md:px-6">
+          <span className="inline-flex items-center gap-2 text-[14px] font-semibold text-ink"><LiveDot on={live} />En vivo</span>
+          <span className="text-[12px] text-ink-3" aria-live="polite">
+            {live ? "Se actualiza solo" : "Reconectando…"}{updatedAt ? ` · ${ago(updatedAt.toISOString(), now)}` : ""}
+          </span>
+          {!live && <WifiOff aria-hidden="true" size={14} className="text-warning" />}
         </div>
-      </div>
+        <div className="grid gap-5 p-4 md:p-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:items-center lg:gap-8">
+          <div>
+            <h2 className="text-[14px] font-medium text-ink-2">Visitantes en este momento</h2>
+            <p className="mt-1 font-display text-[64px] leading-none tabular text-ink" aria-live="polite"><CountUp value={d.online} format="int" /></p>
+            <p className="mt-2 text-[12px] text-ink-3">Personas distintas activas en los últimos 5 min{d.left_30m > 0 ? ` · ${d.left_30m} se fueron en los últimos 30 min` : ""}</p>
+          </div>
+          <Stages d={d} />
+        </div>
+      </Card>
+
+      {/* 2. Hoy (desde la medianoche, hora de Nueva York) */}
+      <section aria-labelledby="today-h">
+        <h2 id="today-h" className="mb-2 text-[12px] font-semibold uppercase tracking-[.14em] text-ink-3">Hoy</h2>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+          <Metric i={2} label="Ventas" value={formatUSD(t.sales_cents)} sub={`${t.purchases} compra${t.purchases === 1 ? "" : "s"} confirmada${t.purchases === 1 ? "" : "s"}`} />
+          <Metric i={3} label="Visitantes" value={t.visitors} sub="Personas distintas" />
+          <Metric i={4} label="Páginas vistas" value={t.page_views} sub={t.visitors > 0 ? `${(t.page_views / t.visitors).toFixed(1)} por visitante` : "Aún sin visitas"} />
+          <Metric i={5} label="Agregados al carrito" value={t.adds} sub={`Veces · ${t.removes} quitada${t.removes === 1 ? "" : "s"}`} />
+        </div>
+      </section>
 
       {/* 2. Registro de actividad: en el celular va justo después de las cifras */}
       <div className="lg:order-last"><Feed items={d.feed} now={now} /></div>
@@ -128,7 +120,8 @@ function LiveBody({ d, connected, updatedAt, now, stale, sample = false }: { d: 
           <li><strong className="font-semibold text-ink">En línea:</strong> personas distintas con actividad en los últimos 5 min. Recargar, abrir otra pestaña o pasar de una joya a otra no suma.</li>
           <li><strong className="font-semibold text-ink">Carritos activos:</strong> personas en línea con al menos una joya en el carrito. «Agregados» cuenta veces, no carritos.</li>
           <li><strong className="font-semibold text-ink">Compras:</strong> solo las que Stripe confirma como pagadas (nunca por llegar a la página de gracias).</li>
-          <li><strong className="font-semibold text-ink">No cuenta:</strong> robots, navegadores con «No rastrear» (GPC/DNT), dispositivos del equipo marcados en{" "}
+          <li><strong className="font-semibold text-ink">En línea / Ya se fue:</strong> cada línea del registro indica si esa persona sigue en la tienda ahora o si fue actividad anterior.</li>
+          <li><strong className="font-semibold text-ink">No cuenta:</strong> robots, visitas de prueba, tus visitas con el panel abierto en ese navegador, navegadores con «No rastrear» (GPC/DNT), dispositivos del equipo marcados en{" "}
             <Link href="/admin/analitica" className="-my-3 inline-block py-3 underline underline-offset-2">Historial</Link> ni a quien rechazó las estadísticas.</li>
           <li>{sample ? "Esta vista previa usa datos de ejemplo." : "Todo sale de la tienda en este momento, sin datos de ejemplo."} La actividad se borra a los 7 días.</li>
         </ul>
@@ -162,14 +155,40 @@ function Breakdown({ d }: { d: LiveSnapshot }) {
   );
 }
 
-function Metric({ i, icon: Icon, label, value, sub }: { i: number; icon: typeof Eye; label: string; value: number; sub: React.ReactNode }) {
+function Metric({ i, label, value, sub }: { i: number; label: string; value: number | string; sub: React.ReactNode }) {
   return (
-    <Card step={i} className="!p-4">
-      <span className="grid size-10 place-items-center rounded-[8px] bg-pink-soft text-ink"><Icon aria-hidden="true" size={18} strokeWidth={1.75} /></span>
-      <p className="mt-3 truncate text-[12px] font-semibold uppercase tracking-[.1em] text-ink-2">{label}</p>
-      <p className="mt-1 font-display text-[32px] leading-none tabular text-ink"><CountUp value={value} format="int" /></p>
+    <Card step={i} className="!p-4 md:!p-5">
+      <p className="truncate text-[12px] font-medium text-ink-2">{label}</p>
+      <p className="mt-2 font-display text-[28px] leading-none tabular text-ink">{typeof value === "number" ? <CountUp value={value} format="int" /> : value}</p>
       <p className="mt-2 truncate text-[12px] text-ink-3">{sub}</p>
     </Card>
+  );
+}
+
+/** Comportamiento ahora (como «Customer behavior» de Shopify): cada persona en línea está en UNA sola etapa. */
+function Stages({ d }: { d: LiveSnapshot }) {
+  const total = Math.max(1, d.online);
+  const stages = [
+    { key: "browsing", icon: Eye, label: "Navegando", n: d.browsing, sub: "Mirando, sin carrito", bar: "bg-pink-soft", dot: "bg-pink-soft ring-1 ring-pink" },
+    { key: "carts", icon: ShoppingCart, label: "Con carrito", n: d.active_carts, sub: d.active_carts > 0 ? `${formatUSD(d.active_carts_value_cents)} en carritos` : "Ningún carrito activo", bar: "bg-pink", dot: "bg-pink" },
+    { key: "checkout", icon: CreditCard, label: "En el pago", n: d.checking_out, sub: d.purchased_10m > 0 ? `${d.purchased_10m} compró hace poco` : "Abrieron el pago de Stripe", bar: "bg-gold", dot: "bg-gold" },
+  ];
+  return (
+    <div>
+      <div className="flex h-3 gap-0.5 overflow-hidden rounded-full bg-cream" role="img"
+        aria-label={`${d.browsing} navegando, ${d.active_carts} con carrito, ${d.checking_out} en el pago`}>
+        {stages.map((s) => s.n > 0 && <div key={s.key} className={`grow-x h-full origin-left ${s.bar}`} style={{ width: `${(s.n / total) * 100}%` }} />)}
+      </div>
+      <dl className="mt-4 grid grid-cols-3 divide-x divide-line">
+        {stages.map((s, i) => (
+          <div key={s.key} className={i === 0 ? "pr-3" : "px-3"}>
+            <dt className="flex items-center gap-1.5 text-[12px] font-medium text-ink-2"><span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${s.dot}`} /><span className="truncate">{s.label}</span></dt>
+            <dd className="mt-1 font-display text-[36px] leading-none tabular text-ink"><CountUp value={s.n} format="int" /></dd>
+            <dd className="mt-1.5 line-clamp-2 text-[12px] leading-snug text-ink-3">{s.sub}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }
 
@@ -212,9 +231,10 @@ function Bars({ rows, empty }: { rows: { key: string; label: string; n: number }
 }
 
 // ---------- Registro de actividad ----------
-type FilterKey = "all" | "cart" | "checkout" | "views";
+type FilterKey = "all" | "online" | "cart" | "checkout" | "views";
 const FILTERS: { key: FilterKey; label: string; kinds: LiveFeedItem["kind"][] }[] = [
   { key: "all", label: "Todo", kinds: [] },
+  { key: "online", label: "En línea ahora", kinds: [] },
   { key: "cart", label: "Carrito", kinds: ["add_to_cart", "remove_from_cart"] },
   { key: "checkout", label: "Pagos", kinds: ["checkout_started", "purchase"] },
   { key: "views", label: "Visitas", kinds: ["page_view", "product_view"] },
@@ -257,6 +277,7 @@ function Feed({ items, now }: { items: LiveFeedItem[]; now: number }) {
   const fresh = frozen ? items.filter((e) => !frozen.some((f) => f.id === e.id)).length : 0;
   const shown = useMemo(() => {
     const f = FILTERS.find((x) => x.key === filter)!;
+    if (f.key === "online") return list.filter((e) => e.online);
     return f.kinds.length ? list.filter((e) => f.kinds.includes(e.kind)) : list;
   }, [list, filter]);
   return (
@@ -275,7 +296,7 @@ function Feed({ items, now }: { items: LiveFeedItem[]; now: number }) {
       </div>
       {shown.length === 0 ? (
         <div className="rounded-[16px] border border-dashed border-line p-6 text-center">
-          <p className="text-[14px] font-semibold text-ink">{list.length === 0 ? "Todavía no hay actividad hoy" : "Nada de este tipo en las últimas 24 h"}</p>
+          <p className="text-[14px] font-semibold text-ink">{list.length === 0 ? "Todavía no hay actividad hoy" : filter === "online" ? "Nadie de esta lista sigue en la tienda" : "Nada de este tipo en las últimas 24 h"}</p>
           <p className="mt-1 text-[14px] text-ink-3">Cada visita, joya agregada o pago aparecerá aquí al instante.</p>
         </div>
       ) : (
@@ -290,6 +311,9 @@ function Feed({ items, now }: { items: LiveFeedItem[]; now: number }) {
                 <div className="min-w-0 flex-1">
                   <p className="text-[14px] leading-snug text-ink">{describe(e)}</p>
                   <p className="mt-1 text-[12px] leading-relaxed text-ink-3">
+                    {e.online
+                      ? <span className="mr-1.5 inline-flex items-center gap-1 rounded-full bg-success/12 px-2 py-0.5 font-medium text-success"><span aria-hidden="true" className="size-1.5 rounded-full bg-success" />En línea</span>
+                      : <span className="mr-1.5 inline-flex rounded-full bg-cream px-2 py-0.5 font-medium text-ink-3">Ya se fue</span>}
                     {[...meta, when].map((m, j, all) => (
                       <Fragment key={j}><span className="whitespace-nowrap">{m}{j < all.length - 1 ? <span aria-hidden="true">{" ·"}</span> : null}</span>{" "}</Fragment>
                     ))}
