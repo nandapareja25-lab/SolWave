@@ -584,3 +584,9 @@ publicar" bajo el título de Productos.
 - PRUEBA DE ENVÍO $6.99 (aprobada por la dueña): 2026-12-08 → 2027-01-05 (4 semanas). shipping_methods.standard 950→699; FAQ ES/EN v1.3. Sin cambios: precios, 10% bienvenida, gratis ≥$89.99 tras descuento, recogida/entrega local gratis. Merchant Center: la tarifa se cambia a mano en la cuenta de Google (el feed no lleva envío). Medir: embudo carrito→pago y margen (Finanzas › Publicidad: envío cobrado vs etiquetas + empaque).
 - 2026-12-09: la dueña autorizó encender GTM. Políticas publicadas (Cookies ES 1.3 / EN 1.2, Privacidad ES 1.3 / EN 1.2) y GTM-W3RL7PMJ activo SOLO con consentimiento de Marketing (verificado en vivo: no carga antes de aceptar; carga gtm.js después). Correos automáticos siguen apagados.
 - Google Ads conversión 'Compra (1)': AW-18618187485 / etiqueta fMXuCP_HosgdEN39661F (dato público). La tienda ya envía el evento 'purchase' (value neto sin envío ni impuesto, USD, transaction_id = nº de pedido) solo con pago confirmado por Stripe y consentimiento de Marketing. La etiqueta se crea en la cuenta de GTM de la dueña (sin acceso nuestro). La conversión GA4 'Compra' debe pasar a secundaria.
+
+### Sesión 24 (2026-12-10) · Conversión móvil
+- Ficha: foto 4:3 en celular (sin miniaturas; quedan flechas/contador), precio visible sin bajar; barra fija abajo con precio + «Agregar al carrito» cuando el botón principal no se ve (portal a body).
+- Carrito: casilla «Escribe tu código postal para continuar» pegada al botón «Finalizar compra» (sincronizada con la del envío).
+- Cookies: la franja publica su alto (--cookie-h) y la barra de compra queda encima; el body reserva ese espacio.
+- Verificado en vivo iPhone 13: barra visible (608-656 de 664), con cookies queda sobre la franja; ZIP 07801 habilita pagar. Builds 8a0e1636 y b0638e52 OK.
