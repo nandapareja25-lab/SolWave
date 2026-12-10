@@ -593,3 +593,10 @@ publicar" bajo el título de Productos.
 - Ronda 2 (tras revisor 27-28/40): botón negro sin hover pegado en iPhone (@media hover), línea «Envío USPS» sobre el total, barra/cookies opacas (radio 16), foto 4:5 en celular (barra de compra visible desde la 1ª vista), garantía REAL de la pieza bajo el nombre (de su política; sin duración no se muestra). Pendiente menor: `.slide-up` duplicado en globals.css (otros usos dependen de él).
 - Etiqueta Google Ads en MODO DE CONSENTIMIENTO AVANZADO (decisión de la dueña 10-dic): script en <head> de [locale]/layout con todo denegado, sin cookies hasta aceptar Marketing; no carga con GPC/DNT ni en dispositivos del equipo (maxlo_no_stats). GTM sigue solo tras consentimiento. Política de cookies ES 1.4 / EN 1.3 publicada. Verificado en vivo.
 - Google Ads: 29 de 53 clics pagados (30 días) venían de fuera de EE.UU. (NG, SA, JP…). La dueña está cambiando la ubicación a EE.UU. + opción «Presencia».
+
+## Sesión 25 — Panel «En vivo» (tipo Shopify Live View)
+- BD: live_visitors/live_events + live_track/live_purchase/live_snapshot (+ realtime, limpieza 7 días). Migraciones 074–075 (TEST y PROD).
+- Tienda: id temporal maxlo_live (30 min, sin huellas); apagado con GPC/DNT, maxlo_no_stats y si rechazan estadísticas; UE/EEE/RU/CH solo con permiso. /api/live. Compras solo vía webhook firmado de Stripe.
+- Panel: /admin/en-vivo (Analítica → pestañas En vivo / Historial); contador en Inicio.
+- Políticas: cookies ES 1.5 / EN 1.4, privacidad ES 1.4 / EN 1.3 (conteo en vivo).
+- Revisor-visual (4 rondas): 28/40 · 12/20 → NO alcanza el umbral 36/16; mejoras aplicadas tras ronda 4 sin re-revisar. Pendiente pulir.
