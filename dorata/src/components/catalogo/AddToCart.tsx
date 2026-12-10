@@ -32,10 +32,22 @@ export function AddToCart({ product, labels, canSell, giftBag = null }: {
   const [showBar, setShowBar] = useState(false);
   useEffect(() => {
     const el = mainBtn.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => { if (e) setShowBar(!e.isIntersecting && e.boundingClientRect.top > 0); });
-    io.observe(el);
-    return () => io.disconnect();
+    if (!el) return;
+    // El botón cuenta como «visible» solo si queda por encima del aviso de cookies (--cookie-h).
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const r = el.getBoundingClientRect();
+      const covered = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cookie-h")) || 0;
+      setShowBar(r.top > 0 && r.bottom > window.innerHeight - covered);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(check); };
+    check();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    const mo = new MutationObserver(schedule);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
+    return () => { window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); mo.disconnect(); if (frame) cancelAnimationFrame(frame); };
   }, [canSell]);
 
   function onAdd() {
@@ -91,7 +103,7 @@ export function AddToCart({ product, labels, canSell, giftBag = null }: {
         <p className="mt-4 text-[14px] leading-[1.5] text-ink-2">{labels.notForSale}</p>
       ) : (
       <div className="mt-4 flex gap-2">
-        <div className="flex items-center rounded-[6px] border border-line bg-surface" role="group" aria-label={labels.quantity}>
+        <div className="flex items-center rounded-[8px] border border-line bg-surface" role="group" aria-label={labels.quantity}>
           <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1 || !v.available} aria-label={labels.decrease} className="press grid h-12 w-10 place-items-center text-ink-2 disabled:opacity-40"><Minus aria-hidden="true" size={16} /></button>
           <span className="tabular w-6 text-center text-[15px]" aria-live="polite">{qty}</span>
           <button type="button" onClick={() => setQty((q) => Math.min(MAX_QTY, q + 1))} disabled={qty >= MAX_QTY || !v.available} aria-label={labels.increase} className="press grid h-12 w-10 place-items-center text-ink-2 disabled:opacity-40"><Plus aria-hidden="true" size={16} /></button>

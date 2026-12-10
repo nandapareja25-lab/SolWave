@@ -251,7 +251,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
                 {l.variantTitle && <p className="text-[13px] text-ink-2">{l.variantTitle}</p>}
                 <p className="tabular mt-1 text-[15px] font-semibold">{formatUSD(l.priceCents)}</p>
                 <div className="mt-2 flex items-center justify-between">
-                  <div className="flex items-center rounded-[6px] border border-line bg-surface" role="group" aria-label={labels.quantity}>
+                  <div className="flex items-center rounded-[8px] border border-line bg-surface" role="group" aria-label={labels.quantity}>
                     <button type="button" onClick={() => setQty(l.variantId, l.qty - 1)} disabled={l.qty <= 1} aria-label={labels.decrease} className="press grid size-11 place-items-center disabled:opacity-40"><Minus aria-hidden="true" size={16} /></button>
                     <span className="tabular w-6 text-center text-[15px]" aria-live="polite">{l.qty}</span>
                     <button type="button" onClick={() => setQty(l.variantId, l.qty + 1)} disabled={l.qty >= MAX_QTY} aria-label={labels.increase} className="press grid size-11 place-items-center disabled:opacity-40"><Plus aria-hidden="true" size={16} /></button>
@@ -264,7 +264,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
           {giftBag && (
             <li className="py-3">
               {/* Bolsa de regalo compacta: una fila (foto, nombre y precio, cantidad); el detalle se lee en una línea. */}
-              <section aria-labelledby="gift-title" className="rounded-[12px] border border-pink bg-pink-soft/60 p-2.5">
+              <section aria-labelledby="gift-title" className="rounded-[16px] border border-pink bg-pink-soft/60 p-2.5">
                 <div className="flex items-center gap-3">
                   {giftBag.imageUrl ? <img src={giftBag.imageUrl} alt="" width={48} height={48} loading="lazy" className="size-12 shrink-0 rounded-[8px] bg-surface object-cover" />
                     : <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-[8px] bg-surface text-gold-deep"><Gift size={22} /></span>}
@@ -273,7 +273,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
                     <p className="mt-0.5 text-[13px]"><span className="tabular font-semibold">{formatUSD(giftBag.priceCents)}</span> <span className="text-ink-2">{labels.giftEach}</span></p>
                   </div>
                   {bagMax > 0 ? (
-                    <div className="flex shrink-0 items-center rounded-[6px] border border-line bg-surface" role="group" aria-label={`${giftBag.name}: ${labels.quantity}`}>
+                    <div className="flex shrink-0 items-center rounded-[8px] border border-line bg-surface" role="group" aria-label={`${giftBag.name}: ${labels.quantity}`}>
                       <button type="button" onClick={() => setGiftBags(bags - 1)} disabled={bags <= 0} aria-label={`${labels.decrease}: ${giftBag.name}`} className="press grid size-11 place-items-center disabled:opacity-40"><Minus aria-hidden="true" size={16} /></button>
                       <span className="tabular w-5 text-center text-[15px]" aria-live="polite">{bags}</span>
                       <button type="button" onClick={() => setGiftBags(bags + 1)} disabled={bags >= bagMax} aria-label={`${labels.increase}: ${giftBag.name}`} className="press grid size-11 place-items-center disabled:opacity-40"><Plus aria-hidden="true" size={16} /></button>
