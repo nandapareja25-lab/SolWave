@@ -590,3 +590,4 @@ publicar" bajo el título de Productos.
 - Carrito: casilla «Escribe tu código postal para continuar» pegada al botón «Finalizar compra» (sincronizada con la del envío).
 - Cookies: la franja publica su alto (--cookie-h) y la barra de compra queda encima; el body reserva ese espacio.
 - Verificado en vivo iPhone 13: barra visible (608-656 de 664), con cookies queda sobre la franja; ZIP 07801 habilita pagar. Builds 8a0e1636 y b0638e52 OK.
+- Ronda 2 (tras revisor 27-28/40): botón negro sin hover pegado en iPhone (@media hover), línea «Envío USPS» sobre el total, barra/cookies opacas (radio 16), foto 4:5 en celular (barra de compra visible desde la 1ª vista), garantía REAL de la pieza bajo el nombre (de su política; sin duración no se muestra). Pendiente menor: `.slide-up` duplicado en globals.css (otros usos dependen de él).
