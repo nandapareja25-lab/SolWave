@@ -16,7 +16,8 @@ export function AdminShell({ nav, email, role, signOutAction, children }: {
 }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const active = (href: string) => (href === "/admin" ? path === "/admin" : path.startsWith(href));
+  const active = (href: string) => (href === "/admin" ? path === "/admin"
+    : path.startsWith(href) || (href === "/admin/en-vivo" && path.startsWith("/admin/analitica"))); // Analítica = En vivo + Historial
 
   const links = (
     <nav aria-label="Panel" className="grid gap-1">

@@ -3,6 +3,7 @@ import { ArrowDownRight, ArrowUpRight, Info, Lock } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
 import { Card, PageHeader } from "@/components/admin/ui";
 import { CountUp } from "@/components/admin/CountUp";
+import { AnalyticsTabs } from "@/components/admin/live/AnalyticsTabs";
 import { BarList, BarSeries, type Point } from "@/components/admin/charts";
 import { AutoRefresh, ExcludeDevice, PeriodNav, RetryButton } from "@/components/admin/AnalyticsControls";
 import { type PeriodKey, type Range, addDays, dayLabel, parsePeriod, resolveCustom, resolveRange, todayIn } from "@/lib/periods";
@@ -126,7 +127,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   const p = prev.error ? null : (prev.data as Data | null);
   const px = prevExt.error ? null : (prevExt.data as Extra | null);
 
-  const header = <PageHeader title="Analítica" eyebrow="Tienda en línea" />;
+  const header = <><PageHeader title="Analítica" eyebrow="Tienda en línea" /><AnalyticsTabs active="history" /></>;
   const nav = (children: React.ReactNode) => (
     <PeriodNav options={[{ key: "hoy", label: "Hoy" }, { key: "ayer", label: "Ayer" }, { key: "7d", label: "7 días" }, { key: "30d", label: "30 días" }]}
       active={activeKey} offset={offset} label={range.label} isCurrent={range.isCurrent} custom={custom} today={todayIso}>{children}</PeriodNav>
@@ -235,8 +236,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
               sub={<>{px ? <Delta cur={x.online_orders} prev={px.online_orders} vs={vsLabel} /> : null}De {plural(x.all_orders, "pedido", "pedidos")} en total (incluye WhatsApp y en persona)</>} />
             <Kpi i={2} title="Visitas" value={<CountUp value={visits} format="int" />} tag={<Basis b={basis} />}
               sub={<><Delta cur={visits} prev={visitsPrev} vs={vsLabel} />{plural(views, "página vista", "páginas vistas")}</>} />
-            <Kpi i={3} title="Activos ahora" value={<>{a.live_views_5m}</>}
-              sub={<span className="flex items-start gap-1.5"><AutoRefresh /><span aria-hidden="true" className={`mt-1.5 size-2 shrink-0 rounded-full ${a.live_views_5m > 0 || d.live_visitors > 0 ? "animate-pulse bg-success motion-reduce:animate-none" : "bg-ink-3"}`} /><span>páginas vistas en los últimos 5 min · {updated}</span></span>} />
+            <Kpi i={3} title="Páginas vistas (5 min)" value={<>{a.live_views_5m}</>}
+              sub={<span className="flex items-start gap-1.5"><AutoRefresh /><span aria-hidden="true" className={`mt-1.5 size-2 shrink-0 rounded-full ${a.live_views_5m > 0 || d.live_visitors > 0 ? "animate-pulse bg-success motion-reduce:animate-none" : "bg-ink-3"}`} /><span>no son personas: las personas en línea están en <Link href="/admin/en-vivo" className="-my-3 inline-block py-3 underline underline-offset-2">En vivo</Link> · {updated}</span></span>} />
             <Kpi i={4} title="Inversión publicitaria" value={<CountUp value={x.ad_spend_cents} format="usd" />}
               sub={<>Pagos registrados en estas fechas · {plural(x.ad_campaigns_active, "campaña activa", "campañas activas")} · <Link href="/admin/finanzas/publicidad" className="-my-3 inline-block py-3 underline underline-offset-2">Ver campañas</Link></>} />
             <Kpi i={5} title="Conversión" value={hasAnon ? pctLabel(x.online_orders, a.entries) : pctLabel(x.measured_orders, m.sessions)}

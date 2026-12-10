@@ -71,7 +71,8 @@ function visitorId(): string | null {
   return id;
 }
 
-function attribution() {
+/** `persist: false` (conteo en vivo sin permiso de estadísticas): solo se calcula, no se guarda nada. */
+function attribution(persist = true) {
   const saved = store.get(ATTR_KEY, true);
   if (saved) { try { return JSON.parse(saved) as Record<string, string>; } catch { /* rehacer */ } }
   const u = new URL(location.href);
@@ -84,13 +85,61 @@ function attribution() {
   // Marcas automáticas de Google: solo se envía "sí", nunca el valor (es un identificador del clic).
   if (["gclid", "gbraid", "wbraid"].some((k) => u.searchParams.has(k))) a.gad = "1";
   if (u.searchParams.has("srsltid")) a.gml = "1";
-  store.set(ATTR_KEY, JSON.stringify(a), true);
+  if (persist) store.set(ATTR_KEY, JSON.stringify(a), true);
   return a;
+}
+
+// ---------- En vivo (visitantes en este momento) ----------
+/**
+ * Identificador TEMPORAL y aleatorio (maxlo_live) para no contar dos veces a la misma persona que recarga, navega o
+ * abre varias pestañas. No es persistente: se descarta tras 30 min sin actividad y se crea uno nuevo. No usa huella
+ * del navegador ni datos personales. Apagado con GPC / Do Not Track, en los dispositivos del equipo y si la persona
+ * rechazó las estadísticas en el aviso de cookies.
+ */
+const LIVE_KEY = "maxlo_live";
+const LIVE_IDLE_MS = 30 * 60 * 1000;
+
+function liveDeclined(): boolean {
+  return parseConsent(readCookie(CONSENT_COOKIE))?.a === false;
+}
+
+/** Borra el identificador en vivo (al rechazar estadísticas). */
+export function forgetLive() { store.del(LIVE_KEY); }
+
+function liveId(): string {
+  const now = Date.now();
+  try {
+    const raw = store.get(LIVE_KEY);
+    const v = raw ? (JSON.parse(raw) as { id?: string; ts?: number }) : null;
+    if (v?.id && /^[0-9a-f-]{36}$/i.test(v.id) && typeof v.ts === "number" && now - v.ts < LIVE_IDLE_MS) {
+      store.set(LIVE_KEY, JSON.stringify({ id: v.id, ts: now }));
+      return v.id;
+    }
+  } catch { /* rehacer */ }
+  const id = crypto.randomUUID();
+  store.set(LIVE_KEY, JSON.stringify({ id, ts: now }));
+  return id;
+}
+
+let liveQueue: Promise<void> = Promise.resolve();
+function liveTrack(events: TrackEvent[]) {
+  if (typeof window === "undefined" || events.length === 0) return;
+  if (privacySignal() || statsExcluded() || liveDeclined()) return;
+  liveQueue = liveQueue.then(async () => {
+    try {
+      const a = attribution(analyticsAllowed());
+      await fetch("/api/live", {
+        method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lid: liveId(), cartId: cartIdForCheckout(), consent: analyticsAllowed(), locale: localeOf(location.pathname), events, meta: a }),
+      });
+    } catch { /* el conteo en vivo nunca interrumpe la compra */ }
+  });
 }
 
 let inflight: Promise<void> = Promise.resolve();
 /** Envía eventos en orden (uno detrás de otro) para que todos queden en la misma visita. */
-export function track(events: TrackEvent[]) {
+export function track(events: TrackEvent[], opts?: { live?: boolean }) {
+  if (opts?.live !== false) liveTrack(events);
   if (!analyticsAllowed() || events.length === 0) return;
   inflight = inflight.then(async () => {
     try {

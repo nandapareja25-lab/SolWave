@@ -304,3 +304,8 @@ dialog.sheet-right[open] { transform: none; }
 
 /* El botón flotante de WhatsApp no tapa los botones de un formulario abierto (p. ej. cambio/devolución en Mi pedido). */
 body[data-fab-hide] .wa-fab { display: none; }
+
+/* Panel «En vivo»: pulso del punto verde y de los puntos del mapa */
+@keyframes live-ping { 0% { transform: scale(.6); opacity: .9; } 80%, 100% { transform: scale(1.4); opacity: 0; } }
+.live-ping { transform-box: fill-box; transform-origin: center; animation: live-ping 2s cubic-bezier(0, 0, .2, 1) infinite; }
+@media (prefers-reduced-motion: reduce) { .live-ping { animation: none; } }

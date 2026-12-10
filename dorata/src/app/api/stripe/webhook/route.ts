@@ -36,6 +36,8 @@ export async function POST(req: Request) {
       if (s.paid) {
         const r = await callSecretRpc<{ order_id: string; created: boolean }>("checkout_complete", { p: s.rpc });
         outcome = "processed";
+        // Panel «En vivo»: la compra solo aparece con este evento firmado y el pedido ya pagado (nunca lanza error).
+        await callSecretRpc("live_purchase", { p_order: r.order_id }).catch(() => {});
         if (r.created) await Promise.all([
           sendOrderEmail(r.order_id, "confirmation"), // nunca lanza error
           notifyNewOrder(r.order_id), // aviso al celular del equipo; nunca lanza error

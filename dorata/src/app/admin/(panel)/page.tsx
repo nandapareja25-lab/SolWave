@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AlertTriangle, Boxes, Gem, Mail, Store } from "lucide-react";
 import { requireAdmin } from "@/server/admin/auth";
 import { Card, PageHeader } from "@/components/admin/ui";
+import { LiveCounter } from "@/components/admin/live/LiveCounter";
 
 export const metadata = { title: "Inicio" };
 
@@ -28,6 +29,7 @@ export default async function DashboardPage() {
   return (
     <>
       <PageHeader title="Inicio" description="Ventas, pedidos y utilidad aparecerán aquí cuando la tienda empiece a vender (fases 4–6)." />
+      {role !== "staff" && <LiveCounter />}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map(({ icon: Icon, label, value, sub, href }) => (
           <Link key={label} href={href} className="press rounded-[4px] border border-line bg-surface p-4 hover:border-gold">

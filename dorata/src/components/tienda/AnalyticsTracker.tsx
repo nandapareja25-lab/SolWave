@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { CONSENT_CHANGED_EVENT, analyticsAllowed, forgetAnalytics, track, trackAnonProduct, trackAnonView } from "./analytics";
+import { CONSENT_CHANGED_EVENT, analyticsAllowed, forgetAnalytics, forgetLive, track, trackAnonProduct, trackAnonView } from "./analytics";
 
 /**
  * Conteo anónimo de páginas (sin cookies ni identificadores, apagado con GPC/DNT) y, solo con consentimiento de
@@ -20,7 +20,11 @@ export function AnalyticsTracker() {
   useEffect(() => {
     const beat = () => { if (document.visibilityState === "visible") track([{ type: "heartbeat" }]); };
     const id = setInterval(beat, 60_000);
-    const onConsent = () => { if (analyticsAllowed()) track([{ type: "page_view", path: location.pathname }]); else forgetAnalytics(); };
+    const onConsent = () => {
+      // El conteo en vivo ya registró esta página: solo la visita detallada (si ahora hay permiso).
+      if (analyticsAllowed()) track([{ type: "page_view", path: location.pathname }], { live: false });
+      else { forgetAnalytics(); forgetLive(); }
+    };
     window.addEventListener(CONSENT_CHANGED_EVENT, onConsent);
     return () => { clearInterval(id); window.removeEventListener(CONSENT_CHANGED_EVENT, onConsent); };
   }, []);
