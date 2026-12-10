@@ -103,6 +103,18 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             <Link href={`/${p.categorySlug}`} className="inline-block py-2 hover:underline">{p.categoryName}</Link>
           </nav>
           <h1 className="rise rise-1 mt-2 font-display text-h1">{p.name}</h1>
+          {(() => {
+            // Garantía REAL de esta pieza en la primera vista (sale de su política; sin duración definida, no se muestra).
+            const lg = locale === "en" ? "en" : "es";
+            const parts = p.warrantyComponents.length > 0
+              ? p.warrantyComponents.filter((c) => hasDuration(c.policy)).map((c) => `${c.label}: ${formatPolicy(c.policy, lg)}`)
+              : p.warranty && hasDuration(p.warranty) ? [`${p.warranty.name}: ${formatPolicy(p.warranty, lg)}`] : [];
+            return parts.length > 0 && (
+              <p className="rise rise-1 mt-2 flex items-start gap-2 text-[14px] font-semibold leading-[1.4] text-ink">
+                <ShieldCheck aria-hidden="true" size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-gold" /><span>{parts.join(" · ")}</span>
+              </p>
+            );
+          })()}
           {p.shortDescription && <p className="rise rise-2 mt-3 text-[15px] leading-[1.55] text-ink-2">{p.shortDescription}</p>}
 
           <div className="rise rise-3 mt-6">
