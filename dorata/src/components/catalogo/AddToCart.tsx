@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useVariant } from "./VariantContext";
 import { Check, Gift, Minus, Plus, ShoppingBag } from "lucide-react";
 import { formatUSD } from "@/lib/money";
@@ -26,6 +26,16 @@ export function AddToCart({ product, labels, canSell, giftBag = null }: {
   const [added, setAdded] = useState(false);
   const many = variants.length > 1;
   const isAvail = (x: { available: boolean }) => !canSell || x.available;
+  // En celular, si el botón principal queda fuera de pantalla, aparece una barra fija con precio + «Agregar».
+  const mainBtn = useRef<HTMLButtonElement>(null);
+  const [showBar, setShowBar] = useState(false);
+  useEffect(() => {
+    const el = mainBtn.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => { if (e) setShowBar(!e.isIntersecting && e.boundingClientRect.top > 0); });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [canSell]);
 
   function onAdd() {
     if (!v.available) return;
@@ -85,12 +95,23 @@ export function AddToCart({ product, labels, canSell, giftBag = null }: {
           <span className="tabular w-6 text-center text-[15px]" aria-live="polite">{qty}</span>
           <button type="button" onClick={() => setQty((q) => Math.min(MAX_QTY, q + 1))} disabled={qty >= MAX_QTY || !v.available} aria-label={labels.increase} className="press grid h-12 w-10 place-items-center text-ink-2 disabled:opacity-40"><Plus aria-hidden="true" size={16} /></button>
         </div>
-        <button type="button" onClick={onAdd} disabled={!v.available}
+        <button ref={mainBtn} type="button" onClick={onAdd} disabled={!v.available}
           className={`press btn-buy flex h-12 flex-1 items-center justify-center gap-2 rounded-[8px] text-[14px] font-semibold tracking-[.01em] disabled:cursor-not-allowed ${added ? "shine" : ""}`}>
           {added ? <Check aria-hidden="true" size={18} /> : <ShoppingBag aria-hidden="true" size={18} strokeWidth={1.75} />}
           {!v.available ? labels.soldOut : added ? labels.added : labels.addToCart}
         </button>
       </div>
+      )}
+      {canSell && showBar && (
+        <div className="slide-up fixed inset-x-0 z-40 flex items-center gap-3 border-t border-line bg-surface/95 px-4 pt-2 shadow-[0_-8px_24px_-16px_rgba(17,17,17,.3)] backdrop-blur md:hidden"
+          style={{ bottom: "var(--cookie-h, 0px)", paddingBottom: "max(8px, env(safe-area-inset-bottom))" }}>
+          <p className="tabular min-w-0 text-[18px] font-extrabold">{formatUSD(v.priceCents)}</p>
+          <button type="button" onClick={onAdd} disabled={!v.available}
+            className="press btn-buy flex h-12 flex-1 items-center justify-center gap-2 rounded-[8px] text-[14px] font-semibold tracking-[.01em] disabled:cursor-not-allowed">
+            {added ? <Check aria-hidden="true" size={18} /> : <ShoppingBag aria-hidden="true" size={18} strokeWidth={1.75} />}
+            {!v.available ? labels.soldOut : added ? labels.added : labels.addToCart}
+          </button>
+        </div>
       )}
     </div>
   );

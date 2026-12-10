@@ -70,6 +70,17 @@ export function CookieConsent({ labels, policyVersion, integrations, policyHref 
   const [gpc, setGpc] = useState(false);
   const [hasPrior, setHasPrior] = useState(false);
   const [prefs, setPrefs] = useState<ConsentCategories>({ analytics: false, marketing: false, personalization: false });
+  const bar = useRef<HTMLDivElement>(null);
+  // La franja nunca tapa el botón de comprar: publica su alto en --cookie-h y la página deja ese espacio libre abajo.
+  useEffect(() => {
+    const root = document.documentElement;
+    const el = bar.current;
+    if (!visible || expanded || !el) { root.style.removeProperty("--cookie-h"); document.body.style.removeProperty("padding-bottom"); return; }
+    const sync = () => { const h = `${Math.ceil(el.getBoundingClientRect().height) + 8}px`; root.style.setProperty("--cookie-h", h); document.body.style.paddingBottom = h; };
+    sync();
+    const ro = new ResizeObserver(sync); ro.observe(el);
+    return () => { ro.disconnect(); root.style.removeProperty("--cookie-h"); document.body.style.removeProperty("padding-bottom"); };
+  }, [visible, expanded]);
   const sheetRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -154,7 +165,7 @@ export function CookieConsent({ labels, policyVersion, integrations, policyHref 
   // Franja compacta: texto + «Preferencias» en línea y dos botones IGUALES (rechazar es tan fácil como aceptar).
   // Sin la X: cerrar equivalía a «Solo esenciales», que ya es un botón visible del mismo tamaño. Escape sigue cerrando igual.
   return (
-    <div role="region" aria-label={labels.title} onKeyDown={(e) => { if (e.key === "Escape") close(); }}
+    <div ref={bar} role="region" aria-label={labels.title} onKeyDown={(e) => { if (e.key === "Escape") close(); }}
       className="slide-up fixed inset-x-2 bottom-2 z-50 rounded-[14px] border border-line bg-surface/95 px-3 pt-2 shadow-[0_8px_24px_-14px_rgba(17,17,17,.3)] backdrop-blur md:inset-x-auto md:bottom-4 md:left-4 md:max-w-[520px]"
       style={{ paddingBottom: "max(8px, env(safe-area-inset-bottom))" }}>
       <p className="text-[12px] leading-[1.35] text-ink-2">{labels.body} {policy} ·{" "}

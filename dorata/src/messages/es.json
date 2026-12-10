@@ -297,7 +297,7 @@
     "freeUnlocked": "¡Tienes envío gratis!",
     "zipInvalid": "No encontramos ese código postal. Revísalo.",
     "shipUnavailable": "No pudimos calcular el envío ahora. Inténtalo en un momento o escríbenos por WhatsApp.",
-    "zipNeeded": "Escribe tu código postal para ver el envío y pagar.",
+    "zipNeeded": "Escribe tu código postal para continuar",
     "pickupLine": "Recogida en {area}",
     "pickupDefault": "El punto exacto te lo damos por WhatsApp.",
     "taxNote": "Los impuestos se calculan al pagar.",

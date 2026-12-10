@@ -29,13 +29,15 @@ const ZIP_KEY = "maxlo_zip";
  * Entrega en el carrito: código postal → tarifa USPS al instante (calculada en el servidor), o recogida local gratis.
  * El precio que vale es el que vuelve a calcular el servidor al pagar; aquí solo se muestra.
  */
-export function CartDelivery({ config, labels, items, jewelryCents, discountCents = 0, couponFreeShip = false, onChange }: {
+export function CartDelivery({ config, labels, items, jewelryCents, discountCents = 0, couponFreeShip = false, onChange, zipIn }: {
   config: DeliveryConfig; labels: DeliveryLabels; items: { variantId: string; quantity: number }[];
   /** Subtotal de joyas antes del descuento (el mínimo de entrega local se mide así, igual que al pagar). */
   jewelryCents: number;
   /** Descuento validado del código: el envío gratis se mide DESPUÉS del descuento, igual que al pagar. */
   discountCents?: number; couponFreeShip?: boolean;
   onChange: (s: DeliveryState) => void;
+  /** Código postal escrito en la casilla junto al botón de pagar (pie del carrito). */
+  zipIn?: string | null;
 }) {
   const nearOn = !!config.local || !!config.pickup;
   const [tab, setTab] = useState<"ship" | "near">(config.ship ? "ship" : "near");
@@ -46,6 +48,7 @@ export function CartDelivery({ config, labels, items, jewelryCents, discountCent
   const seq = useRef(0);
   const sig = items.map((i) => `${i.variantId}:${i.quantity}`).join(",");
 
+  useEffect(() => { if (zipIn != null) setZip(zipIn); }, [zipIn]);
   useEffect(() => { try { const z = window.localStorage.getItem(ZIP_KEY); if (z && /^\d{5}$/.test(z)) setZip(z); } catch { /* sin almacenamiento */ } }, []);
 
   // Cotiza cuando hay 5 dígitos (y vuelve a cotizar si cambian las piezas, porque cambia el peso).

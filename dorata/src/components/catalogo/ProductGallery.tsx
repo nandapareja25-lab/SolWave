@@ -70,7 +70,7 @@ export function ProductGallery({ images: all, labels }: { images: ImageRef[]; la
           {images.map((img, i) => (
             <li key={`${selected.id}-${i}`} className="w-full" aria-roledescription="foto" aria-label={photoN(labels.photoN, i + 1, total)} aria-hidden={i !== current}>
               <button type="button" onClick={() => { setCurrent(i); setOpen(true); }} disabled={!img.url}
-                className="relative block aspect-square w-full cursor-zoom-in bg-surface disabled:cursor-default" aria-label={`${labels.zoom}: ${altFor(img)}`} tabIndex={i === current ? 0 : -1}>
+                className="relative block aspect-[4/3] w-full cursor-zoom-in md:aspect-square bg-surface disabled:cursor-default" aria-label={`${labels.zoom}: ${altFor(img)}`} tabIndex={i === current ? 0 : -1}>
                 {img.url ? (
                   // eslint-disable-next-line @next/next/no-img-element -- variantes ya optimizadas al subir
                   <img src={img.url} alt={altFor(img)} className="absolute inset-0 h-full w-full object-contain" draggable={false}
@@ -100,7 +100,7 @@ export function ProductGallery({ images: all, labels }: { images: ImageRef[]; la
       </div>
 
       {many && (
-        <ul ref={thumbs} className="rail mt-3 !gap-2 md:!px-0" aria-label={labels.photos}>
+        <ul ref={thumbs} className="rail mt-3 !gap-2 max-md:!hidden md:!px-0" aria-label={labels.photos}>
           {images.map((img, i) => (
             <li key={`t-${selected.id}-${i}`}>
               <button type="button" onClick={() => goTo(i)} aria-label={photoN(labels.photoN, i + 1, total)} aria-current={i === current}

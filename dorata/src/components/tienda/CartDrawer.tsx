@@ -53,6 +53,9 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
   }
   const [ship, setShip] = useState<DeliveryState | null>(null);
   const onDelivery = useCallback((s: DeliveryState) => setShip(s), []);
+  // Casilla del código postal pegada al botón de pagar: es lo único que falta para poder pagar.
+  const [zipIn, setZipIn] = useState<string | null>(null);
+  useEffect(() => { if (zipIn !== null && ship?.zip === zipIn) setZipIn(null); }, [ship?.zip, zipIn]);
   const deliveryOn = !!delivery && checkoutEnabled;
   const canPay = checkoutEnabled && (!deliveryOn || !!ship?.ready);
 
@@ -119,7 +122,7 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
         </div>
       )}
       {deliveryOn && delivery && (
-        <CartDelivery config={delivery} labels={labels.delivery} jewelryCents={subtotalCents} discountCents={discountCents} couponFreeShip={!!coupon?.freeShipping} onChange={onDelivery}
+        <CartDelivery config={delivery} labels={labels.delivery} jewelryCents={subtotalCents} discountCents={discountCents} couponFreeShip={!!coupon?.freeShipping} onChange={onDelivery} zipIn={zipIn}
           items={lines.map((l) => ({ variantId: l.variantId, quantity: l.qty }))} />
       )}
       {coupon && discountCents > 0 && (
@@ -190,13 +193,22 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
     </div>
   );
 
+  const askZip = deliveryOn && ship?.mode === "ship" && !ship.ready && !ship.outside;
   const footer = lines.length > 0 && (
     <div className="border-t border-line bg-surface px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_16px_-12px_rgb(89_74_54/.25)]">
       <div className="flex items-baseline justify-between">
         <span className="text-[15px]">{deliveryOn && ship?.shippingCents != null ? labels.estimatedTotal : labels.subtotal}</span>
         <span className="tabular text-[20px] font-semibold">{formatUSD(subtotalCents - discountCents + bagsCents + (deliveryOn && ship?.shippingCents != null ? ship.shippingCents : 0))}</span>
       </div>
+      {askZip ? (
+        <label className="mt-2 grid gap-1 text-[13px] font-semibold text-ink">{labels.delivery.zipNeeded}
+          <input value={zipIn ?? ship?.zip ?? ""} onChange={(e) => setZipIn(e.target.value.replace(/\D/g, "").slice(0, 5))} inputMode="numeric" autoComplete="postal-code"
+            maxLength={5} pattern="\d{5}" placeholder={labels.delivery.zipLabel}
+            className="tabular h-11 rounded-[8px] border-[1.5px] border-ink bg-ivory px-3 text-[15px] font-normal tracking-wider placeholder:tracking-normal placeholder:text-ink-3" />
+        </label>
+      ) : (
       <p className="mt-1 text-[13px] text-ink-2">{deliveryOn ? (ship?.ready ? labels.taxNote : ship?.outside ? labels.delivery.localBlocked : ship?.short ? labels.delivery.localShortNote : ship?.mode !== "pickup" ? labels.delivery.zipNeeded : labels.taxNote) : labels.shippingNote}</p>
+      )}
       {error && <p role="alert" className="mt-3 rounded-[16px] bg-danger/10 px-3 py-2 text-[14px] text-danger">{error}</p>}
       <button type="button" onClick={pay} disabled={!canPay || busy} aria-busy={busy} aria-describedby={checkoutEnabled ? undefined : "checkout-soon"}
         className="press mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-[8px] btn-buy text-[14px] font-semibold disabled:cursor-not-allowed">

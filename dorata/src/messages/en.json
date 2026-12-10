@@ -297,7 +297,7 @@
     "freeUnlocked": "You unlocked free shipping.",
     "zipInvalid": "We couldn’t find that ZIP code. Please check it.",
     "shipUnavailable": "We couldn’t calculate shipping right now. Try again in a moment or message us on WhatsApp.",
-    "zipNeeded": "Enter your ZIP code to see shipping and check out.",
+    "zipNeeded": "Enter your ZIP code to continue",
     "pickupLine": "Pickup in {area}",
     "pickupDefault": "We'll share the exact spot on WhatsApp.",
     "taxNote": "Taxes calculated at checkout.",
