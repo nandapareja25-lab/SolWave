@@ -4,6 +4,7 @@ import { getLocale } from "next-intl/server";
 import { announcementSchema, type Announcement } from "@/lib/announcement";
 import { matchesSearch } from "@/lib/search";
 import { callPublicRpc, supabasePublicConfig } from "@/server/supabase/rpc";
+import { memo } from "@/server/memo";
 import { sbStoreOffer, sbAddons, sbBanners, sbBestSellerIds, sbCategories, sbLegalPage, sbLegalPages, sbProducts, sbSettings, sbWarranties, sbCollections, sbProductRedirect } from "@/server/supabase/store-repo";
 import { DEMO_CATEGORIES, DEMO_LEGAL, DEMO_PRODUCTS, DEMO_SETTINGS, DEMO_WARRANTIES, demoAnnouncement } from "@/server/demo/catalog";
 import type { HomeBanner, StoreAddon, StoreOffer, Category, LegalPage, LegalPageSummary, ProductCard, ProductDetail, ProductQuery, StoreSettings, WarrantyPolicy } from "@/server/types";
@@ -26,7 +27,7 @@ const SAFE_SETTINGS: StoreSettings = {
  * banners en cada visita. Solo guarda respuestas correctas y datos ya resueltos (nunca promesas compartidas entre
  * solicitudes). Precio, stock y pago se vuelven a verificar en el servidor al pagar, así que nada se vende con datos viejos.
  */
-const WARM_MS = 30_000;
+const WARM_MS = 60_000;
 const warmStore = new Map<string, { at: number; value: unknown }>();
 function warm<T>(key: string, fn: () => Promise<T>): () => Promise<T> {
   return async () => {
@@ -53,14 +54,14 @@ export const getStoreSettings = cache(async (): Promise<StoreSettings> =>
 
 /** Extras del carrito. En demostración: la bolsa de regalo con datos de ejemplo. */
 export const getStoreAddons = cache(async (): Promise<StoreAddon[]> =>
-  (live() ? degrade("addons", () => sbAddons(), []) : [{ code: "gift_bag", name: "Bolsa de regalo MAXLO",
+  (live() ? degrade("addons", async () => memo(`addons:${await getLocale().catch(() => "es")}`, 60_000, sbAddons), []) : [{ code: "gift_bag", name: "Bolsa de regalo MAXLO",
     description: "Complementa tu joya con nuestra bolsa de regalo, decorada con un delicado lazo de satén rosa.",
     priceCents: 299, maxPerItem: 1, available: 50, imageUrl: null }]));
 
 /** Oferta que se muestra en el carrito (ej. bienvenida). Sin conexión o sin oferta: nada. */
 /** Casilla de "avísame por correo" en el carrito: solo si el primer recordatorio está activo y hay dirección comercial. */
-export const cartRecoveryEnabled = cache(async (): Promise<boolean> => (live() ? degrade("recovery", () => callPublicRpc<boolean>("public_cart_recovery_enabled", {}), false) : false));
-export const getStoreOffer = cache(async (): Promise<StoreOffer | null> => (live() ? degrade("offer", () => sbStoreOffer(), null) : null));
+export const cartRecoveryEnabled = cache(async (): Promise<boolean> => (live() ? degrade("recovery", () => memo("recovery", 60_000, () => callPublicRpc<boolean>("public_cart_recovery_enabled", {})), false) : false));
+export const getStoreOffer = cache(async (): Promise<StoreOffer | null> => (live() ? degrade("offer", async () => memo(`offer:${await getLocale().catch(() => "es")}`, 60_000, sbStoreOffer), null) : null));
 
 export const getCategories = cache(async (): Promise<Category[]> =>
   (live() ? degrade("categories", wCategories, []) : DEMO_CATEGORIES));
@@ -127,7 +128,7 @@ export const getBanners = cache(async (): Promise<HomeBanner[]> => (live() ? deg
 export async function getHome() {
   const all = await listProducts();
   // Más vendidos: solo con ventas pagadas reales; sin ventas la sección no aparece.
-  const bestIds = live() ? await degrade("best_sellers", sbBestSellerIds, []) : [];
+  const bestIds = live() ? await degrade("best_sellers", () => memo("best_sellers", 300_000, sbBestSellerIds), []) : [];
   const byId = new Map(all.map((p) => [p.id, p]));
   return {
     featured: all.filter((p) => p.isFeatured).slice(0, 8),
@@ -158,7 +159,7 @@ export async function getRelated(product: ProductDetail): Promise<ProductCard[]>
  * ni con aviso de «en preparación»). Un borrador no aparece en menús ni enlaces y su dirección da 404.
  */
 export const getLegalPages = cache(async (): Promise<LegalPageSummary[]> =>
-  live() ? degrade("legal_pages", sbLegalPages, []) : DEMO_LEGAL.filter((p) => !p.inReview).map(({ kind, slug, title }) => ({ kind, slug, title })));
+  live() ? degrade("legal_pages", async () => memo(`legal_pages:${await getLocale().catch(() => "es")}`, 60_000, sbLegalPages), []) : DEMO_LEGAL.filter((p) => !p.inReview).map(({ kind, slug, title }) => ({ kind, slug, title })));
 
 export async function getLegalPage(slug: string): Promise<LegalPage | null> {
   const page = live() ? await sbLegalPage(slug) : DEMO_LEGAL.find((p) => p.slug === slug) ?? null;
@@ -178,7 +179,7 @@ export async function getLegalSlugs(): Promise<string[]> {
 export async function getAnnouncement(locale = "es"): Promise<Announcement | null> {
   if (!supabasePublicConfig()) return demoAnnouncement();
   try {
-    const raw = await callPublicRpc<unknown>("current_announcement", { p_locale: locale }, { revalidate: 60 });
+    const raw = await memo(`announcement:${locale}`, 60_000, () => callPublicRpc<unknown>("current_announcement", { p_locale: locale }, { revalidate: 60 }));
     if (raw === null) return null;
     const parsed = announcementSchema.safeParse(raw);
     if (!parsed.success) {
@@ -199,7 +200,7 @@ export { fetchStoreMode as getStoreModeInfo } from "@/server/store-mode";
 export async function getCookiePolicyVersion(): Promise<string> {
   if (!supabasePublicConfig()) return "0";
   try {
-    const v = await callPublicRpc<{ version_label: string | null } | null>("policy_version_at", { p_kind: "cookies" }, { revalidate: 300 });
+    const v = await memo("cookie_policy", 60_000, () => callPublicRpc<{ version_label: string | null } | null>("policy_version_at", { p_kind: "cookies" }, { revalidate: 300 }));
     return v?.version_label ?? "0";
   } catch {
     return "0";
@@ -212,7 +213,7 @@ export type PublicIntegration = { provider: "google_analytics" | "google_tag_man
 export async function getTrackingConfig(): Promise<PublicIntegration[]> {
   if (!supabasePublicConfig()) return [];
   try {
-    return await callPublicRpc<PublicIntegration[]>("public_tracking_config", {}, { revalidate: 300 });
+    return await memo("tracking", 60_000, () => callPublicRpc<PublicIntegration[]>("public_tracking_config", {}, { revalidate: 300 }));
   } catch {
     return []; // ante la duda, no se rastrea
   }

@@ -1,4 +1,5 @@
 import "server-only";
+import { memo } from "@/server/memo";
 import { cache } from "react";
 import { callSecretRpc } from "@/server/supabase/rpc";
 import { easypostConfigured, rateShipment, type Address, type Parcel } from "@/server/easypost";
@@ -63,7 +64,7 @@ export type DeliveryConfig = {
 /** Opciones de entrega para el carrito (sin código postal todavía). Si algo falla, el carrito sigue como antes. */
 export const deliveryConfig = cache(async (locale: "es" | "en"): Promise<DeliveryConfig | null> => {
   try {
-    const l = await callSecretRpc<Lookup>("shipping_quote_lookup", { p: {} });
+    const l = await memo("shipping_lookup", 60_000, () => callSecretRpc<Lookup>("shipping_quote_lookup", { p: {} }));
     const flat = l.flat_cents ?? null;
     if (!l.ship_active && flat == null && !l.pickup && !l.local) return null;
     return { ship: l.ship_active || flat != null, flatCents: flat, freeOverCents: l.free_over_cents, etaMin: l.eta_min_days, etaMax: l.eta_max_days,

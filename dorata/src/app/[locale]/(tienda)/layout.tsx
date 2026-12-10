@@ -16,14 +16,17 @@ import { deliveryConfig } from "@/server/shipping";
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
-  const tPg = await getTranslations("pages");
-  const [announcement, settings, tAnn, tSys, policyVersion, integrations, mode, legal] = await Promise.all([
-    getAnnouncement(locale), getStoreSettings(), getTranslations("announcement"), getTranslations("system"),
+  // Todo en paralelo: cada consulta a la base es un viaje de ida y vuelta; en fila sumaban más de un segundo.
+  const [tPg, announcement, settings, tAnn, tSys, policyVersion, integrations, mode, legal, access, cartL, cookieL, addons] = await Promise.all([
+    getTranslations("pages"), getAnnouncement(locale), getStoreSettings(), getTranslations("announcement"), getTranslations("system"),
     getCookiePolicyVersion(), getTrackingConfig(), getStoreModeInfo(), getLegalPages(),
+    // Venta activa, o vista previa del dueño con Stripe en modo prueba (compras de prueba sin abrir la tienda).
+    checkoutAccess(), cartLabels(), cookieLabels(), getStoreAddons(),
   ]);
-  // Venta activa, o vista previa del dueño con Stripe en modo prueba (compras de prueba sin abrir la tienda).
-  const access = await checkoutAccess();
   const showCart = mode.canSell || access.allowed;
+  const [delivery, offer, recovery] = access.allowed
+    ? await Promise.all([deliveryConfig(locale === "en" ? "en" : "es"), getStoreOffer(), cartRecoveryEnabled()])
+    : [null, null, false];
   return (
     <CartProvider>
       <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-surface focus:px-4 focus:py-2">{tPg("skip")}</a>
@@ -32,9 +35,9 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <AnalyticsTracker />
       <main id="contenido" className="min-h-[60dvh]">{children}</main>
       <Footer />
-      {showCart && <CartDrawer labels={await cartLabels()} checkoutEnabled={access.allowed} preview={access.preview} certificatesReady={mode.certificatesReady} packagingNote={settings.packagingNote ? (locale === "en" ? settings.packagingNote.en ?? settings.packagingNote.es : settings.packagingNote.es) : null} giftBag={(await getStoreAddons()).find((a) => a.code === "gift_bag") ?? null}
-        delivery={access.allowed ? await deliveryConfig(locale === "en" ? "en" : "es") : null} offer={access.allowed ? await getStoreOffer() : null} recovery={access.allowed ? await cartRecoveryEnabled() : false} />}
-      <CookieConsent labels={await cookieLabels()} policyVersion={policyVersion} integrations={integrations} policyHref={legal.some((p) => p.slug === "cookies") ? "/cookies" : null} />
+      {showCart && <CartDrawer labels={cartL} checkoutEnabled={access.allowed} preview={access.preview} certificatesReady={mode.certificatesReady} packagingNote={settings.packagingNote ? (locale === "en" ? settings.packagingNote.en ?? settings.packagingNote.es : settings.packagingNote.es) : null} giftBag={addons.find((a) => a.code === "gift_bag") ?? null}
+        delivery={delivery} offer={offer} recovery={recovery} />}
+      <CookieConsent labels={cookieL} policyVersion={policyVersion} integrations={integrations} policyHref={legal.some((p) => p.slug === "cookies") ? "/cookies" : null} />
       <WhatsAppFab e164={settings.whatsappE164} message={tPg("waHello")} label={tPg("waLabel")} />
       <OfflineNotice label={tSys("offline")} />
       <LocaleMemory />
