@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useVariant } from "./VariantContext";
 import { Check, Gift, Minus, Plus, ShoppingBag } from "lucide-react";
 import { formatUSD } from "@/lib/money";
@@ -102,7 +103,7 @@ export function AddToCart({ product, labels, canSell, giftBag = null }: {
         </button>
       </div>
       )}
-      {canSell && showBar && (
+      {canSell && showBar && createPortal(
         <div className="slide-up fixed inset-x-0 z-40 flex items-center gap-3 border-t border-line bg-surface/95 px-4 pt-2 shadow-[0_-8px_24px_-16px_rgba(17,17,17,.3)] backdrop-blur md:hidden"
           style={{ bottom: "var(--cookie-h, 0px)", paddingBottom: "max(8px, env(safe-area-inset-bottom))" }}>
           <p className="tabular min-w-0 text-[18px] font-extrabold">{formatUSD(v.priceCents)}</p>
@@ -111,7 +112,8 @@ export function AddToCart({ product, labels, canSell, giftBag = null }: {
             {added ? <Check aria-hidden="true" size={18} /> : <ShoppingBag aria-hidden="true" size={18} strokeWidth={1.75} />}
             {!v.available ? labels.soldOut : added ? labels.added : labels.addToCart}
           </button>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );
