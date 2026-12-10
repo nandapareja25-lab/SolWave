@@ -196,6 +196,12 @@ export function CartDrawer({ labels, checkoutEnabled, preview = false, certifica
   const askZip = deliveryOn && ship?.mode === "ship" && !ship.ready && !ship.outside;
   const footer = lines.length > 0 && (
     <div className="border-t border-line bg-surface px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_16px_-12px_rgb(89_74_54/.25)]">
+      {deliveryOn && ship?.mode === "ship" && ship.shippingCents != null && (
+        <div className="mb-1 flex justify-between text-[14px] text-ink-2">
+          <span>{labels.delivery.shippingLine}</span>
+          <span className="tabular">{ship.shippingCents === 0 ? labels.delivery.free : formatUSD(ship.shippingCents)}</span>
+        </div>
+      )}
       <div className="flex items-baseline justify-between">
         <span className="text-[15px]">{deliveryOn && ship?.shippingCents != null ? labels.estimatedTotal : labels.subtotal}</span>
         <span className="tabular text-[20px] font-semibold">{formatUSD(subtotalCents - discountCents + bagsCents + (deliveryOn && ship?.shippingCents != null ? ship.shippingCents : 0))}</span>

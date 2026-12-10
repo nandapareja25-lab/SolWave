@@ -166,7 +166,7 @@ export function CookieConsent({ labels, policyVersion, integrations, policyHref 
   // Sin la X: cerrar equivalía a «Solo esenciales», que ya es un botón visible del mismo tamaño. Escape sigue cerrando igual.
   return (
     <div ref={bar} role="region" aria-label={labels.title} onKeyDown={(e) => { if (e.key === "Escape") close(); }}
-      className="slide-up fixed inset-x-2 bottom-2 z-50 rounded-[14px] border border-line bg-surface/95 px-3 pt-2 shadow-[0_8px_24px_-14px_rgba(17,17,17,.3)] backdrop-blur md:inset-x-auto md:bottom-4 md:left-4 md:max-w-[520px]"
+      className="slide-up fixed inset-x-2 bottom-2 z-50 rounded-[16px] border border-line bg-surface px-3 pt-2 shadow-[0_8px_24px_-14px_rgba(17,17,17,.3)] backdrop-blur md:inset-x-auto md:bottom-4 md:left-4 md:max-w-[520px]"
       style={{ paddingBottom: "max(8px, env(safe-area-inset-bottom))" }}>
       <p className="text-[12px] leading-[1.35] text-ink-2">{labels.body} {policy} ·{" "}
         <button type="button" onClick={() => setExpanded(true)} aria-haspopup="dialog" className="-my-2 inline py-2 font-semibold text-ink underline decoration-pink decoration-2 underline-offset-[3px]">{labels.configure}</button>
