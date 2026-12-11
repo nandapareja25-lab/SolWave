@@ -33,9 +33,9 @@ export function LiveMap({ places }: { places: LivePlace[] }) {
   return (
     <div>
       <div className="relative">
-        <svg viewBox="0 0 975 610" role="img" aria-label={`Mapa: ${onMap.length} ${onMap.length === 1 ? "ubicación" : "ubicaciones"} en Estados Unidos`} className="mx-auto block h-auto max-h-[200px] w-full lg:max-h-[360px]">
-          <path d={base.nation} className="fill-cream stroke-line" strokeWidth={1.5} />
-          <path d={base.borders} fill="none" className="stroke-line" strokeWidth={1} />
+        <svg viewBox="0 0 975 610" role="img" aria-label={`Mapa: ${onMap.length} ${onMap.length === 1 ? "ubicación" : "ubicaciones"} en Estados Unidos`} className="mx-auto block h-auto max-h-[150px] w-full lg:max-h-[340px]">
+          <path d={base.nation} className="fill-pink-soft stroke-ink-3" strokeWidth={1.5} />
+          <path d={base.borders} fill="none" className="stroke-ink-3/40" strokeWidth={1} />
           {onMap.map((d) => {
             const r = 9 + 9 * Math.sqrt(d.n / max);
             const [x, y] = d.xy!;
