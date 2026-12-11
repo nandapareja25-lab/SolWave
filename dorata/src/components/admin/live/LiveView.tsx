@@ -71,11 +71,11 @@ function LiveBody({ d, connected, updatedAt, now, stale, sample = false }: { d: 
       <Card step={1} className="!rounded-[20px] !p-0 overflow-hidden bg-gradient-to-b from-pink-soft/70 to-surface">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-3 md:px-6">
           <span className="inline-flex items-center gap-2 text-[14px] font-medium text-ink-2"><LiveDot on={live} />
-            {live ? `Actualizado ${updatedAt ? ago(updatedAt.toISOString(), now) : "ahora"}` : "Reconectando…"}
+            {live ? `Actualizado ${updatedAt ? ago(updatedAt.toISOString(), now) : "ahora"}` : "Cifras sin actualizar · reconectando…"}
           </span>
           {!live && <WifiOff aria-hidden="true" size={14} className="text-warning" />}
         </div>
-        <div className="grid gap-5 p-4 md:p-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:items-center lg:gap-8">
+        <div className={`grid gap-5 p-4 transition-opacity duration-300 md:p-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:items-center lg:gap-8 ${live ? "" : "opacity-60"}`}>
           <div>
             <h2 className="text-[14px] font-medium text-ink-2">Visitantes en este momento</h2>
             <p className="sr-only" aria-live="polite">{`${d.online} visitantes ahora: ${d.browsing} navegando, ${d.active_carts} con carrito, ${d.checking_out} en el pago`}</p>
@@ -90,10 +90,10 @@ function LiveBody({ d, connected, updatedAt, now, stale, sample = false }: { d: 
       {/* 2. Hoy (desde la medianoche, hora de Nueva York) */}
       <Card step={3} title="Hoy" aside={<span className="text-[12px] text-ink-3">Desde la medianoche (Nueva York)</span>}>
         <div className="grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-4">
-          <Metric i={2} gold label="Ventas" value={formatUSD(t.sales_cents)} sub={`${t.purchases} compra${t.purchases === 1 ? "" : "s"} confirmada${t.purchases === 1 ? "" : "s"}`} />
+          <Metric i={2} label="Ventas" value={formatUSD(t.sales_cents)} sub={`${t.purchases} compra${t.purchases === 1 ? "" : "s"} confirmada${t.purchases === 1 ? "" : "s"}`} />
           <Metric i={3} label="Visitantes hoy" value={t.visitors} sub="Personas distintas desde la medianoche" />
           <Metric i={4} label="Páginas vistas" value={t.page_views} sub={t.visitors > 0 ? `${(t.page_views / t.visitors).toFixed(1)} por visitante` : "Aún sin visitas"} />
-          <Metric i={5} label="Agregados al carrito" value={t.adds} sub={`Veces, no personas · ${t.removes} ${t.removes === 1 ? "se quitó" : "se quitaron"}`} />
+          <Metric i={5} label="Veces que agregaron" value={t.adds} sub={`${t.removes} ${t.removes === 1 ? "se quitó" : "se quitaron"}`} />
         </div>
       </Card>
 
@@ -139,7 +139,7 @@ function Breakdown({ d }: { d: LiveSnapshot }) {
     : d.viewing.map((x) => ({ key: x.product_id, label: x.name, n: x.n }));
   return (
     <Card step={5} title="Quiénes están en línea" aside={<span className="text-[12px] text-ink-3">Solo personas en línea ahora</span>}>
-      <div role="tablist" aria-label="Desglose" className="mb-4 flex gap-1 rounded-[12px] bg-pink-soft p-1">
+      <div role="tablist" aria-label="Desglose" className="mb-4 flex gap-1 rounded-[16px] bg-pink-soft p-1">
         {tabs.map((x) => (
           <button key={x.key} type="button" role="tab" aria-selected={tab === x.key} onClick={() => setTab(x.key)}
             className={`press min-h-11 flex-1 rounded-[8px] px-1.5 text-[13px] font-medium transition-[background-color,box-shadow,color] duration-200 ${tab === x.key ? "bg-surface text-ink shadow-[0_1px_2px_rgb(17_17_17/.1)]" : "text-ink-2"}`}>{x.label}</button>
@@ -152,10 +152,10 @@ function Breakdown({ d }: { d: LiveSnapshot }) {
   );
 }
 
-function Metric({ i, label, value, sub, gold = false }: { i: number; label: string; value: number | string; sub: React.ReactNode; gold?: boolean }) {
+function Metric({ i, label, value, sub }: { i: number; label: string; value: number | string; sub: React.ReactNode }) {
   return (
     <div className="min-w-0 border-l-2 border-pink-soft pl-3" data-step={i}>
-      <p className="flex items-center gap-1.5 truncate text-[12px] font-medium text-ink-2">{gold && <Gem aria-hidden="true" size={13} className="shrink-0 text-gold-deep" />}{label}</p>
+      <p className="flex items-center gap-1.5 truncate text-[12px] font-medium text-ink-2">{label}</p>
       <p className={`mt-2 font-display text-[28px] leading-none tabular text-ink`}>{typeof value === "number" ? <CountUp value={value} format="int" /> : value}</p>
       <p className="mt-2 line-clamp-2 text-[12px] leading-snug text-ink-3">{sub}</p>
     </div>
@@ -308,7 +308,7 @@ function Feed({ items, now }: { items: LiveFeedItem[]; now: number }) {
         className="press min-h-11 rounded-[8px] border border-line px-3 text-[14px] font-medium text-ink">
         {frozen ? `Reanudar${fresh ? ` (${fresh} nuevas)` : ""}` : "Pausar"}<kbd className="ml-2 hidden rounded border border-line px-1 text-[11px] text-ink-3 lg:inline">P</kbd>
       </button>}>
-      <div role="group" aria-label="Filtrar actividad" className="mb-3 grid grid-cols-5 gap-1 rounded-[12px] bg-pink-soft/60 p-1">
+      <div role="group" aria-label="Filtrar actividad" className="mb-3 grid grid-cols-5 gap-1 rounded-[16px] bg-pink-soft/60 p-1">
         {FILTERS.map((f) => (
           <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}
             className={`press min-h-11 rounded-[8px] px-0.5 text-[13px] font-medium transition-[background-color,box-shadow,color] duration-200 ${filter === f.key ? "bg-surface text-ink shadow-[0_1px_2px_rgb(17_17_17/.1)]" : "text-ink-2"}`}>
