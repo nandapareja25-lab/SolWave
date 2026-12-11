@@ -1,5 +1,10 @@
 # ESTADO — Maxlo · Oro laminado 18K (antes Mariafer Joyería / D'ORATA) · tienda online propia
-Última actualización: 2026-12-08 | Fase actual: 🟢 TIENDA EN MODO VENTA (store_mode=live desde 6-dic 22:14 ET) · siguiente: fotos de pulseras/candongas para publicarlas, Merchant Center
+Última actualización: 2026-12-11 | Fase actual: 🟢 TIENDA EN MODO VENTA · panel «En vivo» publicado
+▶ 11-dic (sesión 26) EN VIVO (Live View) — migr. 76-79 en TEST+PROD. Excluye pruebas (?maxlo_test=1, campaña test) y visitas del equipo
+  (navegador con sesión del panel → is_test). Etapas exclusivas navegando/carrito/pago; embudo acumulado con % del paso anterior;
+  registro con «Visitante N», En línea/Ya se fue. Probado en TEST sin recargar: sube solo (~2 s), carrito vacío baja, abandono 5 min baja,
+  compra solo si pagado (idempotente). Revisor: 29/40 · 15/20 (ronda 8) — NO llega a 36/16; pendiente: quitar duplicados Hoy↔embudo,
+  mapa plegable en móvil. Admin de prueba TEST eliminado. Datos E2E propios marcados is_test (nada borrado).
 ▶ 8-dic (sesión 22) ENTREGA B — RECUPERACIÓN DE CARRITO + RESEÑAS (TODO APAGADO). Migr. 72 en TEST+PROD.
   PROD verificado: 3 automatizaciones off, business_address NULL, casilla del carrito oculta, 0 correos en cola.
   Apagada = no se programa nada; al apagar, lo pendiente queda 'held' y nunca sale. Reseñas solo de entregas DESPUÉS de encender.
