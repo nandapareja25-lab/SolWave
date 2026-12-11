@@ -79,9 +79,9 @@ function LiveBody({ d, connected, updatedAt, now, stale, sample = false }: { d: 
           <div>
             <h2 className="text-[14px] font-medium text-ink-2">Visitantes en este momento</h2>
             <p className="sr-only" aria-live="polite">{`${d.online} visitantes ahora: ${d.browsing} navegando, ${d.active_carts} con carrito, ${d.checking_out} en el pago`}</p>
-            <p aria-hidden="true" className="mt-1 font-display text-[56px] leading-none tabular text-ink"><CountUp value={d.online} format="int" /></p>
+            <p aria-hidden="true" className="mt-1 font-display text-[64px] leading-none tabular text-ink"><CountUp value={d.online} format="int" /></p>
             <span aria-hidden="true" className="mt-3 block h-0.5 w-16 rounded-full bg-gradient-to-r from-gold to-gold/0" />
-            <p className="mt-2 text-[12px] text-ink-3">Personas distintas activas en los últimos 5 min{d.left_30m > 0 ? ` · ${d.left_30m} ${d.left_30m === 1 ? "se fue" : "se fueron"} en los últimos 30 min` : ""}</p>
+            <p className="mt-2 text-[13px] text-ink-2">Activas en los últimos 5 min{d.left_30m > 0 ? ` · ${d.left_30m} ${d.left_30m === 1 ? "se fue" : "se fueron"} en los últimos 30 min` : ""}</p>
           </div>
           <Stages d={d} />
         </div>
@@ -91,7 +91,7 @@ function LiveBody({ d, connected, updatedAt, now, stale, sample = false }: { d: 
       <Card step={3} title="Hoy" aside={<span className="text-[12px] text-ink-3">Desde la medianoche (Nueva York)</span>}>
         <div className="grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-4">
           <Metric i={2} gold label="Ventas" value={formatUSD(t.sales_cents)} sub={`${t.purchases} compra${t.purchases === 1 ? "" : "s"} confirmada${t.purchases === 1 ? "" : "s"}`} />
-          <Metric i={3} label="Visitantes" value={t.visitors} sub="Personas distintas" />
+          <Metric i={3} label="Visitantes hoy" value={t.visitors} sub="Personas distintas desde la medianoche" />
           <Metric i={4} label="Páginas vistas" value={t.page_views} sub={t.visitors > 0 ? `${(t.page_views / t.visitors).toFixed(1)} por visitante` : "Aún sin visitas"} />
           <Metric i={5} label="Agregados al carrito" value={t.adds} sub={`Veces, no personas · ${t.removes} ${t.removes === 1 ? "se quitó" : "se quitaron"}`} />
         </div>
@@ -156,7 +156,7 @@ function Metric({ i, label, value, sub, gold = false }: { i: number; label: stri
   return (
     <div className="min-w-0 border-l-2 border-pink-soft pl-3" data-step={i}>
       <p className="flex items-center gap-1.5 truncate text-[12px] font-medium text-ink-2">{gold && <Gem aria-hidden="true" size={13} className="shrink-0 text-gold-deep" />}{label}</p>
-      <p className={`mt-2 font-display text-[32px] leading-none tabular text-ink`}>{typeof value === "number" ? <CountUp value={value} format="int" /> : value}</p>
+      <p className={`mt-2 font-display text-[28px] leading-none tabular text-ink`}>{typeof value === "number" ? <CountUp value={value} format="int" /> : value}</p>
       <p className="mt-2 line-clamp-2 text-[12px] leading-snug text-ink-3">{sub}</p>
     </div>
   );
@@ -174,14 +174,14 @@ function Stages({ d }: { d: LiveSnapshot }) {
     <div>
       <div className="flex h-3 gap-0.5 overflow-hidden rounded-full border border-line bg-pink-soft" role="img"
         aria-label={`${d.browsing} navegando, ${d.active_carts} con carrito, ${d.checking_out} en el pago`}>
-        {stages.map((s) => s.n > 0 && <div key={s.key} className={`grow-x h-full origin-left ${s.bar}`} style={{ width: `${(s.n / total) * 100}%` }} />)}
+        {stages.map((s) => s.n > 0 && <div key={s.key} className={`grow-x h-full origin-left transition-[width] duration-300 ${s.bar}`} style={{ width: `${(s.n / total) * 100}%` }} />)}
       </div>
       <dl className="mt-4 grid grid-cols-3 divide-x divide-line">
         {stages.map((s, i) => (
           <div key={s.key} className={i === 0 ? "pr-3" : "px-3"}>
             <dt className="flex items-center gap-1.5 text-[12px] font-medium text-ink-2"><span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${s.dot}`} /><span className="truncate">{s.label}</span></dt>
-            <dd className={`mt-1 font-display text-[32px] leading-none tabular ${s.n > 0 ? "text-ink" : "text-ink-3"}`}><CountUp value={s.n} format="int" /></dd>
-            <dd className="mt-1.5 line-clamp-2 text-[12px] leading-snug text-ink-3">{s.sub}</dd>
+            <dd className="mt-1 font-display text-[28px] leading-none tabular text-ink"><CountUp value={s.n} format="int" /></dd>
+            <dd className="mt-1.5 line-clamp-2 text-[13px] leading-snug text-ink-2">{s.sub}</dd>
           </div>
         ))}
       </dl>
@@ -285,6 +285,8 @@ function Feed({ items, now }: { items: LiveFeedItem[]; now: number }) {
   // Etiqueta «En línea / Ya se fue» solo en la actividad más reciente de cada visitante (las demás llevan solo el punto).
   const latest = useMemo(() => { const seen = new Set<string>(); const ids = new Set<number>();
     for (const e of list) { const k = e.lid ?? `x${e.id}`; if (!seen.has(k)) { seen.add(k); ids.add(e.id); } } return ids; }, [list]);
+  // Número estable por visitante temporal (orden de llegada): «Visitante 1, 2…» en vez de un código.
+  const num = useMemo(() => { const m = new Map<string, number>(); for (const e of [...items].reverse()) if (e.lid && !m.has(e.lid)) m.set(e.lid, m.size + 1); return m; }, [items]);
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
       if (ev.key.toLowerCase() !== "p" || ev.metaKey || ev.ctrlKey || ev.altKey) return;
@@ -306,39 +308,41 @@ function Feed({ items, now }: { items: LiveFeedItem[]; now: number }) {
         className="press min-h-11 rounded-[8px] border border-line px-3 text-[14px] font-medium text-ink">
         {frozen ? `Reanudar${fresh ? ` (${fresh} nuevas)` : ""}` : "Pausar"}<kbd className="ml-2 hidden rounded border border-line px-1 text-[11px] text-ink-3 lg:inline">P</kbd>
       </button>}>
-      <div className="relative -mx-1 mb-3"><div role="group" aria-label="Filtrar actividad" className="flex gap-1.5 overflow-x-auto px-1 pb-1 pr-8">
+      <div role="group" aria-label="Filtrar actividad" className="mb-3 grid grid-cols-5 gap-1 rounded-[12px] bg-pink-soft/60 p-1">
         {FILTERS.map((f) => (
           <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}
-            className={`press min-h-11 shrink-0 rounded-full border px-2.5 text-[13px] font-medium ${filter === f.key ? "border-pink bg-pink text-ink" : "border-line bg-surface text-ink-2"}`}>
+            className={`press min-h-11 rounded-[8px] px-0.5 text-[13px] font-medium transition-[background-color,box-shadow,color] duration-200 ${filter === f.key ? "bg-surface text-ink shadow-[0_1px_2px_rgb(17_17_17/.1)]" : "text-ink-2"}`}>
             {f.label}
           </button>
         ))}
-      </div><span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-surface to-surface/0" /></div>
+      </div>
       {shown.length === 0 ? (
         <div className="rounded-[16px] border border-dashed border-line p-6 text-center">
           <p className="text-[14px] font-semibold text-ink">{list.length === 0 ? "Todavía no hay actividad hoy" : filter === "online" ? "Nadie de esta lista sigue en la tienda" : "Nada de este tipo en las últimas 24 h"}</p>
           <p className="mt-1 text-[14px] text-ink-3">Cada visita, joya agregada o pago aparecerá aquí al instante.</p>
         </div>
       ) : (
-        <ol className="divide-y divide-pink/50" aria-live={frozen ? "off" : "polite"} aria-relevant="additions">
+        <ol className="divide-y divide-pink/50">
           {shown.slice(0, limit).map((e) => {
             const k = KIND[e.kind];
             const meta = [e.city ?? placeLabel(e), sourceLabel(e.source, e.medium), deviceLabel(e.device)];
             const when = ago(e.at, now);
             const fresh = e.kind === "purchase" && now - new Date(e.at).getTime() < 60_000;
-            const who = e.lid ? e.lid.slice(0, 4).toUpperCase() : null;
+            const who = e.lid ? `Visitante ${num.get(e.lid)}` : null;
             return (
-              <li key={e.id} className={`fade-in flex gap-3 py-3 ${fresh ? "shine -mx-2 rounded-[8px] bg-gold-soft/60 px-2" : ""}`} title={e.lid ? `Visitante temporal ${e.lid.slice(0, 4).toUpperCase()} (cambia tras 30 min sin actividad)` : undefined}>
+              <li key={e.id} className={`fade-in flex gap-3 py-3 ${fresh ? "shine -mx-2 rounded-[8px] bg-gold-soft/60 px-2" : ""}`} >
                 <span className={`mt-0.5 grid size-8 shrink-0 place-items-center rounded-full ${k.tone}`}><k.icon aria-hidden="true" size={16} strokeWidth={2} /></span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start gap-2"><p className="min-w-0 flex-1 text-[14px] leading-snug text-ink">{describe(e)}</p>
                     <time dateTime={e.at} title={time.format(new Date(e.at))} className="shrink-0 pt-0.5 text-[12px] tabular text-ink-3">{when}</time></div>
-                  <p className="mt-1 flex min-w-0 items-center gap-1.5 text-[12px] text-ink-3">
-                    <span className={`size-2 shrink-0 rounded-full ${e.online ? "bg-success" : "bg-ink-3/40"}`} aria-hidden="true" />
-                    {latest.has(e.id) && <span className={`shrink-0 font-medium ${e.online ? "text-success" : "text-ink-3"}`}>{e.online ? `En línea${e.last_seen ? ` · activa ${ago(e.last_seen, now)}` : ""}` : "Ya se fue"}<span aria-hidden="true"> ·</span></span>}
-                    {!latest.has(e.id) && <span className="sr-only">{e.online ? "En línea" : "Ya se fue"}</span>}
-                    {who && <span className="shrink-0 rounded-[4px] border border-line bg-cream px-1 font-medium tabular text-ink-2" title="Mismo código = misma persona">#{who}</span>}
-                    <span className="min-w-0 truncate">{meta.join(" · ")}</span>
+                  {latest.has(e.id) ? (
+                    <p className={`mt-1 flex items-center gap-1.5 text-[12px] font-medium ${e.online ? "text-success" : "text-ink-3"}`}>
+                      <span className={`size-2 shrink-0 rounded-full ${e.online ? "bg-success" : "bg-ink-3/40"}`} aria-hidden="true" />
+                      {e.online ? `En línea${e.last_seen ? ` · activa ${ago(e.last_seen, now)}` : ""}` : "Ya se fue"}
+                    </p>
+                  ) : <span className="sr-only">{e.online ? "En línea" : "Ya se fue"}</span>}
+                  <p className="mt-0.5 text-[12px] leading-snug text-ink-3">
+                    {who && <span className="font-medium text-ink-2">{who} · </span>}{meta.join(" · ")}
                   </p>
 
                 </div>
