@@ -68,7 +68,7 @@ function LiveBody({ d, connected, updatedAt, now, stale, sample = false }: { d: 
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       {sample && <p role="note" className="rounded-[8px] border border-warning/40 bg-warning/10 px-3 py-2 text-[14px] text-ink">Datos de ejemplo (vista previa de diseño).</p>}
       {/* 1. Héroe tipo Shopify: cuántas personas hay ahora y en qué etapa están */}
-      <Card step={1} className="!rounded-[20px] !p-0 overflow-hidden border-t-4 !border-t-pink">
+      <Card step={1} className="!rounded-[20px] !p-0 overflow-hidden bg-gradient-to-b from-pink-soft/70 to-surface">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-3 md:px-6">
           <span className="inline-flex items-center gap-2 text-[14px] font-medium text-ink-2"><LiveDot on={live} />
             {live ? `Actualizado ${updatedAt ? ago(updatedAt.toISOString(), now) : "ahora"}` : "Reconectando…"}
@@ -88,7 +88,7 @@ function LiveBody({ d, connected, updatedAt, now, stale, sample = false }: { d: 
       </Card>
 
       {/* 2. Hoy (desde la medianoche, hora de Nueva York) */}
-      <Card step={2} title="Hoy" aside={<span className="text-[12px] text-ink-3">Desde la medianoche (Nueva York)</span>}>
+      <Card step={3} title="Hoy" aside={<span className="text-[12px] text-ink-3">Desde la medianoche (Nueva York)</span>}>
         <div className="grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-4">
           <Metric i={2} gold label="Ventas" value={formatUSD(t.sales_cents)} sub={`${t.purchases} compra${t.purchases === 1 ? "" : "s"} confirmada${t.purchases === 1 ? "" : "s"}`} />
           <Metric i={3} label="Visitantes" value={t.visitors} sub="Personas distintas" />
@@ -101,7 +101,7 @@ function LiveBody({ d, connected, updatedAt, now, stale, sample = false }: { d: 
       <div className="lg:order-last"><Feed items={d.feed} now={now} /></div>
 
       {/* 3. Embudo de hoy */}
-      <Card step={6} title="Embudo de hoy" aside={<span className="text-[12px] text-ink-3">Personas · % que siguió del paso anterior</span>}>
+      <Card step={4} title="Embudo de hoy" aside={<span className="text-[12px] text-ink-3">Personas · % que siguió del paso anterior</span>}>
         <Funnel rows={[
           ["Visitaron la tienda", t.visitors], ["Miraron o eligieron una joya", t.v_viewed], ["Agregaron al carrito", t.v_added],
           ["Iniciaron el pago", t.v_checkout], ["Compraron", t.v_purchased],
@@ -112,7 +112,7 @@ function LiveBody({ d, connected, updatedAt, now, stale, sample = false }: { d: 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start">
         <Breakdown d={d} />
         <div className="grid content-start gap-4">
-          <Card step={12} collapsible title="Cómo se cuenta" summary="Personas reales, sin duplicados, sin robots ni tus propias visitas">
+          <Card step={6} collapsible title="Cómo se cuenta" summary="Personas reales, sin duplicados, sin robots ni tus propias visitas">
         <ul className="grid gap-2 text-[14px] text-ink-2">
           <li><strong className="font-semibold text-ink">En línea:</strong> personas distintas con actividad en los últimos 5 min. Recargar, abrir otra pestaña o pasar de una joya a otra no suma.</li>
           <li><strong className="font-semibold text-ink">Carritos activos:</strong> personas en línea con al menos una joya en el carrito. «Agregados» cuenta veces, no carritos.</li>
@@ -133,16 +133,16 @@ function LiveBody({ d, connected, updatedAt, now, stale, sample = false }: { d: 
 type BreakKey = "places" | "sources" | "devices" | "viewing";
 function Breakdown({ d }: { d: LiveSnapshot }) {
   const [tab, setTab] = useState<BreakKey>("places");
-  const tabs: { key: BreakKey; label: string }[] = [{ key: "places", label: "Lugar" }, { key: "sources", label: "Origen" }, { key: "devices", label: "Aparato" }, { key: "viewing", label: "Qué miran" }];
+  const tabs: { key: BreakKey; label: string }[] = [{ key: "places", label: "Lugar" }, { key: "sources", label: "Origen" }, { key: "devices", label: "Aparato" }, { key: "viewing", label: "Joyas" }];
   const rows = tab === "sources" ? d.sources.map((s) => ({ key: `${s.source}-${s.medium}`, label: sourceLabel(s.source, s.medium), n: s.n }))
     : tab === "devices" ? d.devices.map((x) => ({ key: x.device, label: deviceLabel(x.device), n: x.n }))
     : d.viewing.map((x) => ({ key: x.product_id, label: x.name, n: x.n }));
   return (
-    <Card step={7} title="Quiénes están en línea" aside={<span className="text-[12px] text-ink-3">Solo personas en línea ahora</span>}>
+    <Card step={5} title="Quiénes están en línea" aside={<span className="text-[12px] text-ink-3">Solo personas en línea ahora</span>}>
       <div role="tablist" aria-label="Desglose" className="mb-4 flex gap-1 rounded-[12px] bg-pink-soft p-1">
         {tabs.map((x) => (
           <button key={x.key} type="button" role="tab" aria-selected={tab === x.key} onClick={() => setTab(x.key)}
-            className={`press min-h-11 flex-1 rounded-[8px] px-1.5 text-[13px] font-medium ${tab === x.key ? "bg-surface text-ink shadow-[0_1px_2px_rgb(17_17_17/.1)]" : "text-ink-2"}`}>{x.label}</button>
+            className={`press min-h-11 flex-1 rounded-[8px] px-1.5 text-[13px] font-medium transition-[background-color,box-shadow,color] duration-200 ${tab === x.key ? "bg-surface text-ink shadow-[0_1px_2px_rgb(17_17_17/.1)]" : "text-ink-2"}`}>{x.label}</button>
         ))}
       </div>
       <div role="tabpanel" key={tab} className="fade-in">
@@ -230,8 +230,6 @@ function Bars({ rows, empty, total }: { rows: { key: string; label: string; n: n
 }
 
 // ---------- Registro de actividad ----------
-/** Colores de la ficha para el código de cada visitante (agrupa a la misma persona a simple vista). */
-const WHO = ["bg-pink", "bg-gold", "bg-ink", "bg-gold-deep", "bg-[var(--velvet-line)]"];
 type FilterKey = "all" | "online" | "cart" | "checkout" | "views";
 const FILTERS: { key: FilterKey; label: string; kinds: LiveFeedItem["kind"][] }[] = [
   { key: "all", label: "Todo", kinds: [] },
@@ -303,7 +301,7 @@ function Feed({ items, now }: { items: LiveFeedItem[]; now: number }) {
     return f.kinds.length ? list.filter((e) => f.kinds.includes(e.kind)) : list;
   }, [list, filter]);
   return (
-    <Card step={11} title="Actividad en vivo" aside={
+    <Card step={2} title="Actividad en vivo" aside={
       <button type="button" onClick={() => setFrozen(frozen ? null : items)} aria-pressed={!!frozen}
         className="press min-h-11 rounded-[8px] border border-line px-3 text-[14px] font-medium text-ink">
         {frozen ? `Reanudar${fresh ? ` (${fresh} nuevas)` : ""}` : "Pausar"}<kbd className="ml-2 hidden rounded border border-line px-1 text-[11px] text-ink-3 lg:inline">P</kbd>
@@ -337,9 +335,9 @@ function Feed({ items, now }: { items: LiveFeedItem[]; now: number }) {
                     <time dateTime={e.at} title={time.format(new Date(e.at))} className="shrink-0 pt-0.5 text-[12px] tabular text-ink-3">{when}</time></div>
                   <p className="mt-1 flex min-w-0 items-center gap-1.5 text-[12px] text-ink-3">
                     <span className={`size-2 shrink-0 rounded-full ${e.online ? "bg-success" : "bg-ink-3/40"}`} aria-hidden="true" />
-                    {latest.has(e.id) && <span className={`shrink-0 font-medium ${e.online ? "text-success" : "text-ink-3"}`}>{e.online ? "En línea" : "Ya se fue"}<span aria-hidden="true"> ·</span></span>}
+                    {latest.has(e.id) && <span className={`shrink-0 font-medium ${e.online ? "text-success" : "text-ink-3"}`}>{e.online ? `En línea${e.last_seen ? ` · activa ${ago(e.last_seen, now)}` : ""}` : "Ya se fue"}<span aria-hidden="true"> ·</span></span>}
                     {!latest.has(e.id) && <span className="sr-only">{e.online ? "En línea" : "Ya se fue"}</span>}
-                    {who && <span className="inline-flex shrink-0 items-center gap-1 font-medium text-ink-2"><span aria-hidden="true" className={`size-2 rounded-[2px] ${WHO[parseInt(who, 16) % WHO.length]}`} />{who}<span aria-hidden="true" className="font-normal text-ink-3"> ·</span></span>}
+                    {who && <span className="shrink-0 rounded-[4px] border border-line bg-cream px-1 font-medium tabular text-ink-2" title="Mismo código = misma persona">#{who}</span>}
                     <span className="min-w-0 truncate">{meta.join(" · ")}</span>
                   </p>
 

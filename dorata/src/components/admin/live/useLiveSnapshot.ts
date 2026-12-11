@@ -8,7 +8,7 @@ export type LiveFeedItem = {
   id: number; at: string; kind: "page_view" | "product_view" | "add_to_cart" | "remove_from_cart" | "checkout_started" | "purchase";
   lid: string | null; path: string | null; quantity: number | null; value_cents: number | null; source: string | null; medium: string | null;
   device: string | null; country: string | null; region: string | null; city: string | null; product: string | null; variant: string | null;
-  order_number: number | null; online: boolean;
+  order_number: number | null; online: boolean; last_seen: string | null;
 };
 export type LiveSnapshot = {
   now: string; online: number; active_carts: number; active_carts_value_cents: number; checking_out: number; browsing: number; left_30m: number; purchased_10m: number;
